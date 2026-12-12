@@ -206,7 +206,30 @@ audit of texture interiors. Exact matching may miss split edges with
 different vertex coordinates. A source without eligible edges is
 unmeasured, not perfect; three or more source colors are not scored by
 this prototype. Long edges get more probes, so this aggregate is not a
-guarantee that very short seams are inspected. No threshold or UI changed.
+guarantee that very short seams are inspected.
+
+The benchmark-only advisory `check_seam` triggers when **either** source
+color falls below 90% of its probes (`--warn-below` changes the advisory
+threshold, not split acceptance). Report counts distinguish a wrong color
+from an ambiguous tie or a missing exterior surface. All three are
+non-matches; a probe tied off the surface is counted only as missing. Pass the original source and its
+matching export at the same target size; this benchmark does not identify
+arbitrary unrelated bundles. Recognized UV-textured sources are labeled
+`unmeasured`, even when sampling one point per triangle produced only two
+RGB values.
+
+| Paint-line tilt | Color A matches | Color B matches | Advisory |
+| ---: | ---: | ---: | --- |
+| 0° | 128/128 | 128/128 | no warning |
+| +5° | 86/128 | 79/128 | check seam |
+| +10° | 60/128 | 87/128 | check seam |
+| +15° | 61/128 | 79/128 | check seam |
+| −15° | 71/128 | 69/128 | check seam |
+
+Values above are from the existing `cd11767` exported controls, with
+source colors #68A2F6 and #F67789. The advisory detects a local discrepancy
+without changing the solver, bundle, UI, or print acceptance.
+
 
 ### Cross-slicer check: Creality SPARKX i7
 

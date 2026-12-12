@@ -3,6 +3,7 @@ import runpy
 from zipfile import ZipFile
 
 import numpy as np
+from PIL import Image
 import pytest
 import trimesh
 
@@ -39,8 +40,10 @@ def test_local_metric_separates_flat_and_sloped_paint(tmp_path, benchmark, angle
     assert measured["off_surface"] == 0
     if angle == 0:
         assert measured["matches"] == measured["tested"]
+        assert measured["advisory"] == "no_warning"
     else:
         assert measured["matches"] < .65 * measured["tested"]
+        assert measured["advisory"] == "check_seam"
 
 
 def test_reports_absent_shared_edges_as_unmeasured(benchmark):
@@ -51,3 +54,44 @@ def test_reports_absent_shared_edges_as_unmeasured(benchmark):
     ])
     palette = np.repeat([[255, 0, 0], [0, 0, 255]], 12, axis=0)
     assert functions["edge_probes"](mesh, palette) is None
+
+
+def test_warning_is_per_color_not_pooled(benchmark):
+    _, functions = benchmark
+    red, blue = [235, 47, 64], [35, 92, 235]
+    expected = np.array([red] * 4 + [blue] * 4)
+    distances = np.array([[0, .1]] * 4 + [[.1, 0]] * 3 + [[0, .1]])
+    result = functions["seam_summary"](expected, distances, np.array([red, blue]), warn_below=.85)
+    assert result["agreement"] == .875
+    assert result["advisory"] == "check_seam"
+    assert result["warning_colors"] == ["#235CEB"]
+    assert result["by_color"]["#235CEB"]["wrong_color"] == 1
+
+
+def test_ties_and_off_surface_are_exclusive_and_never_matches(benchmark):
+    _, functions = benchmark
+    red = [235, 47, 64]
+    result = functions["seam_summary"](
+        np.array([red] * 4), np.array([[0, 0], [.1, .1], [.1, 0], [0, .1]]),
+        np.array([red, [35, 92, 235]]),
+    )
+    assert [result[k] for k in ("tested", "matches", "wrong_color", "ambiguous", "off_surface")] == [4, 1, 1, 1, 1]
+
+
+def test_two_sampled_uv_colors_are_not_labeled_as_uniform(tmp_path, benchmark):
+    _, functions = benchmark
+    source = tmp_path / "source.glb"
+    scene = trimesh.creation.box()
+    image = Image.new("RGB", (2, 1))
+    image.putdata([(255, 0, 0), (0, 0, 255)])
+    uv = np.tile([.25, .25], (len(scene.vertices), 1))
+    uv[scene.vertices[:, 0] > 0] = [.75, .25]
+    scene.visual = trimesh.visual.TextureVisuals(
+        uv=uv, material=trimesh.visual.material.PBRMaterial(baseColorTexture=image),
+    )
+    source.write_bytes(trimesh.exchange.gltf.export_glb(scene))
+    model = load_model(source)
+    assert len(np.unique(model.face_rgb, axis=0)) == 2
+    assert any("UV centroid" in warning for warning in model.warnings)
+    result = functions["evaluate"](source, tmp_path / "unused.zip")
+    assert result == {"status": "unsupported_uv_textures", "tested": 0, "advisory": "unmeasured"}
