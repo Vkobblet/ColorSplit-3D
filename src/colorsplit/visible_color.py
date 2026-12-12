@@ -92,7 +92,7 @@ def _patches(labels,depth,origin,pitch,nozzle,dominant):
     return stats,candidates,reasons
 
 
-def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None):
+def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None):
     if (not np.isfinite(size) or not 1<=size<=200 or not np.isfinite(pitch)
             or not .25<=pitch<=1.5 or type(bins) is not int or not 2<=bins<=8
             or nozzle not in (.2,.4)):
@@ -113,6 +113,8 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         choices[direction,int(rank)]=choice
     if body_pitch is not None and (not inlays or not .35<=body_pitch<=1.):
         raise ValueError("Body pitch needs two selected patches and a value in [0.35, 1] mm.")
+    if body_groups is not None and (not inlays or body_pitch is None):
+        raise ValueError("Piecewise repair needs a body pitch and two inlays.")
     selected={}
     images=[_raster(m,_frame(d),pitch) for d in DIRECTIONS]
     rgb=np.concatenate([model.face_rgb[ids[ids>=0]] for ids,_,_ in images])
@@ -158,8 +160,14 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         from .local_inlays import combine_inlays
         if not all(name in selected for name in inlays):
             raise ValueError("A selected inlay rank is absent from that view.")
-        candidate,method=_prepared(m,Config(repair=body_pitch is not None,
-                                             repair_pitch_mm=body_pitch or .85))
+        if body_groups is not None:
+            from .piecewise_host import piecewise_body
+            candidate,host_report=piecewise_body(model.mesh,body_groups,size,body_pitch)
+            method=host_report["reason"]
+            report["piecewise_host"]=host_report
+        else:
+            candidate,method=_prepared(m,Config(repair=body_pitch is not None,
+                                                 repair_pitch_mm=body_pitch or .85))
         if candidate is None:
             report["inlay_trial"]={"passed":False,"reason":method}
         else:
