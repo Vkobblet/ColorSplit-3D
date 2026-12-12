@@ -15,6 +15,7 @@ class InlayConfig:
     depth_mm: float = 2.
     nozzle_mm: float = .4
     allow_polygon: bool = False
+    allow_holes: bool = False
 
 
 def _box(xlo,ylo,zlo,xhi,yhi,zhi):
@@ -22,7 +23,7 @@ def _box(xlo,ylo,zlo,xhi,yhi,zhi):
     return tr.creation.box(extents=hi-lo).apply_translation((lo+hi)/2)
 
 
-def _footprint_union(triangles, min_faces):
+def _footprint_union(triangles, min_faces, hole_limit=0):
     """Prove non-overlapping triangle coverage of one simple polygon."""
     if not min_faces <= len(triangles) <= 512 or not np.isfinite(triangles).all():
         raise ValueError(f"A color island needs {min_faces}–512 finite triangles.")
@@ -38,7 +39,7 @@ def _footprint_union(triangles, min_faces):
     footprint=union_all(pieces)
     if math.fsum(p.area for p in pieces)-footprint.area>tol:
         raise ValueError("Color patch triangles overlap.")
-    if footprint.geom_type!="Polygon" or len(footprint.interiors):
+    if footprint.geom_type!="Polygon" or len(footprint.interiors)>hole_limit:
         raise ValueError("A color patch has holes or disconnected coverage.")
     return footprint,rectangle,tol
 
@@ -52,22 +53,24 @@ def _rectangle_union(triangles):
 
 def _offset(footprint, radius):
     out=footprint.buffer(radius,join_style="mitre",mitre_limit=4.)
-    if out.geom_type!="Polygon" or out.is_empty or not out.is_valid or len(out.interiors):
+    if out.geom_type!="Polygon" or out.is_empty or not out.is_valid or len(out.interiors)!=len(footprint.interiors):
         raise ValueError("A polygon offset creates holes, split regions, or vanishes.")
     return out
 
 
-def _polygon_union(triangles, width):
-    footprint,_,tol=_footprint_union(triangles,1)
+def _polygon_union(triangles, width, allow_holes=False):
+    footprint,_,tol=_footprint_union(triangles,1,hole_limit=1 if allow_holes else 0)
     footprint=footprint.simplify(1.e-7,preserve_topology=True)
-    corners=np.asarray(footprint.exterior.coords)[:-1]
-    if not footprint.is_valid or not 3<=len(corners)<=96:
-        raise ValueError("Expected a simple color polygon with 3–96 corners.")
-    a=np.roll(corners,1,axis=0)-corners
-    b=np.roll(corners,-1,axis=0)-corners
-    length=np.linalg.norm(a,axis=1)*np.linalg.norm(b,axis=1)
-    if np.any(length<=1.e-12) or np.any(np.sum(a*b,axis=1)/length>math.cos(math.radians(35))):
-        raise ValueError("Polygon contains an acute corner/notch below 35°.")
+    rings=(footprint.exterior,*footprint.interiors)
+    if not footprint.is_valid or sum(len(ring.coords)-1 for ring in rings)>96:
+        raise ValueError("Expected a valid color footprint with up to 96 corners.")
+    for ring in rings:
+        corners=np.asarray(ring.coords)[:-1]
+        a=np.roll(corners,1,axis=0)-corners
+        b=np.roll(corners,-1,axis=0)-corners
+        length=np.linalg.norm(a,axis=1)*np.linalg.norm(b,axis=1)
+        if np.any(length<=1.e-12) or np.any(np.sum(a*b,axis=1)/length>math.cos(math.radians(35))):
+            raise ValueError("Polygon contains an acute corner/notch below 35°.")
     try:
         eroded=_offset(footprint,-width/2)
         restored=_offset(eroded,width/2)
@@ -102,7 +105,7 @@ def _polygon_prism(footprint,zlo,zhi):
     return mesh
 
 
-def _patch_geometry(m, indices, allow_polygon=False, width=1.6):
+def _patch_geometry(m, indices, allow_polygon=False, width=1.6, allow_holes=False):
     """Extract full rectangle components without changing exterior face colors."""
     faces=m.faces[indices]
     edge_to_faces={}
@@ -123,7 +126,7 @@ def _patch_geometry(m, indices, allow_polygon=False, width=1.6):
         ids=sorted(group)
         triangle_xy=m.vertices[faces[ids],:2]
         if allow_polygon:
-            footprint=_polygon_union(triangle_xy,width)
+            footprint=_polygon_union(triangle_xy,width,allow_holes)
         else:
             lo,hi=_rectangle_union(triangle_xy)
             if min(hi-lo)<width:
@@ -137,6 +140,8 @@ def planar_inlays(model, config=InlayConfig()):
     c=config
     if not (.10<=c.gap_mm<=.40 and 1<=c.depth_mm<=4 and c.nozzle_mm in (.2,.4)):
         raise ValueError("Choose gap 0.10–0.40 mm, depth 1–4 mm, nozzle 0.2 or 0.4 mm.")
+    if c.allow_holes and not c.allow_polygon:
+        raise ValueError("Hole inlays require the polygon mode.")
     src=model.mesh.copy()
     if not (4<=len(src.faces)<=25000) or not np.isfinite(src.vertices).all():
         raise ValueError("Unsupported input size or coordinates.")
@@ -171,11 +176,11 @@ def planar_inlays(model, config=InlayConfig()):
         if np.array_equal(color,base_color):
             continue
         inds=np.flatnonzero(on_top & np.all(colors==color,axis=1))
-        for footprint,ntri in _patch_geometry(src,inds,c.allow_polygon,min_width):
+        for footprint,ntri in _patch_geometry(src,inds,c.allow_polygon,min_width,c.allow_holes):
             regions.append((footprint,tuple(int(x) for x in color),ntri))
     if not 1<=len(regions)<=12:
         raise ValueError("Expected 1–12 color islands.")
-    cavities=[]; parts=[]; evidence=[]; expanded=[]
+    cavities=[]; parts=[]; evidence=[]; expanded=[]; posts=[]
     g=c.gap_mm
     def prism(footprint, low, high):
         return (_polygon_prism(footprint,low,high) if c.allow_polygon
@@ -185,6 +190,17 @@ def planar_inlays(model, config=InlayConfig()):
         cavity=_offset(footprint,g)
         if not cavity.covers(footprint) or cavity.boundary.distance(footprint)<g-1.e-8:
             raise ValueError("Could not certify a continuous gap around an insert.")
+        # Positive buffering shrinks the hole; the residual post needs a
+        # substantial printable cross-section and solid stock up to the cap.
+        hole_post=None
+        if footprint.interiors:
+            post=Polygon(cavity.interiors[0])
+            core=post.buffer(-min_width/2,join_style="mitre")
+            if core.is_empty or core.geom_type!="Polygon" or len(core.interiors):
+                raise ValueError("The remaining inner post is too narrow for this nozzle.")
+            hole_post=_polygon_prism(post,floor-backing,top)
+            if _intersect(src,hole_post)<hole_post.volume-1.e-4:
+                raise ValueError("The hole does not have a solid full-height post.")
         # Verify the original solid dominates the whole expanded cavity and an
         # extra layer beneath it, not just the XY bounding box or a center ray.
         envelope=prism(_offset(cavity,backing),floor-backing,top)
@@ -202,10 +218,23 @@ def planar_inlays(model, config=InlayConfig()):
                      footprint_area_mm2=float(footprint.area),
                      checked_min_feature_mm=min_width,
                      certified_planar_side_gap_mm=float(cavity.boundary.distance(footprint)))
+        if hole_post is not None:
+            e.update(holes_xy_mm=[np.asarray(r.coords)[:-1].tolist() for r in footprint.interiors],
+                     post_area_mm2=float(post.area),post_min_core_width_mm=min_width)
+        posts.append(hole_post)
         evidence.append(e)
     base=_bool("difference",src,*cavities)
     if not _one(base):
         raise ValueError("Cavities do not leave one sound base.")
+    for e,post in zip(evidence,posts):
+        if post is not None:
+            # Reconstruct the inner post and verify it was not accidentally
+            # erased by the combined cavity booleans. This also covers other
+            # pockets cutting into its attachment below the top.
+            residue=_intersect(base,post)
+            if residue<post.volume-1.e-4:
+                raise ValueError("The post did not survive the cavity cuts.")
+            e["verified_post_volume_mm3"]=round(float(residue),7)
     # All actual inserts have disjoint XY footprints, so order is independent.
     # Since each footprint is strictly inside a constant open-top cavity, its
     # whole vertical sweep is contained in the cavity or above the top plane.

@@ -80,3 +80,26 @@ def test_cli_optin_export_never_overwrites(tmp_path):
     no_out=tmp_path/"never.zip"
     assert main(["split",str(p),"--allow-polygon","--repair","-o",str(no_out)])==1
     assert not no_out.exists()
+
+
+def test_ring_keeps_opening_and_solid_post(tmp_path):
+    p=make_model(tmp_path,ring=True)
+    with pytest.raises(ValueError,match="holes"):
+        planar_inlays(load_model(p),InlayConfig(allow_polygon=True))
+    parts,r=planar_inlays(load_model(p),InlayConfig(allow_polygon=True,allow_holes=True))
+    ring=next(x for x in r["insert_evidence"] if "holes_xy_mm" in x)
+    assert ring["footprint_area_mm2"]==160
+    assert ring["post_area_mm2"]==26.25
+    assert ring["verified_post_volume_mm3"]==pytest.approx(73.5,abs=1e-5)
+    assert ring["checked_poses"]==21 and ring["max_overlap_mm3"]<1e-4
+    assert ring["path_envelope_residual_mm3"]<1e-4
+    assert all(p.mesh.is_volume for p in parts)
+    out=tmp_path/"ring.zip"
+    assert main(["split",str(p),"--allow-hole-inlays","-o",str(out)])==0
+    assert zipfile.is_zipfile(out)
+
+
+def test_too_narrow_post_is_refused(tmp_path):
+    p=make_model(tmp_path,ring=True,narrow_post=True)
+    with pytest.raises(ValueError,match="post is too narrow"):
+        planar_inlays(load_model(p),InlayConfig(allow_polygon=True,allow_holes=True))
