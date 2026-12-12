@@ -31,6 +31,8 @@ To diagnose a model without exporting anything: `python -m colorsplit inspect mo
 
 Add `--check-assembly` to experiment on two to four solid candidates. The diagnostic tries bounded priority-based overlap removal, then six straight extraction directions. A positive collision-free result requires a continuous swept bound; a path that only passes discrete samples is marked unverified. A zero-overlap trim does not prove a printable clearance or physical fit.
 
+To trial a joint for two source groups, use `python -m colorsplit inspect model.glb --joint 1 2 --joint-gap 0.25` (add `--repair-pitch` only if you want voxel candidates). The first group is carved; the second remains unchanged. This check is conservative: full clearance is verified for a straight sweep, but other groups, color, surface fidelity, wall strength and a physical fit are not checked. Generate the original calibration STLs with `python tools/make_pocket_coupon.py coupon`.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
