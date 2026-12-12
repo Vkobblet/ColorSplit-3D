@@ -692,3 +692,48 @@ revision's exact cut.
 This is one generated geometry, not six independent models. It does
 not validate general image-texture precision, vendor-painted 3MFs,
 other PLY dialects, slicer compatibility or physical printing.
+
+## Interior texture detail lost before the split score
+
+The same tapered solid now carries a blue stripe around its **lower**
+side panels, centered at Z=12 mm. The upper half remains blue. The
+eight lower side panels each have only two triangles, whose centroids
+have Z=8 and Z=16 mm. The 1–6 mm stripe lies between those samples in
+all cases; it does not change the mesh. The GLB and diffuse OBJ use
+the same generated nearest-texel artwork with UV coordinates that vary
+inside each triangle. This is not the previous face-constant texture
+test, where a single sample was sufficient.
+
+```sh
+python benchmarks/subtriangle_texture_control.py /tmp/subtriangle --width 6
+PYTHONPATH=/path/to/beta-checkout/src python -m colorsplit split /tmp/subtriangle/same.glb \
+  --size 48 -o /tmp/subtriangle/out.zip
+python benchmarks/subtriangle_texture_control.py /tmp/subtriangle --width 6 \
+  --measure /tmp/subtriangle/out.zip
+```
+
+All ten strict runs on released beta source
+`7f5e0d3c3dcfc8162bcc8700baa0dea28499110f` (five widths × GLB/OBJ)
+exported at Z=24 mm with 100% in the solver's sampled color score.
+Independent probes re-opened each assembly 3MF and checked 96 different
+heights on each of the eight lower side panels. Both formats returned
+the same measurements, with zero equidistant points.
+
+| Source stripe width | Main split score | Lower panel matches | Blue stripe matches |
+| ---: | ---: | ---: | ---: |
+| 0 mm (control) | 100% | 768/768 | not applicable |
+| 1 mm | 100% | 736/768 | 0/32 |
+| 2 mm | 100% | 704/768 | 0/64 |
+| 4 mm | 100% | 640/768 | 0/128 |
+| 6 mm | 100% | 576/768 | 0/192 |
+
+The panel denominator excludes the ends and the upper half, so 576/768
+is **not** a whole-model reproduction rate. This failure occurs before
+geometry optimization: the default import's centroid labels do not
+include that blue region. A separate GLB diagnostic using per-hit UV
+data sees blue on all 16 lower-side triangles at barycentric positions
+at Z=12 mm even though their centroid labels are all red. This does
+not make the current exported stripe printable. Report the scope of
+the existing score and distinguish broad centroid agreement from
+verified within-triangle color fidelity. No physical print or slicer
+was used in this experiment.
