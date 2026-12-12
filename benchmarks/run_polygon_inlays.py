@@ -9,13 +9,20 @@ BASE=(70,78,94)
 COLORS=((237,75,73),(53,135,238))
 
 
-def fixture_bytes(thickness=5., edge_patch=False):
+def fixture_bytes(thickness=5., edge_patch=False, ring=False, narrow_post=False):
     xx=tuple(float(i) for i in range(-20,21,4))
     yy=tuple(float(i) for i in range(-12,13,4))
     lshape=[(-12,-8),(-4,-8),(-4,-4),(-8,-4),(-8,4),(-12,4)]
     if edge_patch:
         lshape=[(x-8,y) for x,y in lshape]
-    painted=[(Polygon(lshape),COLORS[0]),(Polygon([(4,-4),(16,-4),(16,8)]),COLORS[1])]
+    red=Polygon(lshape)
+    if ring:
+        inner=[(-12,-4),(-8,-4),(-8,4),(-12,4)]
+        if narrow_post:
+            xx=tuple(sorted(set(xx)|{-10.5,-9.5}))
+            inner=[(-10.5,-4),(-9.5,-4),(-9.5,4),(-10.5,4)]
+        red=Polygon([(-16,-8),(-4,-8),(-4,8),(-16,8)],[inner])
+    painted=[(red,COLORS[0]),(Polygon([(4,-4),(16,-4),(16,8)]),COLORS[1])]
     verts=[]; faces=[]; rgb=[]
     def quad(vertices, check_color=False):
         j=len(verts); verts.extend(vertices)
@@ -46,6 +53,7 @@ def fixture_bytes(thickness=5., edge_patch=False):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output",type=Path)
-    p=parser.parse_args().output
-    with p.open("xb") as file:
-        file.write(fixture_bytes())
+    parser.add_argument("--ring",action="store_true")
+    args=parser.parse_args()
+    with args.output.open("xb") as file:
+        file.write(fixture_bytes(ring=args.ring))
