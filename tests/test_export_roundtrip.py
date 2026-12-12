@@ -1,0 +1,46 @@
+import io
+
+import numpy as np
+import pytest
+import trimesh
+
+from colorsplit.engine import Part,_one
+from colorsplit.export import verified_part_payload
+
+
+def microscopic_channel():
+    # A numerical fixture: one volume, with a separation that STL float32
+    # rounds away at y=1 mm. This is not a printable feature-size example.
+    vertices=np.array([(x,y) for y in (0.,1.,1.+1e-8,2.) for x in (0.,2.,6.)])
+    faces=[]
+    for row in range(3):
+        for col in range(2):
+            if (row,col)==(1,1):
+                continue
+            j=3*row+col
+            faces.extend(((j,j+1,j+4),(j,j+4,j+3)))
+    return trimesh.creation.extrude_triangulation(vertices,np.asarray(faces),1.)
+
+
+def test_closed_box_uses_verified_stl():
+    m=trimesh.creation.box(extents=[6,5,4]).apply_translation([0,0,2])
+    fmt,payload,r=verified_part_payload(Part(m,(8,9,10),"demo"))
+    assert fmt=="stl" and _one(trimesh.load_mesh(io.BytesIO(payload),file_type=fmt))
+    assert r=={"format":"stl","roundtrip":"verified"}
+
+
+def test_microscopic_channel_goes_to_indexed_3mf_after_stl_creates_overbooked_edges():
+    m=microscopic_channel()
+    assert _one(m)
+    reopened=trimesh.load_mesh(io.BytesIO(m.export(file_type="stl")),file_type="stl")
+    assert not _one(reopened)
+    fmt,payload,r=verified_part_payload(Part(m,(8,9,10),"numerical-control"))
+    assert fmt=="3mf" and len(payload)>100
+    assert r["stl_refused_reason"]=="not_a_single_solid"
+
+
+def test_reject_original_open_volume_instead_of_trying_a_fallback():
+    m=trimesh.creation.box()
+    m.update_faces(np.arange(len(m.faces))!=0)
+    with pytest.raises(ValueError,match="not a single solid"):
+        verified_part_payload(Part(m,(8,9,10),"open"))

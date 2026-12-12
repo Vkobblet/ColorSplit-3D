@@ -65,6 +65,35 @@ def _pose(p,axis):
     return q.apply_translation([-center[0],-center[1],-q.bounds[0,2]])
 
 
+def _roundtrip(source, reloaded):
+    if not _one(reloaded):
+        return "not_a_single_solid"
+    if np.max(np.abs(source.bounds-reloaded.bounds))>.02:
+        return "bounds_changed"
+    if abs(float(source.volume-reloaded.volume))>max(.0001,.001*source.volume):
+        return "volume_changed"
+    return None
+
+
+def verified_part_payload(part, posed=None):
+    """Select a re-imported single solid; keep indexed geometry if STL loses connectivity."""
+    source=part.mesh if posed is None else posed
+    if not _one(source):
+        raise ValueError(f"{part.name}: source for export is not a single solid.")
+    stl=source.export(file_type="stl")
+    read_stl=tr.load_mesh(io.BytesIO(stl),file_type="stl")
+    failed=_roundtrip(source,read_stl)
+    if failed is None:
+        return "stl",stl,{"format":"stl","roundtrip":"verified"}
+    from .engine import Part
+    from .io import _three
+    packaged=assembly_3mf([Part(source,part.color,part.name)])
+    indexed=_three(Path("validated-part.3mf"),packaged).mesh
+    if (failure:=_roundtrip(source,indexed)) is not None:
+        raise ValueError(f"{part.name}: neither STL ({failed}) nor indexed 3MF ({failure}) survives re-import.")
+    return "3mf",packaged,{"format":"3mf","roundtrip":"verified","stl_refused_reason":failed}
+
+
 def _coupon(gap):
     base=tr.creation.box([9,9,3]).apply_translation([0,0,1.5])
     peg=_sphere_cylinder(1.35,2.4,6.1,(0,0))
@@ -113,7 +142,13 @@ def write_bundle(result,path):
         raise FileExistsError(f"Refusing to overwrite {path.name}.")
     path.parent.mkdir(parents=True,exist_ok=True)
     gap=result.report["joints"]["gap_mm_each_side"]
-    report=json.dumps(result.report,ensure_ascii=False,indent=2,allow_nan=False)
+    payloads=[]
+    checks={}
+    for p in result.parts:
+        ext,data,check=verified_part_payload(p,_pose(p,result.axis))
+        payloads.append((f"print/{p.name}.{ext}",data))
+        checks[p.name]=check
+    report=json.dumps(dict(result.report,export_roundtrip=checks),ensure_ascii=False,indent=2,allow_nan=False)
     tmp=None
     try:
         # Keep the transaction on the same filesystem as its final path.
@@ -123,14 +158,14 @@ def write_bundle(result,path):
             z.writestr("report.json",report)
             z.writestr("assembly.3mf",assembly_3mf(result.parts))
             z.writestr("assembly.svg",_assembly_svg(result))
-            for p in result.parts:
-                z.writestr(f"print/{p.name}.stl",_pose(p,result.axis).export(file_type="stl"))
+            for name,data in payloads:
+                z.writestr(name,data)
             for k,p in enumerate(_coupon(gap),1):
                 z.writestr(f"fit-coupon/{k:02d}.stl",p.export(file_type="stl"))
-            z.writestr("PRINT-ME.txt", "Use each print/*.stl as a separate single-color job. The 3MF is an assembled reference. "
+            z.writestr("PRINT-ME.txt", "Use each file in print/ as a separate single-color job. The 3MF is an assembled reference. "
                        "Confirm supports and walls in your slicer. Test fit with fit-coupon before printing. "
                        "No physical validation. Inspect assembly.svg and report.json.\n\n"
-                       "Печатайте каждый STL отдельным цветом, проверив опоры и стенки в слайсере. "
+                       "Печатайте каждый файл из print/ отдельным цветом, проверив опоры и стенки в слайсере. "
                        "Перед сборкой проверьте посадку на пробнике. 3MF — вид собранной модели, а не готовая пластина.\n")
         with zipfile.ZipFile(tmp) as z:
             if z.testzip():

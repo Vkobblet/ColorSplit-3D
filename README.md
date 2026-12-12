@@ -59,6 +59,8 @@ The experimental `--auto-inlays` option visits a bounded set of visible regions 
 - The alpha searches for a straight, axis-aligned seam between two main color regions. It uses Manifold mesh booleans for both the solid cut and joining geometry. Cases that do not meet the supported topology or color conditions can be refused, which is an intended result.
 - Successful bundles include separate print STLs, a standard assembled 3MF, a fit coupon, a JSON report, and SVG assembly instructions. STL files have no filament color metadata; use the assembly/report to map each part to its spool.
 
+Each part is re-imported before its ZIP is written. If STL loses topology but indexed 3MF preserves it, the print folder uses a single-part 3MF instead and records why in `report.json`. If neither serialization preserves the solid, bounds and volume, the entire export is refused.
+
 ## Check the result before printing
 
 1. Compare the assembled 3MF and SVG with the source. Identify the seam and any lost color regions in the JSON report.
