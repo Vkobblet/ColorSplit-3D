@@ -255,13 +255,94 @@ def _gl_header(data, suffix):
     return json.loads(data[20:20+length])
 
 
+def _embedded_webp_glb(gl, data, suffix):
+    """Adapt only embedded WebP texture indices for the local Trimesh reader.
+
+    Image payload bytes, buffer views, accessors and meshes remain unchanged.
+    This is an in-memory adapter, not an exported core-spec GLB.
+    """
+    ext="EXT_texture_webp"
+    if suffix!="glb":
+        raise ValueError("WebP extension support is currently limited to embedded GLB images")
+    length=struct.unpack_from("<I",data,12)[0]
+    offset=20+length
+    if offset+8>len(data):
+        raise ValueError("Embedded WebP requires a GLB binary chunk")
+    bin_len,kind=struct.unpack_from("<I4s",data,offset)
+    if kind!=b"BIN\0" or offset+8+bin_len!=len(data):
+        raise ValueError("Invalid GLB binary chunk for WebP")
+    buffers=gl.get("buffers",[])
+    if len(buffers)!=1 or buffers[0].get("uri") or type(buffers[0].get("byteLength")) is not int:
+        raise ValueError("WebP requires one embedded GLB buffer")
+    declared=buffers[0]["byteLength"]
+    if not 0<=bin_len-declared<=3:
+        raise ValueError("WebP GLB buffer length does not match the binary chunk")
+    images=gl.get("images",[])
+    views=gl.get("bufferViews",[])
+    checked=set()
+    combined_pixels=0
+    count=0
+    for tex in gl.get("textures",[]):
+        ext_map=tex.get("extensions",{})
+        if ext not in ext_map:
+            continue
+        entry=ext_map.pop(ext)
+        image_index=entry.get("source") if isinstance(entry,dict) else None
+        if type(image_index) is not int or not 0<=image_index<len(images):
+            raise ValueError("Invalid embedded WebP image index")
+        im=images[image_index]
+        if im.get("uri") or im.get("mimeType")!="image/webp":
+            raise ValueError("Expected embedded image/webp bytes")
+        view_index=im.get("bufferView")
+        if type(view_index) is not int or not 0<=view_index<len(views):
+            raise ValueError("Invalid embedded WebP buffer view")
+        view=views[view_index]
+        at,n=view.get("byteOffset",0),view.get("byteLength")
+        if view.get("buffer")!=0 or type(at) is not int or type(n) is not int or not (0<=at<at+n<=declared):
+            raise ValueError("Embedded WebP buffer view is out of bounds")
+        if image_index not in checked:
+            try:
+                payload=io.BytesIO(data[offset+8+at:offset+8+at+n])
+                with Image.open(payload) as picture:
+                    if picture.format!="WEBP" or getattr(picture,"n_frames",1)!=1:
+                        raise ValueError("Expected a single-frame WebP image")
+                    pixels=picture.width*picture.height
+                    combined_pixels+=pixels
+                    if not 0<pixels<=_MAX_PIXELS or combined_pixels>2*_MAX_PIXELS:
+                        raise ValueError("Embedded WebP exceeds the image pixel budget")
+            except (OSError, Image.DecompressionBombError) as exc:
+                raise ValueError("Unable to decode the embedded WebP image header") from exc
+            checked.add(image_index)
+        tex["source"]=image_index
+        if not ext_map:
+            tex.pop("extensions",None)
+        count+=1
+    if not count:
+        raise ValueError("WebP extension was declared without a texture mapping")
+    for key in ("extensionsUsed","extensionsRequired"):
+        if key in gl:
+            gl[key]=[name for name in gl[key] if name!=ext]
+            if not gl[key]:
+                gl.pop(key)
+    head=json.dumps(gl,separators=(",",":"),ensure_ascii=False).encode("utf-8")
+    head+=b" "*((-len(head))%4)
+    if 20+len(head)+len(data)-offset>_MAX_FILE:
+        raise ValueError("Adapted GLB exceeds the input size limit")
+    return struct.pack("<4sIIII",b"glTF",2,20+len(head)+len(data)-offset,len(head),0x4E4F534A)+head+data[offset:],count
+
+
 def _gl(path, data, suffix):
     gl = _gl_header(data,suffix)
     if str(gl.get("asset",{}).get("version","")).split(".")[0]!="2":
         raise ValueError("Only glTF 2.x is supported")
     warnings = ["glTF scene coordinates converted from meters/Y-up to millimeters/Z-up."]
     used = list(gl.get("extensionsUsed",[]))
-    supported={"KHR_materials_unlit"}
+    supported={"KHR_materials_unlit","EXT_texture_webp"}
+    if "EXT_texture_webp" in used or "EXT_texture_webp" in gl.get("extensionsRequired",[]):
+        other_required=set(gl.get("extensionsRequired",[]))-supported
+        if not other_required:
+            data,count=_embedded_webp_glb(gl,data,suffix)
+            warnings.append(f"Read {count} embedded WebP texture mapping(s) locally without changing image bytes.")
     required=sorted(set(gl.get("extensionsRequired",[]))-supported)
     if required:
         raise ValueError("Unsupported required glTF extensions: "+", ".join(required))
