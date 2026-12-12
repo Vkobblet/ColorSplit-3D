@@ -15,11 +15,38 @@ def color_at_height(z, stripe_width_mm):
     return COLORS[1] if abs(z - 12) < stripe_width_mm / 2 else COLORS[0]
 
 
-def generate(directory, stripe_width_mm):
+def _refine(vertices, groups, subdivisions):
+    """Split every triangle into four coplanar faces, preserving groups and shell."""
+    points = list(np.asarray(vertices, dtype=float))
+    for _ in range(subdivisions):
+        edges = {}
+
+        def midpoint(a, b):
+            edge = tuple(sorted((a, b)))
+            if edge not in edges:
+                edges[edge] = len(points)
+                points.append((points[a] + points[b]) / 2)
+            return edges[edge]
+
+        updated = []
+        for faces in groups:
+            children = []
+            for a, b, c in faces:
+                ab, bc, ca = midpoint(a, b), midpoint(b, c), midpoint(c, a)
+                children.extend(([a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]))
+            updated.append(children)
+        groups = updated
+    return np.asarray(points), groups
+
+
+def generate(directory, stripe_width_mm, *, subdivisions=0):
     if stripe_width_mm not in (0, 1, 2, 4, 6):
         raise ValueError("use a stripe width of 0, 1, 2, 4 or 6 mm")
+    if type(subdivisions) is not int or not 0 <= subdivisions <= 3:
+        raise ValueError("use 0–3 midpoint subdivision passes")
     directory.mkdir(parents=True, exist_ok=True)
     vertices, low, high = geometry()
+    vertices, (low, high) = _refine(vertices, (low, high), subdivisions)
     # Row centers correspond to z=(.5, 1.5, …) / 8. This places every
     # supported stripe boundary exactly at a texel boundary.
     height = 256
@@ -72,12 +99,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--width", type=float, required=True, choices=(0, 1, 2, 4, 6))
+    parser.add_argument("--subdivisions", type=int, default=0, choices=range(4))
     parser.add_argument("--measure", type=Path, help="Measure the emitted ZIP instead of generating inputs")
     args = parser.parse_args()
     if args.measure:
         print(json.dumps(evaluate(args.measure, args.width)))
     else:
-        generate(args.directory, args.width)
+        generate(args.directory, args.width, subdivisions=args.subdivisions)
 
 
 if __name__ == "__main__":

@@ -770,3 +770,40 @@ This run had zero off-surface points and ties. The separate solid-color
 GLB control correctly reported no supported texture samples; OBJ is
 explicitly unsupported in this UV audit. These diagnostics neither change
 the split nor make it eligible or ineligible for printing on their own.
+
+### Same artwork, more triangles
+
+The fixture generator now has `--subdivisions 0..3`: each pass replaces
+one triangle with four coplanar triangles and maps the new vertices to
+exactly the same UV positions on the same image. Shared midpoints are
+reused across the two material groups. The final images are byte
+identical across levels. Tests check volume, bounds, closure, and
+colors at fixed inside/outside points after reimport. This isolates
+the centroid sampling effect from changes to the visible artwork.
+
+```sh
+python benchmarks/subtriangle_texture_control.py /tmp/dense-stripe --width 6 --subdivisions 3
+PYTHONPATH=/path/to/beta-checkout/src python -m colorsplit split /tmp/dense-stripe/same.glb \
+  --size 48 -o /tmp/dense-stripe/out.zip
+```
+
+The released beta was run on GLB at four resolutions (48, 192, 768 and
+3,072 triangles) for each width. For each accepted ZIP, the independent
+probe revisits the very same 768 points across all resolutions.
+
+| Width | 48 faces | 192 faces | 768 faces | 3,072 faces |
+| ---: | --- | --- | --- | --- |
+| 0 mm | 100.00% | 100.00% | 100.00% | 100.00% |
+| 2 mm | 100.00%; stripe 0/64 | 100.00%; stripe 0/64 | 100.00%; stripe 0/64 | 97.10%; stripe 0/64 |
+| 4 mm | 100.00%; stripe 0/128 | 100.00%; stripe 0/128 | refused (93.95%) | refused (90.95%) |
+| 6 mm | 100.00%; stripe 0/192 | 100.00%; stripe 0/192 | refused (87.60%) | refused (87.85%) |
+
+Percentages are the original solver's scores; the parentheses show the
+best unexported candidate on refusal. The stripe samples are measured
+in the resulting 3MF, not from its report. The physical shape and
+artwork were fixed at each width, yet the 4 and 6 mm inputs switched
+from a clean-looking acceptance to refusal when the triangles were
+refined. A finer mesh can reveal the loss to the solver, but does
+not restore the stripe: every accepted striped case still missed
+all of its stripe probes. This is diagnostic evidence, not a workflow
+recommendation to subdivide every input, and no prints were attempted.

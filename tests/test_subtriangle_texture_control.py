@@ -3,6 +3,7 @@ import runpy
 
 import numpy as np
 import pytest
+import trimesh
 
 from colorsplit.engine import Config, split
 from colorsplit.export import write_bundle
@@ -44,3 +45,23 @@ def test_projected_glb_sampling_can_see_the_missing_color(tmp_path, benchmark):
     assert np.allclose((heights[indices] * weights).sum(axis=1), 12)
     assert np.all(model.face_rgb[indices] == (255, 0, 0))
     assert np.all(gather(model, indices, weights, {}) == (0, 0, 255))
+
+
+@pytest.mark.parametrize("subdivisions", [1, 2, 3])
+def test_subdivision_keeps_exact_shape_and_affine_uv_artwork(tmp_path, benchmark, subdivisions):
+    reference, fine = tmp_path / "coarse", tmp_path / "fine"
+    benchmark["generate"](reference, 6)
+    benchmark["generate"](fine, 6, subdivisions=subdivisions)
+    assert (reference / "stripe.png").read_bytes() == (fine / "stripe.png").read_bytes()
+    model = load_model(fine / "same.glb", capture_uv=True)
+    mesh = model.mesh.copy()
+    mesh.merge_vertices(merge_tex=True, merge_norm=True)
+    assert mesh.is_volume and len(mesh.faces) == 48 * 4**subdivisions
+    assert mesh.extents == pytest.approx([24, 24, 48], abs=1e-6)
+    assert mesh.volume == pytest.approx(19152, rel=1e-6)
+    points = [[-12, 0, z] for z in (2.31, 8.31, 9.31, 12.31, 14.31, 15.31, 20.31)]
+    surface, distances, ids = trimesh.proximity.closest_point(model.mesh, points)
+    assert distances == pytest.approx(np.zeros(len(points)), abs=1e-6)
+    weights = trimesh.triangles.points_to_barycentric(model.mesh.triangles[ids], surface)
+    actual = gather(model, ids, weights, {})
+    assert actual.tolist() == [[255, 0, 0]] * 2 + [[0, 0, 255]] * 3 + [[255, 0, 0]] * 2
