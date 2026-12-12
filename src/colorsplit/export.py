@@ -149,3 +149,46 @@ def write_bundle(result,path):
         if tmp is not None:
             tmp.unlink(missing_ok=True)
     return path
+
+
+def write_inlay_bundle(parts, report, path):
+    """Write opted-in inlays with standalone flat print STLs and an assembly reference."""
+    if report.get("status") != "accepted_geometry" or len(parts) < 2:
+        raise ValueError("A refused result has no inlay print bundle.")
+    path = Path(path)
+    if path.suffix.lower() != ".zip":
+        raise ValueError("Output filename must end in .zip.")
+    if path.exists():
+        raise FileExistsError(f"Refusing to overwrite {path.name}.")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+            tmp = Path(f.name)
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("report.json", json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+            z.writestr("assembly.3mf", assembly_3mf(parts))
+            z.writestr(
+                "PRINT-ME.txt",
+                "Print each print/*.stl as a separate single-color job. Insert from above. "
+                "Do not send assembly.3mf as one print job; it is a position and color reference. "
+                "Verify slicing and physical clearance before printing the final assembly. "
+                "Mechanical retention and adhesion are not established.\n",
+            )
+            for part in parts:
+                z.writestr(f"print/{part.name}.stl", _pose(part, 2).export(file_type="stl"))
+        with zipfile.ZipFile(tmp) as z:
+            if z.testzip():
+                raise RuntimeError("Zip integrity verification failed.")
+        with path.open("xb") as dest:
+            try:
+                import shutil
+                with tmp.open("rb") as src:
+                    shutil.copyfileobj(src, dest)
+            except Exception:
+                dest.close()
+                path.unlink(missing_ok=True)
+                raise
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)

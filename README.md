@@ -33,6 +33,10 @@ The CLI returns `0` for an accepted model, `2` for a refused model, and `1` for 
 - The alpha searches for a straight, axis-aligned seam between two main color regions. It uses Manifold mesh booleans for both the solid cut and joining geometry. Cases that do not meet the supported topology or color conditions can be refused, which is an intended result.
 - Successful bundles include separate print STLs, a standard assembled 3MF, a fit coupon, a JSON report, and SVG assembly instructions. STL files have no filament color metadata; use the assembly/report to map each part to its spool.
 
+### Experimental flat-top inlays
+
+The opt-in `--allow-polygon` mode selects a separate flat-top inlay engine. It requires the `inlays` extra, a simple source solid of known scale, and simple painted top polygons. See [the experiment and limits](docs/POLYGON_INLAYS.md).
+
 ## Check the result before printing
 
 1. Compare the assembled 3MF and SVG with the source. Identify the seam and any lost color regions in the JSON report.

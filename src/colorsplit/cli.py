@@ -22,6 +22,9 @@ def main(argv=None):
     q.add_argument("--allow-loss",action="store_true",help="opt into a minimum color score of 0.55 rather than 0.95")
     q.add_argument("--min-agreement",type=float,help="override minimum color score, fraction 0–1")
     q.add_argument("--repair",action="store_true",help="opt into bounded voxel repair with measured deviation")
+    q.add_argument("--allow-polygon",action="store_true",
+                   help="experimental: choose conservative flat-top polygon inlays instead of axial split")
+    q.add_argument("--inlay-depth",type=float,help="experimental polygon insert depth in mm (default 2)")
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -31,6 +34,24 @@ def main(argv=None):
         from .io import load_model
         from .engine import Config,split
         from .export import write_bundle
+        if args.allow_polygon:
+            if args.repair or args.allow_loss or args.min_agreement is not None or args.size!=65 or args.colors!=2:
+                raise ValueError("Axial split controls do not apply to polygon inlays; their input stays at source millimeter scale.")
+            try:
+                from .planar_inlay import InlayConfig, planar_inlays
+            except ImportError as error:
+                raise ValueError("Install the optional inlays dependency: pip install 'colorsplit-3d[inlays]'.") from error
+            from .export import write_inlay_bundle
+            model=load_model(args.input)
+            parts,report=planar_inlays(model,InlayConfig(gap_mm=args.gap,
+                depth_mm=2. if args.inlay_depth is None else args.inlay_depth,
+                nozzle_mm=args.nozzle,allow_polygon=True))
+            report["input_warnings"]=model.warnings
+            write_inlay_bundle(parts,report,args.output)
+            print(json.dumps(report,ensure_ascii=True,allow_nan=False))
+            return 0
+        if args.inlay_depth is not None:
+            raise ValueError("--inlay-depth requires --allow-polygon.")
         r=split(load_model(args.input),Config(gap_mm=args.gap,nozzle_mm=args.nozzle,target_mm=args.size,
             max_colors=args.colors,min_agreement=args.min_agreement if args.min_agreement is not None else (.55 if args.allow_loss else .95),
             repair=args.repair))
