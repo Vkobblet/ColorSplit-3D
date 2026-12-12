@@ -95,7 +95,7 @@ def _patches(labels,depth,origin,pitch,nozzle,dominant):
     return stats,candidates,reasons
 
 
-def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None, sample_uv=False,nonconvex_inlays=False,search_inlay_depths=()):
+def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None, sample_uv=False,nonconvex_inlays=False,search_inlay_depths=(),auto_inlays=False):
     if (not np.isfinite(size) or not 1<=size<=200 or not np.isfinite(pitch)
             or not .25<=pitch<=1.5 or type(bins) is not int or not 2<=bins<=8
             or nozzle not in (.2,.4)):
@@ -114,13 +114,17 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         if direction not in DIRECTIONS or not sep or not rank.isascii() or not rank.isdecimal() or not 1<=int(rank)<=12:
             raise ValueError("Inlay selection must be a direction and rank 1–12, for example +Z:1.")
         choices[direction,int(rank)]=choice
-    if body_pitch is not None and (not inlays or not .35<=body_pitch<=1.):
-        raise ValueError("Body pitch needs two selected patches and a value in [0.35, 1] mm.")
-    if (nonconvex_inlays or search_inlay_depths) and not inlays:
+    if auto_inlays and inlays:
+        raise ValueError("Choose automatic placement or explicit inlay candidates, not both.")
+    inlay_trial = bool(inlays or auto_inlays)
+    if body_pitch is not None and (not inlay_trial or not .35<=body_pitch<=1.):
+        raise ValueError("Body pitch needs an inlay trial and a value in [0.35, 1] mm.")
+    if (nonconvex_inlays or search_inlay_depths) and not inlay_trial:
         raise ValueError("Pocket experiments require two selected inlays.")
-    if body_groups is not None and (not inlays or body_pitch is None):
+    if body_groups is not None and (not inlay_trial or body_pitch is None):
         raise ValueError("Piecewise repair needs a body pitch and two inlays.")
     selected={}
+    automatic=[]
     if sample_uv and not model.texture_spans:
         raise ValueError("Per-hit UV mode needs opaque repeat-wrapped glTF base textures on TEXCOORD_0 and no UV transforms.")
     renders=[_raster(m,_frame(d),pitch,corner_weights=sample_uv) for d in DIRECTIONS]
@@ -146,7 +150,7 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         view_references.append((direction,labels,depth,origin))
         stats,found,reasons=_patches(labels,depth,origin,pitch,nozzle,dominant)
         for i,c in enumerate(found[:12],1):
-            if (direction,i) not in choices:
+            if (direction,i) not in choices and (not auto_inlays or i>6):
                 continue
             from .local_inlays import Patch
             lo,hi=np.rint((np.asarray(c["bbox_camera_xy_mm"])-origin+.5*pitch)/pitch).astype(int)
@@ -158,7 +162,12 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
                 component=labeled==index
                 yy,xx=np.where(component)
                 if (xx.min(),yy.min(),xx.max()+1,yy.max()+1)==(x0,y0,x1,y1):
-                    selected[choices[direction,i]]=(Patch(direction,component,depth,origin,pitch),c["label"])
+                    patch=Patch(direction,component,depth,origin,pitch)
+                    if auto_inlays:
+                        from .auto_inlays import Candidate
+                        automatic.append(Candidate(f"{direction}:{i}",patch,c["label"],c["projected_area_mm2"]))
+                    else:
+                        selected[choices[direction,i]]=(patch,c["label"])
                     break
         reports.append({"direction":direction,"visible_pixels":amount,
                         "non_dominant_labels":stats, "candidate_count":len(found),
@@ -169,7 +178,7 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
             "color_basis":("opaque first hit; nearest repeated UV where supported; views not deduplicated"
                            if sample_uv else "opaque first hit; per-face source RGB; views are not deduplicated")}
 
-    if inlays:
+    if inlay_trial:
         from .engine import Config, _prepared
         from .local_inlays import combine_inlays
         if not all(name in selected for name in inlays):
@@ -186,7 +195,12 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
             report["inlay_trial"]={"passed":False,"reason":method}
         else:
             patches=[selected[k][0] for k in inlays]
-            if search_inlay_depths:
+            chosen_labels=[selected[k][1] for k in inlays]
+            if auto_inlays:
+                from .auto_inlays import choose_two
+                report["inlay_trial"],parts,chosen_labels=choose_two(
+                    candidate,automatic,depths=search_inlay_depths or (.7,.5),nonconvex=nonconvex_inlays)
+            elif search_inlay_depths:
                 from .local_inlays import search_depths
                 report["inlay_trial"],parts=search_depths(candidate,patches,search_inlay_depths,
                                                          nonconvex=nonconvex_inlays)
@@ -195,7 +209,8 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
             if parts:
                 from .projected_fidelity import measure
                 report["projected_color_fidelity"]=measure(
-                    view_references,candidate,parts,[dominant,*(selected[k][1] for k in inlays)],pitch)
-        report["inlay_trial"]["selected_patches"]=list(inlays)
+                    view_references,candidate,parts,[dominant,*chosen_labels],pitch)
+        if not auto_inlays:
+            report["inlay_trial"]["selected_patches"]=list(inlays)
         report["inlay_trial"]["body_method"]=method
     return report

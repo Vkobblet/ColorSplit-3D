@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added bounded automatic screening and pairing of local insert locations, and recognition of explicitly identity glTF texture transforms.
+
 - Added a bounded search of two pocket depths with an insert-core thickness guard and retained host-floor validation.
 
 - Added a bounded, opt-in nonconvex translation envelope for inlay pockets, including independent nominal-clearance checks with double-precision booleans.

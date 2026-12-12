@@ -406,11 +406,12 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
     repeat_only=all(s.get("wrapS",10497)==10497 and s.get("wrapT",10497)==10497
                     for s in gl.get("samplers",[]))
-    uv_compatible=repeat_only and "KHR_texture_transform" not in used
+    uv_compatible=repeat_only
+    from .texture_samples import identity_texture_info
     for mat in gl.get("materials",[]):
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
-                       and ref.get("texCoord",0)==0 and not ref.get("extensions"))
+                       and identity_texture_info(ref))
     z_up=np.array([[1.,0.,0.,0.],[0.,0.,-1.,0.],[0.,1.,0.,0.],[0.,0.,0.,1.]])
     for name in sorted(scene.graph.nodes_geometry):
         tf, key=scene.graph[name]

@@ -51,6 +51,8 @@ Add `--nonconvex-inlays` to try an expanded sweep built from face prisms instead
 
 Add up to three `--inlay-depth` values (e.g. `.50`, `.70`, `.90`) to rank depth combinations by host removal. Each passing result must keep 0.45 mm of insert stock under the eroded core as well as the existing 0.8 mm host-floor and clearance checks. These are local digital checks, not a physical strength requirement or guarantee.
 
+The experimental `--auto-inlays` option visits a bounded set of visible regions and tries a two-inlay layout without manually selecting ranks. It screens each region before paired assembly, prefers distinct color labels, and does not export. The search can refuse a model without proving that every possible layout is impossible.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
