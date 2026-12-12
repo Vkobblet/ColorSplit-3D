@@ -14,6 +14,8 @@ Version numbers are milestones, not dates or claims of completed work.
 
 Check the relative placement and clearance of exported parts after reopening the assembled 3MF. Preserve the existing in-memory assembly checks.
 
+For automatic inlay placement, compare measured pair selection against area-ranked placement on fixed licensed inputs. Record visibility gains and refusal rates alongside runtime.
+
 Next geometry gate: compare independent scene-group reconstruction with assembled-surface repair. Treat source groups as hypotheses, not ready-made printable parts; measure overlap, visible changes and continuous extraction before changing export rules.
 
 Not promised: arbitrary one-click 3D color separation, an AMS replacement for all figures, a model licensing service, or accurate physical fit without test prints.

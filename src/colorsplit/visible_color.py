@@ -198,8 +198,17 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
             chosen_labels=[selected[k][1] for k in inlays]
             if auto_inlays:
                 from .auto_inlays import choose_two
+                from .projected_fidelity import measure
+
+                def visible_score(parts, labels):
+                    return measure(view_references,candidate,parts,[dominant,*labels],pitch)[
+                        "totals"]["result_depth_and_color"]
+
                 report["inlay_trial"],parts,chosen_labels=choose_two(
-                    candidate,automatic,depths=search_inlay_depths or (.7,.5),nonconvex=nonconvex_inlays)
+                    candidate,automatic,depths=search_inlay_depths or (.7,.5),
+                    nonconvex=nonconvex_inlays,score=visible_score)
+                report["inlay_trial"]["visible_source_pixels"]=sum(
+                    int(np.count_nonzero(labels>=0)) for _,labels,_,_ in view_references)
             elif search_inlay_depths:
                 from .local_inlays import search_depths
                 report["inlay_trial"],parts=search_depths(candidate,patches,search_inlay_depths,

@@ -1,19 +1,24 @@
 {
-  "base_commit": "aacf686da6954e2fbe1dce9b9e9c93c4b65bd2de",
-  "branch": "fix/print-export-geometry",
-  "scope": "Preserve indexed 3MF export coordinates at the full precision of the source.",
+  "base_commit": "4f20404da2f315c5f9c33eb3fc0276a6f6695dea",
+  "branch": "experiment/measured-inlay-selection",
+  "scope": "Prefer safe inlay pairs with measured visible color and depth improvement over the best screened single inlay.",
   "verification": {
-    "environment": "Debian 13, Python 3.12.14",
-    "regression_on_base": "failed because two distinct coordinates became equal",
-    "focused": "4 passed",
-    "suite": "91 passed, 1 skipped (optional Qt dependency)"
+    "environment": "Debian 13, Python 3.12.14, Qt offscreen",
+    "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
+    "full": "94 passed with Qt offscreen"
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure inter-part clearance after reopening the assembled 3MF, with a synthetic control that distinguishes genuine overlap from exact contact. Preserve existing in-memory checks.",
+  "next_step": "Run the measured selection and prior area-ranked selection over identical licensed holdout inputs; compare coverage denominators, refusal reasons and wall time.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
     "Physical assembly",
     "Slicer comparisons on exported fixtures"
-  ]
+  ],
+  "previous_checkpoint": {
+    "pull_request": 23,
+    "commit": "4f20404da2f315c5f9c33eb3fc0276a6f6695dea",
+    "windows_ci": 48951224121,
+    "portable_artifact": 16607281285
+  }
 }
