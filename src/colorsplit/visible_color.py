@@ -10,7 +10,7 @@ from .engine import _cluster, _normalize
 from .io import load_model
 
 
-def _raster(mesh, axes, pitch, grid=None):
+def _raster(mesh, axes, pitch, grid=None, corner_weights=False):
     """Opaque first-surface triangle IDs and camera depth on pixel centers."""
     v=mesh.vertices @ axes
     if grid is None:
@@ -31,6 +31,7 @@ def _raster(mesh, axes, pitch, grid=None):
         raise ValueError("Color projection exceeds the raster work budget.")
     depth=np.full((ny,nx),-np.inf)
     ids=np.full((ny,nx),-1,dtype=np.int32)
+    bary=np.zeros((ny,nx,3),dtype=np.float32) if corner_weights else None
     for i in relevant:
         x0,y0=left[i];x1,y1=right[i]
         p,q,r=uv[i]
@@ -47,7 +48,9 @@ def _raster(mesh, axes, pitch, grid=None):
         replace=(l>=-1e-10)&(m>=-1e-10)&(l+m<=1+1e-10)&(z>window+1e-9)
         window[replace]=z[replace]
         ids[y0:y1+1,x0:x1+1][replace]=i
-    return ids,depth,origin
+        if bary is not None:
+            bary[y0:y1+1,x0:x1+1][replace]=np.stack((1-l-m,l,m),axis=-1)[replace]
+    return (ids,depth,origin,bary) if corner_weights else (ids,depth,origin)
 
 
 def _patches(labels,depth,origin,pitch,nozzle,dominant):
@@ -92,7 +95,7 @@ def _patches(labels,depth,origin,pitch,nozzle,dominant):
     return stats,candidates,reasons
 
 
-def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None):
+def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None, sample_uv=False):
     if (not np.isfinite(size) or not 1<=size<=200 or not np.isfinite(pitch)
             or not .25<=pitch<=1.5 or type(bins) is not int or not 2<=bins<=8
             or nozzle not in (.2,.4)):
@@ -116,8 +119,16 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
     if body_groups is not None and (not inlays or body_pitch is None):
         raise ValueError("Piecewise repair needs a body pitch and two inlays.")
     selected={}
-    images=[_raster(m,_frame(d),pitch) for d in DIRECTIONS]
-    rgb=np.concatenate([model.face_rgb[ids[ids>=0]] for ids,_,_ in images])
+    if sample_uv and not model.texture_spans:
+        raise ValueError("Per-hit UV mode needs opaque repeat-wrapped glTF base textures on TEXCOORD_0 and no UV transforms.")
+    renders=[_raster(m,_frame(d),pitch,corner_weights=sample_uv) for d in DIRECTIONS]
+    images=[r[:3] for r in renders]
+    if sample_uv:
+        from .texture_samples import gather
+        cache={}
+        rgb=np.concatenate([gather(model,r[0][r[0]>=0],r[3][r[0]>=0],cache) for r in renders])
+    else:
+        rgb=np.concatenate([model.face_rgb[ids[ids>=0]] for ids,_,_ in images])
     if not len(rgb):
         raise ValueError("No visible color samples. Try a finer grid.")
     pal,y=_cluster(rgb,bins)
@@ -153,7 +164,8 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
                         "rejected_by_first_reason":dict(reasons),"top_candidates":found[:12]})
     report={"status":"diagnostic_only","target_mm":size,"grid_mm":pitch,"palette_rgb":pal.tolist(),
             "dominant_label":dominant,"views":reports,"physical_inserts_created":False,
-            "color_basis":"opaque first hit; per-face source RGB; views are not deduplicated"}
+            "color_basis":("opaque first hit; nearest repeated UV where supported; views not deduplicated"
+                           if sample_uv else "opaque first hit; per-face source RGB; views are not deduplicated")}
 
     if inlays:
         from .engine import Config, _prepared

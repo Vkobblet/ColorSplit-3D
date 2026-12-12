@@ -45,6 +45,7 @@ def main(argv=None):
     shape.add_argument("--margin",type=float,action="append",default=[])
     shape.add_argument("--silhouette-only",action="store_true",help="omit the depth constraint in the experimental repair")
     color.add_argument("--piecewise-body",action="store_true",help="repair source scene parts before merging for an inlay trial")
+    color.add_argument("--sample-uv",action="store_true",help="sample supported glTF textures at each visible hit")
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -69,9 +70,10 @@ def main(argv=None):
             from .visible_color import analyze
             from .io import load_geometry_groups
             groups, _=load_geometry_groups(args.input) if args.piecewise_body else (None,None)
-            print(json.dumps(analyze(load_model(args.input),size=args.size,pitch=args.grid,
+            print(json.dumps(analyze(load_model(args.input,capture_uv=args.sample_uv),size=args.size,pitch=args.grid,
                                      bins=args.colors,nozzle=args.nozzle,inlays=args.inlay,
-                                     body_pitch=args.body_pitch,body_groups=groups),allow_nan=False))
+                                     body_pitch=args.body_pitch,body_groups=groups,
+                                     sample_uv=args.sample_uv),allow_nan=False))
             return 0
         from .engine import Config,split
         from .export import write_bundle
