@@ -67,7 +67,7 @@ def _envelope(profiles, axes, top, gap):
     return prisms[0] if len(prisms)==1 else _bool("union",*prisms)
 
 
-def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1):
+def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1, nonconvex=False):
     """Return a diagnostic result and, on pass, a non-exported host candidate."""
     if direction not in DIRECTIONS or not np.isfinite(gap) or not .1 <= gap <= .4:
         raise ValueError("Choose a signed principal axis and a gap in [0.1, 0.4] mm.")
@@ -77,7 +77,7 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1)
         raise ValueError("Removal budget must be positive and at most 20%.")
     if len(base.faces)+len(insert.faces)>160_000 or not _one(base) or not _one(insert):
         raise ValueError("A pocket trial needs two independent solids and at most 160,000 faces.")
-    info = {"direction": direction,"requested_gap_mm":gap,"envelope_bands":bands,"passed":False}
+    info = {"direction": direction,"envelope_mode":"face_prism" if nonconvex else "banded_convex","requested_gap_mm":gap,"envelope_bands":bands,"passed":False}
     overlap = _intersect(base,insert)
     info["original_overlap_mm3"] = overlap
     if overlap <= _EPS_VOLUME:
@@ -88,11 +88,18 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1)
     depth = float(v[:,2].min())
     travel = float(max(0.,base_top-depth)+1.+gap)
     top = float(max(base_top, v[:,2].max()) + travel + 1.)
-    profiles = _band_profiles(insert,axes,bands)
-    cut = _envelope(profiles,axes,top,gap+_CUT_MARGIN)
+    boolean=_bool
+    if nonconvex:
+        from .face_sweep import face_envelope,boolean64
+        boolean=boolean64
+        render=lambda g:face_envelope(insert,axes,top,g)
+    else:
+        profiles = _band_profiles(insert,axes,bands)
+        render=lambda g:_envelope(profiles,axes,top,g)
+    cut = render(gap+_CUT_MARGIN)
     if not _one(cut):
         return dict(info,reason="invalid_cut_envelope"),None
-    host = _bool("difference",base,cut)
+    host = boolean("difference",base,cut)
     if not _one(host):
         return dict(info,reason="host_not_single_solid_after_cut"),None
     removed = float(base.volume-host.volume)
@@ -100,12 +107,16 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1)
     info.update(removed_host_mm3=removed,removed_host_fraction=ratio,extraction_travel_mm=travel)
     if not np.isfinite(ratio) or not 0 < ratio <= removal_budget:
         return dict(info,reason="host_removal_budget_exceeded"),None
-    check = _envelope(profiles,axes,top,gap)
+    check = render(gap)
     if not _one(check):
         return dict(info,reason="invalid_verification_envelope"),None
     # Certify the sweep at every position, not merely endpoints or samples.
-    hit = _intersect(host,check)
-    final = _intersect(host,insert)
+    if nonconvex:
+        hit=abs(float(boolean("intersection",host,check).volume))
+        final=abs(float(boolean("intersection",host,insert).volume))
+    else:
+        hit = _intersect(host,check)
+        final = _intersect(host,insert)
     info.update(swept_gap_envelope_intersection_mm3=hit,assembled_overlap_mm3=final)
     if max(hit,final)>_EPS_VOLUME:
         return dict(info,reason="clearance_envelope_collision"),None

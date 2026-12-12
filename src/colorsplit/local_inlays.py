@@ -34,7 +34,7 @@ def _columns(mask, origin, pitch, low, high, axes):
     return boxes[0] if len(boxes)==1 else _bool("union",*boxes)
 
 
-def carve_patch(original, base, patch, gap=.25, floor_mm=.8):
+def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False):
     frame=_frame(patch.direction) if patch.direction in DIRECTIONS else None
     mask=np.asarray(patch.mask,dtype=bool)
     depths=np.asarray(patch.camera_depth,dtype=float)
@@ -65,7 +65,7 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8):
         return dict(report, reason="no_floor_core"),None,None,None
     floor_top=float((insert.vertices @ frame)[:,2].min()-gap-.025)
     floor=_columns(core,origin,patch.pitch,floor_top-floor_mm,floor_top,frame)
-    fit,carved=fit_pocket(base,insert,patch.direction,gap=gap,bands=4)
+    fit,carved=fit_pocket(base,insert,patch.direction,gap=gap,bands=4,nonconvex=nonconvex)
     if carved is None:
         return dict(report,reason=fit["reason"]),None,None,None
     intact=_intersect(carved,floor)
@@ -76,13 +76,17 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8):
     return dict(report,passed=True,reason="digital_pair_only",fit=fit),carved,insert,floor
 
 
-def _sweep_blocked(moving, fixed, direction, gap):
+def _sweep_blocked(moving, fixed, direction, gap, nonconvex=False):
     axes=_frame(direction)
     zmax=max(float((m.vertices @ axes)[:,2].max()) for m in (moving,fixed))
+    if nonconvex:
+        from .face_sweep import face_envelope,boolean64
+        envelope=face_envelope(moving,axes,zmax+gap+1.,gap)
+        return abs(float(boolean64("intersection",envelope,fixed).volume))>_EPS
     return _intersect(_envelope(_band_profiles(moving,axes,4),axes,zmax+gap+1.,gap),fixed)>_EPS
 
 
-def combine_inlays(original, patches, *, gap=.25, floor_mm=.8):
+def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False):
     """Return sole digital result and meshes only for a complete in-memory candidate."""
     if len(patches)!=2 or not _one(original):
         raise ValueError("Two local patches and a single solid host are required.")
@@ -91,7 +95,7 @@ def combine_inlays(original, patches, *, gap=.25, floor_mm=.8):
     pieces=[]
     floors=[]
     for patch in patches:
-        result,base,insert,floor=carve_patch(original,base,patch,gap,floor_mm)
+        result,base,insert,floor=carve_patch(original,base,patch,gap,floor_mm,nonconvex)
         tests.append(result)
         if base is None:
             return dict(passed=False,patches=tests,reason=result["reason"]),()
@@ -106,10 +110,10 @@ def combine_inlays(original, patches, *, gap=.25, floor_mm=.8):
                     final_core_floor_loss_mm3=floor_losses)
     if max(pairs)>_EPS:
         return dict(tests_info,passed=False,reason="combined_overlap"),()
-    if any(_sweep_blocked(piece,base,patch.direction,gap) for piece,patch in zip(pieces,patches)):
+    if any(_sweep_blocked(piece,base,patch.direction,gap,nonconvex) for piece,patch in zip(pieces,patches)):
         return dict(tests_info,passed=False,reason="final_host_blocks_an_inlay"),()
     orders=[(i+1,2-i) for i in range(2)
-            if not _sweep_blocked(pieces[i],pieces[1-i],patches[i].direction,gap)]
+            if not _sweep_blocked(pieces[i],pieces[1-i],patches[i].direction,gap,nonconvex)]
     if not orders:
         return dict(tests_info,passed=False,reason="no_clear_two_inlay_extraction_order"),()
     return dict(tests_info,passed=True,reason="digital_only",extraction_orders=orders),(base,*pieces)

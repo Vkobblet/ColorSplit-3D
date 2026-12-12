@@ -95,7 +95,7 @@ def _patches(labels,depth,origin,pitch,nozzle,dominant):
     return stats,candidates,reasons
 
 
-def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None, sample_uv=False):
+def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None, sample_uv=False,nonconvex_inlays=False):
     if (not np.isfinite(size) or not 1<=size<=200 or not np.isfinite(pitch)
             or not .25<=pitch<=1.5 or type(bins) is not int or not 2<=bins<=8
             or nozzle not in (.2,.4)):
@@ -116,6 +116,8 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         choices[direction,int(rank)]=choice
     if body_pitch is not None and (not inlays or not .35<=body_pitch<=1.):
         raise ValueError("Body pitch needs two selected patches and a value in [0.35, 1] mm.")
+    if nonconvex_inlays and not inlays:
+        raise ValueError("The nonconvex trial requires two selected inlays.")
     if body_groups is not None and (not inlays or body_pitch is None):
         raise ValueError("Piecewise repair needs a body pitch and two inlays.")
     selected={}
@@ -183,7 +185,7 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         if candidate is None:
             report["inlay_trial"]={"passed":False,"reason":method}
         else:
-            report["inlay_trial"],parts=combine_inlays(candidate,[selected[k][0] for k in inlays])
+            report["inlay_trial"],parts=combine_inlays(candidate,[selected[k][0] for k in inlays],nonconvex=nonconvex_inlays)
             if parts:
                 from .projected_fidelity import measure
                 report["projected_color_fidelity"]=measure(

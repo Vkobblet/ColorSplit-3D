@@ -1,0 +1,44 @@
+import numpy as np
+import pytest
+import trimesh
+
+from colorsplit.clearance_pocket import _frame, fit_pocket
+from colorsplit.engine import _bool
+from colorsplit.face_sweep import boolean64, face_envelope
+
+
+def box(extents, at=(0,0,0)):
+    return trimesh.creation.box(extents=extents).apply_translation(at)
+
+
+def u_shape():
+    return _bool("union",box([2,8,2],[-3,0,0]),box([2,8,2],[3,0,0]),
+                 box([8,2,2],[0,-3,0]))
+
+
+def test_preserves_stock_in_concavity_while_protecting_continuous_gap():
+    u=u_shape()
+    base=box([16,16,6],[0,0,-2])
+    old,_=fit_pocket(base,u,"+Z",removal_budget=.15)
+    new,host=fit_pocket(base,u,"+Z",removal_budget=.15,nonconvex=True)
+    assert old["passed"] and new["passed"], (old,new)
+    assert new["removed_host_mm3"]<.75*old["removed_host_mm3"]
+    bridge=box([2,2,2],[0,1.5,-.5])
+    assert boolean64("intersection",host,bridge).volume==pytest.approx(bridge.volume)
+    for dz in np.linspace(0,new["extraction_travel_mm"],17):
+        moved=u.copy().apply_translation([0,.25,dz])
+        assert abs(float(boolean64("intersection",host,moved).volume))<1e-5
+
+
+def test_sweep_catches_thin_midpath_obstruction_on_rotated_axis():
+    moving=box([2,2,2])
+    obstacle=box([.03,.4,.4],[-3.1,0,0])
+    assert abs(float(boolean64("intersection",moving,obstacle).volume))<1e-5
+    e=face_envelope(moving,_frame("-X"),10.,.25)
+    assert boolean64("intersection",e,obstacle).volume>0
+    assert abs(float(boolean64("intersection",moving.copy().apply_translation([-8,0,0]),obstacle).volume))<1e-5
+
+
+def test_excess_triangle_count_cannot_silently_return_loose_envelope():
+    with pytest.raises(ValueError,match="triangle budget"):
+        face_envelope(u_shape(),_frame("+Z"),10.,.25,max_faces=1)

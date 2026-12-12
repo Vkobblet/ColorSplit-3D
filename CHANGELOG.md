@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a bounded, opt-in nonconvex translation envelope for inlay pockets, including independent nominal-clearance checks with double-precision booleans.
+
 - Added optional nearest-texel GLB sampling at visible surface hits, plus reproducible synthetic controls and upstream compatibility notes. No third-party code incorporated.
 
 - Added optional piecewise reconstruction of an experimental inlay host, with strict enclosed-cavity checks and a double-precision outer mesh round trip.

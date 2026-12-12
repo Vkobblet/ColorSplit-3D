@@ -47,6 +47,8 @@ For glTF scenes with multiple source groups, an opt-in `--piecewise-body` can re
 
 The experimental color projection supports `--sample-uv` for opaque repeat-wrapped glTF base textures on TEXCOORD_0 without UV transforms. It resolves nearest texels per visible hit instead of painting a whole triangle with its centroid color. See [upstream comparisons](docs/UPSTREAM_COMPARISON.md) for what was actually tested.
 
+Add `--nonconvex-inlays` to try an expanded sweep built from face prisms instead of convex bands. This can preserve stock inside a concave footprint. The diagnostic budgets the number of triangles and rejects failed booleans; it never silently falls back or exports.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
