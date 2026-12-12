@@ -94,6 +94,41 @@ def _sha(archive, member):
     return digest.hexdigest()
 
 
+_COUPON = (("fit-coupon/01.stl", "peg"), ("fit-coupon/02.stl", "socket"))
+_MAX_COUPON = 4 * 1024**2
+
+
+def _nominal_gap(value):
+    # bool and textual values are not numeric report fields; a range comparison
+    # excludes NaN and infinity without guessing a physical tolerance.
+    if type(value) in (float, int) and .1 <= value <= .4:
+        return float(value)
+    return None
+
+
+def _coupon_plan(archive, names, report):
+    expected = {name for name, _ in _COUPON}
+    entries = {name for name in names if name.casefold().startswith("fit-coupon/")}
+    # Preserve the main print plan for older or incomplete exports, but never
+    # suggest printing an unidentified or partial pair.
+    if not entries:
+        return {"status": "not_included", "parts": [], "physical_fit_verified": False}
+    if not entries <= expected:
+        return {"status": "unrecognized_pair", "parts": [], "physical_fit_verified": False}
+    if entries != expected:
+        return {"status": "incomplete_pair", "parts": [], "physical_fit_verified": False}
+    if any(not 84 <= names[name].file_size <= _MAX_COUPON for name in expected):
+        return {"status": "invalid_payload", "parts": [], "physical_fit_verified": False}
+    joints = report.get("joints")
+    joints = joints if isinstance(joints, dict) else {}
+    return {"status": "pair_available", "physical_fit_verified": False,
+            "parts": [{"filename": name, "role": role, "sha256": _sha(archive, names[name])}
+                      for name, role in _COUPON],
+            "nominal_radial_gap_mm": _nominal_gap(joints.get("gap_mm_each_side")),
+            "nominal_axial_gap_mm": _nominal_gap(joints.get("gap_mm_axial"))}
+
+
+
 def make_plan(bundle: Path):
     """Match print files, the accepted report and assembly colors; never extract them."""
     if bundle.stat().st_size > _MAX_DATA:
@@ -127,17 +162,32 @@ def make_plan(bundle: Path):
         return dict(schema=1, mode="single_spool_separate_jobs", jobs=jobs,
                     assembly_reference="assembly.3mf", assembly_guide="assembly.svg" if "assembly.svg" in names else None,
                     fit_coupon_files=sorted(n for n in names if re.fullmatch(r"fit-coupon/\d{2}\.stl", n)),
+                    fit_coupon=_coupon_plan(archive, names, report),
                     nozzle_hint_mm=report.get("nozzle_mm") if report.get("nozzle_mm") in (0.2, 0.4) else None,
                     hardware_verified=False)
 
 
 def _text(plan):
     lines = ["Печать без AMS/CFS: отдельное задание для каждой детали."]
+    coupon = plan["fit_coupon"]
+    if coupon["status"] == "pair_available":
+        peg, socket = (part["filename"] for part in coupon["parts"])
+        lines.append(f"Сначала пробник: {peg} (штифт) и {socket} (гнездо).")
+        radial, axial = coupon["nominal_radial_gap_mm"], coupon["nominal_axial_gap_mm"]
+        if radial is not None:
+            lines.append(f"Зазор по отчёту: {radial:g} мм на сторону (не по диаметру).")
+        if axial is not None:
+            lines.append(f"Зазор по глубине гнезда: {axial:g} мм.")
+        lines.append("Печатайте пробник тем же пластиком и профилем. Соединяйте без усилия.")
+    elif coupon["status"] == "not_included":
+        lines.append("В архиве нет пробника посадки.")
+    else:
+        lines.append("Пара файлов пробника неполная или не распознана. Не используйте её для проверки.")
     for row in plan["jobs"]:
         lines.append(f'{row["job"]}. {row["filename"]} → катушка примерно {row["spool_color_hint"]}')
     lines.extend(["Цвет указан как образец, не как назначение слота.",
                   "Сборочный assembly.3mf не отправляйте на печать: он показывает положение деталей.",
-                  "Проверьте опоры в слайсере, затем посадку на пробнике. План не проверяет печать."])
+                  "Проверьте опоры в слайсере. План не подтверждает физическую посадку."])
     return "\n".join(lines)
 
 

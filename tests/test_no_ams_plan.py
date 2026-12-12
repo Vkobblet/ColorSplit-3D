@@ -108,3 +108,33 @@ def test_public_cli_and_human_output_with_legacy_redirect(tmp_path):
     assert failed.returncode == 2
     assert not failed.stdout
     assert "Не удалось построить план" in failed.stderr.decode("utf-8")
+
+
+def test_coupon_lists_role_digest_and_clearance_without_measuring(tmp_path, capsys):
+    src = _bundle(tmp_path / "ok.zip")
+    coupon = make_plan(src)["fit_coupon"]
+    assert coupon["status"] == "pair_available"
+    assert coupon["nominal_radial_gap_mm"] == .25
+    assert coupon["nominal_axial_gap_mm"] is None
+    assert coupon["physical_fit_verified"] is False
+    assert [r["role"] for r in coupon["parts"]] == ["peg", "socket"]
+    with ZipFile(src) as z:
+        for row in coupon["parts"]:
+            assert row["sha256"] == hashlib.sha256(z.read(row["filename"])).hexdigest()
+    assert main([str(src)]) == 0
+    human = capsys.readouterr().out
+    assert human.index("Сначала пробник") < human.index("print/01-base.stl")
+    assert "0.25 мм на сторону (не по диаметру)" in human
+
+
+@pytest.mark.parametrize(("change", "expected"), [
+    (lambda items: [items.pop(f"fit-coupon/{i:02d}.stl") for i in (1, 2)], "not_included"),
+    (lambda items: items.pop("fit-coupon/02.stl"), "incomplete_pair"),
+    (lambda items: items.update({"fit-coupon/03.stl": items["fit-coupon/02.stl"]}), "unrecognized_pair"),
+    (lambda items: items.update({"fit-coupon/02.stl": b""}), "invalid_payload"),
+])
+def test_bad_coupon_does_not_hide_main_jobs_or_suggest_printing_it(tmp_path, change, expected):
+    src = _bundle(tmp_path / "ok.zip")
+    plan = make_plan(_rewrite(src, tmp_path / "modified.zip", change))
+    assert len(plan["jobs"]) == 2
+    assert plan["fit_coupon"] == {"status": expected, "parts": [], "physical_fit_verified": False}

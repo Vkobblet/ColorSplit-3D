@@ -17,8 +17,19 @@ STL на индексированный 3MF, план укажет отдель�
 `print/02-upper.3mf`. Это не `assembly.3mf`: сборочный файл нужен для
 сверки расположения деталей и цветов.
 
+Перед заданиями для самой модели план показывает пробник, если в архиве
+есть стандартная пара: `fit-coupon/01.stl` (штифт) и
+`fit-coupon/02.stl` (гнездо). Печатайте его тем же пластиком и профилем.
+Зазор «на сторону» указан по отчёту, а не измерен по напечатанной
+детали: 0,25 мм на сторону соответствует разнице диаметров 0,50 мм.
+Если пробника нет или пара неполная, план прямо об этом говорит; список
+файлов самой модели сохраняется.
+
 The JSON output lists actual files, spool RGB hints, payload SHA-256,
-and the references for the assembly guide and fit coupon. It rejects
+and the references for the assembly guide and fit coupon. The structured
+coupon block includes roles, payload digests, and separate nominal
+radial/axial gaps when known; `null` does not mean zero clearance. It
+rejects
 refused reports, wrong/duplicate names, missing or ambiguous files and
 an assembly mistakenly substituted for a printable indexed part. It
 does not extract, modify or re-export the bundle. This is a consistency
