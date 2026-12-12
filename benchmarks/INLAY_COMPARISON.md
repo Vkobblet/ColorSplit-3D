@@ -653,3 +653,42 @@ time. Packed and loose G-code and statistics were byte-matched, with
 no in-layer filament change. A clean slice does not show whether the
 pocket roof will sag, the first layer will close the opening, or the
 printed parts will seat. No printer or physical tolerance was tested.
+
+## Equivalent geometry across input formats
+
+A generated 48 mm tapered octagonal solid (48 faces, 19,152 mm³) has red
+below a flat boundary and blue above it. The generator provides equivalent
+inputs as GLB and glTF (meters/Y-up, with local glTF buffers), OBJ+MTL
+(diffuse materials), OBJ+MTL+PNG (one constant sample color per face),
+PLY (face RGB), and core 3MF (per-triangle base materials). Plain STL is
+the geometry-only negative control. Input assets are generated on demand.
+
+```sh
+python benchmarks/format_parity_control.py /tmp/format-parity
+cd /tmp/format-parity
+for model in same.glb same.gltf same.obj texture.obj same.ply same.3mf; do
+  PYTHONPATH=/path/to/beta-checkout/src python -m colorsplit split "$model" --size 48 -o "$model.zip"
+done
+PYTHONPATH=/path/to/beta-checkout/src python -m colorsplit split plain.stl --size 48 -o plain.stl.zip
+# The final command should exit 2 with no_source_colors and leave no ZIP.
+```
+
+The released beta `7f5e0d3c3dcfc8162bcc8700baa0dea28499110f` read the
+same two RGB labels on the same 24 faces each. All six color encodings
+were accepted, cut at Z=24 mm, and matched 4,000/4,000 sampled colors.
+All twelve print STLs reopened as positive single solids and reimported
+assembly pairs had zero overlap by Manifold. Sampled model-wide shape
+P95 was 0.0000 mm at the report precision. Those four checks say
+different things; none measures fit on a physical printer.
+
+The GLB/glTF print STLs match each other byte-for-byte, and the two OBJ
+variants, PLY and 3MF output match each other byte-for-byte. The two
+groups are not byte-identical across the glTF coordinate encoding.
+The current QA branch uses an earlier engine and reports 99.75% at
+Z=23.9 mm on this fixture, consistently across formats; its regression
+compares encodings on the **same revision** rather than pinning another
+revision's exact cut.
+
+This is one generated geometry, not six independent models. It does
+not validate general image-texture precision, vendor-painted 3MFs,
+other PLY dialects, slicer compatibility or physical printing.
