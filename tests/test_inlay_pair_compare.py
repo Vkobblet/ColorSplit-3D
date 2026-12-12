@@ -5,8 +5,9 @@ from subprocess import CompletedProcess
 
 import pytest
 
-summarize = runpy.run_path(str(Path(__file__).resolve().parents[1]
-                             / "benchmarks/inlay_pair_compare.py"))["summarize"]
+runner = runpy.run_path(str(Path(__file__).resolve().parents[1]
+                             / "benchmarks/inlay_pair_compare.py"))
+summarize = runner["summarize"]
 
 
 def report():
@@ -46,3 +47,10 @@ def test_invalid_telemetry_does_not_overwrite_child_result():
     result = summarize(process(d, stderr='{"outcome":"refused","exit_code":99}'), .5)
     assert result["outcome"] == "verified_pair" and result["exit_code"] == 0
     assert "peak_rss_kib" not in result
+
+def test_repeated_pairs_alternate_host_order_but_keep_their_side_identity():
+    assert list(runner["planned_runs"](3)) == [
+        (1, 1, 0), (1, 2, 1), (2, 1, 1), (2, 2, 0), (3, 1, 0), (3, 2, 1)
+    ]
+    with pytest.raises(ValueError, match="Repetitions"):
+        list(runner["planned_runs"](6))

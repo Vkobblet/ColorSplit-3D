@@ -83,6 +83,16 @@ def summarize(proc, elapsed):
         return dict(meta, outcome="invalid_report")
 
 
+def planned_runs(repeats):
+    """Alternate which revision goes first to limit systematic warm-up bias."""
+    if not 1 <= repeats <= 5:
+        raise ValueError("Repetitions must be in [1, 5].")
+    for trial in range(1, repeats + 1):
+        order = (0, 1) if trial % 2 else (1, 0)
+        for position, side in enumerate(order, 1):
+            yield trial, position, side
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", type=Path, required=True)
@@ -97,6 +107,8 @@ def main():
         parser.add_argument(f"--{side}-selection", choices=("default", "area", "coverage"),
                             default="default", help="Default omits the option for older commits.")
     parser.add_argument("--timeout", type=float, default=120)
+    parser.add_argument("--repeats", type=int, choices=range(1, 6), default=1,
+                        help="Alternating repeat pairs per model. Keep every attempt.")
     args = parser.parse_args()
     if sys.platform != "linux":
         parser.error("Linux is required to record peak RSS in KiB consistently.")
@@ -119,12 +131,14 @@ def main():
         if not .25 <= pitch <= 1.5:
             parser.error("Body pitch outside the benchmark range [0.25, 1.5] mm.")
         prepared.append((p, pitch, sha))
+    selections = (args.before_selection, args.after_selection)
     for p, pitch, sha in prepared:
-        for side, path, ref, selection in zip(("before", "after"), paths, refs,
-                                              (args.before_selection, args.after_selection), strict=True):
-            result = run(path, p, pitch, args.timeout, selection)
+        for trial, position, index in planned_runs(args.repeats):
+            result = run(paths[index], p, pitch, args.timeout, selections[index])
             print(json.dumps(dict(result, model=p.name, model_sha256=sha, body_pitch_mm=pitch,
-                                  commit=ref, side=side, selection=selection, python=sys.version.split()[0])), flush=True)
+                                  commit=refs[index], side=("before", "after")[index],
+                                  selection=selections[index], repeat=trial, order_in_repeat=position,
+                                  timeout_sec=args.timeout, python=sys.version.split()[0])), flush=True)
 
 
 if __name__ == "__main__":
