@@ -283,6 +283,38 @@ treating a clean wide band as proof of accurate color placement.
 These are original calibration meshes, not a population-wide acceptance
 sample, and the measurements do not modify the beta or its solver.
 
+### A1 slicer results on the same flat and wavy exports
+
+Tested the two exact print STLs per export at 0 and 3 mm amplitude,
+with each nozzle configuration in both Bambu Studio 02.09.02.65
+and OrcaSlicer 2.5.3 (Linux CLI). Each input was a single part on
+its own plate, using A1 / Generic PLA presets, 0.1 and 0.2 mm layer
+heights for the respective nozzles, auto-arrange, and supports off.
+No transformed replacement mesh, rescaling, or assembly project was
+used. [Per-part results and SHA-256](wavy_a1_slicer_results.csv).
+
+All 16 plates sliced without reported warnings. Both verifiers
+independently checked that the packed and standalone G-code matched and
+that the jobs used one filament without a filament change; Orca also
+passed strict mode with actual single-filament layer toolpaths. Bambu
+was checked using `colorsplit.a1_evidence.inspect_slice` and Orca using
+`benchmarks/orca_slice_evidence.py`. Packed G-code may vary across runs
+because metadata can include the run date; the input hashes identify the
+exact exported STL data.
+
+| Slicer / nozzle | Flat control (sum of 2 jobs) | 3 mm wave (sum of 2 jobs) |
+| --- | ---: | ---: |
+| Bambu 0.2 mm | 1h 58m 02s / 8.45 g | 1h 58m 05s / 8.45 g |
+| Bambu 0.4 mm | 51m 46s / 8.48 g | 51m 53s / 8.51 g |
+| Orca 0.2 mm | 1h 56m 23s / 8.41 g | 1h 56m 15s / 8.41 g |
+| Orca 0.4 mm | 52m 20s / 8.50 g | 52m 21s / 8.52 g |
+
+These are slicer estimates, not actual print measurements; they do not
+include operator time between spool changes. The wave's color matched
+only 146/256 points near the seam even though the same geometry passed
+all eight slicer jobs. A clean toolpath does not validate the paint
+boundary, bridge quality, or physical fit.
+
 ### Cross-slicer check: Creality SPARKX i7
 
 The same two exported STL files used for the A1 control were sliced in
