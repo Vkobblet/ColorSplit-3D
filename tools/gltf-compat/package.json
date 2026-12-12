@@ -1,0 +1,13 @@
+{
+  "name": "colorsplit-gltf-compat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "@gltf-transform/core": "4.4.0",
+    "@gltf-transform/extensions": "4.4.0",
+    "draco3dgltf": "1.5.9"
+  }
+}

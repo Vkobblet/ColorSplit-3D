@@ -8,3 +8,4 @@ dist/
 *.spec
 *.tmp
 .env
+/tools/gltf-compat/node_modules/
