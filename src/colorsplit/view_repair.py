@@ -25,7 +25,7 @@ def _ray_fields(source, origin, shape, pitch):
     return rays
 
 
-def constrain(source,candidate,*,pitch=.45,margin=.65):
+def constrain(source,candidate,*,pitch=.45,margin=.65,silhouette_only=False):
     """Return one valid trial solid or an explicit refusal; never exports."""
     if not .25<=pitch<=1.5 or not .1<=margin<=2 or len(source.faces)>100_000:
         raise ValueError("View repair bounds: 0.25–1.5 mm voxels, 0.1–2 mm margin and 100K triangles.")
@@ -52,11 +52,13 @@ def constrain(source,candidate,*,pitch=.45,margin=.65):
             z=depth[tuple(idx)]
             near=(dist*pitch)<=margin
             sign_n=1 if sign=="+" else -1
-            keep=near[:,:,None] & (sign_n*coords[None,None,:]<=z[:,:,None]+margin)
+            keep=near[:,:,None]
+            if not silhouette_only:
+                keep=keep & (sign_n*coords[None,None,:]<=z[:,:,None]+margin)
             view &= keep
     base=int(matrix.sum())
     removed=base-int(trimmed.sum())
-    info={"grid_pitch_mm":pitch,"margin_mm":margin,
+    info={"grid_pitch_mm":pitch,"margin_mm":margin,"silhouette_only":silhouette_only,
           "removed_voxel_fraction":removed/base if base else None}
     if trimmed.sum()<4:
         return None,dict(info,reason="empty")
@@ -103,7 +105,7 @@ def projection_geometry(source,result,pitch):
                 near_depth_fraction=totals["depth_within_half_mm"]/n,views=views)
 
 
-def audit(path,*,size=65.,pitch=.45,margins=(.45,.65,.90)):
+def audit(path,*,size=65.,pitch=.45,margins=(.45,.65,.90),silhouette_only=False):
     if not 1<=size<=200 or not .25<=pitch<=1.5 or not 1<=len(margins)<=5:
         raise ValueError("View repair size, pitch or number of margins outside bounds.")
     source=_normalize(load_model(path).mesh,size)
@@ -117,7 +119,7 @@ def audit(path,*,size=65.,pitch=.45,margins=(.45,.65,.90)):
     report["initial_projection"]=projection_geometry(source,base,.4)
     trials=[]
     for margin in margins:
-        result,details=constrain(source,base,pitch=pitch,margin=margin)
+        result,details=constrain(source,base,pitch=pitch,margin=margin,silhouette_only=silhouette_only)
         if result is not None:
             details["projected_geometry"]=projection_geometry(source,result,.4)
         trials.append(details)

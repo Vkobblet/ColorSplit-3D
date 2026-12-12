@@ -51,3 +51,13 @@ def test_cli_shape_trial_never_writes_output(tmp_path):
     assert "initial_projection" in rep and len(rep["trials"])==1
     assert not rep["print_files_exported"]
     assert list(tmp_path.iterdir())==[p]
+
+
+def test_silhouette_only_mode_does_not_remove_more_than_depth_mode():
+    source=box([9,8,7],[1,2,3])
+    candidate=box([10.8,8,7],[1,2,3])
+    _,ordinary=constrain(source,candidate,pitch=.3,margin=.3)
+    result,outline=constrain(source,candidate,pitch=.3,margin=.3,silhouette_only=True)
+    assert result is not None, outline
+    assert outline["silhouette_only"]
+    assert outline["removed_voxel_fraction"]<=ordinary["removed_voxel_fraction"]

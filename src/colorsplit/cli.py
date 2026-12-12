@@ -43,6 +43,7 @@ def main(argv=None):
     shape.add_argument("--size",type=float,default=65)
     shape.add_argument("--pitch",type=float,default=.45)
     shape.add_argument("--margin",type=float,action="append",default=[])
+    shape.add_argument("--silhouette-only",action="store_true",help="omit the depth constraint in the experimental repair")
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -59,7 +60,8 @@ def main(argv=None):
         if args.command=="view-repair":
             from .view_repair import audit
             print(json.dumps(audit(args.input,size=args.size,pitch=args.pitch,
-                                   margins=args.margin or (.45,.65,.90)),allow_nan=False))
+                                   margins=args.margin or (.45,.65,.90),
+                                   silhouette_only=args.silhouette_only),allow_nan=False))
             return 0
         from .io import load_model
         if args.command=="color-patches":
