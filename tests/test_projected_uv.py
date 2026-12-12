@@ -41,3 +41,10 @@ def test_inside_one_glb_triangle_resolves_three_color_bins(tmp_path):
                    size=10,pitch=.5,bins=3,sample_uv=True)
     assert len({tuple(c) for c in report["palette_rgb"]})==3
     assert not report["physical_inserts_created"]
+
+
+def test_explicit_identity_uv_extension_is_supported_without_ignoring_transforms():
+    from colorsplit.texture_samples import identity_texture_info
+    assert identity_texture_info({"extensions":{"KHR_texture_transform":{"texCoord":0}}})
+    assert not identity_texture_info({"extensions":{"KHR_texture_transform":{"offset":[.2,0]}}})
+    assert not identity_texture_info({"extensions":{"KHR_texture_transform":{"texCoord":1}}})

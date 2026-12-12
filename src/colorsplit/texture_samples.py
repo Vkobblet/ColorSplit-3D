@@ -4,6 +4,17 @@ from dataclasses import dataclass
 import numpy as np
 
 
+def identity_texture_info(ref):
+    """Allow explicit identity transforms without silently ignoring a real one."""
+    extensions=ref.get("extensions",{})
+    if ref.get("texCoord",0)!=0 or set(extensions)-{"KHR_texture_transform"}:
+        return False
+    transform=extensions.get("KHR_texture_transform",{})
+    return (not set(transform)-{"texCoord","offset","rotation","scale"}
+            and transform.get("texCoord",0)==0 and transform.get("offset",[0,0])==[0,0]
+            and transform.get("rotation",0)==0 and transform.get("scale",[1,1])==[1,1])
+
+
 @dataclass
 class TextureSpan:
     start: int
