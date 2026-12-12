@@ -15,7 +15,7 @@ def _clean(mesh):
     return m
 
 
-def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, joint=None, joint_gap=.25):
+def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, joint=None, joint_gap=.25, joint_bands=1):
     if not np.isfinite(target_mm) or not 1 <= target_mm <= 400:
         raise ValueError("Audit size must be in [1, 400] mm.")
     if repair_pitch_mm is not None and (not np.isfinite(repair_pitch_mm) or not .25 <= repair_pitch_mm <= 2):
@@ -99,7 +99,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, jo
         report["pocket_trial"] = {
             "host_group":base, "insert_group":insert, "other_groups_checked":False,
             "surface_fidelity_checked":False, "physically_printed":False,
-            "directions":[fit_pocket(candidates[base],candidates[insert],direction,gap=joint_gap)[0]
+            "directions":[fit_pocket(candidates[base],candidates[insert],direction,gap=joint_gap,bands=joint_bands)[0]
                           for direction in DIRECTIONS],
         }
     return report
