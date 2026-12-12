@@ -1,0 +1,320 @@
+"""Conservative one-cut geometry pipeline; derived from the night-study axial solver.
+
+A watertight mesh alone is not evidence that separate pieces can be assembled.
+This solver restricts itself to geometry bounded by one cutting plane, with
+coaxial, straight cylindrical joints and a verified approach along that normal.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import time
+
+import numpy as np
+from scipy import ndimage
+import trimesh as tr
+
+ENGINE = "manifold"
+OVERLAP_TOL_MM3 = 1e-4
+
+
+@dataclass(frozen=True)
+class Config:
+    gap_mm: float = 0.25
+    nozzle_mm: float = 0.4
+    target_mm: float = 65
+    max_colors: int = 2
+    min_agreement: float = 0.95
+    repair: bool = False
+    samples: int = 4000
+    repair_pitch_mm: float = 0.85
+    cut_step_mm: float = 0.85
+    max_shape_error_mm: float = 1.50
+    max_cut_attempts: int = 32
+
+
+@dataclass
+class Part:
+    mesh: tr.Trimesh
+    color: tuple[int, int, int]
+    name: str
+
+
+@dataclass
+class Result:
+    report: dict
+    source: tr.Trimesh
+    parts: list[Part] = field(default_factory=list)
+    axis: int | None = None
+
+
+def _validate(c: Config) -> None:
+    if not (0.10 <= c.gap_mm <= 0.40 and c.nozzle_mm in (0.2, 0.4)):
+        raise ValueError("Choose a gap from 0.10–0.40 mm and a 0.2 or 0.4 mm nozzle.")
+    if not (15 <= c.target_mm <= 250 and 2 <= c.max_colors <= 15 and 0 <= c.min_agreement <= 1):
+        raise ValueError("Unsupported size, palette limit, or agreement threshold.")
+    if not (512 <= c.samples <= 20000 and 0.40 <= c.repair_pitch_mm <= 2 and
+            0.30 <= c.cut_step_mm <= 3 and 0.2 <= c.max_shape_error_mm <= 5 and 1 <= c.max_cut_attempts <= 80):
+        raise ValueError("Unsupported geometric sampling configuration.")
+
+
+def _positive(m) -> bool:
+    return isinstance(m, tr.Trimesh) and len(m.faces) > 3 and bool(m.is_volume)
+
+
+def _one(m) -> bool:
+    return _positive(m) and len(m.split(only_watertight=False)) == 1
+
+
+def _sphere_cylinder(radius, lo, hi, xy):
+    m = tr.creation.cylinder(radius=radius, height=hi-lo, sections=48)
+    return m.apply_translation([*xy, (lo+hi)/2])
+
+
+def _bool(op, *meshes):
+    return getattr(tr.boolean, op)(list(meshes), engine=ENGINE)
+
+
+def _intersect(a, b) -> float:
+    if np.any(np.minimum(a.bounds[1], b.bounds[1])-np.maximum(a.bounds[0], b.bounds[0]) <= 1e-8):
+        return 0.0
+    return abs(float(_bool("intersection", a, b).volume))
+
+
+def _normalize(mesh, size):
+    m = mesh.copy()
+    if not 3 < len(m.faces) <= 350000 or not np.isfinite(m.vertices).all():
+        raise ValueError("Expected a finite mesh with 4–350,000 triangles.")
+    limit = float(max(m.extents))
+    if limit <= 0:
+        raise ValueError("The model has zero spatial extent.")
+    m.apply_translation(-np.array([*m.bounds.mean(axis=0)[:2], m.bounds[0, 2]]))
+    return m.apply_scale(size/limit)
+
+
+def _prepared(source, c):
+    work = source.copy()
+    work.merge_vertices(merge_tex=True, merge_norm=True)
+    work.update_faces(work.unique_faces() & work.nondegenerate_faces())
+    work.remove_unreferenced_vertices()
+    work.fix_normals(multibody=True)
+    if _one(work):
+        # Validate with the same backend used in subsequent cuts.
+        try:
+            check = _bool("union", work, work)
+            if _one(check):
+                return check, "weld_manifold"
+        except (ValueError, RuntimeError):
+            pass
+    if not c.repair:
+        return None, "single_volume_required"
+    pitch = c.repair_pitch_mm
+    if int(np.prod(np.ceil(work.extents/pitch)+7)) > 1_600_000:
+        return None, "repair_grid_limit"
+    grid = work.voxelized(pitch=pitch)
+    mask = ndimage.binary_closing(np.pad(grid.matrix, 2), iterations=1)
+    filled = ndimage.binary_fill_holes(mask)
+    if int(filled.sum()) < 2:
+        return None, "repair_empty"
+    # Marching cubes is a deliberately bounded, opt-in fallback. Measure its distortion.
+    repaired = tr.voxel.ops.matrix_to_marching_cubes(filled, pitch=pitch)
+    repaired.apply_translation(grid.transform[:3, 3]-2*pitch)
+    repaired.fix_normals(multibody=True)
+    if _one(repaired):
+        try:
+            validated = _bool("union", repaired, repaired)
+            if _one(validated):
+                return validated, "voxel_close_fill"
+        except (ValueError, RuntimeError):
+            pass
+    return None, "repair_not_single_solid"
+
+
+def _sample(m, count, seed):
+    return tr.sample.sample_surface(m, count, seed=seed)
+
+
+def _closest(m, points):
+    out = [tr.proximity.closest_point(m, points[i:i+192]) for i in range(0, len(points), 192)]
+    return np.concatenate([r[1] for r in out]), np.concatenate([r[2] for r in out])
+
+
+def _cluster(rgb, count):
+    """Deterministic palette, weighted by empirically sampled exterior area."""
+    u, inv, weights = np.unique(rgb.astype(np.float64), axis=0, return_inverse=True, return_counts=True)
+    centers = [u[weights.argmax()]]
+    for _ in range(min(count, len(u)) - 1):
+        d = np.min(np.sum((u[:, None, :] - centers)**2, axis=2), axis=1)
+        centers.append(u[np.argmax(d*np.sqrt(weights))])
+    centers = np.asarray(centers)
+    for _ in range(12):
+        y = np.argmin(np.sum((u[:, None, :] - centers)**2, axis=2), axis=1)
+        moved = np.array([np.average(u[y == j], weights=weights[y == j], axis=0) if np.any(y == j) else x
+                          for j, x in enumerate(centers)])
+        if np.max(np.abs(moved-centers)) < 0.1:
+            break
+        centers = moved
+    pal = np.clip(np.round(centers), 0, 255).astype(np.uint8)
+    y = np.argmin(np.sum((rgb.astype(float)[:, None, :] - pal)**2, axis=2), axis=1)
+    return pal, y
+
+
+def _box_cut(m, z, lower):
+    lo, hi = m.bounds
+    h0, h1 = (lo[2]-1, z) if lower else (z, hi[2]+1)
+    box = tr.creation.box(extents=[*(m.extents[:2]+2), h1-h0])
+    box.apply_translation([*m.bounds.mean(axis=0)[:2], (h0+h1)/2])
+    return _bool("intersection", m, box)
+
+
+def _anchor_candidates(m, z):
+    s = m.section(plane_normal=[0,0,1], plane_origin=[0,0,z])
+    if s is None:
+        return []
+    p = s.vertices[:, :2]
+    center = p.mean(axis=0)
+    lo, hi = p.min(axis=0), p.max(axis=0)
+    xy = [(x,y) for x in np.linspace(lo[0],hi[0],9)[1:-1] for y in np.linspace(lo[1],hi[1],9)[1:-1]]
+    return sorted([tuple(center),*xy], key=lambda q: float(np.linalg.norm(q-center)))[:50]
+
+
+def _verify_insertion(base, lid, z, radius, length, xy, gap):
+    """Prove rejection or bounded straight-in path; also sample actual CSG models.
+
+    Below/above planar bases cannot intersect during opening. Only the cylindrical
+    peg projects across the plane. The peg and the socket use aligned polygonal
+    cylinders with the same angular grid and a positive radial gap. Verify the
+    peg occupied interval as an empty cylinder in the receiver at full insertion,
+    separately from the discrete checks, so a gap between samples is not a pass.
+    """
+    if lid.bounds[0,2] < z-1e-5:
+        return None
+    envelope = _sphere_cylinder(radius+gap*0.5, z, z+length, xy)
+    swept_at_full = _intersect(envelope, lid)
+    if swept_at_full > OVERLAP_TOL_MM3:
+        return None
+    offsets = np.unique(np.r_[np.linspace(0,length+gap+0.25,25), base.extents[2]+lid.extents[2]+length])
+    overlap = max(_intersect(base, lid.copy().apply_translation([0,0,float(dz)])) for dz in offsets)
+    if overlap > OVERLAP_TOL_MM3:
+        return None
+    return {"sampled_poses":int(len(offsets)), "max_overlap_mm3":round(overlap,8),
+            "swept_envelope_residual_mm3":round(swept_at_full,8),
+            "certification":"coaxial cylinder, plane separation, Manifold boolean and sampled trajectory",
+            "approach_start_mm":round(float(offsets[-1]),4)}
+
+
+def _fit(work, pts, rgb, labels, pal, c, report):
+    candidates = []
+    min_edge = 5.2
+    for axis in (0,1,2):
+        for z in np.arange(work.bounds[0,axis]+min_edge,work.bounds[1,axis]-min_edge,c.cut_step_mm):
+            top = pts[:,axis]>=z
+            if min(top.sum(), (~top).sum()) < 0.07*len(top):
+                continue
+            votes = [np.bincount(labels[sel],minlength=len(pal)) for sel in (~top,top)]
+            colors = tuple(int(v.argmax()) for v in votes)
+            if colors[0] == colors[1]:
+                continue
+            vals = pal[np.where(top, colors[1], colors[0])]
+            # Exact cluster agreement and absolute RGB accuracy are separate.
+            agreement = float(np.mean(labels==np.where(top, colors[1], colors[0])))
+            rgb_dist = np.linalg.norm(rgb.astype(float)-vals.astype(float),axis=1)
+            close = float(np.mean(rgb_dist<=24))
+            candidates.append((min(agreement,close), agreement, close, axis, float(z), colors))
+    candidates.sort(reverse=True)
+    report["cut_candidates"] = len(candidates)
+    report["best_raw_score"] = round(candidates[0][0],5) if candidates else None
+    if not candidates or candidates[0][0] < c.min_agreement:
+        return None,"color_threshold"
+    radius, length = 1.35, 3.10
+    # Envelope clearance includes a minimum wall of two nominal extrusion widths.
+    for score, agreement, rgb_close, axis, z, colors in candidates[:c.max_cut_attempts]:
+        if score < c.min_agreement:
+            break
+        report["attempted_cuts"] += 1
+        order = [(axis+1)%3,(axis+2)%3,axis]
+        mat = np.eye(4); mat[:3,:3] = np.eye(3)[order]
+        m = work.copy().apply_transform(mat)
+        try:
+            low,high = _box_cut(m,z,True),_box_cut(m,z,False)
+            if not all(_one(p) and p.volume>16 for p in (low,high)):
+                continue
+            rim = radius+c.gap_mm+2*c.nozzle_mm
+            for xy in _anchor_candidates(m,z):
+                t1 = _sphere_cylinder(rim,z-.95,z-.01,xy)
+                t2 = _sphere_cylinder(rim,z+.01,z+length+c.gap_mm+.25,xy)
+                if min(_intersect(low,t1)/t1.volume,_intersect(high,t2)/t2.volume) < .999:
+                    continue
+                peg = _sphere_cylinder(radius,z-.75,z+length,xy)
+                cavity = _sphere_cylinder(radius+c.gap_mm,z-.08,z+length+c.gap_mm,xy)
+                base = _bool("union",low,peg)
+                lid = _bool("difference",high,cavity)
+                if not (_one(base) and _one(lid)):
+                    continue
+                if abs(base.volume+lid.volume-work.volume)/work.volume > .01:
+                    continue
+                proof = _verify_insertion(base,lid,z,radius,length,xy,c.gap_mm)
+                if proof is None:
+                    continue
+                parts = [Part(t.copy().apply_transform(mat.T),tuple(int(x) for x in pal[col]),name)
+                         for t,col,name in zip((base,lid),colors,("01-base","02-upper"))]
+                report.update(agreement=round(agreement,5), rgb_within24=round(rgb_close,5), score=round(score,5),
+                              insert_axis="XYZ"[axis], cut_mm=round(z,4), seam="one visible planar seam; not a measured physical rating",
+                              joints={"diameter_mm":2*radius,"length_mm":length,"xy_in_local_cut_frame_mm":[float(x) for x in xy],
+                                      "gap_mm_each_side":c.gap_mm,"gap_mm_axial":c.gap_mm,"wall_target_mm":2*c.nozzle_mm},
+                              trajectory=proof, volume_delta_percent=round(100*(base.volume+lid.volume-work.volume)/work.volume,4))
+                return (parts,axis),None
+        except (ValueError,RuntimeError) as e:
+            report["geometry_backend_rejections"] += 1
+    return None,"no_assemblable_cut"
+
+
+def split(model, config: Config = Config()) -> Result:
+    _validate(config)
+    t = time.perf_counter()
+    c = config
+    orig = _normalize(model.mesh,c.target_mm)
+    report = {"schema":1,"status":"refused","physical_printed":False,"actual_slicing_performed":False,
+              "attempted_cuts":0,"geometry_backend_rejections":0,"strategy":"axial-two-piece",
+              "threshold":c.min_agreement,"nozzle_mm":c.nozzle_mm,"target_mm":c.target_mm,
+              "input_faces":len(orig.faces),"warnings":list(getattr(model,"warnings",[]) or [])}
+    def finish(source, reason=None, parts=None, axis=None):
+        report.update(status="refused" if reason else "accepted",reason=reason,
+                      seconds_compute=round(time.perf_counter()-t,4),parts=len(parts or []))
+        return Result(report,source,parts or [],axis)
+    if model.face_rgb is None:
+        return finish(orig,"no_source_colors")
+    face_rgb = np.asarray(model.face_rgb,dtype=np.uint8)
+    if face_rgb.shape!=(len(orig.faces),3):
+        raise ValueError("Color/face indexing mismatch.")
+    work, method = _prepared(orig,c)
+    report["normalization_method"] = method
+    if work is None:
+        return finish(orig,method)
+    pts,_ = _sample(work,c.samples,288)
+    dist,ix = _closest(orig,pts)
+    reverse,_ = _sample(orig,max(1024,c.samples//2),289)
+    back,_ = _closest(work,reverse)
+    shape_p95 = float(max(np.percentile(dist,95),np.percentile(back,95)))
+    report.update(shape_p95_mm=round(shape_p95,4),shape_sample_max_mm=round(float(max(dist.max(),back.max())),4),
+                  shape_sample_count=len(dist)+len(back),volume_check="positive watertight oriented volume; not exhaustive self-intersection enumeration")
+    if shape_p95 > c.max_shape_error_mm:
+        return finish(work,"shape_error_threshold")
+    if method=="voxel_close_fill":
+        report["warnings"].append("Voxel repair may stair-step the surface and change small features. Check the preview.")
+    rgb = face_rgb[ix]
+    pal,labels = _cluster(rgb,c.max_colors)
+    report.update(palette=pal.tolist(),color_samples=len(labels),one_color_baseline=round(float(np.bincount(labels).max()/len(labels)),5),
+                  color_metric="min(cluster area agreement, sampled RGB distance <=24); only two output colors",
+                  sample_palette_area_fractions=(np.bincount(labels,minlength=len(pal))/len(labels)).round(5).tolist())
+    if len(np.unique(labels))<2:
+        return finish(work,"monochrome_source")
+    if len(pal)>2:
+        report["warnings"].append("This strategy emits at most two colors.")
+    fit,reason = _fit(work,pts,rgb,labels,pal,c,report)
+    if fit is None:
+        return finish(work,reason)
+    parts,axis = fit
+    if report["score"] < .95:
+        report["warnings"].append("Lossy output explicitly allowed; compare the source and preview before printing.")
+    report["warnings"].append("Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon.")
+    return finish(work,parts=parts,axis=axis)

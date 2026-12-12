@@ -1,0 +1,43 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser(prog="colorsplit", description="Prepare verified separate pieces for one-color-per-job printing.")
+    p.add_argument("--version",action="version",version=__version__)
+    sub=p.add_subparsers(dest="command",required=True)
+    q=sub.add_parser("split",help="analyze one local mesh and export a verified ZIP")
+    q.add_argument("input",type=Path)
+    q.add_argument("-o","--output",type=Path,required=True)
+    q.add_argument("--gap",type=float,default=.25)
+    q.add_argument("--nozzle",type=float,choices=[.2,.4],default=.4)
+    q.add_argument("--size",type=float,default=65)
+    q.add_argument("--colors",type=int,default=2,help="input palette cluster count (2–15); currently up to two output colors")
+    q.add_argument("--allow-loss",action="store_true",help="opt into a minimum color score of 0.55 rather than 0.95")
+    q.add_argument("--min-agreement",type=float,help="override minimum color score, fraction 0–1")
+    q.add_argument("--repair",action="store_true",help="opt into bounded voxel repair with measured deviation")
+    sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
+    args=p.parse_args(argv)
+    try:
+        if args.command=="gui":
+            from .gui import main as gui_main
+            return gui_main()
+        from .io import load_model
+        from .engine import Config,split
+        from .export import write_bundle
+        r=split(load_model(args.input),Config(gap_mm=args.gap,nozzle_mm=args.nozzle,target_mm=args.size,
+            max_colors=args.colors,min_agreement=args.min_agreement if args.min_agreement is not None else (.55 if args.allow_loss else .95),
+            repair=args.repair))
+        if r.report["status"]=="accepted":
+            write_bundle(r,args.output)
+        print(json.dumps(r.report,ensure_ascii=True,allow_nan=False))
+        return 0 if r.report["status"]=="accepted" else 2
+    except (ValueError,OSError,RuntimeError,ImportError) as e:
+        print(json.dumps({"status":"error","reason":str(e)},ensure_ascii=True),file=sys.stderr)
+        return 1

@@ -1,0 +1,71 @@
+"""Optional desktop regression; pytest skips it without Qt Essentials."""
+import os
+import runpy
+import time
+import zipfile
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+pytest.importorskip("PySide6.QtWidgets")
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QFileDialog
+
+from colorsplit.gui import Window
+
+
+def _idle(app, window, seconds=60):
+    end = time.monotonic() + seconds
+    while window.work is not None and time.monotonic() < end:
+        app.processEvents()
+        QTest.qWait(20)
+    assert window.work is None, "Desktop work did not finish in time"
+    app.processEvents()
+
+
+def test_desktop_load_split_preview_and_export(tmp_path, monkeypatch):
+    app = QApplication.instance() or QApplication([])
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks" / "controls.py"))
+    controls["generate"](tmp_path)
+    source = tmp_path / "control__stacked-two.glb"
+    target = tmp_path / "desktop-result.zip"
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **kw: (str(source), ""))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **kw: (str(target), ""))
+    window = Window()
+    window.show()
+    try:
+        assert not window.analyze_button.isEnabled()
+        assert not window.export_button.isEnabled()
+        QTest.mouseClick(window.open_button, Qt.MouseButton.LeftButton)
+        _idle(app, window)
+        assert window.model is not None, window.report.toPlainText()
+        assert window.analyze_button.isEnabled()
+        assert len(window.preview._layers) == 1
+        QTest.mouseClick(window.analyze_button, Qt.MouseButton.LeftButton)
+        _idle(app, window)
+        assert window.result is not None, window.report.toPlainText()
+        assert window.export_button.isEnabled(), window.report.toPlainText()
+        assert len(window.preview._layers) >= 2
+        window.explode_slider.setValue(60)
+        assert window.preview._explosion == 0.6
+        QTest.mouseClick(window.export_button, Qt.MouseButton.LeftButton)
+        _idle(app, window)
+        with zipfile.ZipFile(target) as zipf:
+            assert zipf.testzip() is None
+            assert len([n for n in zipf.namelist() if n.lower().endswith(".stl")]) >= 2
+        window.gap.setValue(0.35)
+        assert window.result is None
+        assert not window.export_button.isEnabled()
+        assert len(window.preview._layers) == 1
+        window.load_path(str(tmp_path / "control__disconnected-three.glb"))
+        _idle(app, window)
+        QTest.mouseClick(window.analyze_button, Qt.MouseButton.LeftButton)
+        _idle(app, window)
+        assert window.result.report["status"] == "refused"
+        assert not window.export_button.isEnabled()
+        assert not window.explode_slider.isEnabled()
+    finally:
+        _idle(app, window)
+        window.close()

@@ -1,0 +1,483 @@
+"""Read local triangle-mesh sources and material colors without network access."""
+from __future__ import annotations
+
+import io
+import json
+import shlex
+import struct
+import zipfile
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from urllib.parse import unquote, urlsplit
+
+import numpy as np
+from defusedxml.ElementTree import fromstring as safe_xml
+from defusedxml.common import DefusedXmlException
+from PIL import Image, UnidentifiedImageError
+import trimesh
+
+_MAX_FILE = 128 * 1024**2
+_MAX_TOTAL = 256 * 1024**2
+_MAX_VERTS = 2_000_000
+_MAX_FACES = 2_000_000
+_MAX_PIXELS = 16_000_000
+_MAX_COORD = 1e9
+_CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+_UNITS = {"micron": .001, "millimeter": 1., "centimeter": 10., "inch": 25.4, "foot": 304.8, "meter": 1000.}
+_MISSING = (-1, -1, -1)
+
+
+@dataclass
+class Model:
+    mesh: trimesh.Trimesh
+    face_rgb: np.ndarray | None = None
+    warnings: list[str] = field(default_factory=list)
+    units: str = "mm"
+
+
+def _read(path: Path, limit=_MAX_FILE) -> bytes:
+    if not path.is_file():
+        raise ValueError(f"Not a regular source file: {path.name}")
+    if path.stat().st_size > limit:
+        raise ValueError(f"Source exceeds the file-size limit: {path.name}")
+    with path.open("rb") as file:
+        data = file.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"Source exceeds the file-size limit: {path.name}")
+    return data
+
+
+def _reference(raw: str, root: Path, relative_to: Path) -> Path:
+    decoded = unquote(raw)
+    uri = urlsplit(decoded)
+    p = PurePosixPath(decoded.replace("\\", "/"))
+    if (uri.scheme or uri.netloc or uri.query or uri.fragment or "\x00" in decoded or p.is_absolute()
+            or PureWindowsPath(decoded).drive or not decoded):
+        raise ValueError(f"External or absolute references are not allowed: {raw!r}")
+    path = (relative_to / Path(*p.parts)).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError(f"Reference escapes the input directory: {raw!r}")
+    return path
+
+
+def _image(data: bytes):
+    with Image.open(io.BytesIO(data)) as img:
+        if img.width * img.height > _MAX_PIXELS:
+            raise ValueError("Material texture exceeds the pixel limit")
+        return np.asarray(img.convert("RGB"))
+
+
+def _sample(image, uv):
+    h, w = image.shape[:2]
+    u, v = np.mod(uv, 1)
+    return image[h - 1 - int(v * h), int(u * w)]
+
+
+def _rgb(value, *, normalized=False):
+    a = np.array(value[:3], dtype=float)
+    if a.shape != (3,) or not np.isfinite(a).all() or np.any(a < 0):
+        raise ValueError("Invalid color channels")
+    return np.clip(np.rint(a * 255 if normalized else a), 0, 255).astype(np.uint8)
+
+
+def _assemble(meshes, colors, warnings, units="mm"):
+    if not meshes:
+        raise ValueError("Source has no triangle mesh")
+    vc = sum(len(mesh.vertices) for mesh in meshes)
+    fc = sum(len(mesh.faces) for mesh in meshes)
+    if not fc:
+        raise ValueError("Source has no triangle faces")
+    if vc > _MAX_VERTS or fc > _MAX_FACES:
+        raise ValueError("Source exceeds the mesh-complexity limit")
+    vertices, faces, offset = [], [], 0
+    for mesh in meshes:
+        v, f = np.asarray(mesh.vertices), np.asarray(mesh.faces)
+        if not len(v) or not np.isfinite(v).all() or np.max(np.abs(v)) > _MAX_COORD:
+            raise ValueError("Source coordinates are non-finite or exceed the bounds limit")
+        if f.ndim != 2 or f.shape[1] != 3 or f.min(initial=0) < 0 or f.max(initial=0) >= len(v):
+            raise ValueError("Source triangle references an invalid vertex")
+        vertices.append(v); faces.append(f + offset); offset += len(v)
+    joined = trimesh.Trimesh(vertices=np.vstack(vertices), faces=np.vstack(faces), process=False)
+    cols = None
+    if colors is not None:
+        c = np.vstack(colors).astype(np.int16)
+        missing = np.any(c < 0, axis=1)
+        if np.any(~missing) and np.any(missing):
+            warnings.append(f"{int(missing.sum())} faces have no source color; incomplete color map was not accepted. No fallback color was fabricated.")
+        elif len(c) and not np.any(missing):
+            cols = c.astype(np.uint8)
+    return Model(joined, cols, list(dict.fromkeys(warnings)), units)
+
+
+def _words(line):
+    return shlex.split(line, comments=True, posix=True)
+
+
+def _obj(path, data):
+    root, materials, warnings = path.parent, {}, ["OBJ has no standard length unit; interpreted as millimeters."]
+    vv, vt, ff, records, vertex_rgb = [], [], [], [], []
+    sources, material = [], None
+    for line in data.decode("utf-8-sig", "replace").splitlines():
+        p = line.strip().split()
+        if not p or p[0].startswith("#"):
+            continue
+        op = p[0]
+        if op == "v":
+            if len(p) < 4: raise ValueError("Malformed OBJ position")
+            vv.append([float(x) for x in p[1:4]])
+            cv = [float(x) for x in p[4:7]] if len(p) in (7,8) and not p[4].startswith("#") else []
+            vertex_rgb.append(_rgb(cv, normalized=max(cv)<=1) if cv else None)
+        elif op == "vt":
+            uv = np.array([float(x) for x in p[1:3]], dtype=float)
+            if uv.shape != (2,) or not np.isfinite(uv).all(): raise ValueError("Malformed OBJ texture coordinate")
+            vt.append(uv)
+        elif op == "mtllib":
+            sources.extend(_words(line)[1:])
+        elif op == "usemtl":
+            material = " ".join(_words(line)[1:])
+        elif op == "f":
+            def parse(ref):
+                q = ref.split("/")
+                i = int(q[0]); j = int(q[1]) if len(q)>1 and q[1] else None
+                if i == 0 or j == 0: raise ValueError("OBJ indices cannot be zero")
+                return (i-1 if i>0 else len(vv)+i, None if j is None else j-1 if j>0 else len(vt)+j)
+            inds = [parse(q) for q in p[1:] if not q.startswith("#")] if "#" not in line else [parse(q) for q in line.split("#",1)[0].split()[1:]]
+            if len(inds) < 3: raise ValueError("Malformed OBJ polygon")
+            if len(inds)>3 and "OBJ polygons use fan triangulation; concave polygons should be triangulated before import." not in warnings:
+                warnings.append("OBJ polygons use fan triangulation; concave polygons should be triangulated before import.")
+            for j in range(1,len(inds)-1):
+                tri = [inds[0], inds[j], inds[j+1]]
+                ff.append([t[0] for t in tri]); records.append((material,[t[1] for t in tri]))
+        if len(vv)>_MAX_VERTS or len(ff)>_MAX_FACES:
+            raise ValueError("OBJ exceeds the mesh-complexity limit")
+    for f in ff:
+        if any(i<0 or i>=len(vv) for i in f): raise ValueError("OBJ face references a missing position")
+    total = len(data)
+    for spec in dict.fromkeys(sources):
+        p = _reference(spec,root,root)
+        if not p.exists():
+            warnings.append(f"OBJ material library is missing: {spec}")
+            continue
+        raw = _read(p); total += len(raw)
+        if total > _MAX_TOTAL: raise ValueError("OBJ resources exceed the total-size limit")
+        current = None
+        for line in raw.decode("utf-8-sig","replace").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"): continue
+            t = _words(line)
+            if not t: continue
+            if t[0]=="newmtl":
+                current = materials.setdefault(" ".join(t[1:]),{})
+            elif current is not None and t[0]=="Kd":
+                current["rgb"] = _rgb([float(q) for q in t[1:4]],normalized=True)
+            elif current is not None and t[0]=="map_Kd":
+                if len(t)<2 or t[1].startswith("-"):
+                    # Reject malformed or unsafe references even in unsupported map options.
+                    if len(t)>1: _reference(t[-1],root,p.parent)
+                    warnings.append("OBJ map_Kd options are unsupported; used constant material when available.")
+                    continue
+                tex = _reference(" ".join(t[1:]),root,p.parent)
+                if tex.exists():
+                    d = _read(tex); total += len(d)
+                    if total>_MAX_TOTAL: raise ValueError("OBJ resources exceed the total-size limit")
+                    try: current["texture"] = _image(d)
+                    except (UnidentifiedImageError, OSError): warnings.append(f"Unsupported material image: {tex.name}")
+                else: warnings.append(f"Missing material texture: {tex.name}")
+            elif t[0].lower().startswith(("map_","bump","disp","decal","refl")):
+                warnings.append("OBJ non-diffuse material maps are ignored.")
+    colors = []
+    for face, (mat, ids) in zip(ff,records):
+        m = materials.get(mat,{})
+        if "texture" in m and all(j is not None and 0<=j<len(vt) for j in ids):
+            color = _sample(m["texture"],np.mean([vt[j] for j in ids],axis=0))
+        elif "rgb" in m:
+            color = m["rgb"]
+        elif all(vertex_rgb[j] is not None for j in face):
+            color = _rgb(np.mean([vertex_rgb[j] for j in face],axis=0))
+        else:
+            color = _MISSING
+        colors.append(color)
+    if any("texture" in m for m in materials.values()): warnings.append("Diffuse textures are sampled once per triangle at the UV centroid; details smaller than a triangle can be lost.")
+    return _assemble([trimesh.Trimesh(vv,np.asarray(ff).reshape(-1,3),process=False)] if ff else [],[np.array(colors)] if colors else None,warnings)
+
+
+def _visual(mesh, warnings):
+    v = mesh.visual
+    if v.kind == "face" and v.defined:
+        return np.asarray(v.face_colors[:, :3], dtype=np.uint8)
+    if v.kind == "vertex" and v.defined:
+        return np.rint(v.vertex_colors[mesh.faces, :3].mean(axis=1)).astype(np.uint8)
+    if v.kind == "texture":
+        m = v.material
+        factor = getattr(m, "baseColorFactor", None)
+        im = getattr(m, "baseColorTexture", None)
+        if im is None: im = getattr(m, "image", None)
+        attr = getattr(v, "vertex_attributes", {})
+        try:
+            vc = np.asarray(attr["color"][:, :3])
+            if not np.issubdtype(vc.dtype, np.floating) or vc.max(initial=0)>1:
+                vc = vc / 255.
+            vc = vc[mesh.faces].mean(axis=1)
+        except (KeyError, AttributeError, IndexError):
+            vc = None
+        if im is not None and v.uv is not None:
+            if im.width * im.height > _MAX_PIXELS:
+                raise ValueError("Material texture exceeds the pixel limit")
+            pix = np.asarray(im.convert("RGB"))
+            uv = np.mod(v.uv[mesh.faces].mean(axis=1),1)
+            if not np.isfinite(uv).all():
+                raise ValueError("Non-finite texture coordinates")
+            h,w = pix.shape[:2]
+            j,i = (uv * [w,h]).astype(int).T
+            srgb = pix[h-1-i,j].astype(float)/255.
+            c = np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)
+            warnings.append("Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.")
+        elif factor is not None or vc is not None:
+            c = np.ones((len(mesh.faces),3))
+            if im is not None: warnings.append("Material image has no supported texture coordinates.")
+        else:
+            return np.full((len(mesh.faces),3),-1,dtype=np.int16)
+        if factor is not None: c = c*np.asarray(factor[:3],dtype=float)/255.
+        if vc is not None: c = c*vc
+        c = np.clip(c,0,1)
+        return np.rint(255*np.where(c<=.0031308,12.92*c,1.055*c**(1/2.4)-.055)).astype(np.uint8)
+    return np.full((len(mesh.faces),3),-1,dtype=np.int16)
+
+
+def _gl_header(data, suffix):
+    if suffix=="gltf":
+        return json.loads(data)
+    if len(data)<20 or data[:4]!=b"glTF":
+        raise ValueError("Invalid GLB header")
+    _, version, total, length, kind = struct.unpack_from("<4sIIII",data)
+    if version!=2 or total!=len(data) or kind!=0x4E4F534A or length>len(data)-20:
+        raise ValueError("Unsupported or malformed GLB")
+    return json.loads(data[20:20+length])
+
+
+def _gl(path, data, suffix):
+    gl = _gl_header(data,suffix)
+    if str(gl.get("asset",{}).get("version","")).split(".")[0]!="2":
+        raise ValueError("Only glTF 2.x is supported")
+    warnings = ["glTF scene coordinates converted from meters/Y-up to millimeters/Z-up."]
+    used = list(gl.get("extensionsUsed",[]))
+    supported={"KHR_materials_unlit"}
+    required=sorted(set(gl.get("extensionsRequired",[]))-supported)
+    if required:
+        raise ValueError("Unsupported required glTF extensions: "+", ".join(required))
+    if used:
+        ignored=sorted(set(used)-supported)
+        if ignored: warnings.append("Optional glTF extensions may not be reproduced: "+", ".join(ignored))
+    if gl.get("skins") or gl.get("animations"):
+        warnings.append("glTF skinning/animations are not evaluated; imported static mesh and node transforms only.")
+    primitive_count=0
+    for m in gl.get("meshes",[]):
+        for p in m.get("primitives",[]):
+            primitive_count+=1
+            if p.get("extensions",{}).keys() & {"KHR_draco_mesh_compression","EXT_meshopt_compression"}:
+                raise ValueError("Compressed glTF primitives are unsupported; export uncompressed triangles")
+            if p.get("mode",4) not in (4,5): warnings.append("Non-triangle glTF primitives are ignored.")
+            if p.get("targets"): warnings.append("glTF morph targets are not applied.")
+    if primitive_count>10000 or len(gl.get("nodes",[]))>10000:
+        raise ValueError("glTF has too many primitives or nodes")
+    nodes = gl.get("nodes",[])
+    counts = [0]*len(nodes)
+    for it in nodes:
+        ch = it.get("children",[])
+        if len(ch)>len(nodes): raise ValueError("Invalid glTF child-node count")
+        for child in ch:
+            if type(child) is not int or not 0<=child<len(nodes): raise ValueError("Invalid glTF child-node index")
+            counts[child]+=1
+            if counts[child]>1: raise ValueError("Multiple-parent glTF node graph is unsupported")
+    pending=[(i,0) for i, count in enumerate(counts) if not count]
+    visited=0
+    while pending:
+        i,depth=pending.pop(); visited+=1
+        if depth>64: raise ValueError("glTF scene exceeds the transform depth limit")
+        pending.extend((child,depth+1) for child in nodes[i].get("children",[]))
+    if visited!=len(nodes): raise ValueError("Cyclic glTF node graph")
+    for sc in gl.get("scenes",[]):
+        if any(type(i) is not int or not 0<=i<len(nodes) or counts[i] for i in sc.get("nodes",[])):
+            raise ValueError("Invalid glTF scene roots")
+    if any(not isinstance(i.get("count"),int) or not 0<=i["count"]<=_MAX_FACES*3 for i in gl.get("accessors",[])):
+        raise ValueError("glTF accessor exceeds the item-count limit")
+    if sum(max(0,int(i.get("count",0))) for i in gl.get("accessors",[]))>_MAX_FACES*12:
+        raise ValueError("glTF accessors exceed the combined item-count limit")
+    if sum(int(b.get("byteLength",0)) for b in gl.get("buffers",[]))>_MAX_TOTAL:
+        raise ValueError("glTF buffers exceed the declared total-size limit")
+    refs={}; total=len(data)
+    for record in [*gl.get("buffers",[]),*gl.get("images",[])]:
+        uri=record.get("uri")
+        if not uri or uri in refs: continue
+        if uri.startswith("data:"):
+            if ";base64," not in uri: raise ValueError("Unsupported embedded glTF URI encoding")
+            continue
+        r=_reference(uri,path.parent,path.parent)
+        if r.exists():
+            refs[uri]=_read(r);total+=len(refs[uri])
+        elif record in gl.get("buffers",[]):
+            raise ValueError(f"Missing glTF buffer: {r.name}")
+        else: warnings.append(f"Missing glTF image: {r.name}")
+        if total>_MAX_TOTAL:raise ValueError("glTF resources exceed the total-size limit")
+    scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False)
+    meshes=[];colors=[];vcnt=fcnt=0
+    z_up=np.array([[1.,0.,0.,0.],[0.,0.,-1.,0.],[0.,1.,0.,0.],[0.,0.,0.,1.]])
+    for name in sorted(scene.graph.nodes_geometry):
+        tf, key=scene.graph[name]
+        g=scene.geometry[key]
+        if not isinstance(g,trimesh.Trimesh) or not len(g.faces): continue
+        vcnt+=len(g.vertices); fcnt+=len(g.faces)
+        if vcnt>_MAX_VERTS or fcnt>_MAX_FACES: raise ValueError("Instanced glTF scene exceeds the mesh-complexity limit")
+        if not np.isfinite(tf).all(): raise ValueError("Non-finite glTF node transform")
+        colors.append(_visual(g,warnings))
+        c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
+    return _assemble(meshes,colors,warnings)
+
+
+def _tag(q):
+    return q.rsplit("}",1)[-1]
+
+
+def _color_hex(s):
+    if len(s) not in (7,9) or not s.startswith("#"):
+        raise ValueError("Invalid 3MF material color")
+    return [int(s[i:i+2],16) for i in (1,3,5)]
+
+
+def _package_name(name):
+    pure=PurePosixPath(name.lstrip("/"))
+    if not pure.parts or ".." in pure.parts or "\\" in name or ":" in name:
+        raise ValueError("Unsafe 3MF package path")
+    return pure.as_posix()
+
+
+def _xml(raw):
+    upper=raw.upper().replace(b"\x00",b"")
+    if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
+        raise ValueError("DTD and XML entities are not accepted")
+    try:
+        return safe_xml(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    except DefusedXmlException as error:
+        raise ValueError("DTD and XML entities are not accepted") from error
+
+
+def _three(path, data):
+    warnings=[]
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        infos=archive.infolist()
+        if len(infos)>1024 or sum(i.file_size for i in infos)>_MAX_TOTAL:
+            raise ValueError("3MF archive exceeds the expanded-size limit")
+        names=[_package_name(i.filename) for i in infos]
+        if len(names)!=len(set(names)):
+            raise ValueError("Duplicate 3MF archive entries")
+        name="3D/3dmodel.model"
+        if "_rels/.rels" in names:
+            rels=_xml(archive.read("_rels/.rels"))
+            for entry in rels:
+                if entry.get("Type","").endswith("/3dmodel"):
+                    if entry.get("TargetMode","Internal")!="Internal":
+                        raise ValueError("External 3MF model relationships are not supported")
+                    name=_package_name(entry.attrib["Target"])
+                    break
+        if name not in names:
+            raise ValueError("3MF package does not contain its model part")
+        if archive.getinfo(name).file_size>_MAX_FILE:
+            raise ValueError("3MF model part exceeds the size limit")
+        root=_xml(archive.read(name))
+    unit=root.get("unit","millimeter")
+    if unit not in _UNITS: raise ValueError(f"Unsupported 3MF units: {unit}")
+    factor=_UNITS[unit]
+    if root.tag != "{"+_CORE+"}model": raise ValueError("Unsupported 3MF core namespace")
+    if root.get("requiredextensions"): warnings.append("3MF declares required extensions; only core objects and supported colors are interpreted.")
+    ns="{"+_CORE+"}"
+    resources=root.find(ns+"resources");build=root.find(ns+"build")
+    if resources is None or build is None: raise ValueError("3MF is missing resources or build")
+    materials={}; objects={}
+    for e in resources:
+        t=_tag(e.tag)
+        if t in ("basematerials","colorgroup"):
+            colors=[]
+            for q in e:
+                c=q.get("displaycolor") if t=="basematerials" else q.get("color")
+                if c is not None: colors.append(_color_hex(c))
+            materials[e.get("id")]=colors
+        elif t=="object":
+            ident=e.attrib["id"]
+            if ident in objects: raise ValueError("Duplicate 3MF object ID")
+            objects[ident]=e
+        else: warnings.append(f"Unsupported 3MF resource ignored: {t}.")
+    def xf(v):
+        if not v:return np.eye(4)
+        a=np.array([float(x) for x in v.split()])
+        if a.size!=12 or not np.isfinite(a).all():raise ValueError("Invalid 3MF object transform")
+        out=np.eye(4);out[:3,:]=a.reshape(4,3).T;return out
+    cache={};mesh_list=[];color_list=[];instances=vertex_count=face_count=0
+    def add(ident,matrix,active):
+        nonlocal instances,vertex_count,face_count
+        instances+=1
+        if instances>10000 or len(active)>64: raise ValueError("3MF exceeds instance/depth limit")
+        if ident in active: raise ValueError("Cyclic 3MF components")
+        e=objects.get(ident)
+        if e is None: raise ValueError("Unknown 3MF object reference")
+        o=e.find(ns+"mesh"); c=e.find(ns+"components")
+        if o is not None:
+            if ident not in cache:
+                verts=o.find(ns+"vertices"); tris=o.find(ns+"triangles")
+                if verts is None or tris is None or len(verts)>_MAX_VERTS or len(tris)>_MAX_FACES:
+                    raise ValueError("3MF mesh has invalid or excessive vertex/triangle count")
+                vertices=np.array([[float(v.attrib[k]) for k in ("x","y","z")] for v in verts])
+                faces=np.array([[int(t.attrib[k]) for k in ("v1","v2","v3")] for t in tris],dtype=int).reshape(-1,3)
+                if not len(vertices) or not np.isfinite(vertices).all() or faces.min(initial=0)<0 or faces.max(initial=0)>=len(vertices):
+                    raise ValueError("3MF mesh has invalid vertex data or face indices")
+                cols=[]
+                for t in tris:
+                    pid=t.get("pid",e.get("pid"))
+                    base=t.get("p1",e.get("pindex"))
+                    colors=materials.get(pid)
+                    if colors is None or base is None:
+                        if pid is not None and colors is None and "3MF uses a material group that is not supported." not in warnings:
+                            warnings.append("3MF uses a material group that is not supported.")
+                        cols.append(_MISSING);continue
+                    refs=[int(base),int(t.get("p2",base)),int(t.get("p3",base))]
+                    if any(i<0 or i>=len(colors) for i in refs): raise ValueError("3MF material index is out of range")
+                    cols.append(_rgb(np.mean([colors[i] for i in refs],axis=0)))
+                cache[ident]=(vertices,faces,np.array(cols).reshape(-1,3))
+            v,f,cols=cache[ident]
+            if not len(f): return
+            vertex_count+=len(v); face_count+=len(f)
+            if vertex_count>_MAX_VERTS or face_count>_MAX_FACES:
+                raise ValueError("Instanced 3MF scene exceeds the mesh-complexity limit")
+            m=trimesh.Trimesh(v.copy(),f.copy(),process=False);m.apply_transform(matrix);m.apply_scale(factor)
+            mesh_list.append(m);color_list.append(cols)
+        elif c is not None:
+            for x in c.findall(ns+"component"):
+                if any(_tag(k)=="path" for k in x.attrib): raise ValueError("Cross-file 3MF components are unsupported")
+                add(x.attrib["objectid"],matrix@xf(x.get("transform")),active | {ident})
+        else: warnings.append(f"Unsupported 3MF object ignored: {ident}.")
+    for item in build.findall(ns+"item"):
+        add(item.attrib["objectid"],xf(item.get("transform")),set())
+    return _assemble(mesh_list,color_list,warnings)
+
+
+def load_model(path) -> Model:
+    """Load STL, OBJ, GLB/glTF, PLY, or core 3MF, returning millimeters and face RGB."""
+    p=Path(path).expanduser().resolve()
+    ext=p.suffix.lower().lstrip(".")
+    if ext not in {"stl","obj","gltf","glb","ply","3mf"}:
+        raise ValueError(f"Unsupported mesh file type: {p.suffix or '(none)'}")
+    try:
+        data=_read(p)
+        if ext=="3mf": return _three(p,data)
+        if ext=="obj": return _obj(p,data)
+        if ext in ("gltf","glb"):return _gl(p,data,ext)
+        mesh=trimesh.load_mesh(io.BytesIO(data),file_type=ext,process=False)
+        if not isinstance(mesh,trimesh.Trimesh):raise ValueError(f"{ext.upper()} does not contain a triangle mesh")
+        warnings=[f"{ext.upper()} has no standard length unit; interpreted as millimeters."]
+        if ext=="stl":
+            if b"COLOR=" in data[:80]: warnings.append("Non-standard STL embedded colors are not supported.")
+            return _assemble([mesh],None,warnings)
+        if b"texturefile" in data.split(b"end_header",1)[0].lower():
+            warnings.append("PLY external texture maps are not loaded; embedded face/vertex colors only.")
+        return _assemble([mesh],[_visual(mesh,warnings)],warnings)
+    except (OSError, KeyError, TypeError, IndexError, UnicodeError, ET.ParseError, zipfile.BadZipFile, struct.error) as error:
+        raise ValueError(f"Cannot load {ext.upper()} model: {error}") from error

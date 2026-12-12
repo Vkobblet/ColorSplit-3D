@@ -1,0 +1,9 @@
+# Known issues and verification boundaries
+
+- **Color geometry:** The alpha looks for two large color regions with a straight, axis-aligned cut. It does not recover detached colors, curved boundaries, thin decals or several colors on the same small feature. A loss-tolerant run may change a color region and still produce a geometrically valid but cosmetically different model.
+- **Meshes:** Open and non-manifold meshes, self-intersections, many disconnected shells and inconsistent scales are common in downloaded game assets. A mesh reported as watertight alone is not evidence that separate outputs do not overlap or can be assembled.
+- **File dialects:** 3MF is a container with multiple painting, texturing and material conventions. A file can load with geometry but not colors. Embedded and external textures may behave differently. Exporting STL removes material assignments; a bundle’s instructions are the authority for intended colors.
+- **Connections:** A static digital fit does not measure dimensional error, strength, friction, shrinkage, elephant’s foot or the effect of supports. Use the coupon with the same nozzle, material and slicer profile. A successful insertion-direction check does not guarantee every possible way of assembling the model.
+- **Slicers and printers:** Standard 3MF can be interpreted differently by different slicer versions. Recheck color assignments, scale, support and plate layout. No physical Bambu Lab A1 print or print-mode guarantee is included.
+- **Windows distribution:** An opt-in portable build recipe exists; actual GitHub Windows build, installer, code-signing, and clean-machine desktop verification are pending. Python installation is the development path.
+- **Scope:** No cloud AI painter, no retexturing service, no third-party workflow dependency and no upload to a printer.

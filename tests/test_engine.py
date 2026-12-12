@@ -1,0 +1,86 @@
+from types import SimpleNamespace
+import xml.etree.ElementTree as ET
+import io
+import zipfile
+
+import numpy as np
+import pytest
+import trimesh as tr
+
+from colorsplit.engine import Config, split, _one, _intersect
+from colorsplit.export import write_bundle, _coupon
+
+
+def color_block(axis=2):
+    # Closed, one mesh; an internal edge loop aligns the face colors.
+    x,y,z=np.meshgrid([-12.,12.],[-12.,12.],[-18.,0.,18.],indexing="ij")
+    verts=np.column_stack([x.ravel(),y.ravel(),z.ravel()])
+    faces=[]
+    def quad(a,b,c,d):
+        faces.extend([(a,b,c),(a,c,d)])
+    for k in (0,1):
+        quad(k,k+1,k+4,k+3);quad(k+6,k+9,k+10,k+7)
+        quad(k,k+6,k+7,k+1);quad(k+3,k+4,k+10,k+9)
+    quad(0,3,9,6);quad(2,8,11,5)
+    m=tr.Trimesh(verts,faces,process=False);m.fix_normals()
+    colors=np.where(m.triangles_center[:,2,None]>0,[248,61,72],[62,102,220]).astype("uint8")
+    mat=np.eye(4);mat[:3,:3]=np.eye(3)[np.roll([0,1,2],(axis-2)%3)]
+    m.apply_transform(mat)
+    return SimpleNamespace(mesh=m,face_rgb=colors,warnings=[])
+
+
+def test_dark_and_bright_closed_block_exports_verified(tmp_path):
+    r=split(color_block(),Config(samples=1024))
+    assert r.report["status"]=="accepted",r.report
+    assert r.report["score"]>=.95
+    assert r.report["shape_p95_mm"]<.001
+    assert r.report["trajectory"]["sampled_poses"]>=25
+    assert r.report["trajectory"]["max_overlap_mm3"]<=.0001
+    assert r.report["physical_printed"] is False
+    assert all(_one(p.mesh) for p in r.parts)
+    dest=tmp_path/"test.zip"
+    write_bundle(r,dest)
+    with zipfile.ZipFile(dest) as z:
+        assert z.testzip() is None
+        for n in ("print/01-base.stl","print/02-upper.stl","fit-coupon/01.stl","fit-coupon/02.stl"):
+            m=tr.load(io.BytesIO(z.read(n)),file_type="stl")
+            assert _one(m) and abs(m.bounds[0,2])<1e-5
+        with zipfile.ZipFile(io.BytesIO(z.read("assembly.3mf"))) as package:
+            assert package.testzip() is None
+            xml=ET.fromstring(package.read("3D/3dmodel.model"))
+            assert len(xml.findall(".//{*}item"))==2
+            assert len(xml.findall(".//{*}base"))==2
+    with pytest.raises(FileExistsError):write_bundle(r,dest)
+
+
+@pytest.mark.parametrize("gap",[.1,.2,.3,.4])
+def test_shared_fit_coupon_zero_overlap(gap):
+    base,lid=_coupon(gap)
+    for dz in [0,.10,.25,.5,1.,2.,3.,5.]:
+        assert _intersect(base,lid.copy().apply_translation([0,0,3+dz]))<=.0001
+
+
+def test_reject_colorless_malformed_and_color_ambiguity(tmp_path):
+    m=color_block()
+    x=SimpleNamespace(mesh=m.mesh,face_rgb=None)
+    r=split(x,Config(samples=1024))
+    assert r.report["reason"]=="no_source_colors"
+    with pytest.raises(ValueError):write_bundle(r,tmp_path/"bad.zip")
+    with pytest.raises(ValueError):split(m,Config(gap_mm=.01))
+    m.face_rgb[:]=np.array([125,50,47],dtype=np.uint8)
+    assert split(m,Config(samples=1024)).report["reason"]=="monochrome_source"
+
+
+def test_open_box_not_mistaken_for_printable():
+    m=color_block()
+    m.mesh.update_faces(np.arange(len(m.mesh.faces)-1))
+    m.face_rgb=m.face_rgb[:-1]
+    r=split(m,Config(samples=1024))
+    assert r.report["reason"]=="single_volume_required"
+    assert not r.parts
+
+
+def test_non_vertical_color_border_not_obliviously_cut():
+    r=split(color_block(axis=0),Config(samples=1024))
+    assert r.report["status"]=="accepted",r.report
+    assert r.axis==0

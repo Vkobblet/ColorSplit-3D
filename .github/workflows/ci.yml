@@ -1,0 +1,56 @@
+name: Test and optional Windows package
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+    inputs:
+      build_windows_package:
+        description: Build a portable Windows development artifact (no release)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[test]"
+      - run: python -m colorsplit --help
+      - run: python -m colorsplit split --help
+      - run: python -m pytest -q
+
+  windows-package:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_windows_package
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ".[gui,test]" "pyinstaller>=6,<7"
+      - name: Run Qt regression offscreen
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q tests/test_gui.py
+      - name: Build and verify portable entry point
+        shell: pwsh
+        run: ./tools/build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ColorSplit-3D-win-x64-portable
+          path: dist/ColorSplit-3D/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,15 @@
+# ColorSplit 3D roadmap
+
+Version numbers are milestones, not dates or claims of completed work.
+
+| Milestone | Work | Evidence required before advancing |
+| --- | --- | --- |
+| **0.1-alpha** | Local import/export, two-color axial cuts, a solid connector, fit coupon and instructions, CLI and optional GUI. | Deterministic positive and refusal fixtures; watertight output checks; distinguish export from slicer acceptance. |
+| **0.2-alpha** | Harden import errors, texture/color conversion and mesh repair; improve monolithic/assembly input classification, observability and Windows build. | Versioned fixture matrix by format, including corrupted files and preserved colors; Windows CI artifact and confirmed launch. |
+| **0.3-alpha** | Support non-axial planar seams, alternative connector sizes/clearance and small-feature warnings. | Collision and extraction path checks with reference geometries; coupons physically dry-fitted on documented printer/material profiles. |
+| **0.4-alpha** | Explore multi-part and non-planar color regions with safe inlays and explicit user controls. | Quantified visual fidelity; pin/socket wall checks, pairwise overlap budget and collision-aware assembly on more complex fixtures. |
+| **0.5-beta** | Workflow presets, multi-plate handoff, export provenance, documentation and repeatable quality benchmarks. | Bambu Studio and a second slicer import/preview checks, including negative cases; independently tested representative physical prints. |
+| **0.9-RC** | Stabilize configuration and output schemas; signed/reproducible packaging where supportable, accessibility and performance review. | CI and installer/upgrade matrix; reproducible corpus results; sufficient Windows and supported Linux user acceptance. |
+| **1.0** | Stable local workflows, backward-compatibility policy and public support boundaries. | Documented format/printer/slicer compatibility and known limitations; release reviewed and explicitly authorized. |
+
+Not promised: arbitrary one-click 3D color separation, an AMS replacement for all figures, a model licensing service, or accurate physical fit without test prints.
