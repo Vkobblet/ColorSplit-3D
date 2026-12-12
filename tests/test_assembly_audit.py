@@ -1,0 +1,63 @@
+import numpy as np
+import pytest
+import trimesh
+
+from colorsplit.assembly_audit import _envelope, _path_test, audit_assembly, trim_overlaps
+
+
+def box(extents, center):
+    return trimesh.creation.box(extents=extents).apply_translation(center)
+
+
+def test_overlapping_solids_keep_priority_without_inventing_clearance():
+    a, b = box([10,10,10],[0,0,0]), box([10,10,10],[8,0,0])
+    parts, pairs = trim_overlaps([a,b])
+    assert [p.volume for p in parts] == pytest.approx([1000,800])
+    assert pairs[0]["intersection_mm3"] < 1e-6
+    trial = audit_assembly([a,b])
+    assert trial["trimmed_volume_mm3"] == pytest.approx(200)
+    assert not trial["mounting_clearance_verified"]
+    assert not trial["physical_fit_verified"]
+
+
+def test_disjoint_boxes_find_fully_checked_order():
+    trial = audit_assembly([box([2,2,2],[0,0,0]),box([2,2,2],[5,0,0])])
+    assert len(trial["certified_digital_extraction_order"]) == 2
+    assert trial["sampled_extraction_order_not_certified"] is None
+
+
+def test_envelope_detects_contact_between_clear_samples():
+    moving = box([.06,.2,.2],[0,0,0])
+    blocker = box([.06,.2,.2],[2.5,0,0])
+    direction = np.array([1.,0.,0.])
+    envelope = _envelope(moving,direction,10)
+    if envelope is None:
+        pytest.skip("This Manifold build has no Minkowski sweep.")
+    assert _path_test(moving,blocker,direction,10,envelope) == "not_certified_envelope_contact"
+
+
+def test_continuous_envelope_can_clear_a_path_even_if_gen_bounds_overlap():
+    moving = box([.4,.4,.4],[0,0,0])
+    # Off the moving path, but the fixed part's AABB overlaps with it.
+    bar1 = box([.2,.6,1.3],[2.5,.7,.35])
+    bar2 = box([.2,1.3,.6],[2.5,.35,.7])
+    from colorsplit.engine import _bool
+    fixed = _bool("union",bar1,bar2)
+    assert fixed.is_volume
+    direction = np.array([1.,0.,0.])
+    envelope = _envelope(moving,direction,10)
+    if envelope is None:
+        pytest.skip("This Manifold build has no Minkowski sweep.")
+    # Neither a collision nor box-AABB separation may accidentally pass this assertion.
+    assert _path_test(moving,fixed,direction,10,envelope) == "clear_swept_envelope"
+
+
+def test_retries_priority_when_first_choice_severs_a_part():
+    wall = box([1,4,4],[0,0,0])
+    beam = box([6,1,1],[0,0,0])
+    with pytest.raises(ValueError,match="disconnected"):
+        trim_overlaps([wall,beam])
+    trial = audit_assembly([wall,beam])
+    assert trial["priority_order"] == [2,1]
+    assert len(trial["allocation_failures"]) == 1
+    assert trial["trimmed_pair_intersections"][0]["intersection_mm3"] < 1e-6

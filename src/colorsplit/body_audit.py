@@ -15,7 +15,7 @@ def _clean(mesh):
     return m
 
 
-def audit(path, *, target_mm=65., repair_pitch_mm=None):
+def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False):
     if not np.isfinite(target_mm) or not 1 <= target_mm <= 400:
         raise ValueError("Audit size must be in [1, 400] mm.")
     if repair_pitch_mm is not None and (not np.isfinite(repair_pitch_mm) or not .25 <= repair_pitch_mm <= 2):
@@ -76,8 +76,19 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None):
             except (ValueError, RuntimeError):
                 volume = None
             overlaps.append({"groups":[a,b],"intersection_mm3":volume})
-    return {
+    report = {
         "status": "diagnostic_only", "target_mm": target_mm, "repair_pitch_mm":repair_pitch_mm,
         "color_checked": False, "assembly_checked": False, "print_files_exported": False,
         "source_groups": results, "candidate_pair_intersections": overlaps, "warnings": warnings,
     }
+
+    if check_assembly:
+        from .assembly_audit import audit_assembly
+        if len(candidates) != len(groups):
+            report["assembly_diagnostic_warning"] = "At least one source group has no single solid candidate."
+        else:
+            try:
+                report["assembly_trial"] = audit_assembly(list(candidates.values()))
+            except (ValueError,RuntimeError) as e:
+                report["assembly_diagnostic_warning"] = str(e)
+    return report

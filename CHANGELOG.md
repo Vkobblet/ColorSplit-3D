@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Experimental assembly diagnostics evaluate priority-based overlap allocation, discrete collision witnesses, bounded conservative sweeps, and six-direction extraction sequences without exporting print files.
+
 - Experimental geometry-only inspection separates glTF scene instances, reports open edges and shell counts, and optionally measures per-instance repair and overlap without generating print files.
 
 ## 0.1.0-alpha

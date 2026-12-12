@@ -1,0 +1,153 @@
+"""Experimental, geometry-only straight extraction checks. Never exports models."""
+
+from functools import lru_cache
+from itertools import permutations
+
+import numpy as np
+
+from .engine import _bool, _intersect, _one
+
+_VOLUME_EPS = 1e-5  # mm³ numerical tolerance; not mechanical clearance
+_DILATION_PAD = .002  # mm: only sweep robustness, not a print-fit allowance
+_SWEEP_FACE_LIMIT = 400
+
+
+def trim_overlaps(meshes):
+    """Keep earlier solids; remove only occupied volume from later solids."""
+    result = []
+    for i,m in enumerate(meshes,1):
+        if not _one(m):
+            raise ValueError("Overlap allocation requires independent single solids.")
+        blockers = [p for p in result if _intersect(m,p) > _VOLUME_EPS]
+        p = _bool("difference",m,*blockers) if blockers else m
+        if not _one(p):
+            raise ValueError(f"Overlap allocation removed or disconnected solid at priority position {i}.")
+        result.append(p)
+    pairs = [dict(groups=[i+1,j+1],intersection_mm3=_intersect(a,b))
+             for i,a in enumerate(result) for j,b in enumerate(result) if i<j]
+    if any(p["intersection_mm3"] > _VOLUME_EPS for p in pairs):
+        raise ValueError("Overlap allocation left a positive-volume collision.")
+    return result, pairs
+
+
+def _separate(bounds_a, bounds_b):
+    return bool(np.any((bounds_a[1] < bounds_b[0] - _DILATION_PAD) |
+                       (bounds_b[1] < bounds_a[0] - _DILATION_PAD)))
+
+
+def _path_test(moving, fixed, axis, distance, envelope):
+    displacement = axis * distance
+    end = moving.bounds + displacement
+    bounds = np.array([np.minimum(end[0],moving.bounds[0]),np.maximum(end[1],moving.bounds[1])])
+    if _separate(bounds,fixed.bounds):
+        return "clear_swept_bounds"
+    if _intersect(moving,fixed) > _VOLUME_EPS:
+        return "sample_collision"
+    # Check witnessed positive intersections before asking the conservative certificate.
+    for fraction in (.04,.15,.35,.60,.85,1.):
+        moved = moving.copy().apply_translation(displacement * fraction)
+        if _intersect(moved,fixed) > _VOLUME_EPS:
+            return "sample_collision"
+    if envelope is not None:
+        import manifold3d as md
+        sf = md.Manifold(md.Mesh(vert_properties=np.asarray(fixed.vertices,dtype=np.float32),
+                                 tri_verts=np.asarray(fixed.faces,dtype=np.uint32)))
+        if sf.status() == md.Error.NoError and not sf.is_empty():
+            overlap = envelope ^ sf
+            if overlap.status() == md.Error.NoError and overlap.is_empty():
+                return "clear_swept_envelope"
+            # The envelope strictly contains the true sweep. Extra envelope
+            # contact does NOT prove the true translation was blocked.
+            return "not_certified_envelope_contact"
+    return "not_certified_complexity"
+
+
+def _envelope(moving, axis, distance):
+    # The Minkowski sum with a box that contains the complete translation
+    # segment is a superset of every intermediate placement.
+    if len(moving.faces) > _SWEEP_FACE_LIMIT:
+        return None
+    import manifold3d as md
+    if not hasattr(md.Manifold,"minkowski_sum"):
+        return None
+    mm = md.Manifold(md.Mesh(vert_properties=np.asarray(moving.vertices,dtype=np.float32),
+                             tri_verts=np.asarray(moving.faces,dtype=np.uint32)))
+    if mm.status() != md.Error.NoError or mm.is_empty():
+        return None
+    vector = axis * distance
+    lo = np.minimum(vector,0) - _DILATION_PAD
+    hi = np.maximum(vector,0) + _DILATION_PAD
+    expanded = mm.minkowski_sum(md.Manifold.cube(tuple(hi-lo)).translate(tuple(lo)))
+    if expanded.status() == md.Error.NoError and not expanded.is_empty():
+        return expanded
+    return None
+
+
+def _allocate(meshes):
+    indices = tuple(range(len(meshes)))
+    # Bound trials; two arbitrary shapes can demand a designed joint, not
+    # endless permutations of destructive subtractions.
+    orders = dict.fromkeys((indices, indices[::-1],
+                            tuple(sorted(indices,key=lambda i: meshes[i].volume)),
+                            tuple(sorted(indices,key=lambda i: -meshes[i].volume)),
+                            *permutations(indices)))
+    failures = []
+    for order in list(orders)[:8]:
+        try:
+            pieces, _ = trim_overlaps([meshes[i] for i in order])
+        except (ValueError,RuntimeError) as e:
+            failures.append({"priority_order":[i+1 for i in order],"reason":str(e)})
+            continue
+        ordered = [pieces[order.index(i)] for i in indices]
+        pairs = [dict(groups=[i+1,j+1],intersection_mm3=_intersect(a,b))
+                 for i,a in enumerate(ordered) for j,b in enumerate(ordered) if i<j]
+        return ordered, pairs, order, failures
+    return None, [], (), failures
+
+
+def audit_assembly(meshes):
+    """Try six axial directions and look for a sequence in reverse assembly order."""
+    if not 2 <= len(meshes) <= 4 or sum(len(s.faces) for s in meshes) > 160_000:
+        raise ValueError("Assembly audit supports 2–4 solid candidates and at most 160,000 faces.")
+    original = sum(float(m.volume) for m in meshes)
+    pieces, pairs, order, failures = _allocate(meshes)
+    if pieces is None:
+        return dict(allocation_failures=failures, certified_digital_extraction_order=None,
+                    sampled_extraction_order_not_certified=None,
+                    mounting_clearance_verified=False, physical_fit_verified=False)
+    lo = np.min([m.bounds[0] for m in pieces],axis=0)
+    hi = np.max([m.bounds[1] for m in pieces],axis=0)
+    attempts = []
+    checks = {}
+    for i,m in enumerate(pieces):
+        for d,(label,vector) in enumerate(zip(("+X","-X","+Y","-Y","+Z","-Z"),np.repeat(np.eye(3),2,axis=0)*np.tile([[1],[-1]],(3,1)))):
+            distance = float((hi-lo) @ np.abs(vector) + 1.)
+            envelope = _envelope(m,vector,distance)
+            statuses = {str(j+1):_path_test(m,n,vector,distance,envelope)
+                        for j,n in enumerate(pieces) if j!=i}
+            evidence = dict(group=i+1,direction=label,distance_mm=distance,blockers=statuses)
+            checks[i,d]=evidence
+            attempts.append(evidence)
+
+    @lru_cache(maxsize=32)
+    def plan(remaining, sampled):
+        if not remaining:
+            return ()
+        for i in remaining:
+            others = tuple(j for j in remaining if j!=i)
+            for d in range(6):
+                entry = checks[i,d]
+                statuses = [entry["blockers"][str(j+1)] for j in others]
+                if all(s != "sample_collision" if sampled else s.startswith("clear_") for s in statuses):
+                    continuation = plan(others,sampled)
+                    if continuation is not None:
+                        return ({"group":i+1,"direction":entry["direction"] if others else None},*continuation)
+        return None
+
+    certified = plan(tuple(range(len(pieces))),False)
+    sampled = plan(tuple(range(len(pieces))),True)
+    return dict(trimmed_pair_intersections=pairs, trimmed_volume_mm3=original-sum(p.volume for p in pieces),
+                priority_order=[i+1 for i in order], allocation_failures=failures,
+                tested_directions=attempts, certified_digital_extraction_order=certified,
+                sampled_extraction_order_not_certified=sampled if certified is None else None,
+                mounting_clearance_verified=False, physical_fit_verified=False)

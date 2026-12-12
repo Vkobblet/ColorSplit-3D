@@ -29,6 +29,8 @@ The CLI returns `0` for an accepted model, `2` for a refused model, and `1` for 
 
 To diagnose a model without exporting anything: `python -m colorsplit inspect model.glb --size 65`. The report groups GLB/glTF geometry by scene-mesh instance (not by material), counts open edges and shells, and checks candidate overlap at rest. Add `--repair-pitch 0.45` to trial voxel closure and measure shape error in both directions. This is geometry-only: it does not check colors, insertion trajectories, or whether the parts are printable. Other formats currently use a single group.
 
+Add `--check-assembly` to experiment on two to four solid candidates. The diagnostic tries bounded priority-based overlap removal, then six straight extraction directions. A positive collision-free result requires a continuous swept bound; a path that only passes discrete samples is marked unverified. A zero-overlap trim does not prove a printable clearance or physical fit.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
