@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a bounded search of two pocket depths with an insert-core thickness guard and retained host-floor validation.
+
 - Added a bounded, opt-in nonconvex translation envelope for inlay pockets, including independent nominal-clearance checks with double-precision booleans.
 
 - Added optional nearest-texel GLB sampling at visible surface hits, plus reproducible synthetic controls and upstream compatibility notes. No third-party code incorporated.

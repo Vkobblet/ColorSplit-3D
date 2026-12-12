@@ -1,6 +1,8 @@
 """Bounded experimental local inlays and two-inlay assembly, without export."""
 from dataclasses import dataclass
 
+from itertools import product
+
 import numpy as np
 from scipy import ndimage
 import trimesh
@@ -34,7 +36,8 @@ def _columns(mask, origin, pitch, low, high, axes):
     return boxes[0] if len(boxes)==1 else _bool("union",*boxes)
 
 
-def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False):
+def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False,
+                cut_depth=.9, min_insert_core=None):
     frame=_frame(patch.direction) if patch.direction in DIRECTIONS else None
     mask=np.asarray(patch.mask,dtype=bool)
     depths=np.asarray(patch.camera_depth,dtype=float)
@@ -42,16 +45,16 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False):
     if (frame is None or mask.ndim!=2 or depths.shape!=mask.shape or max(mask.shape)>300
             or origin.shape!=(2,) or not np.isfinite(origin).all()
             or not .25<=patch.pitch<=1.5 or not .1<=gap<=.4 or not .4<=floor_mm<=2
-            or not 4<=mask.sum()<=1500 or not np.isfinite(depths[mask]).all()):
+            or not .25<=cut_depth<=1.5 or not 4<=mask.sum()<=1500 or not np.isfinite(depths[mask]).all()):
         raise ValueError("Invalid or oversized local inlay patch.")
     y,x=np.where(mask)
     pts=np.c_[origin[0]+patch.pitch*x,origin[1]+patch.pitch*y,depths[mask]] @ frame.T
     dist=float(np.quantile(_closest(original,pts)[0],.95))
     report=dict(direction=patch.direction,footprint_mm2=float(mask.sum()*patch.pitch**2),
-                local_source_to_host_p95_mm=dist,passed=False)
+                local_source_to_host_p95_mm=dist,cut_depth_mm=cut_depth,passed=False)
     if dist>.8:
         return dict(report,reason="host_surface_not_close"),None,None,None
-    lower=float(depths[mask].min()-.9)
+    lower=float(depths[mask].min()-cut_depth)
     upper=float((original.vertices @ frame)[:,2].max()+1.)
     if upper<=lower:
         return dict(report,reason="invalid_depth"),None,None,None
@@ -63,7 +66,18 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False):
     core=ndimage.binary_erosion(mask)
     if not core.any():
         return dict(report, reason="no_floor_core"),None,None,None
-    floor_top=float((insert.vertices @ frame)[:,2].min()-gap-.025)
+    insert_bottom=float((insert.vertices @ frame)[:,2].min())
+    if min_insert_core is not None:
+        if not .25<=min_insert_core<=1.5:
+            raise ValueError("Invalid insert core threshold.")
+        test=_columns(core,origin,patch.pitch,insert_bottom+.01,
+                      insert_bottom+.01+min_insert_core,frame)
+        kept=_intersect(insert,test)
+        report.update(insert_core_mm=min_insert_core,insert_core_expected_mm3=float(test.volume),
+                      insert_core_retained_mm3=kept)
+        if float(test.volume)-kept>_EPS:
+            return dict(report,reason="insert_core_too_thin"),None,None,None
+    floor_top=insert_bottom-gap-.025
     floor=_columns(core,origin,patch.pitch,floor_top-floor_mm,floor_top,frame)
     fit,carved=fit_pocket(base,insert,patch.direction,gap=gap,bands=4,nonconvex=nonconvex)
     if carved is None:
@@ -86,16 +100,18 @@ def _sweep_blocked(moving, fixed, direction, gap, nonconvex=False):
     return _intersect(_envelope(_band_profiles(moving,axes,4),axes,zmax+gap+1.,gap),fixed)>_EPS
 
 
-def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False):
+def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False,
+                   depths=(.9,.9), min_insert_core=None):
     """Return sole digital result and meshes only for a complete in-memory candidate."""
-    if len(patches)!=2 or not _one(original):
+    if len(patches)!=2 or len(depths)!=2 or not _one(original):
         raise ValueError("Two local patches and a single solid host are required.")
     tests=[]
     base=original
     pieces=[]
     floors=[]
-    for patch in patches:
-        result,base,insert,floor=carve_patch(original,base,patch,gap,floor_mm,nonconvex)
+    for patch,depth in zip(patches,depths):
+        result,base,insert,floor=carve_patch(original,base,patch,gap,floor_mm,nonconvex,
+                                            cut_depth=depth,min_insert_core=min_insert_core)
         tests.append(result)
         if base is None:
             return dict(passed=False,patches=tests,reason=result["reason"]),()
@@ -117,3 +133,27 @@ def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False):
     if not orders:
         return dict(tests_info,passed=False,reason="no_clear_two_inlay_extraction_order"),()
     return dict(tests_info,passed=True,reason="digital_only",extraction_orders=orders),(base,*pieces)
+
+def search_depths(original, patches, depths, *, nonconvex=False):
+    """Bounded grid search, minimizing material removal among passing plans."""
+    values=sorted(set(depths))
+    if not 1<=len(values)<=3 or any(not np.isfinite(d) or not .25<=d<=1.5 for d in values):
+        raise ValueError("Choose 1–3 candidate inlay depths in [0.25, 1.5] mm.")
+    trials=[]
+    winner=None
+    winner_parts=()
+    smallest=float("inf")
+    for choice in product(values,repeat=2):
+        result,parts=combine_inlays(original,patches,nonconvex=nonconvex,depths=choice,
+                                    min_insert_core=.45)
+        info=dict(depths_mm=choice,passed=result["passed"],reason=result["reason"])
+        if parts:
+            removal=float(original.volume-parts[0].volume)
+            info["removed_host_mm3"]=removal
+            if removal<smallest:
+                smallest=removal
+                winner=result
+                winner_parts=parts
+        trials.append(info)
+    final=winner if winner is not None else {"passed":False,"reason":"no_depth_combination_passed"}
+    return dict(final,depth_trials=trials),winner_parts
