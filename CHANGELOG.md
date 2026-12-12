@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional nearest-texel GLB sampling at visible surface hits, plus reproducible synthetic controls and upstream compatibility notes. No third-party code incorporated.
+
 - Added optional piecewise reconstruction of an experimental inlay host, with strict enclosed-cavity checks and a double-precision outer mesh round trip.
 
 - Added a diagnostic six-view repair trial to measure silhouette and depth changes while rejecting disconnected or excessively carved targets.

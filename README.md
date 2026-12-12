@@ -45,6 +45,8 @@ Experimental `python -m colorsplit view-repair model.glb --pitch 0.45 --margin 0
 
 For glTF scenes with multiple source groups, an opt-in `--piecewise-body` can refine the experimental two-inlay host. It reconstructs in the original shared coordinates, and only fills tiny enclosed cavities after numerical bounds and geometric containment checks. Any nontrivial detached positive part or invalid outer solid refuses the trial.
 
+The experimental color projection supports `--sample-uv` for opaque repeat-wrapped glTF base textures on TEXCOORD_0 without UV transforms. It resolves nearest texels per visible hit instead of painting a whole triangle with its centroid color. See [upstream comparisons](docs/UPSTREAM_COMPARISON.md) for what was actually tested.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.

@@ -34,6 +34,7 @@ class Model:
     face_rgb: np.ndarray | None = None
     warnings: list[str] = field(default_factory=list)
     units: str = "mm"
+    texture_spans: list = field(default_factory=list)
 
 
 def _read(path: Path, limit=_MAX_FILE) -> bytes:
@@ -331,7 +332,7 @@ def _embedded_webp_glb(gl, data, suffix):
     return struct.pack("<4sIIII",b"glTF",2,20+len(head)+len(data)-offset,len(head),0x4E4F534A)+head+data[offset:],count
 
 
-def _gl(path, data, suffix, *, geometry_only=False):
+def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     gl = _gl_header(data,suffix)
     if str(gl.get("asset",{}).get("version","")).split(".")[0]!="2":
         raise ValueError("Only glTF 2.x is supported")
@@ -402,7 +403,14 @@ def _gl(path, data, suffix, *, geometry_only=False):
         if total>_MAX_TOTAL:raise ValueError("glTF resources exceed the total-size limit")
     scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
                              merge_primitives=geometry_only,skip_materials=geometry_only)
-    meshes=[];colors=[];vcnt=fcnt=0
+    meshes=[];colors=[];spans=[];vcnt=fcnt=0
+    repeat_only=all(s.get("wrapS",10497)==10497 and s.get("wrapT",10497)==10497
+                    for s in gl.get("samplers",[]))
+    uv_compatible=repeat_only and "KHR_texture_transform" not in used
+    for mat in gl.get("materials",[]):
+        ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
+        uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
+                       and ref.get("texCoord",0)==0 and not ref.get("extensions"))
     z_up=np.array([[1.,0.,0.,0.],[0.,0.,-1.,0.],[0.,1.,0.,0.],[0.,0.,0.,1.]])
     for name in sorted(scene.graph.nodes_geometry):
         tf, key=scene.graph[name]
@@ -414,6 +422,13 @@ def _gl(path, data, suffix, *, geometry_only=False):
         if not geometry_only:
             colors.append(_visual(g,warnings))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
+        if capture_uv and fcnt>100_000:
+            raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
+        if capture_uv and not geometry_only and uv_compatible:
+            from .texture_samples import source_texture_span
+            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS)
+            if span is not None:
+                spans.append(span)
     if geometry_only:
         # Keep transforms and real instance boundaries; never infer groups from
         # material name or loader-generated primitive identifiers.
@@ -422,7 +437,9 @@ def _gl(path, data, suffix, *, geometry_only=False):
         # Sort by geometry so report indices are stable across reads.
         meshes.sort(key=lambda m:(tuple(m.bounds.ravel()),len(m.faces),len(m.vertices)))
         return meshes, joined.warnings
-    return _assemble(meshes,colors,warnings)
+    result=_assemble(meshes,colors,warnings)
+    result.texture_spans=spans
+    return result
 
 
 def load_geometry_groups(path):
@@ -563,7 +580,7 @@ def _three(path, data):
     return _assemble(mesh_list,color_list,warnings)
 
 
-def load_model(path) -> Model:
+def load_model(path, *, capture_uv=False) -> Model:
     """Load STL, OBJ, GLB/glTF, PLY, or core 3MF, returning millimeters and face RGB."""
     p=Path(path).expanduser().resolve()
     ext=p.suffix.lower().lstrip(".")
@@ -573,7 +590,7 @@ def load_model(path) -> Model:
         data=_read(p)
         if ext=="3mf": return _three(p,data)
         if ext=="obj": return _obj(p,data)
-        if ext in ("gltf","glb"):return _gl(p,data,ext)
+        if ext in ("gltf","glb"):return _gl(p,data,ext,capture_uv=capture_uv)
         mesh=trimesh.load_mesh(io.BytesIO(data),file_type=ext,process=False)
         if not isinstance(mesh,trimesh.Trimesh):raise ValueError(f"{ext.upper()} does not contain a triangle mesh")
         warnings=[f"{ext.upper()} has no standard length unit; interpreted as millimeters."]
