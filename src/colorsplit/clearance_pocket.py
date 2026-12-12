@@ -40,15 +40,44 @@ def _prism(section, z0, z1, axes):
     return trimesh.Trimesh(vertices=local@axes.T,faces=faces,process=False)
 
 
-def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08):
+def _band_profiles(insert, axes, bands):
+    """Convex projected bounds for clipped slabs, accounting for crossing edges."""
+    v = insert.vertices @ axes
+    if bands == 1:
+        return [(float(v[:,2].min()),v[:,:2])]
+    z = v[:,2]
+    levels = np.linspace(z.min(),z.max(),bands+1)
+    a,b = np.moveaxis(v[insert.edges_unique],1,0)
+    az,bz = a[:,2],b[:,2]
+    clipped = []
+    for level in levels:
+        cut = ((az < level) & (bz > level)) | ((bz < level) & (az > level))
+        fraction = (level-az[cut])/(bz[cut]-az[cut])
+        clipped.append(a[cut,:2]+fraction[:,None]*(b[cut,:2]-a[cut,:2]))
+    profiles = []
+    for i,(lo,hi) in enumerate(zip(levels[:-1],levels[1:])):
+        inside = v[(z>=lo)&(z<=hi),:2]
+        projected = np.vstack((inside,clipped[i],clipped[i+1]))
+        profiles.append((float(lo),projected[ConvexHull(projected).vertices]))
+    return profiles
+
+
+def _envelope(profiles, axes, top, gap):
+    prisms = [_prism(_section(xy,gap),z-gap,top,axes) for z,xy in profiles]
+    return prisms[0] if len(prisms)==1 else _bool("union",*prisms)
+
+
+def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1):
     """Return a diagnostic result and, on pass, a non-exported host candidate."""
     if direction not in DIRECTIONS or not np.isfinite(gap) or not .1 <= gap <= .4:
         raise ValueError("Choose a signed principal axis and a gap in [0.1, 0.4] mm.")
+    if type(bands) is not int or not 1 <= bands <= 8:
+        raise ValueError("Choose 1–8 envelope bands.")
     if not np.isfinite(removal_budget) or not 0 < removal_budget <= .20:
         raise ValueError("Removal budget must be positive and at most 20%.")
     if len(base.faces)+len(insert.faces)>160_000 or not _one(base) or not _one(insert):
         raise ValueError("A pocket trial needs two independent solids and at most 160,000 faces.")
-    info = {"direction": direction,"requested_gap_mm":gap,"passed":False}
+    info = {"direction": direction,"requested_gap_mm":gap,"envelope_bands":bands,"passed":False}
     overlap = _intersect(base,insert)
     info["original_overlap_mm3"] = overlap
     if overlap <= _EPS_VOLUME:
@@ -59,8 +88,10 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08):
     depth = float(v[:,2].min())
     travel = float(max(0.,base_top-depth)+1.+gap)
     top = float(max(base_top, v[:,2].max()) + travel + 1.)
-    xy = v[:,:2]
-    cut = _prism(_section(xy,gap+_CUT_MARGIN),depth-gap-_CUT_MARGIN,top,axes)
+    profiles = _band_profiles(insert,axes,bands)
+    cut = _envelope(profiles,axes,top,gap+_CUT_MARGIN)
+    if not _one(cut):
+        return dict(info,reason="invalid_cut_envelope"),None
     host = _bool("difference",base,cut)
     if not _one(host):
         return dict(info,reason="host_not_single_solid_after_cut"),None
@@ -69,8 +100,8 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08):
     info.update(removed_host_mm3=removed,removed_host_fraction=ratio,extraction_travel_mm=travel)
     if not np.isfinite(ratio) or not 0 < ratio <= removal_budget:
         return dict(info,reason="host_removal_budget_exceeded"),None
-    check = _prism(_section(xy,gap),depth-gap,top,axes)
-    if not (_one(check) and _one(cut)):
+    check = _envelope(profiles,axes,top,gap)
+    if not _one(check):
         return dict(info,reason="invalid_verification_envelope"),None
     # Certify the sweep at every position, not merely endpoints or samples.
     hit = _intersect(host,check)

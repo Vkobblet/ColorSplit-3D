@@ -64,3 +64,27 @@ def test_scene_pocket_is_diagnostic_and_does_not_write_parts(tmp_path):
     assert not rep["pocket_trial"]["other_groups_checked"]
     assert any(d["passed"] for d in rep["pocket_trial"]["directions"])
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_sectioned_sweep_does_not_cut_for_a_wide_cap_far_above_host():
+    from colorsplit.engine import _bool
+    base = trimesh.creation.box(extents=[16,16,6])
+    stem = trimesh.creation.box(extents=[2,2,7]).apply_translation([0,0,4.5])
+    cap = trimesh.creation.box(extents=[8,8,2]).apply_translation([0,0,8])
+    insert = _bool("union",stem,cap)
+    conventional,_ = fit_pocket(base,insert,"+Z",bands=1,removal_budget=.20)
+    refined,host = fit_pocket(base,insert,"+Z",bands=6)
+    assert conventional["passed"] and refined["passed"]
+    assert refined["removed_host_mm3"] < .2 * conventional["removed_host_mm3"]
+    assert refined["swept_gap_envelope_intersection_mm3"] == 0
+    for height in np.linspace(0,refined["extraction_travel_mm"],17):
+        for dx,dy in ((.25,0),(-.25,0),(0,.25),(0,-.25)):
+            assert _intersect(host,insert.copy().apply_translation([dx,dy,height])) < 1e-5
+
+
+def test_section_interpolates_edges_instead_of_using_only_existing_vertices():
+    from colorsplit.clearance_pocket import _band_profiles
+    cone = trimesh.creation.cone(radius=4,height=6,sections=24)
+    bands = _band_profiles(cone,_frame("+Z"),4)
+    for (z,points),radius in zip(bands,(4.,3.,2.,1.)):
+        assert np.max(np.linalg.norm(points,axis=1)) == pytest.approx(radius)

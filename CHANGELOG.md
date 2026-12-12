@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional height-aware clearance pockets with conservative per-slab projected envelopes and crossing-edge interpolation.
+
 - Added a diagnostic clearance-pocket trial that verifies a conservative continuous path for one pair; the standalone synthetic coupon can generate STL test pieces at 0.10–0.40 mm.
 
 - Experimental assembly diagnostics evaluate priority-based overlap allocation, discrete collision witnesses, bounded conservative sweeps, and six-direction extraction sequences without exporting print files.
