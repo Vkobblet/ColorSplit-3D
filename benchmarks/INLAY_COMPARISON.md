@@ -236,3 +236,36 @@ comparison. No printer connection, physical fit, or print was attempted.
 Input STL SHA-256:
 - `01-base.stl`: `e4590f0cbd018dd8550613a61e408b9977b9afa0fe12cfd66f9bfd1311befc7a`
 - `02-upper.stl`: `f871647abeb2b19178a309c2b72e93dba82bf48556a498dc5d7e6fc8d7f9ba46`
+
+### SPARKX i7: two previously prepared CC0 characters
+
+The same Creality profiles also sliced the two-piece research outputs
+derived from Kenney Cube Pets Cat and Mini Dungeon Orc (source credits:
+[inputs.csv](inputs.csv)). These STL inputs were prepared separately from
+the current axial engine, with deliberately simplified two-color
+palettes. This tests downstream slicing only, not current import,
+faithful color separation, or print quality.
+
+In 16 controlled runs (4 pieces × 2 nozzles × supports off/on), all
+generated G-code. However, **both upper parts produced a floating-region
+warning at both nozzles with supports off**. Standard supports
+(`enable_support=1`, otherwise same preset) produced support paths
+and removed those warnings. No T-slot transition or M600 was detected.
+The totals below sum the two separate plates with supports enabled:
+
+| Character | 0.4 mm nozzle | 0.2 mm nozzle |
+| --- | ---: | ---: |
+| Cat | 1h 59m 11s / 39.42 g | 6h 51m 30s / 36.87 g |
+| Orc | 1h 38m 24s / 20.14 g | 4h 17m 40s / 18.81 g |
+
+`benchmarks/creality_slice_evidence.py <output-dir> --nozzle 0.4`
+checks the actual G-code and preserves plate warnings even for exit zero.
+No printer connection or physical fit was tested. Orient the part and
+inspect the support near the mating surfaces rather than assuming
+every ZIP that slices is ready to print.
+
+Test STL SHA-256:
+- Cat base: `e4aa38c6f881c5e094e3e6875d6d7568e4927ac3c5e5c3387bbf5f225c9928b3`
+- Cat upper: `73295f923f94878a72c99bf7ee9b0edcbce45d1d6d51ed8822c11649b4a72dce`
+- Orc base: `3f2e543b08cc147a81d9451b9824e531c24e7904d6ace46c0dbf67c06d0ad7a5`
+- Orc upper: `3bff2957a8a1fbf93cafcd55508cb761c45c300ab86a943abbddacf053637064`
