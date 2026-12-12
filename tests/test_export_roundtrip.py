@@ -6,6 +6,7 @@ import trimesh
 
 from colorsplit.engine import Part,_one
 from colorsplit.export import verified_part_payload
+from colorsplit.io import load_model
 
 
 def microscopic_channel():
@@ -44,3 +45,13 @@ def test_reject_original_open_volume_instead_of_trying_a_fallback():
     m.update_faces(np.arange(len(m.faces))!=0)
     with pytest.raises(ValueError,match="not a single solid"):
         verified_part_payload(Part(m,(8,9,10),"open"))
+
+
+def test_indexed_fallback_preserves_channel_away_from_origin(tmp_path):
+    source = microscopic_channel().apply_translation([0, 100, 0])
+    fmt, payload, _ = verified_part_payload(Part(source, (8, 9, 10), "offset-channel"))
+    assert fmt == "3mf"
+    path = tmp_path / "channel.3mf"
+    path.write_bytes(payload)
+    reopened = load_model(path).mesh
+    assert np.array_equal(reopened.vertices, source.vertices)

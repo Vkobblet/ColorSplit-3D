@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve 3MF coordinate precision when an indexed part replaces STL. A narrow channel can survive re-import at a translated position.
+
 - Added per-part round-trip verification and indexed 3MF fallback when STL cannot retain the topology.
 
 - Added an offline A1 slice-evidence check for a completed single-filament plate and its embedded profile and toolpath metadata.

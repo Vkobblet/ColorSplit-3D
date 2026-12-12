@@ -40,7 +40,9 @@ def assembly_3mf(parts):
         obj=S(resources,"object",{"id":idx,"type":"model","name":p.name,"pid":"1","pindex":str(i)})
         a=S(obj,"mesh"); v=S(a,"vertices"); f=S(a,"triangles")
         for x,y,z in p.mesh.vertices:
-            S(v,"vertex",{"x":f"{x:.9g}","y":f"{y:.9g}","z":f"{z+dz:.9g}"})
+            # Preserve float64 coordinates so indexed fallback does not close
+            # gaps that were too small for STL's float32 coordinates.
+            S(v,"vertex",{"x":f"{x:.17g}","y":f"{y:.17g}","z":f"{z+dz:.17g}"})
         for x,y,z in p.mesh.faces:
             S(f,"triangle",{"v1":str(x),"v2":str(y),"v3":str(z)})
         S(build,"item",{"objectid":idx})

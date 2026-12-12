@@ -6,6 +6,8 @@
 
 ColorSplit 3D makes separate printable solids **when a model’s color regions fit a conservative two-part planar cut**. It is not a slicer, an AI painter, or a general solver for decals, eyes and arbitrary islands of color. It does not send models to a server.
 
+Indexed 3MF preserves double-precision coordinates when STL cannot retain the part topology. Check printer-scale feature sizes in the slicer.
+
 ## Quick start
 
 Python 3.11 or 3.12 is the CI target. From a checked-out source tree:
