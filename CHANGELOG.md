@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a diagnostic two-inlay trial with a retained stock core and final-host and cross-insert continuous clearance checks.
+
 - Added a visibility-aware color patch diagnostic with opaque first-surface rasterization and nozzle, footprint and relief filters.
 
 - Added optional height-aware clearance pockets with conservative per-slab projected envelopes and crossing-edge interpolation.

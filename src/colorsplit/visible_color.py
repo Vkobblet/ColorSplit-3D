@@ -89,7 +89,7 @@ def _patches(labels,depth,origin,pitch,nozzle,dominant):
     return stats,candidates,reasons
 
 
-def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4):
+def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None):
     if (not np.isfinite(size) or not 1<=size<=200 or not np.isfinite(pitch)
             or not .25<=pitch<=1.5 or type(bins) is not int or not 2<=bins<=8
             or nozzle not in (.2,.4)):
@@ -99,6 +99,17 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4):
     m=_normalize(model.mesh,size)
     if len(m.faces)>100_000:
         raise ValueError("Color projection limit is 100,000 triangles.")
+    if inlays and (len(inlays)!=2 or len(set(inlays))!=2):
+        raise ValueError("Select exactly two different patches, e.g. --inlay=+Z:1 --inlay=+Z:2.")
+    choices={}
+    for choice in inlays:
+        direction,sep,rank=choice.partition(":")
+        if direction not in DIRECTIONS or not sep or not rank.isascii() or not rank.isdecimal() or not 1<=int(rank)<=12:
+            raise ValueError("Inlay selection must be a direction and rank 1–12, for example +Z:1.")
+        choices[direction,int(rank)]=choice
+    if body_pitch is not None and (not inlays or not .35<=body_pitch<=1.):
+        raise ValueError("Body pitch needs two selected patches and a value in [0.35, 1] mm.")
+    selected={}
     images=[_raster(m,_frame(d),pitch) for d in DIRECTIONS]
     rgb=np.concatenate([model.face_rgb[ids[ids>=0]] for ids,_,_ in images])
     if not len(rgb):
@@ -114,10 +125,40 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4):
         labels[visible]=y[cursor:cursor+amount]
         cursor+=amount
         stats,found,reasons=_patches(labels,depth,origin,pitch,nozzle,dominant)
+        for i,c in enumerate(found[:12],1):
+            if (direction,i) not in choices:
+                continue
+            from .local_inlays import Patch
+            lo,hi=np.rint((np.asarray(c["bbox_camera_xy_mm"])-origin+.5*pitch)/pitch).astype(int)
+            x0,y0=lo; x1,y1=hi
+            labeled,_=ndimage.label(labels==c["label"])
+            group,pop=np.unique(labeled[y0:y1,x0:x1],return_counts=True)
+            indices=group[(group!=0)&(pop==c["pixels"])]
+            for index in indices:
+                component=labeled==index
+                yy,xx=np.where(component)
+                if (xx.min(),yy.min(),xx.max()+1,yy.max()+1)==(x0,y0,x1,y1):
+                    selected[choices[direction,i]]=Patch(direction,component,depth,origin,pitch)
+                    break
         reports.append({"direction":direction,"visible_pixels":amount,
                         "non_dominant_labels":stats, "candidate_count":len(found),
                         "candidate_pixels":sum(r["pixels"] for r in found),
                         "rejected_by_first_reason":dict(reasons),"top_candidates":found[:12]})
-    return {"status":"diagnostic_only","target_mm":size,"grid_mm":pitch,"palette_rgb":pal.tolist(),
+    report={"status":"diagnostic_only","target_mm":size,"grid_mm":pitch,"palette_rgb":pal.tolist(),
             "dominant_label":dominant,"views":reports,"physical_inserts_created":False,
             "color_basis":"opaque first hit; per-face source RGB; views are not deduplicated"}
+
+    if inlays:
+        from .engine import Config, _prepared
+        from .local_inlays import combine_inlays
+        if not all(name in selected for name in inlays):
+            raise ValueError("A selected inlay rank is absent from that view.")
+        candidate,method=_prepared(m,Config(repair=body_pitch is not None,
+                                             repair_pitch_mm=body_pitch or .85))
+        if candidate is None:
+            report["inlay_trial"]={"passed":False,"reason":method}
+        else:
+            report["inlay_trial"],_=combine_inlays(candidate,[selected[k] for k in inlays])
+        report["inlay_trial"]["selected_patches"]=list(inlays)
+        report["inlay_trial"]["body_method"]=method
+    return report
