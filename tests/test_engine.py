@@ -32,7 +32,7 @@ def color_block(axis=2):
 def test_dark_and_bright_closed_block_exports_verified(tmp_path):
     r=split(color_block(),Config(samples=1024))
     assert r.report["status"]=="accepted",r.report
-    assert r.report["score"]>=.95
+    assert r.report["score"]==1.0 and r.report["cut_source"]=="color_boundary"
     assert r.report["shape_p95_mm"]<.001
     assert r.report["trajectory"]["sampled_poses"]>=25
     assert r.report["trajectory"]["max_overlap_mm3"]<=.0001
@@ -80,7 +80,14 @@ def test_open_box_not_mistaken_for_printable():
     assert not r.parts
 
 
-def test_non_vertical_color_border_not_obliviously_cut():
-    r=split(color_block(axis=0),Config(samples=1024))
+@pytest.mark.parametrize("axis",[0,1,2])
+def test_color_seam_is_preserved_with_disconnected_vertex_indices(axis):
+    source=color_block(axis=axis)
+    triangles=source.mesh.triangles
+    source.mesh=tr.Trimesh(triangles.reshape(-1,3),np.arange(triangles.size//3).reshape(-1,3),
+                           process=False)
+    r=split(source,Config(samples=4000))
     assert r.report["status"]=="accepted",r.report
-    assert r.axis==0
+    assert r.axis==axis
+    assert r.report["score"]==1.0 and r.report["cut_source"]=="color_boundary"
+    assert r.report["trajectory"]["max_overlap_mm3"]<=.0001

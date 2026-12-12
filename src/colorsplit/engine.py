@@ -202,11 +202,36 @@ def _verify_insertion(base, lid, z, radius, length, xy, gap):
             "approach_start_mm":round(float(offsets[-1]),4)}
 
 
-def _fit(work, pts, rgb, labels, pal, c, report):
+def _color_boundary_planes(source, face_rgb):
+    """Find a bounded set of axial planes along shared color boundaries."""
+    vertices, remap = np.unique(source.vertices, axis=0, return_inverse=True)
+    indexed = tr.Trimesh(vertices, remap[source.faces], process=False)
+    adjacency = indexed.face_adjacency
+    color_changes = np.any(face_rgb[adjacency[:,0]]!=face_rgb[adjacency[:,1]], axis=1)
+    edges = vertices[indexed.face_adjacency_edges[color_changes]]
+    lengths = np.linalg.norm(edges[:,1]-edges[:,0], axis=1)
+    for axis in (0,1,2):
+        axial = (lengths>0) & (np.abs(edges[:,1,axis]-edges[:,0,axis])<=1e-6)
+        coordinates = edges[axial,:,axis].mean(axis=1)
+        if not len(coordinates):
+            yield []
+            continue
+        _, groups = np.unique(np.round(coordinates,6), return_inverse=True)
+        weights = lengths[axial]
+        support = np.bincount(groups, weights=weights)
+        centers = np.bincount(groups, weights=weights*coordinates)/support
+        ranked = np.argsort(-support, kind="stable")[:4]
+        yield centers[ranked]
+
+
+def _fit(work, pts, rgb, labels, pal, c, report, boundary_planes):
     candidates = []
     min_edge = 5.2
-    for axis in (0,1,2):
-        for z in np.arange(work.bounds[0,axis]+min_edge,work.bounds[1,axis]-min_edge,c.cut_step_mm):
+    for axis, seams in enumerate(boundary_planes):
+        low, high = work.bounds[0,axis]+min_edge,work.bounds[1,axis]-min_edge
+        seams = {float(z) for z in seams if low<=z<high}
+        grid = set(np.arange(low,high,c.cut_step_mm))
+        for z in sorted(grid | seams):
             top = pts[:,axis]>=z
             if min(top.sum(), (~top).sum()) < 0.07*len(top):
                 continue
@@ -219,7 +244,7 @@ def _fit(work, pts, rgb, labels, pal, c, report):
             agreement = float(np.mean(labels==np.where(top, colors[1], colors[0])))
             rgb_dist = np.linalg.norm(rgb.astype(float)-vals.astype(float),axis=1)
             close = float(np.mean(rgb_dist<=24))
-            candidates.append((min(agreement,close), agreement, close, axis, float(z), colors))
+            candidates.append((min(agreement,close), agreement, close, z in seams, axis, float(z), colors))
     candidates.sort(reverse=True)
     report["cut_candidates"] = len(candidates)
     report["best_raw_score"] = round(candidates[0][0],5) if candidates else None
@@ -227,7 +252,7 @@ def _fit(work, pts, rgb, labels, pal, c, report):
         return None,"color_threshold"
     radius, length = 1.35, 3.10
     # Envelope clearance includes a minimum wall of two nominal extrusion widths.
-    for score, agreement, rgb_close, axis, z, colors in candidates[:c.max_cut_attempts]:
+    for score, agreement, rgb_close, on_source_seam, axis, z, colors in candidates[:c.max_cut_attempts]:
         if score < c.min_agreement:
             break
         report["attempted_cuts"] += 1
@@ -258,7 +283,8 @@ def _fit(work, pts, rgb, labels, pal, c, report):
                 parts = [Part(t.copy().apply_transform(mat.T),tuple(int(x) for x in pal[col]),name)
                          for t,col,name in zip((base,lid),colors,("01-base","02-upper"))]
                 report.update(agreement=round(agreement,5), rgb_within24=round(rgb_close,5), score=round(score,5),
-                              insert_axis="XYZ"[axis], cut_mm=round(z,4), seam="one visible planar seam; not a measured physical rating",
+                              insert_axis="XYZ"[axis], cut_mm=round(z,4), cut_source="color_boundary" if on_source_seam else "grid",
+                              seam="one visible planar seam; not a measured physical rating",
                               joints={"diameter_mm":2*radius,"length_mm":length,"xy_in_local_cut_frame_mm":[float(x) for x in xy],
                                       "gap_mm_each_side":c.gap_mm,"gap_mm_axial":c.gap_mm,"wall_target_mm":2*c.nozzle_mm},
                               trajectory=proof, volume_delta_percent=round(100*(base.volume+lid.volume-work.volume)/work.volume,4))
@@ -310,7 +336,7 @@ def split(model, config: Config = Config()) -> Result:
         return finish(work,"monochrome_source")
     if len(pal)>2:
         report["warnings"].append("This strategy emits at most two colors.")
-    fit,reason = _fit(work,pts,rgb,labels,pal,c,report)
+    fit,reason = _fit(work,pts,rgb,labels,pal,c,report,_color_boundary_planes(orig,face_rgb))
     if fit is None:
         return finish(work,reason)
     parts,axis = fit

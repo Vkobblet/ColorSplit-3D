@@ -10,6 +10,8 @@ Indexed 3MF preserves double-precision coordinates when STL cannot retain the pa
 
 With `--auto-inlays --inlay-selection coverage`, the diagnostic compares safe pairs with the best screened single insert on the same registered reference pixels. Its report includes the source pixel count and the gain over that single insert for a selected pair.
 
+When a color boundary follows mesh edges in one axial plane, the split search can place the cut at that boundary. The reported score still uses sampled colors and all geometry checks remain required.
+
 ## Quick start
 
 Python 3.11 or 3.12 is the CI target. From a checked-out source tree:

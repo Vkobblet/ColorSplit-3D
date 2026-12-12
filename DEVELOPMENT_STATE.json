@@ -1,11 +1,11 @@
 {
-  "base_commit": "4f20404da2f315c5f9c33eb3fc0276a6f6695dea",
-  "branch": "experiment/measured-inlay-selection",
-  "scope": "Opt-in coverage selection prefers safe pairs with measured visible color and depth improvement over the best screened single inlay.",
+  "base_commit": "a3b73661a6ec5f64a63e762de0e8fd55a4c787b7",
+  "branch": "fix/axial-color-boundaries",
+  "scope": "Try prominent axial source color seams alongside the grid search without bypassing geometry checks.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "98 passed with Qt offscreen",
+    "full": "100 passed with Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -31,10 +31,15 @@
         37.972
       ],
       "result": "Byte-identical orc report, both runs. First run overlapped local checks; second ran alone. 240 seeded differential raster checks matched depth, face IDs, grid origins, and corner weights exactly."
+    },
+    "axial_control": {
+      "fixture": "control__stacked-two.glb from benchmarks/controls.py",
+      "before": "3993/4000 matching samples; cut at 5.000 mm",
+      "after": "4000/4000 matching samples; cut at source boundary 4.875 mm; two STL round trips; zero overlap across 26 poses"
     }
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Use PR 27's paired harness to measure repeatability and profile memory on multiple licensed textured models before changing the coverage default.",
+  "next_step": "Measure exact-seam candidates on a fixed set of licensed models and audit imported texture seams that have no matching mesh edge.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -42,9 +47,8 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 23,
-    "commit": "4f20404da2f315c5f9c33eb3fc0276a6f6695dea",
-    "windows_ci": 48951224121,
-    "portable_artifact": 16607281285
+    "pull_request": 26,
+    "commit": "a3b73661a6ec5f64a63e762de0e8fd55a4c787b7",
+    "pr_ci": 48959264689
   }
 }

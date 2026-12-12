@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Test strong axial source color boundaries alongside grid positions to avoid cutting beside an existing color seam.
+
 - Accelerate visible-color rasterization for triangles covering a single pixel while preserving depth ties and UV weights.
 
 - Skip reference-body rasterization during trial ranking. The selected candidate still includes the full report.
