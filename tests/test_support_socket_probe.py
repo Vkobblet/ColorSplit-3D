@@ -40,3 +40,27 @@ G92 X0
     assert result["status"] == "incomplete"
     assert result["unsupported_support_arcs"] == 1
     assert result["unsupported_machine_mode"] == "coordinate reset"
+
+
+def test_xy_arc_direction_changes_the_socket_hit():
+    prefix = "G17\nG91.1\nG0 X-2 Z1\nM83\n;FEATURE: Support interface\n"
+    clockwise = audit((prefix + "G2 X2 I2 J0 E.2").splitlines(),
+                      x=0, y=2, radius=.1, low=0, high=2)
+    counterclockwise = audit((prefix + "G3 X2 I2 J0 E.2").splitlines(),
+                             x=0, y=2, radius=.1, low=0, high=2)
+    assert clockwise["socket_arc_hits"] == 1
+    assert counterclockwise["socket_arc_hits"] == 0
+    assert clockwise["support_arc_moves"] == counterclockwise["support_arc_moves"] == 1
+
+
+def test_arc_height_is_clipped_to_socket():
+    trace = "G0 X-2 Z1\nM83\n;TYPE:Support\nG2 X2 Z5 I2 E.2"
+    assert audit(trace.splitlines(), x=0, y=2, radius=.1, low=0, high=2)["socket_arc_hits"] == 0
+    assert audit(trace.splitlines(), x=0, y=2, radius=.1, low=2.8, high=3.2)["socket_arc_hits"] == 1
+
+
+def test_full_circle_and_unsupported_plane():
+    trace = "G0 X-2 Z1\nM83\n;TYPE:Support\nG2 I2 E.2"
+    assert audit(trace.splitlines(), x=2, y=0, radius=.1, low=0, high=2)["socket_arc_hits"] == 1
+    result = audit(("G18\n" + trace).splitlines(), x=2, y=0, radius=.1, low=0, high=2)
+    assert result["status"] == "incomplete" and result["unsupported_support_arcs"] == 1

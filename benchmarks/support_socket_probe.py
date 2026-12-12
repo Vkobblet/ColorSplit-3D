@@ -1,4 +1,4 @@
-"""Count support extrusion centerlines in a known socket cylinder on one G-code plate.
+"""Count linear and XY-arc support extrusion centerlines in a known socket cylinder on one G-code plate.
 
 The center must be in the actual arranged plate coordinate system.
 This is a geometry probe, not a physical fit or clearance check.
@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 import re
 
-_WORD = re.compile(r"([XYZE])([+-]?(?:\d+(?:\.\d*)?|\.\d+))")
+_WORD = re.compile(r"([XYZEIJRPK])([+-]?(?:\d+(?:\.\d*)?|\.\d+))")
 _ROLE = re.compile(r"^;\s*(?:TYPE|FEATURE):\s*(.*)$", re.I)
 
 
@@ -31,13 +31,53 @@ def enters_cylinder(a, b, x, y, radius, low, high):
     return math.hypot(a[0] + t * dx - x, a[1] + t * dy - y) <= radius
 
 
+def arc_enters_cylinder(a, b, values, clockwise, x, y, radius, low, high):
+    """Check a single G17 relative-I/J arc, or return None for an unsupported form."""
+    if ("I" not in values and "J" not in values) or any(k in values for k in ("R", "P", "K")):
+        return None
+    i, j = values.get("I", 0.), values.get("J", 0.)
+    r = math.hypot(i, j)
+    center = (a[0] + i, a[1] + j)
+    end = (b[0] - center[0], b[1] - center[1])
+    radial_error = abs(math.hypot(*end) - r)
+    if r < 1e-8 or radial_error > .005:
+        return None
+    start = math.atan2(-j, -i)
+    finish = math.atan2(end[1], end[0])
+    direction = -1 if clockwise else 1
+    sweep = (direction * (finish - start)) % math.tau
+    if a[:2] == b[:2]:
+        sweep = math.tau
+    if sweep <= 1e-12:
+        return None
+    lo, hi = 0., 1.
+    dz = b[2] - a[2]
+    if dz:
+        t = sorted(((low - a[2]) / dz, (high - a[2]) / dz))
+        lo, hi = max(lo, t[0]), min(hi, t[1])
+    elif not low <= a[2] <= high:
+        return False
+    if lo > hi:
+        return False
+    # The closest XY point is at a clipped endpoint or along the center-to-target ray.
+    ox, oy = x - center[0], y - center[1]
+    near = (direction * (math.atan2(oy, ox) - start)) % math.tau
+    candidates = [sweep * lo, sweep * hi]
+    if candidates[0] <= near <= candidates[1]:
+        candidates.append(near)
+    distance = min(math.hypot(r * math.cos(start + direction * u) - ox,
+                              r * math.sin(start + direction * u) - oy) for u in candidates)
+    return distance <= radius + radial_error
+
+
 def audit(lines, *, x, y, radius, low, high):
     if not all(map(math.isfinite, (x, y, radius, low, high))) or not (radius > 0 and high >= low):
         raise ValueError("invalid socket coordinates or dimensions")
     p = [0., 0., 0.]
     e, absolute, relative_e = 0., True, False
     support = False
-    inspected = hits = unsupported_arcs = 0
+    inspected = hits = arc_moves = arc_hits = unsupported_arcs = 0
+    plane, relative_center = "G17", True
     machine_mode = None
     for line in lines:
         if role := _ROLE.match(line):
@@ -51,6 +91,10 @@ def audit(lines, *, x, y, radius, low, high):
             machine_mode = "inch mode"
         if op in ("G90", "G91"):
             absolute = op == "G90"
+        if op in ("G17", "G18", "G19"):
+            plane = op
+        if op in ("G90.1", "G91.1"):
+            relative_center = op == "G91.1"
         if op in ("M82", "M83"):
             relative_e = op == "M83"
         values = {key: float(val) for key, val in _WORD.findall(command.upper())}
@@ -65,13 +109,20 @@ def audit(lines, *, x, y, radius, low, high):
         # A pure extrusion/prime without XY movement isn't a support centerline.
         if support and enew > e and (q[:2] != p[:2] or op in ("G2", "G3")):
             if op in ("G2", "G3"):
-                unsupported_arcs += 1
+                hit = (arc_enters_cylinder(p, q, values, op == "G2", x, y, radius, low, high)
+                       if plane == "G17" and relative_center else None)
+                if hit is None:
+                    unsupported_arcs += 1
+                else:
+                    arc_moves += 1
+                    arc_hits += hit
             else:
                 inspected += 1
                 hits += enters_cylinder(p, q, x, y, radius, low, high)
         p, e = q, enew
     return dict(status="incomplete" if unsupported_arcs or machine_mode else "centerline_probe",
                 support_linear_moves=inspected, socket_linear_hits=hits,
+                support_arc_moves=arc_moves, socket_arc_hits=arc_hits,
                 unsupported_support_arcs=unsupported_arcs, unsupported_machine_mode=machine_mode)
 
 

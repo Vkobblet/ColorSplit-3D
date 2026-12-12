@@ -314,12 +314,23 @@ Cat plate the footprint matches +90° yaw, putting the socket at
 | Robot / Creality Print | 166 | 404 |
 | Cat / Creality Print | 165 | 410 |
 | Robot / Bambu Studio | 0 (no support moves) | 0 (no support moves) |
-| Cat / Bambu Studio | Incomplete (872 unparsed support arcs) | Incomplete (2751 unparsed support arcs) |
+| Cat / Bambu Studio | 0 (506 linear moves, 872 arcs inspected) | 0 (1541 linear moves, 2751 arcs inspected) |
 
 `benchmarks/support_socket_probe.py` checks positively extruding linear
-support moves, not extrusion width, removal, or physical fit. It
-marks arc-bearing cases incomplete rather than calling a zero count
-clear. A slicer reporting no plate warning does not mean there is no
+support moves and XY relative-I/J centerline arcs. It marks unsupported
+arc forms and coordinate conventions incomplete. A zero count is not
+a clearance guarantee: extrusion width, removal and fit are not measured. A slicer reporting no plate warning does not mean there is no
 support in the socket. Inspect and clear the pocket before trying to
 assemble; do not globally turn supports off on the Cat (its upper part
 warns about floating regions). No physical work was attempted.
+
+
+With Creality's bridge-support exclusion (`bridge_no_support=1`) and
+general supports still enabled, all four repeat plates kept the same
+placement and had zero measured support centerline hits inside the
+sockets. The Cat still generated 3,003 and 5,284 support moves elsewhere
+(0.4 and 0.2 mm respectively), and neither repeat warned of floating
+regions. The Robot repeats no longer generated supports. This setting
+fixes the measured toolpath in these fixtures only; it has not been
+verified to bridge cleanly, protect precise dimensions, or preserve
+physical fit on either printer.
