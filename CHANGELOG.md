@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-beta.1
 
 - Test strong axial source color boundaries alongside grid positions to avoid cutting beside an existing color seam.
 

@@ -1,12 +1,14 @@
 # ColorSplit 3D
 
-**0.1.0-alpha · local preflight for printing colored models without an AMS**
+**0.5.0-beta.1 · local preflight for printing colored models without an AMS**
 
 [По-русски](README.ru.md) · [Roadmap](ROADMAP.md) · [Algorithm](docs/ALGORITHM.md) · [Known issues](docs/KNOWN_ISSUES.md)
 
 ColorSplit 3D makes separate printable solids **when a model’s color regions fit a conservative two-part planar cut**. It is not a slicer, an AI painter, or a general solver for decals, eyes and arbitrary islands of color. It does not send models to a server.
 
 Indexed 3MF preserves double-precision coordinates when STL cannot retain the part topology. Check printer-scale feature sizes in the slicer.
+
+**Printing without an AMS:** import one part per job and select the physical filament. The assembly 3MF is a color/pose reference, not a slicer project with spool assignments. If an individual part is exported as indexed 3MF instead of STL, import that individual file as the part.
 
 With `--auto-inlays --inlay-selection coverage`, the diagnostic compares safe pairs with the best screened single insert on the same registered reference pixels. Its report includes the source pixel count and the gain over that single insert for a selected pair.
 

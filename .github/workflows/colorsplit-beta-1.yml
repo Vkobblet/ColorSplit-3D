@@ -1,0 +1,121 @@
+name: ColorSplit beta 1 acceptance and release
+
+on:
+  push:
+    branches:
+      - release/colorsplit-v0.5.0-beta.1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colorsplit-beta-1
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: '2'
+  OMP_NUM_THREADS: '2'
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install ".[test]"
+      - run: python -m colorsplit --help
+      - run: python -m pytest -q
+  portable:
+    runs-on: windows-latest
+    needs: verify
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ".[gui,test]" "pyinstaller>=6,<7"
+      - name: Verify Qt import and desktop workflow
+        run: |
+          python -c "from PySide6.QtWidgets import QApplication; print('Qt loaded', flush=True)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q -s tests/test_gui.py
+      - name: Package and exercise the Windows EXE
+        shell: pwsh
+        run: ./tools/build_windows.ps1
+      - name: Archive the tested program and pin its provenance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Test-Path 'dist/ColorSplit-3D/ColorSplit-3D.exe')) { throw 'EXE missing' }
+          New-Item -ItemType Directory -Path deliver | Out-Null
+          $name = 'ColorSplit-3D-v0.5.0-beta.1-win-x64-portable.zip'
+          Compress-Archive -Path 'dist/ColorSplit-3D' -DestinationPath "deliver/$name"
+          $hash = (Get-FileHash -Algorithm SHA256 "deliver/$name").Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Encoding ascii "deliver/$name.sha256"
+          $env:GITHUB_SHA | Set-Content -Encoding ascii deliver/SOURCE-COMMIT.txt
+          python -m zipfile -t "deliver/$name"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reopen the actual downloadable ZIP and start its EXE
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'portable-reopen'
+          Expand-Archive -Path 'deliver/ColorSplit-3D-v0.5.0-beta.1-win-x64-portable.zip' -DestinationPath $target
+          $app = Join-Path $target 'ColorSplit-3D/ColorSplit-3D.exe'
+          & $app --verify-gui-launch
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colorsplit-beta-1-windows-verified
+          path: deliver/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    if: github.repository == 'Vkobblet/ColorSplit-3D' && github.ref == 'refs/heads/release/colorsplit-v0.5.0-beta.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    needs: portable
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: colorsplit-beta-1-windows-verified
+          path: deliver
+      - name: Publish only the validated artifact, never overwrite a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag='v0.5.0-beta.1'
+          name='ColorSplit-3D-v0.5.0-beta.1-win-x64-portable.zip'
+          test "$(tr -d '\r\n' < deliver/SOURCE-COMMIT.txt)" = "${GITHUB_SHA}"
+          (cd deliver && sha256sum --strict -c "$name.sha256")
+          test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Refusing to overwrite an existing prerelease."
+            exit 1
+          fi
+          printf '\nTested commit: `%s`. [GitHub Actions evidence](%s/%s/actions/runs/%s).\n' \
+            "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> BETA_RELEASE.md
+          gh release create "$tag" "deliver/$name" "deliver/$name.sha256" deliver/SOURCE-COMMIT.txt \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "ColorSplit 3D $tag" \
+            --notes-file BETA_RELEASE.md
+          gh release view "$tag" --json url,isPrerelease,isDraft,assets

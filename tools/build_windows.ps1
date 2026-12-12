@@ -13,6 +13,15 @@ try {
     & $app split --help
     if ($LASTEXITCODE -ne 0) { throw "Packaged CLI smoke test failed ($LASTEXITCODE)" }
 
+    $oldQt = $env:QT_QPA_PLATFORM
+    try {
+        $env:QT_QPA_PLATFORM = 'offscreen'
+        & $app --verify-gui-launch
+        if ($LASTEXITCODE -ne 0) { throw "Packaged Qt smoke test failed ($LASTEXITCODE)" }
+    } finally {
+        $env:QT_QPA_PLATFORM = $oldQt
+    }
+
     $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
