@@ -10,11 +10,14 @@ from .engine import _cluster, _normalize
 from .io import load_model
 
 
-def _raster(mesh, axes, pitch):
+def _raster(mesh, axes, pitch, grid=None):
     """Opaque first-surface triangle IDs and camera depth on pixel centers."""
     v=mesh.vertices @ axes
-    origin=v[:,:2].min(axis=0)+.5*pitch
-    nx,ny=np.maximum(1,np.ceil(np.ptp(v[:,:2],axis=0)/pitch).astype(int))
+    if grid is None:
+        origin=v[:,:2].min(axis=0)+.5*pitch
+        nx,ny=np.maximum(1,np.ceil(np.ptp(v[:,:2],axis=0)/pitch).astype(int))
+    else:
+        origin,(nx,ny)=grid
     if nx*ny > 180_000:
         raise ValueError("Color projection exceeds the pixel budget.")
     tri=v[mesh.faces]
@@ -102,6 +105,7 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
     if inlays and (len(inlays)!=2 or len(set(inlays))!=2):
         raise ValueError("Select exactly two different patches, e.g. --inlay=+Z:1 --inlay=+Z:2.")
     choices={}
+    view_references=[]
     for choice in inlays:
         direction,sep,rank=choice.partition(":")
         if direction not in DIRECTIONS or not sep or not rank.isascii() or not rank.isdecimal() or not 1<=int(rank)<=12:
@@ -124,6 +128,7 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         labels=np.full(ids.shape,-1,dtype=np.int16)
         labels[visible]=y[cursor:cursor+amount]
         cursor+=amount
+        view_references.append((direction,labels,depth,origin))
         stats,found,reasons=_patches(labels,depth,origin,pitch,nozzle,dominant)
         for i,c in enumerate(found[:12],1):
             if (direction,i) not in choices:
@@ -138,7 +143,7 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
                 component=labeled==index
                 yy,xx=np.where(component)
                 if (xx.min(),yy.min(),xx.max()+1,yy.max()+1)==(x0,y0,x1,y1):
-                    selected[choices[direction,i]]=Patch(direction,component,depth,origin,pitch)
+                    selected[choices[direction,i]]=(Patch(direction,component,depth,origin,pitch),c["label"])
                     break
         reports.append({"direction":direction,"visible_pixels":amount,
                         "non_dominant_labels":stats, "candidate_count":len(found),
@@ -158,7 +163,11 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
         if candidate is None:
             report["inlay_trial"]={"passed":False,"reason":method}
         else:
-            report["inlay_trial"],_=combine_inlays(candidate,[selected[k] for k in inlays])
+            report["inlay_trial"],parts=combine_inlays(candidate,[selected[k][0] for k in inlays])
+            if parts:
+                from .projected_fidelity import measure
+                report["projected_color_fidelity"]=measure(
+                    view_references,candidate,parts,[dominant,*(selected[k][1] for k in inlays)],pitch)
         report["inlay_trial"]["selected_patches"]=list(inlays)
         report["inlay_trial"]["body_method"]=method
     return report

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added registered projected color/shape diagnostics for successful two-inlay assemblies, with a monochrome baseline and explicit missing and extra silhouette pixels.
+
 - Added a diagnostic two-inlay trial with a retained stock core and final-host and cross-insert continuous clearance checks.
 
 - Added a visibility-aware color patch diagnostic with opaque first-surface rasterization and nozzle, footprint and relief filters.
