@@ -11,10 +11,10 @@ from colorsplit.io import load_model
 from measure_ledge_collar import read_parts
 
 
-def edge_probes(mesh, face_rgb, *, steps=128, width_mm=.5):
-    """Sample by edge length, with paired interior probes at each position."""
-    if not 1 <= steps <= 2048 or not .001 <= width_mm <= 5:
-        raise ValueError("use 1–2048 edge positions and a sample band of 0.001–5 mm")
+def _edge_layout(mesh, face_rgb, steps):
+    """Prepare identical edge positions for all inward probe distances."""
+    if not 1 <= steps <= 2048:
+        raise ValueError("use 1–2048 edge positions")
     # Weld exact duplicates only. No post-weld face filtering or reordering.
     xyz, remap = np.unique(mesh.vertices, axis=0, return_inverse=True)
     indexed = trimesh.Trimesh(xyz, remap[mesh.faces], process=False)
@@ -48,13 +48,37 @@ def edge_probes(mesh, face_rgb, *, steps=128, width_mm=.5):
     edge = np.searchsorted(cumulative, samples)
     start = np.r_[0, cumulative[:-1]][edge]
     point = endpoints[edge, 0, :] + vector[edge] * ((samples - start) / lengths[edge])[:, None]
-    frac = np.minimum(.2, width_mm / altitude[edge])
-    probes = (1 - frac[..., None]) * point[:, None] + frac[..., None] * third[edge]
-    return probes.reshape(-1, 3), face_rgb[pairs[edge]].reshape(-1, 3), {
+    return point, third[edge], altitude[edge], face_rgb[pairs[edge]].reshape(-1, 3), {
         "edges": len(lengths), "eligible_edge_mm": float(cumulative[-1]),
-        "band_mm_requested": width_mm,
-        "band_mm_min": float(np.min(frac * altitude[edge])),
     }
+
+
+def _probe_band(layout, width_mm):
+    point, opposite, altitude, expected, report = layout
+    frac = np.minimum(.2, width_mm / altitude)
+    effective = frac * altitude
+    probes = (1 - frac[..., None]) * point[:, None] + frac[..., None] * opposite
+    return probes.reshape(-1, 3), expected, dict(
+        report, band_mm_requested=width_mm, band_mm_min=float(effective.min()),
+        band_mm_max=float(effective.max()),
+    )
+
+
+def _bands(widths_mm):
+    widths = tuple(widths_mm)
+    if not 1 <= len(widths) <= 8 or any(not .001 <= w <= 5 for w in widths):
+        raise ValueError("use 1–8 sample bands, each 0.001–5 mm")
+    if len(set(widths)) != len(widths):
+        raise ValueError("sample bands must be distinct")
+    return tuple(sorted(widths))
+
+
+def edge_probes(mesh, face_rgb, *, steps=128, width_mm=.5):
+    """Sample by edge length, with paired interior probes at each position."""
+    (width,) = _bands((width_mm,))
+    layout = _edge_layout(mesh, face_rgb, steps)
+    return _probe_band(layout, width) if layout is not None else None
+
 
 
 def seam_summary(expected, distances, palette, *, warn_below=.9):
@@ -86,7 +110,10 @@ def seam_summary(expected, distances, palette, *, warn_below=.9):
                 warning_colors=warning_colors, warn_below=warn_below)
 
 
-def evaluate(source, bundle, *, target_mm=48, steps=128, width_mm=.5, warn_below=.9):
+def evaluate_bands(source, bundle, *, target_mm=48, steps=128, widths_mm=(.5,), warn_below=.9):
+    widths = _bands(widths_mm)
+    if not 1 <= steps <= 2048:
+        raise ValueError("use 1–2048 edge positions")
     if not 15 <= target_mm <= 250:
         raise ValueError("target size must be 15–250 mm")
     if not 0 < warn_below <= 1:
@@ -109,18 +136,35 @@ def evaluate(source, bundle, *, target_mm=48, steps=128, width_mm=.5, warn_below
     if not np.isfinite(extent) or extent <= 0:
         return {"status": "invalid_extent", "tested": 0, "advisory": "unmeasured"}
     mesh.apply_scale(target_mm / extent)
-    sampled = edge_probes(mesh, model.face_rgb, steps=steps, width_mm=width_mm)
-    if sampled is None:
+    layout = _edge_layout(mesh, model.face_rgb, steps)
+    if layout is None:
         return {"status": "no_indexed_material_edges", "tested": 0, "advisory": "unmeasured"}
-    points, expected, report = sampled
     parts = read_parts(bundle)
     colors = np.array([[int(color[i:i+2], 16) for i in (1, 3, 5)] for _, color in parts])
-    distances = np.stack([
-        trimesh.proximity.closest_point(part, points)[1] for part, _ in parts
-    ], axis=1)
-    return dict(report, status="measured", **seam_summary(
-        expected, distances, colors, warn_below=warn_below,
-    ))
+    measurements = []
+    for width in widths:
+        points, expected, report = _probe_band(layout, width)
+        distances = np.stack([
+            trimesh.proximity.closest_point(part, points)[1] for part, _ in parts
+        ], axis=1)
+        measurements.append(dict(report, status="measured", **seam_summary(
+            expected, distances, colors, warn_below=warn_below,
+        )))
+    if len(measurements) == 1:
+        return measurements[0]
+    warning_bands = [
+        measurement["band_mm_requested"] for measurement in measurements
+        if measurement["advisory"] == "check_seam"
+    ]
+    return {"status": "measured", "bands": measurements,
+            "tested_per_band": 2 * steps, "warning_bands_mm": warning_bands,
+            "advisory": "check_seam" if warning_bands else "no_warning"}
+
+
+def evaluate(source, bundle, *, target_mm=48, steps=128, width_mm=.5, warn_below=.9):
+    return evaluate_bands(source, bundle, target_mm=target_mm, steps=steps,
+                          widths_mm=(width_mm,), warn_below=warn_below)
+
 
 
 def main():
@@ -129,16 +173,17 @@ def main():
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--size", type=float, default=48)
     parser.add_argument("--steps", type=int, default=128)
-    parser.add_argument("--band", type=float, default=.5)
+    parser.add_argument("--band", type=float, action="append",
+                        help="Inward probe distance in mm (repeat for multiple scales; default: 0.5)")
     parser.add_argument("--warn-below", type=float, default=.9,
                         help="Advisory threshold per source color (default: 0.9)")
     args = parser.parse_args()
-    if not 15 <= args.size <= 250:
-        parser.error("--size must be 15–250 mm")
-    if not 0 < args.warn_below <= 1:
-        parser.error("--warn-below must be in (0, 1]")
-    print(json.dumps(evaluate(args.source, args.bundle, target_mm=args.size,
-                              steps=args.steps, width_mm=args.band, warn_below=args.warn_below)))
+    try:
+        report = evaluate_bands(args.source, args.bundle, target_mm=args.size, steps=args.steps,
+                                widths_mm=args.band or (.5,), warn_below=args.warn_below)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(report))
 
 
 if __name__ == "__main__":

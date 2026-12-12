@@ -95,3 +95,39 @@ def test_two_sampled_uv_colors_are_not_labeled_as_uniform(tmp_path, benchmark):
     assert any("UV centroid" in warning for warning in model.warnings)
     result = functions["evaluate"](source, tmp_path / "unused.zip")
     assert result == {"status": "unsupported_uv_textures", "tested": 0, "advisory": "unmeasured"}
+
+
+def test_multi_distance_detects_narrow_loss_hidden_by_wide_band(tmp_path, benchmark):
+    _, functions = benchmark
+    script = Path(__file__).resolve().parents[1] / "benchmarks" / "wavy_color_seam.py"
+    source = tmp_path / "source.glb"
+    source.write_bytes(runpy.run_path(str(script))["fixture"](.3).export(file_type="glb"))
+    mesh = load_model(source)
+    # Construct a flat 24-mm split with the same cylinder boundary rays.
+    colors = sorted(np.unique(mesh.face_rgb, axis=0).tolist(), reverse=True)
+    parts = []
+    for i, color in enumerate(colors):
+        solid = trimesh.creation.cylinder(radius=12, height=24, sections=48)
+        solid.apply_translation([0, 0, 12 + i * 24])
+        parts.append(Part(solid, tuple(color), str(i)))
+    bundle = tmp_path / "assembly.zip"
+    with ZipFile(bundle, "w") as archive:
+        archive.writestr("assembly.3mf", assembly_3mf(parts))
+
+    wide = functions["evaluate"](source, bundle)
+    assert wide["matches"] == 256 and wide["advisory"] == "no_warning"
+    report = functions["evaluate_bands"](source, bundle, widths_mm=(.5, .1))
+    near, far = report["bands"]
+    assert far == wide
+    assert near["matches"] < 230 and near["tested"] == far["tested"] == 256
+    assert report["tested_per_band"] == 256
+    assert "agreement" not in report  # Do not pool scales and hide a failure.
+    assert report["warning_bands_mm"] == [.1]
+    assert report["advisory"] == "check_seam"
+
+
+@pytest.mark.parametrize("bands", [(), (.5, .5), (float("nan"),), (.5, 6), tuple(range(1, 10))])
+def test_bad_bands_fail_before_file_io(benchmark, bands):
+    _, functions = benchmark
+    with pytest.raises(ValueError, match="sample bands"):
+        functions["evaluate_bands"](Path("not-opened.glb"), Path("not-opened.zip"), widths_mm=bands)

@@ -280,6 +280,22 @@ There were no ties or off-surface probes in this sweep. `--band` is the
 maximum requested inward distance, capped per triangle by the sampler.
 Report that distance and inspect at more than one scale rather than
 treating a clean wide band as proof of accurate color placement.
+The same measurement can now be run in one command:
+
+```sh
+python benchmarks/measure_material_edges.py /tmp/wavy.glb /tmp/wavy.zip \
+  --band 0.1 --band 0.25 --band 0.5 --band 1.0
+```
+
+This reuses the same source-edge positions across distances, without
+pooling the scores. The joint advisory is `check_seam` if any requested
+band warns, and `warning_bands_mm` identifies those distances. Values
+are sorted and limited to eight distinct bands. Each band records its
+effective minimum and maximum after the triangle-altitude cap.
+A missing or unsupported measurement still reports `unmeasured`.
+Omitting `--band` retains the historical single 0.5 mm measurement.
+For the 0.3 mm wave, the above command warns at 0.1 and 0.25 mm only.
+
 These are original calibration meshes, not a population-wide acceptance
 sample, and the measurements do not modify the beta or its solver.
 
