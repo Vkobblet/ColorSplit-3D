@@ -44,6 +44,8 @@ jobs:
       - name: Run Qt regression offscreen
         env:
           QT_QPA_PLATFORM: offscreen
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
         run: python -m pytest -q tests/test_gui.py
       - name: Build and verify portable entry point
         shell: pwsh

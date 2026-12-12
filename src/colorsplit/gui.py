@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QPointF, Qt, QThread, Signal
+from PySide6.QtCore import QPointF, Qt, QThread, Signal, Slot
 from PySide6.QtGui import QColor, QFont, QPainter, QPolygonF
 from PySide6.QtWidgets import (
     QApplication,
@@ -309,9 +309,9 @@ class Window(QMainWindow):
         if self.work is not None:
             return
         self.work = _Worker(mode, action)
-        self.work.succeeded.connect(self.on_success)
-        self.work.failed.connect(self.on_failure)
-        self.work.finished.connect(self.on_finished)
+        self.work.succeeded.connect(self.on_success, Qt.ConnectionType.QueuedConnection)
+        self.work.failed.connect(self.on_failure, Qt.ConnectionType.QueuedConnection)
+        self.work.finished.connect(self.on_finished, Qt.ConnectionType.QueuedConnection)
         self.set_controls()
         self.work.start()
 
@@ -403,6 +403,7 @@ class Window(QMainWindow):
             self.preview.display([(part.mesh, part.color) for part in self.result.parts])
             self.set_controls()
 
+    @Slot(str, object)
     def on_success(self, mode: str, data):
         if mode == "load":
             path, self.model = data
@@ -444,6 +445,7 @@ class Window(QMainWindow):
         elif mode == "export":
             self.summary.setText(f"Сохранено: {data}")
 
+    @Slot(str, str)
     def on_failure(self, mode: str, reason: str) -> None:
         self.summary.setText("Не удалось выполнить операцию. Подробности ниже.")
         self.report.setPlainText(f"{mode}: {reason}")
@@ -451,6 +453,7 @@ class Window(QMainWindow):
             self.result = None
             self.show_source()
 
+    @Slot()
     def on_finished(self) -> None:
         worker, self.work = self.work, None
         if worker is not None:
