@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Auto-inlay diagnostics select a verified pair only when it improves registered color and depth matches over the best screened single insert.
+- The opt-in coverage selector chooses a verified pair only when it improves registered color and depth matches over the best screened single insert.
 
 - Preserve 3MF coordinate precision when an indexed part replaces STL. A narrow channel can survive re-import at a translated position.
 

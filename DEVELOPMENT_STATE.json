@@ -1,14 +1,20 @@
 {
   "base_commit": "4f20404da2f315c5f9c33eb3fc0276a6f6695dea",
   "branch": "experiment/measured-inlay-selection",
-  "scope": "Prefer safe inlay pairs with measured visible color and depth improvement over the best screened single inlay.",
+  "scope": "Opt-in coverage selection prefers safe pairs with measured visible color and depth improvement over the best screened single inlay.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "94 passed with Qt offscreen"
+    "full": "94 passed with Qt offscreen",
+    "licensed_pilot": {
+      "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
+      "cat": "Both modes refused at repair_grid_limit.",
+      "orc": "Area mode matched 5835/24386 pixels in 22.09 s; coverage exceeded 45 s.",
+      "female-a": "Both modes matched 4838/15291 pixels; area took 13.48 s and bounded coverage 32.14 s. The coverage pair gained 271 pixels over its best screened single."
+    }
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Run the measured selection and prior area-ranked selection over identical licensed holdout inputs; compare coverage denominators, refusal reasons and wall time.",
+  "next_step": "Profile the orc pilot and compare bounded coverage versus area ranking on a licensed held-out set before any default change.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

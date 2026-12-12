@@ -53,6 +53,7 @@ def choose_two(host,candidates,*,depths=(.7,.5),nonconvex=False,score=None):
     best_single=max(single_scores.values(),default=0)
     best_score=best_single
     valid_pair=False
+    scored_pairs=0
     for pair in offers[:6]:
         for order in (pair,pair[::-1]):
             if len(attempts)>=8:
@@ -72,17 +73,19 @@ def choose_two(host,candidates,*,depths=(.7,.5),nonconvex=False,score=None):
                 labels=tuple(c.label for c in cands)
                 if score is not None:
                     count=score(parts,labels)
+                    scored_pairs+=1
                     attempts[-1]["depth_and_color_matches"]=count
                     if count<=best_score:
-                        continue
+                        break
                     best_score=count
                 best=result
                 best["selected_patches"]=names
                 parts_selected=parts
                 labels_selected=labels
-                if score is None:
-                    break
-        if (score is None and best is not None) or len(attempts)>=8:
+                # The reverse order is a fallback for an unsafe construction,
+                # so score at most one checked layout for these same locations.
+                break
+        if (score is None and best is not None) or len(attempts)>=8 or scored_pairs>=3:
             break
     if best is None:
         best=dict(passed=False,reason="no_visible_gain_over_single" if valid_pair else "no_joint_candidate_passed")

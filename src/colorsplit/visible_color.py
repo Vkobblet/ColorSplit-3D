@@ -95,7 +95,9 @@ def _patches(labels,depth,origin,pitch,nozzle,dominant):
     return stats,candidates,reasons
 
 
-def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None, sample_uv=False,nonconvex_inlays=False,search_inlay_depths=(),auto_inlays=False):
+def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pitch=None, body_groups=None, sample_uv=False,nonconvex_inlays=False,search_inlay_depths=(),auto_inlays=False,inlay_selection="area"):
+    if inlay_selection not in ("area","coverage") or (inlay_selection=="coverage" and not auto_inlays):
+        raise ValueError("Coverage selection requires --auto-inlays.")
     if (not np.isfinite(size) or not 1<=size<=200 or not np.isfinite(pitch)
             or not .25<=pitch<=1.5 or type(bins) is not int or not 2<=bins<=8
             or nozzle not in (.2,.4)):
@@ -206,9 +208,10 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
 
                 report["inlay_trial"],parts,chosen_labels=choose_two(
                     candidate,automatic,depths=search_inlay_depths or (.7,.5),
-                    nonconvex=nonconvex_inlays,score=visible_score)
-                report["inlay_trial"]["visible_source_pixels"]=sum(
-                    int(np.count_nonzero(labels>=0)) for _,labels,_,_ in view_references)
+                    nonconvex=nonconvex_inlays,score=visible_score if inlay_selection=="coverage" else None)
+                if inlay_selection=="coverage":
+                    report["inlay_trial"]["visible_source_pixels"]=sum(
+                        int(np.count_nonzero(labels>=0)) for _,labels,_,_ in view_references)
             elif search_inlay_depths:
                 from .local_inlays import search_depths
                 report["inlay_trial"],parts=search_depths(candidate,patches,search_inlay_depths,

@@ -8,7 +8,7 @@ ColorSplit 3D makes separate printable solids **when a model’s color regions f
 
 Indexed 3MF preserves double-precision coordinates when STL cannot retain the part topology. Check printer-scale feature sizes in the slicer.
 
-With `--auto-inlays`, the diagnostic compares safe pairs with the best screened single insert on the same registered reference pixels. Its report includes the source pixel count and the gain over that single insert for a selected pair.
+With `--auto-inlays --inlay-selection coverage`, the diagnostic compares safe pairs with the best screened single insert on the same registered reference pixels. Its report includes the source pixel count and the gain over that single insert for a selected pair.
 
 ## Quick start
 

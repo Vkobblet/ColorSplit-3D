@@ -88,9 +88,11 @@ def test_auto_cli_and_body_pitch_work_together(tmp_path):
     from test_projected_uv import fixture
     p=fixture(tmp_path,solid=True)
     r=subprocess.run([sys.executable,"-m","colorsplit","color-patches",str(p),
-                      "--size","10","--auto-inlays","--body-pitch",".45","--sample-uv"],
+                      "--size","10","--auto-inlays","--inlay-selection","coverage",
+                      "--body-pitch",".45","--sample-uv"],
                      check=True,capture_output=True,text=True)
     result=json.loads(r.stdout)
     assert not result["physical_inserts_created"]
     assert result["inlay_trial"]["reason"]=="no_joint_candidate_passed"
     assert result["inlay_trial"]["paired_attempts"]==[]
+    assert result["inlay_trial"]["visible_source_pixels"]>0
