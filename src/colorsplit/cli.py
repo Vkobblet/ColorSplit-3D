@@ -38,6 +38,11 @@ def main(argv=None):
     color.add_argument("--nozzle",type=float,choices=[.2,.4],default=.4)
     color.add_argument("--inlay",action="append",default=[],help="select two diagnostic inlays by direction:rank")
     color.add_argument("--body-pitch",type=float,help="optional voxel size for the experimental two-inlay host")
+    shape=sub.add_parser("view-repair",help="compare six-view geometry before and after a diagnostic repair")
+    shape.add_argument("input",type=Path)
+    shape.add_argument("--size",type=float,default=65)
+    shape.add_argument("--pitch",type=float,default=.45)
+    shape.add_argument("--margin",type=float,action="append",default=[])
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -50,6 +55,11 @@ def main(argv=None):
                                    check_assembly=args.check_assembly, joint=args.joint,
                                    joint_gap=args.joint_gap,joint_bands=args.joint_bands),
                              ensure_ascii=True,allow_nan=False))
+            return 0
+        if args.command=="view-repair":
+            from .view_repair import audit
+            print(json.dumps(audit(args.input,size=args.size,pitch=args.pitch,
+                                   margins=args.margin or (.45,.65,.90)),allow_nan=False))
             return 0
         from .io import load_model
         if args.command=="color-patches":
