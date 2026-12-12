@@ -6,8 +6,8 @@ program archive. The command can be run on either system with Python:
 
 ```sh
 python -m pip install .
-python -m colorsplit.no_ams_plan ./bundle.zip
-python -m colorsplit.no_ams_plan ./bundle.zip --json
+python -m colorsplit print-plan ./bundle.zip
+python -m colorsplit print-plan ./bundle.zip --json
 ```
 
 Команда выводит пары «файл детали → примерный цвет катушки». В примере
@@ -27,5 +27,7 @@ Preview supports and thin sections in the slicer, confirm the physical
 spool, and print the fit coupon before assembling. No printer
 connection, slicing or hardware test is part of this command.
 
-The optional plan command is development code in this branch.
-The previously published beta.1 Windows EXE is unchanged.
+The optional plan command is development code in this branch. In a new
+portable build from this branch the analogous command is
+`ColorSplit-3D.exe print-plan bundle.zip`. The previously published
+beta.1 Windows EXE is unchanged and does not have this command.

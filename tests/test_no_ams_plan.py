@@ -88,3 +88,23 @@ def test_refused_report_does_not_emit_jobs(tmp_path, capsys):
     output = capsys.readouterr()
     assert not output.out
     assert "accepted two-part report" in output.err
+
+
+def test_public_cli_and_human_output_with_legacy_redirect(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    src = _bundle(tmp_path / "ok.zip")
+    argv = [sys.executable, "-m", "colorsplit", "print-plan", str(src)]
+    env = dict(os.environ, PYTHONIOENCODING="ascii")
+    human = subprocess.run(argv, env=env, capture_output=True, check=True, timeout=30)
+    assert "катушка" in human.stdout.decode("utf-8")
+    machine = subprocess.run([*argv, "--json"], env=env, capture_output=True, check=True, timeout=30)
+    assert len(json.loads(machine.stdout)["jobs"]) == 2
+
+    (bad := tmp_path / "invalid.zip").write_bytes(b"not a zip")
+    failed = subprocess.run([*argv[:-1], str(bad), "--json"], env=env, capture_output=True, timeout=30)
+    assert failed.returncode == 2
+    assert not failed.stdout
+    assert "Не удалось построить план" in failed.stderr.decode("utf-8")

@@ -141,18 +141,39 @@ def _text(plan):
     return "\n".join(lines)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def _print(text, stream):
+    encoding = getattr(stream, "encoding", None)
+    if encoding and hasattr(stream, "buffer"):
+        try:
+            # stderr may silently escape text instead of raising on print.
+            text.encode(encoding, errors="strict")
+        except UnicodeEncodeError:
+            stream.flush()
+            stream.buffer.write((text + "\n").encode("utf-8"))
+            stream.buffer.flush()
+            return
+    print(text, file=stream)
+
+
+def add_arguments(parser):
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--json", action="store_true", help="emit the plan as JSON instead of readable text")
-    args = parser.parse_args(argv)
+
+
+def run(args):
     try:
         plan = make_plan(args.bundle)
     except (OSError, ValueError, zipfile.BadZipFile, RuntimeError, XML.ParseError, DefusedXmlException) as exc:
-        print(f"Не удалось построить план: {exc}", file=sys.stderr)
+        _print(f"Не удалось построить план: {exc}", sys.stderr)
         return 2
-    print(json.dumps(plan, ensure_ascii=False, indent=2) if args.json else _text(plan))
+    _print(json.dumps(plan, ensure_ascii=True, indent=2) if args.json else _text(plan), sys.stdout)
     return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_arguments(parser)
+    return run(parser.parse_args(argv))
 
 
 if __name__ == "__main__":

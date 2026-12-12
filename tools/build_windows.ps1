@@ -25,6 +25,19 @@ try {
         }
         python -m zipfile -t $archive
         if ($LASTEXITCODE -ne 0) { throw "Invalid positive-control bundle ($LASTEXITCODE)" }
+
+        $planJson = (& $app print-plan $archive --json) -join "`n"
+        if ($LASTEXITCODE -ne 0) { throw "Packaged print-plan failed ($LASTEXITCODE)" }
+        $plan = $planJson | ConvertFrom-Json
+        if (($plan.mode -ne 'single_spool_separate_jobs') -or ($plan.jobs.Count -ne 2) -or $plan.hardware_verified) {
+            throw 'Unexpected packaged print-plan output'
+        }
+        foreach ($job in $plan.jobs) {
+            if (($job.filename -notmatch '^print/[^/]+\.(stl|3mf)$') -or ($job.spool_color_hint -notmatch '^#[0-9A-F]{6}$')) {
+                throw 'Packaged print-plan returned an invalid part mapping'
+            }
+        }
+
     } finally {
         Remove-Item -LiteralPath $tmp -Recurse -Force
     }
