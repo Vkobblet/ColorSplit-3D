@@ -1,4 +1,4 @@
-"""Experimental, same-layer rectangular color inserts on a flat top surface."""
+"""Experimental, same-layer color inserts on a flat top surface."""
 from dataclasses import dataclass
 import math
 
@@ -14,6 +14,7 @@ class InlayConfig:
     gap_mm: float = .25
     depth_mm: float = 2.
     nozzle_mm: float = .4
+    allow_polygon: bool = False
 
 
 def _box(xlo,ylo,zlo,xhi,yhi,zhi):
@@ -21,14 +22,10 @@ def _box(xlo,ylo,zlo,xhi,yhi,zhi):
     return tr.creation.box(extents=hi-lo).apply_translation((lo+hi)/2)
 
 
-def _rectangle_union(triangles):
-    """Certify a projected rectangular patch independently of triangulation.
-
-    Area agreement alone can hide a hole offset by duplicate triangles. Check
-    both covered footprint and overlap before making any change to the solid.
-    """
-    if not 2 <= len(triangles) <= 512 or not np.isfinite(triangles).all():
-        raise ValueError("A color island needs 2–512 finite triangles.")
+def _footprint_union(triangles, min_faces):
+    """Prove non-overlapping triangle coverage of one simple polygon."""
+    if not min_faces <= len(triangles) <= 512 or not np.isfinite(triangles).all():
+        raise ValueError(f"A color island needs {min_faces}–512 finite triangles.")
     lo=triangles.min(axis=(0,1))
     hi=triangles.max(axis=(0,1))
     rectangle=planar_box(*lo,*hi)
@@ -43,12 +40,69 @@ def _rectangle_union(triangles):
         raise ValueError("Color patch triangles overlap.")
     if footprint.geom_type!="Polygon" or len(footprint.interiors):
         raise ValueError("A color patch has holes or disconnected coverage.")
+    return footprint,rectangle,tol
+
+
+def _rectangle_union(triangles):
+    footprint,rectangle,tol=_footprint_union(triangles,2)
     if rectangle.symmetric_difference(footprint).area>tol:
         raise ValueError("A color island does not cover an axis-aligned rectangle.")
-    return lo,hi
+    return triangles.min(axis=(0,1)),triangles.max(axis=(0,1))
 
 
-def _patch_geometry(m, indices):
+def _offset(footprint, radius):
+    out=footprint.buffer(radius,join_style="mitre",mitre_limit=4.)
+    if out.geom_type!="Polygon" or out.is_empty or not out.is_valid or len(out.interiors):
+        raise ValueError("A polygon offset creates holes, split regions, or vanishes.")
+    return out
+
+
+def _polygon_union(triangles, width):
+    footprint,_,tol=_footprint_union(triangles,1)
+    footprint=footprint.simplify(1.e-7,preserve_topology=True)
+    corners=np.asarray(footprint.exterior.coords)[:-1]
+    if not footprint.is_valid or not 3<=len(corners)<=96:
+        raise ValueError("Expected a simple color polygon with 3–96 corners.")
+    a=np.roll(corners,1,axis=0)-corners
+    b=np.roll(corners,-1,axis=0)-corners
+    length=np.linalg.norm(a,axis=1)*np.linalg.norm(b,axis=1)
+    if np.any(length<=1.e-12) or np.any(np.sum(a*b,axis=1)/length>math.cos(math.radians(35))):
+        raise ValueError("Polygon contains an acute corner/notch below 35°.")
+    try:
+        eroded=_offset(footprint,-width/2)
+        restored=_offset(eroded,width/2)
+    except ValueError as error:
+        raise ValueError("A polygon insert is too narrow for this nozzle.") from error
+    if footprint.difference(restored).area>max(tol,1.e-5):
+        raise ValueError("A polygon contains a narrow tip, neck, or branch for this nozzle.")
+    return footprint
+
+
+def _polygon_prism(footprint,zlo,zhi):
+    try:
+        from shapely import constrained_delaunay_triangles
+    except ImportError as error:
+        raise ValueError("Polygon inlays require Shapely 2.1 or later (install the inlays extra).") from error
+    triangles=list(constrained_delaunay_triangles(footprint).geoms)
+    tol=max(1.e-8,footprint.area*1.e-7)
+    if not triangles or footprint.symmetric_difference(union_all(triangles)).area>tol:
+        raise ValueError("Constrained triangulation does not cover the polygon.")
+    if math.fsum(t.area for t in triangles)-footprint.area > tol:
+        raise ValueError("Constrained triangulation overlaps.")
+    xy=np.concatenate([np.asarray(t.exterior.coords)[:-1] for t in triangles],axis=0)
+    vertices,idx=np.unique(xy,axis=0,return_inverse=True)
+    faces=idx.reshape(-1,3)
+    points=vertices[faces]
+    positive=((points[:,1,0]-points[:,0,0])*(points[:,2,1]-points[:,0,1])
+              -(points[:,1,1]-points[:,0,1])*(points[:,2,0]-points[:,0,0]))
+    faces[positive<0]=faces[positive<0][:,[0,2,1]]
+    mesh=tr.creation.extrude_triangulation(vertices,faces,height=zhi-zlo).apply_translation([0,0,zlo])
+    if not _one(mesh) or abs(float(mesh.volume)-footprint.area*(zhi-zlo))>max(tol*(zhi-zlo),1.e-6):
+        raise ValueError("Polygon cannot be extruded into one sound prism.")
+    return mesh
+
+
+def _patch_geometry(m, indices, allow_polygon=False, width=1.6):
     """Extract full rectangle components without changing exterior face colors."""
     faces=m.faces[indices]
     edge_to_faces={}
@@ -67,8 +121,15 @@ def _patch_geometry(m, indices):
             for i in sorted(adj[stack.pop()] & todo):
                 todo.remove(i);group.add(i);stack.append(i)
         ids=sorted(group)
-        lo,hi=_rectangle_union(m.vertices[faces[ids],:2])
-        yield lo,hi,len(ids)
+        triangle_xy=m.vertices[faces[ids],:2]
+        if allow_polygon:
+            footprint=_polygon_union(triangle_xy,width)
+        else:
+            lo,hi=_rectangle_union(triangle_xy)
+            if min(hi-lo)<width:
+                raise ValueError("An insert is too narrow for this nozzle.")
+            footprint=planar_box(*lo,*hi)
+        yield footprint,len(ids)
 
 
 def planar_inlays(model, config=InlayConfig()):
@@ -105,42 +166,51 @@ def planar_inlays(model, config=InlayConfig()):
     if floor-src.bounds[0,2]<backing:
         raise ValueError("Not enough solid depth under inserts.")
     regions=[]
+    min_width=max(4*c.nozzle_mm,1.5)
     for color in top_palette:
         if np.array_equal(color,base_color):
             continue
         inds=np.flatnonzero(on_top & np.all(colors==color,axis=1))
-        for lo,hi,ntri in _patch_geometry(src,inds):
-            if min(hi-lo)<max(4*c.nozzle_mm,1.5):
-                raise ValueError("An insert is too narrow for this nozzle.")
-            regions.append((lo,hi,tuple(int(x) for x in color),ntri))
+        for footprint,ntri in _patch_geometry(src,inds,c.allow_polygon,min_width):
+            regions.append((footprint,tuple(int(x) for x in color),ntri))
     if not 1<=len(regions)<=12:
-        raise ValueError("Expected 1–12 rectangular color islands.")
+        raise ValueError("Expected 1–12 color islands.")
     cavities=[]; parts=[]; evidence=[]; expanded=[]
     g=c.gap_mm
-    for i,(lo,hi,color,ntri) in enumerate(regions,1):
-        a,b=lo-g,hi+g
-        # The exterior envelope must be entirely solid before cutting. It also
-        # proves a backing floor and enough wall beside the cavity.
-        envelope=_box(*(a-backing),floor-backing,*(b+backing),top)
+    def prism(footprint, low, high):
+        return (_polygon_prism(footprint,low,high) if c.allow_polygon
+                else _box(*footprint.bounds[:2],low,*footprint.bounds[2:],high))
+
+    for i,(footprint,color,ntri) in enumerate(regions,1):
+        cavity=_offset(footprint,g)
+        if not cavity.covers(footprint) or cavity.boundary.distance(footprint)<g-1.e-8:
+            raise ValueError("Could not certify a continuous gap around an insert.")
+        # Verify the original solid dominates the whole expanded cavity and an
+        # extra layer beneath it, not just the XY bounding box or a center ray.
+        envelope=prism(_offset(cavity,backing),floor-backing,top)
         if _intersect(src,envelope) < envelope.volume-1e-4:
             raise ValueError("Insufficient continuous solid wall next to an insert.")
-        for aa,bb in expanded:
-            distance=np.maximum(np.maximum(aa-b,a-bb),0.)
-            if np.linalg.norm(distance)<backing:
-                raise ValueError("Two insert cavities are too close.")
-        expanded.append((a,b))
-        cavities.append(_box(*a,floor,*b,top+.15))
-        parts.append(Part(_box(*lo,floor,*hi,top),color,f"inlay-{i:02}"))
-        evidence.append({"name":parts[-1].name,"color":list(color),"xy_mm":[lo.tolist(),hi.tolist()],
-                         "source_triangles":ntri,"gap_mm_each_side":g,"depth_mm":c.depth_mm,"placement_axis":"+Z to original top"})
+        if any(cavity.distance(other)<backing for other in expanded):
+            raise ValueError("Two insert cavities are too close.")
+        expanded.append(cavity)
+        cavities.append(prism(cavity,floor,top+.15))
+        parts.append(Part(prism(footprint,floor,top),color,f"inlay-{i:02}"))
+        e={"name":parts[-1].name,"color":list(color),"xy_mm":[list(footprint.bounds[:2]),list(footprint.bounds[2:])],
+           "source_triangles":ntri,"gap_mm_each_side":g,"depth_mm":c.depth_mm,"placement_axis":"+Z to original top"}
+        if c.allow_polygon:
+            e.update(footprint_xy_mm=np.asarray(footprint.exterior.coords)[:-1].tolist(),
+                     footprint_area_mm2=float(footprint.area),
+                     checked_min_feature_mm=min_width,
+                     certified_planar_side_gap_mm=float(cavity.boundary.distance(footprint)))
+        evidence.append(e)
     base=_bool("difference",src,*cavities)
     if not _one(base):
         raise ValueError("Cavities do not leave one sound base.")
     # All actual inserts have disjoint XY footprints, so order is independent.
     # Since each footprint is strictly inside a constant open-top cavity, its
     # whole vertical sweep is contained in the cavity or above the top plane.
-    for p,e,(lo,hi,_,_) in zip(parts,evidence,regions):
-        envelope=_box(*(lo-g*.5),floor,*(hi+g*.5),top)
+    for p,e,(footprint,_,_) in zip(parts,evidence,regions):
+        envelope=prism(_offset(footprint,g*.5),floor,top)
         envelope_residual=_intersect(base,envelope)
         max_overlap=max(_intersect(base,p.mesh.copy().apply_translation([0,0,float(dz)]))
                         for dz in np.linspace(0,c.depth_mm+.5,21))
@@ -149,7 +219,8 @@ def planar_inlays(model, config=InlayConfig()):
         e.update(checked_poses=21,max_overlap_mm3=round(max_overlap,8),
                  path_envelope_residual_mm3=round(envelope_residual,8))
     whole=[Part(base,tuple(int(x) for x in base_color),"base"),*parts]
-    report={"strategy":"rectangular-top-inlays-experimental","status":"accepted_geometry",
+    report={"strategy":"polygonal-top-inlays-experimental" if c.allow_polygon else "rectangular-top-inlays-experimental",
+            "status":"accepted_geometry",
             "physical_printed":False,"actual_slicing_performed":False,"parts":len(whole),
             "placement_order_independent":True,"top_mm":top,"min_backing_mm":backing,
             "gap_mm_each_side":g,"nozzle_mm":c.nozzle_mm,"insert_evidence":evidence,
