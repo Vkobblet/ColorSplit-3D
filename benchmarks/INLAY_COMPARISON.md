@@ -269,3 +269,29 @@ Test STL SHA-256:
 - Cat upper: `73295f923f94878a72c99bf7ee9b0edcbce45d1d6d51ed8822c11649b4a72dce`
 - Orc base: `3f2e543b08cc147a81d9451b9824e531c24e7904d6ace46c0dbf67c06d0ad7a5`
 - Orc upper: `3bff2957a8a1fbf93cafcd55508cb761c45c300ab86a943abbddacf053637064`
+
+### SPARKX i7: orientation sweep on the Cat upper piece
+
+Keep the STL and filament fixed and use
+`python benchmarks/orient_print_control.py cat-upper.stl /tmp/poses`.
+Six rigid poses reopened as positive volumes with no measurable volume
+change at a 1e-6 relative tolerance. All 24 single-part Creality Print
+runs (6 poses × 2 nozzles × support off/on) generated G-code. All 12
+support-off runs warned of floating regions; the 12 support-on runs had
+no reported warning. No tool transition or M600 was detected.
+
+| Pose | 0.4 mm, supports on | 0.2 mm, supports on |
+| --- | ---: | ---: |
+| Original STL pose | 47m 51s / 14.85 g | 2h 51m 58s / 15.21 g |
+| 180° around X | 1h 01m 49s / 21.05 g | 3h 17m 39s / 17.59 g |
+| +90° around X | 1h 26m 54s / 18.06 g | 3h 18m 46s / 16.72 g |
+| −90° around X | 1h 36m 14s / 22.33 g | 3h 31m 54s / 18.26 g |
+| +90° around Y | 1h 17m 18s / 19.12 g | 3h 20m 48s / 16.97 g |
+| −90° around Y | 1h 14m 04s / 18.30 g | 3h 14m 34s / 16.65 g |
+
+The original pose used the least material and time on both profiles
+among those tried. The generator reports the area of triangles fully
+inside a 0.05 mm band above the bed, _not_ contact adhesion or a
+complete printable footprint. It does not choose a pose, modify the
+assembly, or establish that a mating surface remains clean after
+support removal. No printer connection or physical fit was attempted.
