@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-12",
+  "checked_main": "3aa9de84fd75cb23bb84e31fdacdefbd260b8392",
+  "tracking_issue": 1,
+  "active_handoff_issue": 24,
+  "experimental_reference": {
+    "pull_request": 22,
+    "head": "aacf686da6954e2fbe1dce9b9e9c93c4b65bd2de",
+    "merged_into_main": false
+  },
+  "roles": {
+    "Codex": "Inlay candidate selection implementation and unit tests after claiming scope",
+    "Bro": "Independent holdout, external slicer checks, comparison and release triage"
+  },
+  "stable_release_verified": false,
+  "physical_print_verified": false
+}

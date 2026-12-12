@@ -13,3 +13,5 @@ Version numbers are milestones, not dates or claims of completed work.
 | **1.0** | Stable local workflows, backward-compatibility policy and public support boundaries. | Documented format/printer/slicer compatibility and known limitations; release reviewed and explicitly authorized. |
 
 Not promised: arbitrary one-click 3D color separation, an AMS replacement for all figures, a model licensing service, or accurate physical fit without test prints.
+
+Current implementation and independent-review priorities: [next steps](NEXT_STEPS.md) and [benchmark protocol](BENCHMARKS.md).
