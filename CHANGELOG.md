@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Experimental geometry-only inspection separates glTF scene instances, reports open edges and shell counts, and optionally measures per-instance repair and overlap without generating print files.
+
 ## 0.1.0-alpha
 
 - Initial offline workflow: model input, limited two-color axial segmentation, solid booleans with Manifold, and separate print parts.

@@ -22,12 +22,21 @@ def main(argv=None):
     q.add_argument("--allow-loss",action="store_true",help="opt into a minimum color score of 0.55 rather than 0.95")
     q.add_argument("--min-agreement",type=float,help="override minimum color score, fraction 0–1")
     q.add_argument("--repair",action="store_true",help="opt into bounded voxel repair with measured deviation")
+    inspect = sub.add_parser("inspect",help="diagnose solid candidates per source group without exporting parts")
+    inspect.add_argument("input",type=Path)
+    inspect.add_argument("--size",type=float,default=65)
+    inspect.add_argument("--repair-pitch",type=float,help="opt into per-group bounded voxel trials")
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
         if args.command=="gui":
             from .gui import main as gui_main
             return gui_main()
+        if args.command=="inspect":
+            from .body_audit import audit
+            print(json.dumps(audit(args.input,target_mm=args.size,repair_pitch_mm=args.repair_pitch),
+                             ensure_ascii=True,allow_nan=False))
+            return 0
         from .io import load_model
         from .engine import Config,split
         from .export import write_bundle

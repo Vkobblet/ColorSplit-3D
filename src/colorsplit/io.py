@@ -331,7 +331,7 @@ def _embedded_webp_glb(gl, data, suffix):
     return struct.pack("<4sIIII",b"glTF",2,20+len(head)+len(data)-offset,len(head),0x4E4F534A)+head+data[offset:],count
 
 
-def _gl(path, data, suffix):
+def _gl(path, data, suffix, *, geometry_only=False):
     gl = _gl_header(data,suffix)
     if str(gl.get("asset",{}).get("version","")).split(".")[0]!="2":
         raise ValueError("Only glTF 2.x is supported")
@@ -400,7 +400,8 @@ def _gl(path, data, suffix):
             raise ValueError(f"Missing glTF buffer: {r.name}")
         else: warnings.append(f"Missing glTF image: {r.name}")
         if total>_MAX_TOTAL:raise ValueError("glTF resources exceed the total-size limit")
-    scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False)
+    scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
+                             merge_primitives=geometry_only,skip_materials=geometry_only)
     meshes=[];colors=[];vcnt=fcnt=0
     z_up=np.array([[1.,0.,0.,0.],[0.,0.,-1.,0.],[0.,1.,0.,0.],[0.,0.,0.,1.]])
     for name in sorted(scene.graph.nodes_geometry):
@@ -410,9 +411,31 @@ def _gl(path, data, suffix):
         vcnt+=len(g.vertices); fcnt+=len(g.faces)
         if vcnt>_MAX_VERTS or fcnt>_MAX_FACES: raise ValueError("Instanced glTF scene exceeds the mesh-complexity limit")
         if not np.isfinite(tf).all(): raise ValueError("Non-finite glTF node transform")
-        colors.append(_visual(g,warnings))
+        if not geometry_only:
+            colors.append(_visual(g,warnings))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
+    if geometry_only:
+        # Keep transforms and real instance boundaries; never infer groups from
+        # material name or loader-generated primitive identifiers.
+        joined = _assemble(meshes,None,warnings)
+        # Trimesh's per-node insertion order can use synthetic primitive IDs.
+        # Sort by geometry so report indices are stable across reads.
+        meshes.sort(key=lambda m:(tuple(m.bounds.ravel()),len(m.faces),len(m.vertices)))
+        return meshes, joined.warnings
     return _assemble(meshes,colors,warnings)
+
+
+def load_geometry_groups(path):
+    """Geometry-only scene nodes in world millimeters; formats without node data are one group."""
+    p=Path(path).expanduser().resolve()
+    ext=p.suffix.lower().lstrip(".")
+    if ext not in {"glb","gltf"}:
+        m=load_model(p)
+        return [m.mesh],m.warnings
+    try:
+        return _gl(p,_read(p),ext,geometry_only=True)
+    except (OSError, KeyError, TypeError, IndexError, UnicodeError, struct.error) as error:
+        raise ValueError(f"Cannot load {ext.upper()} model: {error}") from error
 
 
 def _tag(q):

@@ -27,6 +27,8 @@ The `split` command works without the GUI extra. `--size` sets the model’s lon
 
 The CLI returns `0` for an accepted model, `2` for a refused model, and `1` for runtime or input-file errors. A refusal prints the reason but does not write a bundle.
 
+To diagnose a model without exporting anything: `python -m colorsplit inspect model.glb --size 65`. The report groups GLB/glTF geometry by scene-mesh instance (not by material), counts open edges and shells, and checks candidate overlap at rest. Add `--repair-pitch 0.45` to trial voxel closure and measure shape error in both directions. This is geometry-only: it does not check colors, insertion trajectories, or whether the parts are printable. Other formats currently use a single group.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.

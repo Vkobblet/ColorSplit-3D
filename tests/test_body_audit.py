@@ -1,0 +1,85 @@
+import json
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+import trimesh
+
+from colorsplit.body_audit import audit
+
+
+def test_audit_glb_distinguishes_scene_instances_and_reports_overlap(tmp_path):
+    scene = trimesh.Scene()
+    box = trimesh.creation.box(extents=[.01,.01,.01])
+    scene.add_geometry(box, geom_name="box", node_name="first")
+    shift = np.eye(4)
+    shift[0,3] = .005
+    scene.graph.update(frame_to="second", geometry="box", matrix=shift)
+    path = tmp_path / "synthetic.glb"
+    path.write_bytes(scene.export(file_type="glb"))
+
+    run = subprocess.run([sys.executable, "-m", "colorsplit", "inspect", str(path),
+                          "--size", "15"], check=True, capture_output=True, text=True)
+    rep = json.loads(run.stdout)
+    assert rep["status"] == "diagnostic_only"
+    assert rep["color_checked"] is rep["assembly_checked"] is rep["print_files_exported"] is False
+    assert len(rep["source_groups"]) == 2
+    for g in rep["source_groups"]:
+        assert g["islands"] == g["watertight_islands"] == 1
+        assert g["open_edges"] == 0
+        assert g["volume_method"] == "weld_manifold"
+        assert g["extent_mm"] == pytest.approx([10,10,10])
+        assert g["source_to_candidate_p95_mm"] < 1e-5
+    assert rep["candidate_pair_intersections"] == [
+        {"groups":[1,2],"intersection_mm3":pytest.approx(500.,rel=1e-5)}]
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_open_stl_not_silently_counted_as_closed(tmp_path):
+    cube = trimesh.creation.box()
+    cube.update_faces(np.arange(12) != 0)
+    path = tmp_path / "open.stl"
+    cube.export(path)
+    rep = audit(path)
+    g, = rep["source_groups"]
+    assert g["islands"] == 1 and g["watertight_islands"] == 0
+    assert g["open_edges"] == 3
+    assert g["volume_method"] == "single_volume_required"
+    assert "candidate_volume_mm3" not in g
+    assert not rep["candidate_pair_intersections"]
+
+
+def test_inspect_validates_scale_and_pitch(tmp_path):
+    with pytest.raises(ValueError,match="Audit size"):
+        audit(tmp_path / "unused",target_mm=float("nan"))
+    with pytest.raises(ValueError,match="Audit repair pitch"):
+        audit(tmp_path / "unused",repair_pitch_mm=.01)
+
+
+def test_multi_primitive_glb_keeps_one_source_group(tmp_path):
+    import struct
+
+    cube = trimesh.creation.box(extents=[.01,.01,.01])
+    half = np.arange(len(cube.faces)) < len(cube.faces) // 2
+    a = cube.copy()
+    b = cube.copy()
+    a.update_faces(half)
+    b.update_faces(~half)
+    scene = trimesh.Scene([a, b])
+    blob = scene.export(file_type="glb")
+    json_size = struct.unpack_from("<I",blob,12)[0]
+    doc = json.loads(blob[20:20 + json_size])
+    doc["meshes"][0]["primitives"].extend(doc["meshes"][1]["primitives"])
+    doc["nodes"] = [{"mesh": 0}]
+    doc["scenes"] = [{"nodes": [0]}]
+    doc["scene"] = 0
+    payload = json.dumps(doc).encode()
+    payload += b" " * (-len(payload) % 4)
+    rest = blob[20 + json_size:]
+    path = tmp_path / "synthetic-multi.glb"
+    path.write_bytes(struct.pack("<4sIII4s",b"glTF",2,20 + len(payload) + len(rest),
+                                len(payload),b"JSON") + payload + rest)
+    g, = audit(path)["source_groups"]
+    assert g["faces"] == 12 and g["islands"] == 1
+    assert g["volume_method"] == "weld_manifold"
