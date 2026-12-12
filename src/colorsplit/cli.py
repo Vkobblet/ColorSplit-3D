@@ -26,6 +26,7 @@ def main(argv=None):
     inspect.add_argument("input",type=Path)
     inspect.add_argument("--size",type=float,default=65)
     inspect.add_argument("--repair-pitch",type=float,help="opt into per-group bounded voxel trials")
+    inspect.add_argument("--check-assembly",action="store_true",help="trial overlap trimming and straight extraction without exporting")
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -34,7 +35,8 @@ def main(argv=None):
             return gui_main()
         if args.command=="inspect":
             from .body_audit import audit
-            print(json.dumps(audit(args.input,target_mm=args.size,repair_pitch_mm=args.repair_pitch),
+            print(json.dumps(audit(args.input,target_mm=args.size,repair_pitch_mm=args.repair_pitch,
+                                   check_assembly=args.check_assembly),
                              ensure_ascii=True,allow_nan=False))
             return 0
         from .io import load_model
