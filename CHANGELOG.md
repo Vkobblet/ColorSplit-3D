@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional piecewise reconstruction of an experimental inlay host, with strict enclosed-cavity checks and a double-precision outer mesh round trip.
+
 - Added a diagnostic six-view repair trial to measure silhouette and depth changes while rejecting disconnected or excessively carved targets.
 
 - Added registered projected color/shape diagnostics for successful two-inlay assemblies, with a monochrome baseline and explicit missing and extra silhouette pixels.

@@ -43,6 +43,8 @@ A passing two-inlay diagnostic reports `projected_color_fidelity`: color matches
 
 Experimental `python -m colorsplit view-repair model.glb --pitch 0.45 --margin 0.65` compares a repaired solid with a trial constrained by the first-hit depths and silhouettes of six source views. It refuses excess removal or a disconnected result. Registered views can expose changes in silhouette or depth but do not certify hidden geometry, paint or printing; nothing is exported.
 
+For glTF scenes with multiple source groups, an opt-in `--piecewise-body` can refine the experimental two-inlay host. It reconstructs in the original shared coordinates, and only fills tiny enclosed cavities after numerical bounds and geometric containment checks. Any nontrivial detached positive part or invalid outer solid refuses the trial.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
