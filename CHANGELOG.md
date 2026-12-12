@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a diagnostic six-view repair trial to measure silhouette and depth changes while rejecting disconnected or excessively carved targets.
+
 - Added registered projected color/shape diagnostics for successful two-inlay assemblies, with a monochrome baseline and explicit missing and extra silhouette pixels.
 
 - Added a diagnostic two-inlay trial with a retained stock core and final-host and cross-insert continuous clearance checks.
