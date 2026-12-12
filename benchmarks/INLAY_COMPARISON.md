@@ -295,3 +295,31 @@ inside a 0.05 mm band above the bed, _not_ contact adhesion or a
 complete printable footprint. It does not choose a pose, modify the
 assembly, or establish that a mating surface remains clean after
 support removal. No printer connection or physical fit was attempted.
+
+### Support paths inside a mating socket
+
+Inspected the upper part of the 48 mm robot and the earlier two-color Cat
+upper part, each with automatic supports enabled in Creality Print
+7.3.3.6465 (SPARKX i7 Generic PLA) and Bambu Studio 02.09.02.65 (A1
+Generic PLA), at both nozzle sizes. The socket cylinder was measured at
+the actual arranged XY coordinates, radius 1.60 mm and Z 0–3.35 mm.
+Creality registration used the G-code object's polygon matched to the STL
+convex footprint including yaw; Bambu used the packed 3MF build and
+component transforms plus the STL bounds. For example, on the Creality
+Cat plate the footprint matches +90° yaw, putting the socket at
+(137.45, 130.175) rather than plate center.
+
+| Upper part / slicer | 0.4 mm support centerlines entering socket | 0.2 mm |
+| --- | ---: | ---: |
+| Robot / Creality Print | 166 | 404 |
+| Cat / Creality Print | 165 | 410 |
+| Robot / Bambu Studio | 0 (no support moves) | 0 (no support moves) |
+| Cat / Bambu Studio | Incomplete (872 unparsed support arcs) | Incomplete (2751 unparsed support arcs) |
+
+`benchmarks/support_socket_probe.py` checks positively extruding linear
+support moves, not extrusion width, removal, or physical fit. It
+marks arc-bearing cases incomplete rather than calling a zero count
+clear. A slicer reporting no plate warning does not mean there is no
+support in the socket. Inspect and clear the pocket before trying to
+assemble; do not globally turn supports off on the Cat (its upper part
+warns about floating regions). No physical work was attempted.
