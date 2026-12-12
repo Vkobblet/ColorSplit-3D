@@ -48,3 +48,13 @@ def test_wrong_insert_color_is_not_rewarded_and_reports_spill():
     assert r["insert_label_precision"]==0.
     assert r["totals"]["lost"]==32
     assert r["totals"]["gained"]==0
+
+
+def test_depth_gate_refuses_a_correct_label_on_the_wrong_surface():
+    base=box([10,10,1],[0,0,0])
+    inlay=box([2,4,1],[-1,0,1.1])
+    misaligned=inlay.copy().apply_translation([0,0,2])
+    r=measure([truth([base,inlay])],base,[base,misaligned],[0,1],.5)
+    assert r["result_fraction"]==1.
+    assert r["result_depth_and_color_fraction"]==pytest.approx(.92)
+    assert r["totals"]["insert_matches_within_depth_tolerance"]==0
