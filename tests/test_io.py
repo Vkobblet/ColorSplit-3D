@@ -161,3 +161,57 @@ def test_gltf_rejects_cyclic_node_graph(tmp_path):
                              "scenes":[{"nodes":[0]}]}))
     with pytest.raises(ValueError,match="Cyclic"):
         load_model(p)
+
+
+def _webp_fixture(color=(11,170,30), bad_source=False, bad_bounds=False):
+    import io
+    import struct
+    from PIL import Image, features
+    if not features.check("webp"):
+        pytest.skip("This Pillow build has no WebP codec.")
+    m=trimesh.creation.box(extents=[.04,.02,.05])
+    uv=np.tile([.25,.25],(len(m.vertices),1))
+    pic=Image.new("RGB",(4,3),color)
+    m.visual=trimesh.visual.texture.TextureVisuals(uv=uv,material=trimesh.visual.material.PBRMaterial(baseColorTexture=pic))
+    original=m.export(file_type="glb")
+    size=struct.unpack_from("<I",original,12)[0]
+    h=json.loads(original[20:20+size])
+    off=20+size
+    b=bytearray(original[off+8:])
+    data=io.BytesIO()
+    pic.save(data,format="WEBP",lossless=True)
+    pixels=data.getvalue()
+    while len(b)%4:b.append(0)
+    index=len(h["bufferViews"])
+    h["bufferViews"].append({"buffer":0,"byteOffset":len(b)+(10000 if bad_bounds else 0),"byteLength":len(pixels)})
+    b.extend(pixels)
+    h["buffers"][0]["byteLength"]=len(b)
+    while len(b)%4:b.append(0)
+    h["images"][0].update(bufferView=index,mimeType="image/webp")
+    h["textures"][0].pop("source",None)
+    h["textures"][0]["extensions"]={"EXT_texture_webp":{"source":12345 if bad_source else 0}}
+    h["extensionsUsed"]=["EXT_texture_webp"]
+    h["extensionsRequired"]=["EXT_texture_webp"]
+    head=json.dumps(h,separators=(",",":")).encode()
+    head+=b" "*((-len(head))%4)
+    return struct.pack("<4sIIII",b"glTF",2,28+len(head)+len(b),len(head),0x4E4F534A)+head+struct.pack("<I4s",len(b),b"BIN\0")+b
+
+
+def test_embedded_webp_glb_preserves_sampled_color_and_mesh(tmp_path):
+    p=tmp_path/"webp.glb"
+    original=_webp_fixture()
+    p.write_bytes(original)
+    m=load_model(p)
+    assert len(m.mesh.faces)==12
+    np.testing.assert_array_equal(m.face_rgb,np.tile([11,170,30],(12,1)))
+    np.testing.assert_allclose(m.mesh.extents,[40,50,20],atol=1.e-4)
+    assert p.read_bytes()==original
+    assert any("embedded WebP" in w for w in m.warnings)
+
+
+@pytest.mark.parametrize("flags,pattern",[({"bad_source":True},"image index"),({"bad_bounds":True},"out of bounds")])
+def test_embedded_webp_rejects_bad_references(tmp_path,flags,pattern):
+    p=tmp_path/"bad.glb"
+    p.write_bytes(_webp_fixture(**flags))
+    with pytest.raises(ValueError,match=pattern):
+        load_model(p)
