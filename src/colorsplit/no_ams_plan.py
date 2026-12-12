@@ -1,0 +1,159 @@
+"""Read a ColorSplit ZIP and list one print job per part/filament."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import sys
+import zipfile
+
+from defusedxml import ElementTree as XML
+from defusedxml.common import DefusedXmlException
+
+_MAX_DATA = 256 * 1024**2
+_MAX_3MF = 32 * 1024**2
+_CORE = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
+_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
+_RGB = re.compile(r"#[0-9A-Fa-f]{6}")
+
+
+def _members(archive):
+    names = {}
+    folded = set()
+    for entry in archive.infolist():
+        name = entry.filename
+        if name.casefold() in folded:
+            raise ValueError(f"duplicate archive member: {name}")
+        if (len(name) > 160 or not re.fullmatch(r"[A-Za-z0-9_./\[\]-]+", name)
+                or any(x in ("", ".", "..") for x in name.split("/"))):
+            raise ValueError("unexpected archive path")
+        names[name] = entry
+        folded.add(name.casefold())
+    if not names or len(names) > 24 or sum(x.file_size for x in names.values()) > _MAX_DATA:
+        raise ValueError("archive exceeds the print plan limits")
+    return names
+
+
+def _read(archive, names, name, maximum):
+    entry = names.get(name)
+    if entry is None or not 0 < entry.file_size <= maximum:
+        raise ValueError(f"missing, empty or oversized file: {name}")
+    return archive.read(entry)
+
+
+def _palette(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        model = _read(archive, _members(archive), "3D/3dmodel.model", _MAX_3MF)
+    root = XML.fromstring(model)
+    if root.tag != _CORE + "model" or root.get("unit") != "millimeter":
+        raise ValueError("expected ColorSplit's millimeter 3MF")
+    resources = root.find(_CORE + "resources")
+    build = root.find(_CORE + "build")
+    if resources is None or build is None:
+        raise ValueError("3MF is missing its resources or build")
+    materials = resources.findall(_CORE + "basematerials")
+    if len(materials) != 1:
+        raise ValueError("expected one assembly base-material table")
+    table = materials[0]
+    colors = table.findall(_CORE + "base")
+    objects = resources.findall(_CORE + "object")
+    by_id = {obj.get("id"): obj for obj in objects}
+    items = build.findall(_CORE + "item")
+    if (len(by_id) != len(objects) or not 1 <= len(objects) <= 2 or len(items) != len(objects)
+            or len(colors) != len(objects) or None in by_id):
+        raise ValueError("unexpected 3MF part list")
+    result = {}
+    for item in items:
+        obj = by_id.get(item.get("objectid"))
+        if obj is None or obj.get("pid") != table.get("id"):
+            raise ValueError("missing 3MF object or material binding")
+        name, index = obj.get("name", ""), int(obj.get("pindex", "-1"))
+        mesh = obj.find(_CORE + "mesh")
+        if (not _NAME.fullmatch(name) or name in result or not 0 <= index < len(colors)
+                or mesh is None or any({"pid", "p1", "p2", "p3"} & face.attrib.keys()
+                                       for face in mesh.findall(f"./{_CORE}triangles/{_CORE}triangle"))):
+            raise ValueError("expected unique, whole-part colors")
+        color = colors[index].get("displaycolor", "")
+        if colors[index].get("name") != name or not _RGB.fullmatch(color):
+            raise ValueError("3MF palette does not match the part")
+        result[name] = color.upper()
+    return result
+
+
+def _sha(archive, member):
+    if not member.file_size:
+        raise ValueError(f"empty print file: {member.filename}")
+    digest = hashlib.sha256()
+    with archive.open(member) as file:
+        while chunk := file.read(65536):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def make_plan(bundle: Path):
+    """Match print files, the accepted report and assembly colors; never extract them."""
+    if bundle.stat().st_size > _MAX_DATA:
+        raise ValueError("ZIP exceeds the print plan size limit")
+    with zipfile.ZipFile(bundle) as archive:
+        names = _members(archive)
+        report = json.loads(_read(archive, names, "report.json", 1024**2))
+        if (not isinstance(report, dict) or report.get("schema") != 1
+                or report.get("status") != "accepted" or report.get("parts") != 2):
+            raise ValueError("print plan requires a supported accepted two-part report")
+        colors = _palette(_read(archive, names, "assembly.3mf", _MAX_3MF))
+        checks = report.get("export_roundtrip")
+        if not isinstance(checks, dict) or set(checks) != set(colors) or len(colors) != 2:
+            raise ValueError("split report and assembly list different parts")
+        jobs = []
+        for name, color in sorted(colors.items()):
+            check = checks[name]
+            if (not isinstance(check, dict) or check.get("roundtrip") != "verified"
+                    or check.get("format") not in ("stl", "3mf")):
+                raise ValueError(f"no supported verified payload in report for {name}")
+            fmt = check["format"]
+            file = f"print/{name}.{fmt}"
+            if file not in names:
+                raise ValueError(f"missing print file: {file}")
+            if fmt == "3mf" and _palette(_read(archive, names, file, _MAX_3MF)) != {name: color}:
+                raise ValueError(f"indexed print file is not a single part matching {name}")
+            jobs.append(dict(job=len(jobs) + 1, part=name, filename=file, format=fmt,
+                             spool_color_hint=color, sha256=_sha(archive, names[file])))
+        if {n for n in names if n.lower().startswith("print/")} != {job["filename"] for job in jobs}:
+            raise ValueError("unexpected extra print file; refusing an ambiguous plan")
+        return dict(schema=1, mode="single_spool_separate_jobs", jobs=jobs,
+                    assembly_reference="assembly.3mf", assembly_guide="assembly.svg" if "assembly.svg" in names else None,
+                    fit_coupon_files=sorted(n for n in names if re.fullmatch(r"fit-coupon/\d{2}\.stl", n)),
+                    nozzle_hint_mm=report.get("nozzle_mm") if report.get("nozzle_mm") in (0.2, 0.4) else None,
+                    hardware_verified=False)
+
+
+def _text(plan):
+    lines = ["Печать без AMS/CFS: отдельное задание для каждой детали."]
+    for row in plan["jobs"]:
+        lines.append(f'{row["job"]}. {row["filename"]} → катушка примерно {row["spool_color_hint"]}')
+    lines.extend(["Цвет указан как образец, не как назначение слота.",
+                  "Сборочный assembly.3mf не отправляйте на печать: он показывает положение деталей.",
+                  "Проверьте опоры в слайсере, затем посадку на пробнике. План не проверяет печать."])
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bundle", type=Path)
+    parser.add_argument("--json", action="store_true", help="emit the plan as JSON instead of readable text")
+    args = parser.parse_args(argv)
+    try:
+        plan = make_plan(args.bundle)
+    except (OSError, ValueError, zipfile.BadZipFile, RuntimeError, XML.ParseError, DefusedXmlException) as exc:
+        print(f"Не удалось построить план: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(plan, ensure_ascii=False, indent=2) if args.json else _text(plan))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
