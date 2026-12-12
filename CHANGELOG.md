@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a diagnostic clearance-pocket trial that verifies a conservative continuous path for one pair; the standalone synthetic coupon can generate STL test pieces at 0.10–0.40 mm.
+
 - Experimental assembly diagnostics evaluate priority-based overlap allocation, discrete collision witnesses, bounded conservative sweeps, and six-direction extraction sequences without exporting print files.
 
 - Experimental geometry-only inspection separates glTF scene instances, reports open edges and shell counts, and optionally measures per-instance repair and overlap without generating print files.
