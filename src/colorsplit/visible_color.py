@@ -29,21 +29,39 @@ def _raster(mesh, axes, pitch, grid=None, corner_weights=False):
     relevant=np.flatnonzero((dims>0).all(axis=1))
     if np.prod(dims[relevant],axis=1).sum() > 25_000_000:
         raise ValueError("Color projection exceeds the raster work budget.")
+    edge_a = uv[:,1]-uv[:,0]
+    edge_b = uv[:,2]-uv[:,0]
+    determinants = edge_a[:,0]*edge_b[:,1]-edge_a[:,1]*edge_b[:,0]
+    relevant = relevant[np.abs(determinants[relevant])>=1e-12]
+    pixels_x, pixels_y = np.arange(nx), np.arange(ny)
     depth=np.full((ny,nx),-np.inf)
     ids=np.full((ny,nx),-1,dtype=np.int32)
     bary=np.zeros((ny,nx,3),dtype=np.float32) if corner_weights else None
     for i in relevant:
         x0,y0=left[i];x1,y1=right[i]
-        p,q,r=uv[i]
-        a=q-p;b=r-p
-        det=a[0]*b[1]-a[1]*b[0]
-        if abs(det)<1e-12:
+        px,py=uv[i,0]
+        ax,ay=edge_a[i]
+        bx,by=edge_b[i]
+        det=determinants[i]
+        z0,z1,z2=tri[i,:,2]
+        # Keep face order for the same depth-tie behaviour as multi-pixel faces.
+        if x0==x1 and y0==y1:
+            x,y=x0-px,y0-py
+            l=(x*by-y*bx)/det
+            m=(ax*y-ay*x)/det
+            if l>=-1e-10 and m>=-1e-10 and l+m<=1+1e-10:
+                z=z0+l*(z1-z0)+m*(z2-z0)
+                if z>depth[y0,x0]+1e-9:
+                    depth[y0,x0]=z
+                    ids[y0,x0]=i
+                    if bary is not None:
+                        bary[y0,x0]=(1-l-m,l,m)
             continue
-        x=np.arange(x0,x1+1)[None,:]-p[0]
-        y=np.arange(y0,y1+1)[:,None]-p[1]
-        l=(x*b[1]-y*b[0])/det
-        m=(a[0]*y-a[1]*x)/det
-        z=tri[i,0,2]+l*(tri[i,1,2]-tri[i,0,2])+m*(tri[i,2,2]-tri[i,0,2])
+        x=pixels_x[None,x0:x1+1]-px
+        y=pixels_y[y0:y1+1,None]-py
+        l=(x*by-y*bx)/det
+        m=(ax*y-ay*x)/det
+        z=z0+l*(z1-z0)+m*(z2-z0)
         window=depth[y0:y1+1,x0:x1+1]
         replace=(l>=-1e-10)&(m>=-1e-10)&(l+m<=1+1e-10)&(z>window+1e-9)
         window[replace]=z[replace]

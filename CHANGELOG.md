@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Accelerate visible-color rasterization for triangles covering a single pixel while preserving depth ties and UV weights.
+
 - Skip reference-body rasterization during trial ranking. The selected candidate still includes the full report.
 
 - The opt-in coverage selector chooses a verified pair only when it improves registered color and depth matches over the best screened single insert.

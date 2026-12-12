@@ -5,7 +5,7 @@
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "97 passed with Qt offscreen",
+    "full": "98 passed with Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -22,10 +22,19 @@
       "raster_profile_seconds_before": 80.31,
       "raster_profile_seconds_after": 52.91,
       "result": "Byte-identical CLI JSON, 6283/24386 depth-and-color matches and both extraction orders. Profiled wall time exceeds 45 s; unprofiled deadline not requalified."
+    },
+    "raster_fast_path": {
+      "reference": "e6f56c7",
+      "unprofiled_before_s": 58.956,
+      "unprofiled_after_s": [
+        45.46,
+        37.972
+      ],
+      "result": "Byte-identical orc report, both runs. First run overlapped local checks; second ran alone. 240 seeded differential raster checks matched depth, face IDs, grid origins, and corner weights exactly."
     }
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure unprofiled duration on the same fixtures, then profile the remaining candidate raster work before expanding the coverage search. Coordinate independent holdout comparisons with PR 27.",
+  "next_step": "Use PR 27's paired harness to measure repeatability and profile memory on multiple licensed textured models before changing the coverage default.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
