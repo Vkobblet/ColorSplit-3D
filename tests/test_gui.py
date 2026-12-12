@@ -20,8 +20,14 @@ def _idle(app, window, seconds=60):
     end = time.monotonic() + seconds
     while window.work is not None and time.monotonic() < end:
         app.processEvents()
-        QTest.qWait(20)
-    assert window.work is None, "Desktop work did not finish in time"
+        # QTest's Python binding can keep scheduling on the GUI thread.
+        # Release the GIL between pumps so the real Python worker can finish.
+        time.sleep(0.01)
+    worker = window.work
+    assert worker is None, (
+        f"Desktop work timed out (operation={worker.mode}, "
+        f"running={worker.isRunning()}, {window.summary.text()})"
+    )
     app.processEvents()
 
 
