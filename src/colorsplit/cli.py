@@ -30,6 +30,12 @@ def main(argv=None):
     inspect.add_argument("--joint",type=int,nargs=2,metavar=("HOST","INSERT"),help="trial one source-group pair for an axial pocket")
     inspect.add_argument("--joint-gap",type=float,default=.25,help="minimum digital pocket clearance in mm")
     inspect.add_argument("--joint-bands",type=int,choices=range(1,9),default=1,help="axial levels of the clearance envelope")
+    color=sub.add_parser("color-patches",help="screen visible color zones for possible local inserts")
+    color.add_argument("input",type=Path)
+    color.add_argument("--size",type=float,default=65)
+    color.add_argument("--grid",type=float,default=.5)
+    color.add_argument("--colors",type=int,default=5)
+    color.add_argument("--nozzle",type=float,choices=[.2,.4],default=.4)
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -44,6 +50,11 @@ def main(argv=None):
                              ensure_ascii=True,allow_nan=False))
             return 0
         from .io import load_model
+        if args.command=="color-patches":
+            from .visible_color import analyze
+            print(json.dumps(analyze(load_model(args.input),size=args.size,pitch=args.grid,
+                                     bins=args.colors,nozzle=args.nozzle),allow_nan=False))
+            return 0
         from .engine import Config,split
         from .export import write_bundle
         r=split(load_model(args.input),Config(gap_mm=args.gap,nozzle_mm=args.nozzle,target_mm=args.size,
