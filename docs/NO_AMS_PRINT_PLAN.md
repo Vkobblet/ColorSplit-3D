@@ -38,6 +38,17 @@ Preview supports and thin sections in the slicer, confirm the physical
 spool, and print the fit coupon before assembling. No printer
 connection, slicing or hardware test is part of this command.
 
+### Как читать оценку цвета
+
+Для совместимых отчётов беты план подписывает процент как совпадение
+**по выборке цветов граней**, а не как долю сохранённой текстуры. Если
+в отчёте указана выборка только в центрах треугольников или проблемы
+загрузки текстуры, предупреждение появляется до списка печати.
+При отсутствии сведений JSON показывает `not_reported`, а не «проверено».
+Блок `color_check` описывает исходный отчёт: команда не открывает исходную
+модель и не проводит независимую проверку её цветов. См. тестовую
+[полосу, потерянную при оценке 100%](https://github.com/Vkobblet/ColorSplit-3D/issues/32).
+
 The optional plan command is development code in this branch. In a new
 portable build from this branch the analogous command is
 `ColorSplit-3D.exe print-plan bundle.zip`. The previously published

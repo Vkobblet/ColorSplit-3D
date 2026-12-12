@@ -129,6 +129,35 @@ def _coupon_plan(archive, names, report):
 
 
 
+_TEXTURE_SAMPLE_MARKERS = ("Texture color uses the UV centroid", "Diffuse textures are sampled")
+_TEXTURE_LIMIT_MARKERS = (
+    "Material image has no supported texture coordinates",
+    "PLY external texture maps", "Missing glTF image:", "Missing material texture:",
+    "Unsupported material image:",
+)
+
+
+def _color_check(report):
+    """Describe what a legacy split report measured, without endorsing its score."""
+    metric = report.get("color_metric")
+    sampled_face_metric = (report.get("strategy") == "axial-two-piece"
+                           and metric == "min(cluster area agreement, sampled RGB distance <=24); only two output colors")
+    score = report.get("score")
+    score = float(score) if sampled_face_metric and type(score) in (float, int) and 0 <= score <= 1 else None
+    warnings = report.get("warnings")
+    warnings = [w for w in warnings if isinstance(w, str)] if isinstance(warnings, list) else []
+    if any(w.startswith(_TEXTURE_LIMIT_MARKERS) for w in warnings):
+        texture = "unmeasured_texture_import_limited"
+    elif any(w.startswith(_TEXTURE_SAMPLE_MARKERS) for w in warnings):
+        texture = "unmeasured_beyond_triangle_centers"
+    else:
+        texture = "not_reported"
+    return {"scope": "sampled_face_colors" if score is not None else "not_reported",
+            "reported_score_fraction": score, "texture_detail_status": texture,
+            "independently_verified": False}
+
+
+
 def make_plan(bundle: Path):
     """Match print files, the accepted report and assembly colors; never extract them."""
     if bundle.stat().st_size > _MAX_DATA:
@@ -163,12 +192,23 @@ def make_plan(bundle: Path):
                     assembly_reference="assembly.3mf", assembly_guide="assembly.svg" if "assembly.svg" in names else None,
                     fit_coupon_files=sorted(n for n in names if re.fullmatch(r"fit-coupon/\d{2}\.stl", n)),
                     fit_coupon=_coupon_plan(archive, names, report),
+                    color_check=_color_check(report),
                     nozzle_hint_mm=report.get("nozzle_mm") if report.get("nozzle_mm") in (0.2, 0.4) else None,
                     hardware_verified=False)
 
 
 def _text(plan):
     lines = ["Печать без AMS/CFS: отдельное задание для каждой детали."]
+    color = plan["color_check"]
+    score = color["reported_score_fraction"]
+    if score is not None:
+        score_pct = f"{100 * score:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+        lines.append(f"Совпадение по выборке цветов граней: {score_pct}%.")
+    texture = color["texture_detail_status"]
+    if texture == "unmeasured_beyond_triangle_centers":
+        lines.append("Цвет текстуры проверялся только в центрах треугольников. Детали между ними могли пропасть.")
+    elif texture == "unmeasured_texture_import_limited":
+        lines.append("Текстура считалась не полностью. Сравните цвета с исходной моделью перед печатью.")
     coupon = plan["fit_coupon"]
     if coupon["status"] == "pair_available":
         peg, socket = (part["filename"] for part in coupon["parts"])

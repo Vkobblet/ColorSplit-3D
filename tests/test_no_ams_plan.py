@@ -138,3 +138,46 @@ def test_bad_coupon_does_not_hide_main_jobs_or_suggest_printing_it(tmp_path, cha
     plan = make_plan(_rewrite(src, tmp_path / "modified.zip", change))
     assert len(plan["jobs"]) == 2
     assert plan["fit_coupon"] == {"status": expected, "parts": [], "physical_fit_verified": False}
+
+
+@pytest.mark.parametrize(("warning", "status"), [
+    ("Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+     "unmeasured_beyond_triangle_centers"),
+    ("Diffuse textures are sampled once per triangle at the UV centroid; details smaller than a triangle can be lost.",
+     "unmeasured_beyond_triangle_centers"),
+    ("Missing glTF image: strawberry.png", "unmeasured_texture_import_limited"),
+    ("Unsupported material image: fruit.png", "unmeasured_texture_import_limited"),
+    ("glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.", "not_reported"),
+])
+def test_legacy_texture_score_is_reported_without_claiming_uv_verification(tmp_path, capsys, warning, status):
+    src = _bundle(tmp_path / "ok.zip")
+    def add_color_report(archive):
+        report = json.loads(archive["report.json"])
+        report.update(strategy="axial-two-piece", score=1,
+                      color_metric="min(cluster area agreement, sampled RGB distance <=24); only two output colors",
+                      warnings=[warning])
+        archive["report.json"] = json.dumps(report).encode()
+    file = _rewrite(src, tmp_path / "colors.zip", add_color_report)
+    assert make_plan(file)["color_check"] == {
+        "scope": "sampled_face_colors", "reported_score_fraction": 1.0,
+        "texture_detail_status": status, "independently_verified": False,
+    }
+    assert main([str(file)]) == 0
+    human = capsys.readouterr().out
+    assert "по выборке цветов граней: 100%" in human
+    assert ("только в центрах треугольников" in human) == (status == "unmeasured_beyond_triangle_centers")
+    assert ("считалась не полностью" in human) == (status == "unmeasured_texture_import_limited")
+    assert warning not in human
+
+
+def test_unknown_score_schema_is_not_interpreted(tmp_path):
+    src = _bundle(tmp_path / "ok.zip")
+    def unknown_metric(archive):
+        report = json.loads(archive["report.json"])
+        report.update(strategy="unknown", score=1, warnings="not an array")
+        archive["report.json"] = json.dumps(report).encode()
+    file = _rewrite(src, tmp_path / "unknown.zip", unknown_metric)
+    assert make_plan(file)["color_check"] == {
+        "scope": "not_reported", "reported_score_fraction": None,
+        "texture_detail_status": "not_reported", "independently_verified": False,
+    }
