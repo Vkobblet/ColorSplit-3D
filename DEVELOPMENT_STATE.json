@@ -1,19 +1,50 @@
 {
-  "base_commit": "aacf686da6954e2fbe1dce9b9e9c93c4b65bd2de",
-  "branch": "fix/print-export-geometry",
-  "scope": "Preserve indexed 3MF export coordinates at the full precision of the source.",
+  "base_commit": "4f20404da2f315c5f9c33eb3fc0276a6f6695dea",
+  "branch": "experiment/measured-inlay-selection",
+  "scope": "Opt-in coverage selection prefers safe pairs with measured visible color and depth improvement over the best screened single inlay.",
   "verification": {
-    "environment": "Debian 13, Python 3.12.14",
-    "regression_on_base": "failed because two distinct coordinates became equal",
-    "focused": "4 passed",
-    "suite": "91 passed, 1 skipped (optional Qt dependency)"
+    "environment": "Debian 13, Python 3.12.14, Qt offscreen",
+    "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
+    "full": "98 passed with Qt offscreen",
+    "licensed_pilot": {
+      "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
+      "cat": "Both modes refused at repair_grid_limit.",
+      "orc": "Area mode matched 5835/24386 pixels in 22.09 s; coverage exceeded 45 s.",
+      "female-a": "Both modes matched 4838/15291 pixels; area took 13.48 s and bounded coverage 32.14 s. The coverage pair gained 271 pixels over its best screened single."
+    },
+    "orc_profile": {
+      "base": "fd2f20c",
+      "command_flags": "cProfile, 65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, area-independent coverage mode",
+      "wall_seconds_before": 100.659,
+      "wall_seconds_after": 74.982,
+      "raster_calls_before": 138,
+      "raster_calls_after": 78,
+      "raster_profile_seconds_before": 80.31,
+      "raster_profile_seconds_after": 52.91,
+      "result": "Byte-identical CLI JSON, 6283/24386 depth-and-color matches and both extraction orders. Profiled wall time exceeds 45 s; unprofiled deadline not requalified."
+    },
+    "raster_fast_path": {
+      "reference": "e6f56c7",
+      "unprofiled_before_s": 58.956,
+      "unprofiled_after_s": [
+        45.46,
+        37.972
+      ],
+      "result": "Byte-identical orc report, both runs. First run overlapped local checks; second ran alone. 240 seeded differential raster checks matched depth, face IDs, grid origins, and corner weights exactly."
+    }
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure inter-part clearance after reopening the assembled 3MF, with a synthetic control that distinguishes genuine overlap from exact contact. Preserve existing in-memory checks.",
+  "next_step": "Use PR 27's paired harness to measure repeatability and profile memory on multiple licensed textured models before changing the coverage default.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
     "Physical assembly",
     "Slicer comparisons on exported fixtures"
-  ]
+  ],
+  "previous_checkpoint": {
+    "pull_request": 23,
+    "commit": "4f20404da2f315c5f9c33eb3fc0276a6f6695dea",
+    "windows_ci": 48951224121,
+    "portable_artifact": 16607281285
+  }
 }

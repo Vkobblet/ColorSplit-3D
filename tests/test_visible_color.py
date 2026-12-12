@@ -32,6 +32,21 @@ def test_zbuffer_hides_buried_geometry_and_handles_reverse_direction():
     assert np.count_nonzero(bottom>=0)==np.count_nonzero(top>=0)==1200
 
 
+def test_one_pixel_face_retains_depth_tie_order_and_texture_weights():
+    vertices = [
+        (-2, -2, 1), (2, -2, 1), (0, 2, 1),
+        (-.4, -.4, 2), (.4, -.4, 2), (0, .4, 2),
+        (-2, -2, 2 + 5e-10), (2, -2, 2 + 5e-10), (0, 2, 2 + 5e-10),
+    ]
+    mesh = trimesh.Trimesh(vertices=vertices, faces=np.arange(9).reshape(3, 3), process=False)
+    ids, depth, _, weights = _raster(mesh, np.eye(3), 1.,
+                                   grid=(np.array([-2., -2.]), (5, 5)), corner_weights=True)
+    assert ids[2, 2] == 1
+    assert depth[2, 2] == 2
+    assert weights[2, 2] == pytest.approx((.25, .25, .5))
+    assert ids[1, 2] == 2
+
+
 def test_reports_upper_accent_and_rejects_thin_nozzle_limited_strip():
     m=fixture()
     report=analyze(m,size=16,pitch=.4,bins=3,nozzle=.4)
