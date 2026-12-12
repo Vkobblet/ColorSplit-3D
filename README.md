@@ -39,6 +39,8 @@ The read-only `python -m colorsplit color-patches model.glb --grid 0.4 --colors 
 
 To trial two ranked patches together, add `--inlay=+Z:1 --inlay=+Z:2` to `color-patches`. Voxel host repair is opt-in with `--body-pitch 0.45`. This trial checks continuous straight extraction, paired overlap and an 0.8 mm floor under the eroded patch center. It does not certify all wall thicknesses, color fidelity or physical fit, and does not export.
 
+A passing two-inlay diagnostic reports `projected_color_fidelity`: color matches on the same six orthographic grids against the original. A missing part of the silhouette counts as a mismatch, and added pixels are reported separately. This compares quantized source labels, not exact texture pixels or printed filament.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
