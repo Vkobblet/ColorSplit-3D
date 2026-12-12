@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an offline A1 slice-evidence check for a completed single-filament plate and its embedded profile and toolpath metadata.
+
 - Added bounded automatic screening and pairing of local insert locations, and recognition of explicitly identity glTF texture transforms.
 
 - Added a bounded search of two pocket depths with an insert-core thickness guard and retained host-floor validation.

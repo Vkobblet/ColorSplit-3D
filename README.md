@@ -67,6 +67,8 @@ The experimental `--auto-inlays` option visits a bounded set of visible regions 
 
 No physical print, printer compatibility or installation success is implied by a passed geometry check or by the presence of a CI workflow. See [known issues](docs/KNOWN_ISSUES.md) for what the alpha does not cover.
 
+For an existing Bambu Studio CLI result folder, run `python -m colorsplit a1-evidence ./job --nozzle 0.4`. It validates the embedded A1 profile, layer count, one-filament status, package digest, and standalone versus packed toolpath if both exist. A slicer warning is a separate non-passing status. It never runs the toolpath or infers physical fit.
+
 ## Develop and package
 
 ```sh

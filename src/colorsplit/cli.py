@@ -49,6 +49,10 @@ def main(argv=None):
     color.add_argument("--nonconvex-inlays",action="store_true",help="test nonconvex swept pockets for two selected inlays")
     color.add_argument("--inlay-depth",type=float,action="append",default=[],help="try up to three pocket depths for each inlay")
     color.add_argument("--auto-inlays",action="store_true",help="screen candidate locations and test a two-inlay layout")
+    slice_audit=sub.add_parser("a1-evidence",help="verify a local, already sliced single-filament A1 plate")
+    slice_audit.add_argument("folder",type=Path)
+    slice_audit.add_argument("--nozzle",type=float,required=True,choices=[.2,.4])
+    slice_audit.add_argument("--source",type=Path)
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -68,6 +72,15 @@ def main(argv=None):
                                    margins=args.margin or (.45,.65,.90),
                                    silhouette_only=args.silhouette_only),allow_nan=False))
             return 0
+        if args.command=="a1-evidence":
+            from .a1_evidence import inspect_slice
+            import zipfile
+            try:
+                result=inspect_slice(args.folder,nozzle=args.nozzle,source=args.source)
+            except (KeyError,TypeError,zipfile.BadZipFile) as e:
+                raise ValueError(f"Invalid slice evidence: {e}") from e
+            print(json.dumps(result,ensure_ascii=True,allow_nan=False))
+            return 0 if result["status"]=="sliced_clean" else 2
         from .io import load_model
         if args.command=="color-patches":
             from .visible_color import analyze
