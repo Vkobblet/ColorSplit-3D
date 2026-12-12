@@ -432,3 +432,57 @@ import; use separate STL plates for monochrome jobs. A distinct test
 re-opening a **Bambu Studio 02.09.02.65 sliced project** in Orca rejected
 that version by default; `--allow-newer-file` then hit incompatible
 profile fields. That is not a failure of the ColorSplit STL outputs.
+
+### Assembly colors and slicer filament assignments are different
+
+The two-part robot's ColorSplit 3MF includes standard object-level
+`basematerials` (pink `#F67789`, blue `#68A2F6`). The
+[3MF Core specification](https://3mf.io/wp-content/uploads/sites/55/2025/02/3MF_Core_Specification_v1.3.0.pdf#page=26)
+defines the display color; it does not prescribe a physical spool
+or a slicer's filament mapping. To test the actual CLI import, opened
+and re-exported the 3MF as a native project in each slicer with the
+A1 machine/process profile. Compared each named object's effective
+`extruder` to the project's `filament_colour`, not the original
+source XML alone or the triangle-paint inspector.
+
+| Input control | OrcaSlicer 2.5.3 (base / upper slots) | Bambu Studio 02.09.02.65 |
+| --- | --- | --- |
+| Original two-color assembly | 1 / 1, 0 of 2 RGB matches | 1 / 2, 0 of 2 RGB matches |
+| Source indices swapped; unchanged geometry | 1 / 1, 0 of 2 | 2 / 1, 0 of 2 |
+| Both objects use base material index 0 | 1 / 1, 0 of 2 | 1 / 1, 0 of 2 |
+| Separate STL inputs; explicit filament IDs 1,2 | 1 / 2, 0 of 2 | 1 / 2, 0 of 2 |
+| Separate STL inputs; explicit filament IDs 1,1 | 1 / 1, 0 of 2 | 1 / 1, 0 of 2 |
+| Native project, explicit IDs and palette | 1 / 2, 2 of 2 | 1 / 2, 2 of 2 |
+
+Loading two copies of the Generic PLA preset on the unmodified assembly
+did not change the default results. Bambu's automatic split into slots
+followed the material index, but its saved palette contained only its
+default green in slot 1 and no explicit RGB for slot 2. Orca used one
+default-colored slot for both. In the native-project positive control,
+the printer/process came from the respective slicer and the explicit
+`filament_colour` palette was filled on a local copy. Both applications
+reopened their own project with both correct RGB values. Bambu CLI also
+reopened this *one* explicit Orca project with both values. Orca's
+default CLI rejected the reverse exchange due to the newer project
+version. These are configuration round trips, not general vendor
+compatibility or hardware print tests.
+
+Tested Creality Print 7.3.3.6465 separately: its SPARKX i7 CLI sliced
+the two STLs together with one assigned slot. The generic assembly 3MF
+instead returned "Filament nozzle mapping is incomplete" for the tested
+CLI invocation. This neither tests all Creality GUI import workflows
+nor invalidates the previously checked separate STL slicing.
+
+Run the comparison on the original ColorSplit assembly and a
+slicer-exported project with:
+
+```sh
+python benchmarks/audit_slicer_palette.py assembly.3mf project.3mf
+```
+
+The check is deliberately scoped to single-color named parts and reports
+unknown or missing colors separately. The source assembly SHA-256 was
+`02c10115f6a5cde9b3d52bb85216d16928a2b97dda0bf215e5cf4daaccdd2c45`.
+Keep the generic assembly as the color/pose reference. For printing
+without AMS/CFS, use the separate parts and choose the matching physical
+spool per plate; importing a colorful assembly is not enough.
