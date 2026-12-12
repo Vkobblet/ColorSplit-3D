@@ -1,0 +1,67 @@
+# Inlay selection: independent digital evidence
+
+The diagnostic CLI does not create a print-ready bundle. These runs verified a
+candidate pair digitally or recorded why the diagnostic failed. They do not
+establish sliceability, dry fit, or physical print success.
+
+## Seven-input comparison
+
+Pinned source commit: `e6f56c76a8fe4fa6f708c458dd3797c5b9a0072d`.
+Linux, Python 3.12.16; manifest-verified CC0 inputs; target 65 mm; projection
+grid 0.5 mm; five labels; nozzle 0.4 mm; UV source color sampling; nonconvex
+inlay verification. Body pitch 0.65 mm except male-f (0.45 mm).
+The cap was 100 s except cat (150 s) and potion (120 s). Result counts mean
+projected source samples that matched **both** color label and depth tolerance,
+out of all visible source samples from the six views. Views are not deduplicated.
+
+| Model | Samples | Area matches | Coverage matches | Area s | Coverage s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kenney cat | 51,459 | 9,111 | 9,428 | 19.74 | 79.14 |
+| Kenney fox | 36,780 | refused | refused | 4.60 | 4.08 |
+| Kenney potion | 55,574 | refused | refused | 4.62 | 4.24 |
+| Kenney female-d | 40,524 | 8,077 | 8,077 | 19.68 | 62.52 |
+| Kenney male-f | 36,487 | 11,566 | 11,566 | 32.89 | 79.70 |
+| Kenney chest | 86,748 | 17,436 | timeout | 41.06 | >100 |
+| Kenney orc | 35,175 | 6,143 | 6,723 | 16.23 | 51.84 |
+
+Standard area: 5/7 digitally verified pairs; coverage: 4/7. Comparison inputs
+were deliberately selected for debugging, not an unbiased sample of all
+models. A timeout is not a geometric refusal. The differences versus the
+area mode are different from gains versus the best screened *single* insert.
+
+## Raster optimization follow-up
+
+Pinned source commit: `a3b73661a6ec5f64a63e762de0e8fd55a4c787b7`.
+Same settings and Orc matches and selected patches as above. Three trials
+per mode gave 12.64–14.66 s (area) and 38.14–39.68 s (coverage). The last two
+pairs switched execution order. On the chest the standard mode still found
+17,436/86,748 matches and coverage still timed out at the 100 s cap.
+Keep coverage opt-in; do not lower geometric acceptance checks to gain speed.
+
+For example, use the same clean checkout twice to compare the two modes
+on one commit. Put the asset under its manifest filename before running:
+
+```sh
+python benchmarks/inlay_pair_compare.py \
+  --before /path/to/clean-checkout --after /path/to/clean-checkout \
+  --before-selection area --after-selection coverage \
+  --models /path/to/corpus --model mini-dungeon__character-orc.glb .65 \
+  --timeout 100 --repeats 2 > paired.jsonl
+```
+
+See the manifest in [inputs.csv](inputs.csv) for SHA-256, license and credit.
+
+## Stage timing on the chest
+
+A separately instrumented run on the same optimization commit and input
+completed near the cap: about 99 s after entry, with 17,880/86,748 matches.
+Treat this as a borderline completion, not a replacement for the recorded
+timeout. Timing calls around the stage functions measured 63.89 s in trial
+color scoring (11 calls), 15.64 s in single and joint geometry (14 + 3 calls),
+9.16 s preparing the solid, and 9.88 s producing the final report. Trial and
+final scoring include rasterization: 78 raster calls totaled 72.92 s, so do not
+add this total to the stage totals. Instrumentation tested the public
+diagnostic command and did not modify the selector or its checks.
+
+The performance target is projection work on candidate meshes, not an
+argument for reducing clearance, floor thickness, or assembly checks.
