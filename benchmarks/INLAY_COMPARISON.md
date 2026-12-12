@@ -125,3 +125,36 @@ offset runs passed the current joint gate and 26 sampled insertion poses.
 That gate did not catch the unwanted color strip. These offsets are a
 diagnostic fixture result, not a production change or a recommendation
 about printer tolerances. No new slicer or physical test was done.
+
+### Narrow two-color collar
+
+Add a short band of the wide section's color above the step. The band and
+the true color boundary now differ from the geometric ledge:
+
+```sh
+python benchmarks/two_tone_ledge.py /tmp/collar.glb --collar-mm 0.2
+python -m colorsplit split /tmp/collar.glb --size 48 --output /tmp/collar.zip
+python benchmarks/measure_ledge_collar.py /tmp/collar.zip --collar-mm 0.2
+```
+
+Use `--inverted` on both fixture generation and measurement for the inverted
+case. The measurement reads the exported assembly 3MF and checks 12 points
+in the collar and 12 just beyond the intended boundary. A distance tie is
+reported separately, not counted as a color match. This targets a region
+that can be missed by model-wide sampling.
+
+| Collar height | Upright grid-only (collar / adjacent) | Inverted grid-only (collar / adjacent) | Boundary-aware, both orientations |
+| --- | ---: | ---: | ---: |
+| 0.05 mm | 12 / 0 | 12 / 12 | 12 / 12 |
+| 0.20 mm | 12 / 0 | 0 / 12 | 12 / 12 |
+| 0.40 mm | 12 / 0 | 0 / 12 | 12 / 12 |
+| 0.80 mm | 12 / 12 | 12 / 12 | 12 / 12 |
+
+Grid-only was `a3b7366`; boundary-aware was `cd11767`. Four points tied at
+the seam for upright 0.40 mm (adjacent) and inverted 0.20 mm (collar) in the
+grid-only run. The latter still scored 99.85% across the model while none of
+the 12 targeted collar points were confirmed correct. The boundary-aware
+revision passed all 192 targeted points (8 fixtures × 24); each run had 26
+sampled insertion poses and zero reported overlap. This measures a digital
+boundary aligned to source edges, not a feature printable at 0.05 mm.
+No slicer, printer or physical fit was tested for these variants.

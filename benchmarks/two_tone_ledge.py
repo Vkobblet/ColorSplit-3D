@@ -9,18 +9,28 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--inverted", action="store_true",
                         help="Reflect the shape vertically and preserve each face color.")
+    parser.add_argument("--collar-mm", default=0.0, type=float,
+                        help="Extend the wide section's color above the step.")
     args = parser.parse_args()
-    rings = [(32, 22, 0), (32, 22, 30), (24, 18, 30), (24, 18, 48)]
+    collar = args.collar_mm
+    if not 0 <= collar <= 5:
+        parser.error("--collar-mm must be 0–5")
+    rings = [(32, 22, 0), (32, 22, 30), (24, 18, 30)]
+    if collar:
+        rings.append((24, 18, 30 + collar))
+    rings.append((24, 18, 48))
+    last_layer = len(rings)-2
     xyz = np.array([(x*w/2, y*d/2, z) for w,d,z in rings
                     for x,y in [(-1,-1),(1,-1),(1,1),(-1,1)]], dtype=float)
     faces = [[0,2,1],[0,3,2]]
     labels = [0,0]
-    for layer in range(3):
+    for layer in range(len(rings)-1):
         for k in range(4):
             a=4*layer+k; b=4*layer+(k+1)%4; c=b+4; d=a+4
             faces += [[a,b,c],[a,c,d]]
-            labels += [int(layer==2)]*2
-    faces += [[12,13,14],[12,14,15]]
+            labels += [int(layer==last_layer)]*2
+    n = 4*(len(rings)-1)
+    faces += [[n,n+1,n+2],[n,n+2,n+3]]
     labels += [1,1]
     if args.inverted:
         xyz[:, 2] = 48 - xyz[:, 2]
