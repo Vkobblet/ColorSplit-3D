@@ -13,7 +13,7 @@ import trimesh
 CORE = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 
 
-def _colors(points, pieces, epsilon=1e-6):
+def nearest_colors(points, pieces, epsilon=1e-6):
     distances = [
         trimesh.proximity.closest_point(mesh, np.asarray(points, dtype=float))[1]
         for mesh, _ in pieces
@@ -23,9 +23,7 @@ def _colors(points, pieces, epsilon=1e-6):
                     np.where(first < second, pieces[0][1], pieces[1][1]))
 
 
-def measure(bundle, collar_mm, inverted):
-    if not 0 < collar_mm <= 5:
-        raise ValueError("collar must be in (0, 5] mm")
+def read_parts(bundle):
     with ZipFile(bundle) as outer, ZipFile(BytesIO(outer.read("assembly.3mf"))) as assembly:
         root = fromstring(assembly.read("3D/3dmodel.model"))
     resources = root.find(CORE + "resources")
@@ -43,8 +41,15 @@ def measure(bundle, collar_mm, inverted):
                       colors[int(obj.attrib["pindex"])]))
     if len(parts) != 2 or not all(mesh.is_volume for mesh, _ in parts):
         raise ValueError("expected two positive assembled solids")
+    return parts
+
+
+def measure(bundle, collar_mm, inverted):
+    if not 0 < collar_mm <= 5:
+        raise ValueError("collar must be in (0, 5] mm")
+    parts = read_parts(bundle)
     # Use the known wide side to identify the collar color, independent of palette order.
-    expected = _colors([(16, 0, 33 if inverted else 15)], parts)[0]
+    expected = nearest_colors([(16, 0, 33 if inverted else 15)], parts)[0]
     opposite = [color for _, color in parts if color != expected]
     if not expected or len(opposite) != 1:
         raise ValueError("cannot identify the two distinct part colors")
@@ -55,7 +60,7 @@ def measure(bundle, collar_mm, inverted):
         heights = [30 + (1 + factor * t) * collar_mm for t in (0.25, 0.5, 0.75)]
         if inverted:
             heights = [48 - z for z in heights]
-        observed = _colors([(*xy, z) for z in heights for xy in sides], parts)
+        observed = nearest_colors([(*xy, z) for z in heights for xy in sides], parts)
         result[region] = {"matches": int(np.count_nonzero(observed == target)),
                           "samples": len(observed),
                           "ambiguous": int(np.count_nonzero(observed == ""))}

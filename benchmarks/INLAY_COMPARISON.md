@@ -158,3 +158,26 @@ revision passed all 192 targeted points (8 fixtures × 24); each run had 26
 sampled insertion poses and zero reported overlap. This measures a digital
 boundary aligned to source edges, not a feature printable at 0.05 mm.
 No slicer, printer or physical fit was tested for these variants.
+
+### Sloped paint line on a box
+
+This independent scope check holds the shape fixed (24 × 18 × 48 mm) and
+tilts only the straight two-color paint boundary. Generate it, run the
+unmodified CLI, then check 32 targeted points in the exported 3MF:
+
+```sh
+python benchmarks/oblique_color_seam.py /tmp/slope.glb --angle 15
+python -m colorsplit split /tmp/slope.glb --size 48 --output /tmp/slope.zip
+python benchmarks/oblique_color_seam.py /tmp/slope.zip --angle 15 --measure
+```
+
+Points are 0.5 mm above or below the source boundary on each of the four
+sides. Labels refer to the colors anchored on the top and bottom of the
+box. The metric describes the seam neighborhood, not overall color
+fidelity. On `cd11767`, the level line matched 32/32 and 4,000/4,000 global
+samples. At 5°, 10° and 15°, the default accepted with 98.80%, 97.55%, and
+96.65% global scores, but only 22/32, 18/32 and 18/32 near the edge. All
+three used the same grid cuts and scores as `a3b7366`. At 25° and 45°, both
+revisions refused under the 95% model-wide threshold. This is a known
+limit of axial cuts, not an angle threshold that applies to other shapes.
+No physical printing or slicing of these variants was attempted.
