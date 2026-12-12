@@ -43,3 +43,25 @@ def test_fixed_insert_interferes_between_endpoints():
     fixed=moving.copy().apply_translation([0,0,5])
     assert _sweep_blocked(moving,fixed,"+Z",.25)
     assert not _sweep_blocked(moving,fixed,"-Z",.25)
+
+
+def test_depth_search_finds_shallower_width_with_no_loss_of_host_floor():
+    from colorsplit.local_inlays import search_depths
+    height=1.92
+    specs=[patch(-5,height),patch(2,height)]
+    normal,_=combine_inlays(base(height),specs)
+    assert not normal["passed"] and normal["reason"]=="core_floor_not_continuous"
+    r,parts=search_depths(base(height),specs,[.9,.55,.3],nonconvex=True)
+    assert r["passed"] and len(parts)==3
+    assert [v["cut_depth_mm"] for v in r["patches"]]==[.55,.55]
+    assert max(r["final_core_floor_loss_mm3"])<1e-5
+    assert len(r["depth_trials"])==9
+    assert any(v["reason"]=="insert_core_too_thin" for v in r["depth_trials"])
+    assert any(v["reason"]=="core_floor_not_continuous" for v in r["depth_trials"])
+
+
+def test_depth_search_is_bounded():
+    from colorsplit.local_inlays import search_depths
+    specs=[patch(-5,5),patch(2,5)]
+    with pytest.raises(ValueError,match="candidate inlay depths"):
+        search_depths(base(),specs,[.4,.5,.6,.7])

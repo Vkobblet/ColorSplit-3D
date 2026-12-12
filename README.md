@@ -49,6 +49,8 @@ The experimental color projection supports `--sample-uv` for opaque repeat-wrapp
 
 Add `--nonconvex-inlays` to try an expanded sweep built from face prisms instead of convex bands. This can preserve stock inside a concave footprint. The diagnostic budgets the number of triangles and rejects failed booleans; it never silently falls back or exports.
 
+Add up to three `--inlay-depth` values (e.g. `.50`, `.70`, `.90`) to rank depth combinations by host removal. Each passing result must keep 0.45 mm of insert stock under the eroded core as well as the existing 0.8 mm host-floor and clearance checks. These are local digital checks, not a physical strength requirement or guarantee.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
