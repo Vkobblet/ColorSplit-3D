@@ -334,3 +334,28 @@ regions. The Robot repeats no longer generated supports. This setting
 fixes the measured toolpath in these fixtures only; it has not been
 verified to bridge cleanly, protect precise dimensions, or preserve
 physical fit on either printer.
+
+#### Checking the space around the toolpath
+
+A support centerline can miss the socket while its nominal extrusion
+reaches it. Add a conservative horizontal margin in millimeters, for
+example half the largest nominal bead width you want to account for:
+
+```sh
+python benchmarks/support_socket_probe.py plate_1.gcode \
+  --x 137.45 --y 130.175 --radius 1.6 --low 0 --high 3.35 --xy-margin 0.25
+```
+
+The `socket_margin_only_*` counts are additional hits, not duplicates
+of the centerline hits. G-code without recognized feature annotations
+now reports `incomplete` instead of implying a support-free socket.
+
+Rechecked all 12 saved G-codes above (including the four bridge-exclusion
+repeats) at a deliberately wider **0.50 mm radial margin**. No additional
+tagged support moves entered the expanded horizontal cylinder. In these
+profiles the support width was 0.22/0.42 mm and the first-layer width
+0.25/0.50 mm (0.2/0.4 mm nozzle respectively). The original four generic
+Creality counts remain nonzero. The eight other checks remain zero
+inside both cylinders. This is a fixed XY envelope at the commanded
+toolpath height, not a reconstruction of bead height, sag, scarring,
+or real pin fit.

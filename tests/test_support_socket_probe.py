@@ -64,3 +64,32 @@ def test_full_circle_and_unsupported_plane():
     assert audit(trace.splitlines(), x=2, y=0, radius=.1, low=0, high=2)["socket_arc_hits"] == 1
     result = audit(("G18\n" + trace).splitlines(), x=2, y=0, radius=.1, low=0, high=2)
     assert result["status"] == "incomplete" and result["unsupported_support_arcs"] == 1
+
+
+def test_xy_margin_flags_linear_move_and_arc_without_counting_centerline_hits():
+    trace = """G0 X-1 Y1.1 Z1
+M83
+;TYPE:Support
+G1 X1 E.2
+G0 X-1.1 Y0
+G2 I1.1 E.2
+G0 X-1 Y1.1 Z3
+G1 X1 E.2
+"""
+    result = audit(trace.splitlines(), x=0, y=0, radius=1, low=0, high=2, xy_margin=.15)
+    assert result["socket_linear_hits"] == result["socket_arc_hits"] == 0
+    assert result["socket_margin_only_linear_hits"] == result["socket_margin_only_arc_hits"] == 1
+    assert result["xy_margin_mm"] == .15
+
+
+def test_role_free_gcode_does_not_imply_no_supports():
+    result = audit(["G0 X-2 Z1", "M83", "G1 X2 E.2"], x=0, y=0, radius=1, low=0, high=2)
+    assert result["status"] == "incomplete"
+    assert not result["role_annotations_seen"]
+
+
+def test_invalid_xy_margin_is_rejected():
+    import pytest
+    for margin in (-.1, float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            audit([], x=0, y=0, radius=1, low=0, high=2, xy_margin=margin)
