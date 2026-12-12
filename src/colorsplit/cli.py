@@ -36,6 +36,8 @@ def main(argv=None):
     color.add_argument("--grid",type=float,default=.5)
     color.add_argument("--colors",type=int,default=5)
     color.add_argument("--nozzle",type=float,choices=[.2,.4],default=.4)
+    color.add_argument("--inlay",action="append",default=[],help="select two diagnostic inlays by direction:rank")
+    color.add_argument("--body-pitch",type=float,help="optional voxel size for the experimental two-inlay host")
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
@@ -53,7 +55,8 @@ def main(argv=None):
         if args.command=="color-patches":
             from .visible_color import analyze
             print(json.dumps(analyze(load_model(args.input),size=args.size,pitch=args.grid,
-                                     bins=args.colors,nozzle=args.nozzle),allow_nan=False))
+                                     bins=args.colors,nozzle=args.nozzle,inlays=args.inlay,
+                                     body_pitch=args.body_pitch),allow_nan=False))
             return 0
         from .engine import Config,split
         from .export import write_bundle
