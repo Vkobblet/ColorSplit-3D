@@ -207,3 +207,32 @@ different vertex coordinates. A source without eligible edges is
 unmeasured, not perfect; three or more source colors are not scored by
 this prototype. Long edges get more probes, so this aggregate is not a
 guarantee that very short seams are inspected. No threshold or UI changed.
+
+### Cross-slicer check: Creality SPARKX i7
+
+The same two exported STL files used for the A1 control were sliced in
+Creality Print 7.3.3.6465 (official Linux AppImage) with the bundled
+SPARKX i7 / Generic PLA presets. Each plate contained a single part and
+one filament. A 20 mm cube ran first with each nozzle as a profile
+control. All six plates produced G-code; no plate warning was reported.
+A direct CLI invocation used `--cli --load-settings "machine.json;process.json"
+--load-filaments filament.json --slice 0 --need-gcode-file --outputdir out`,
+where each JSON resolves the corresponding bundled preset's inheritance.
+
+| STL | Nozzle | Preset layer | Creality estimate | Filament |
+| --- | ---: | ---: | ---: | ---: |
+| 01-base | 0.4 mm | 0.20 mm | 38m 51s | 7.84 g |
+| 02-upper | 0.4 mm | 0.20 mm | 21m 29s | 3.19 g |
+| 01-base | 0.2 mm | 0.10 mm | 1h 05m 38s | 7.71 g |
+| 02-upper | 0.2 mm | 0.10 mm | 32m 31s | 3.19 g |
+
+The G-code names the intended printer and nozzle. Bounds in XY match
+32 × 22 mm and 24 × 18 mm. Each plate has only one initial T0 command,
+no later tool selection, and no M600. The standard profiles used no
+supports; this does not prove that support-free physical printing succeeds.
+Times refer to the current slicer profiles, not a measured printer-speed
+comparison. No printer connection, physical fit, or print was attempted.
+
+Input STL SHA-256:
+- `01-base.stl`: `e4590f0cbd018dd8550613a61e408b9977b9afa0fe12cfd66f9bfd1311befc7a`
+- `02-upper.stl`: `f871647abeb2b19178a309c2b72e93dba82bf48556a498dc5d7e6fc8d7f9ba46`
