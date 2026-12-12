@@ -1,0 +1,38 @@
+"""Generate an original two-tone stepped robot from the tutorial dimensions."""
+import argparse
+from pathlib import Path
+import numpy as np
+import trimesh as tr
+
+def main():
+    rings = [(32, 22, 0), (32, 22, 30), (24, 18, 30), (24, 18, 48)]
+    xyz = np.array([(x*w/2, y*d/2, z) for w,d,z in rings
+                    for x,y in [(-1,-1),(1,-1),(1,1),(-1,1)]], dtype=float)
+    faces = [[0,2,1],[0,3,2]]
+    labels = [0,0]
+    for layer in range(3):
+        for k in range(4):
+            a=4*layer+k; b=4*layer+(k+1)%4; c=b+4; d=a+4
+            faces += [[a,b,c],[a,c,d]]
+            labels += [int(layer==2)]*2
+    faces += [[12,13,14],[12,14,15]]
+    labels += [1,1]
+    m=tr.Trimesh(xyz,faces,process=False)
+    m.fix_normals()
+    assert m.is_volume and len(m.split())==1
+    # Engine imports glTF in metres and converts Y-up into Z-up.
+    gltf_xyz=m.vertices[:,[0,2,1]].copy()/1000
+    gltf_xyz[:,2]*=-1
+    scene=tr.Scene()
+    for i, rgba in enumerate(([235,47,64,255],[35,92,235,255])):
+        part=tr.Trimesh(gltf_xyz,m.faces[np.array(labels)==i],process=False)
+        mat=tr.visual.material.PBRMaterial(baseColorFactor=rgba)
+        part.visual=tr.visual.TextureVisuals(material=mat)
+        scene.add_geometry(part)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    args.output.write_bytes(scene.export(file_type="glb"))
+
+if __name__=="__main__":
+    main()

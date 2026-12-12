@@ -65,3 +65,29 @@ diagnostic command and did not modify the selector or its checks.
 
 The performance target is projection work on candidate meshes, not an
 argument for reducing clearance, floor thickness, or assembly checks.
+
+## Axial seam control with a flat ledge
+
+Generate a closed two-material stepped fixture with
+`python benchmarks/two_tone_ledge.py /tmp/tutorial-robot.glb` and run
+`python -m colorsplit split /tmp/tutorial-robot.glb --size 48 --output /tmp/robot.zip`.
+It is original synthetic geometry, 48 mm high, with a 32 × 22 mm body and
+24 × 18 mm upper section meeting at 30 mm.
+
+On `cd117670dd39b44db955ec6a3b890e9e7801d256` the default solver chooses a
+30.7 mm grid cut (3,962/4,000 color samples). The nominal color plane is found;
+its initial score is 3,810/4,000 because the upward ledge's 190 coplanar
+samples are classified as upper by the comparison `>=`. In a bench-only
+test forcing only that candidate, the upper part retained the body's 32 × 22
+mm bounds, indicating a numerical sliver near the ledge. Forcing a plane
+0.00001–0.025 mm just above the detected seam retained the intended 24 × 18 mm
+upper bounds and matched all 4,000 sampled colors; the normal joint and
+insertion gate was left on. This is diagnostic evidence for a targeted fix,
+not a changed production default. Test the inverted ledge and avoid
+blind one-sided nudging when implementing candidate generation.
+
+Both default-output STLs reopened as single solids. Each sliced on Bambu
+Studio 02.09.02.65 with the A1 single-spool Generic PLA profile at both 0.4 mm
+and 0.2 mm, no reported plate warnings or filament changes. No physical
+print or fit was attempted. The two nozzle sizes refer to digital slice
+profiles, not a physical test of the adjusted seam.
