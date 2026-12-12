@@ -91,3 +91,37 @@ Studio 02.09.02.65 with the A1 single-spool Generic PLA profile at both 0.4 mm
 and 0.2 mm, no reported plate warnings or filament changes. No physical
 print or fit was attempted. The two nozzle sizes refer to digital slice
 profiles, not a physical test of the adjusted seam.
+
+### Reflected ledge negative control
+
+Generate the same shape flipped vertically (colors remain attached to their
+original faces):
+
+```sh
+python benchmarks/two_tone_ledge.py /tmp/inverted.glb --inverted
+python -m colorsplit split /tmp/inverted.glb --size 48 --output /tmp/inverted.zip
+```
+
+On the same revision, the inverted default lands at 17.95 mm rather than
+18 mm (3,998/4,000 nearest-solid color matches). The isolated exact
+boundary was refused despite a perfect initial plane score. Testing the
+isolated ±0.001 mm candidates reveals why a fixed positive offset is unsafe:
+
+| Fixture | Offset from detected seam | Nearest-solid matches | Bounds of narrow piece (XY, mm) |
+| --- | ---: | ---: | ---: |
+| Upright | −0.001 mm | 3,810/4,000 | 32 × 22 (strip on upper piece) |
+| Upright | +0.001 mm | 4,000/4,000 | 24 × 18 |
+| Inverted | −0.001 mm | 4,000/4,000 | 24 × 18 |
+| Inverted | +0.001 mm | 3,840/4,000 | 32 × 22 (strip on lower piece) |
+
+The fixture and exact CLI command above reproduce the default; the isolated
+offset runs used the same joint verification, with candidate search limited
+to the tested boundary neighborhood. The offsets are relative to the
+weighted plane detected from source edges, before report rounding.
+
+Agreement uses the nearest finished solid at each of the deterministic
+4,000 source surface samples, not the pre-Boolean cut score. All four
+offset runs passed the current joint gate and 26 sampled insertion poses.
+That gate did not catch the unwanted color strip. These offsets are a
+diagnostic fixture result, not a production change or a recommendation
+about printer tolerances. No new slicer or physical test was done.

@@ -1,10 +1,15 @@
-"""Generate an original two-tone stepped robot from the tutorial dimensions."""
+"""Generate the original two-tone stepped robot, upright or inverted."""
 import argparse
 from pathlib import Path
 import numpy as np
 import trimesh as tr
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--inverted", action="store_true",
+                        help="Reflect the shape vertically and preserve each face color.")
+    args = parser.parse_args()
     rings = [(32, 22, 0), (32, 22, 30), (24, 18, 30), (24, 18, 48)]
     xyz = np.array([(x*w/2, y*d/2, z) for w,d,z in rings
                     for x,y in [(-1,-1),(1,-1),(1,1),(-1,1)]], dtype=float)
@@ -17,6 +22,8 @@ def main():
             labels += [int(layer==2)]*2
     faces += [[12,13,14],[12,14,15]]
     labels += [1,1]
+    if args.inverted:
+        xyz[:, 2] = 48 - xyz[:, 2]
     m=tr.Trimesh(xyz,faces,process=False)
     m.fix_normals()
     assert m.is_volume and len(m.split())==1
@@ -29,9 +36,6 @@ def main():
         mat=tr.visual.material.PBRMaterial(baseColorFactor=rgba)
         part.visual=tr.visual.TextureVisuals(material=mat)
         scene.add_geometry(part)
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
     args.output.write_bytes(scene.export(file_type="glb"))
 
 if __name__=="__main__":
