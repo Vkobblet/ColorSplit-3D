@@ -5,16 +5,27 @@
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "94 passed with Qt offscreen",
+    "full": "97 passed with Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
       "orc": "Area mode matched 5835/24386 pixels in 22.09 s; coverage exceeded 45 s.",
       "female-a": "Both modes matched 4838/15291 pixels; area took 13.48 s and bounded coverage 32.14 s. The coverage pair gained 271 pixels over its best screened single."
+    },
+    "orc_profile": {
+      "base": "fd2f20c",
+      "command_flags": "cProfile, 65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, area-independent coverage mode",
+      "wall_seconds_before": 100.659,
+      "wall_seconds_after": 74.982,
+      "raster_calls_before": 138,
+      "raster_calls_after": 78,
+      "raster_profile_seconds_before": 80.31,
+      "raster_profile_seconds_after": 52.91,
+      "result": "Byte-identical CLI JSON, 6283/24386 depth-and-color matches and both extraction orders. Profiled wall time exceeds 45 s; unprofiled deadline not requalified."
     }
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Profile the orc pilot and compare bounded coverage versus area ranking on a licensed held-out set before any default change.",
+  "next_step": "Measure unprofiled duration on the same fixtures, then profile the remaining candidate raster work before expanding the coverage search. Coordinate independent holdout comparisons with PR 27.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

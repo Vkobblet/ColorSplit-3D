@@ -3,7 +3,7 @@ import pytest
 import trimesh
 
 from colorsplit.clearance_pocket import _frame
-from colorsplit.projected_fidelity import measure
+from colorsplit.projected_fidelity import count_depth_and_color_matches, measure
 from colorsplit.visible_color import _raster
 
 
@@ -58,3 +58,14 @@ def test_depth_gate_refuses_a_correct_label_on_the_wrong_surface():
     assert r["result_fraction"]==1.
     assert r["result_depth_and_color_fraction"]==pytest.approx(.92)
     assert r["totals"]["insert_matches_within_depth_tolerance"]==0
+
+
+@pytest.mark.parametrize("shift", [(0, 0, 0), (0, 0, 2), (-5, 0, 0)])
+def test_candidate_score_matches_report_with_depth_and_grid_changes(shift):
+    base = box([10, 10, 1], [0, 0, 0])
+    inlay = box([2, 4, 1], [-1, 0, 1.1])
+    refs = [truth([base, inlay], direction) for direction in ("+Z", "-X")]
+    parts = [base, inlay.copy().apply_translation(shift)]
+    report = measure(refs, base, parts, [0, 1], .5)
+    assert count_depth_and_color_matches(refs, base, parts, [0, 1], .5) == (
+        report["totals"]["result_depth_and_color"])

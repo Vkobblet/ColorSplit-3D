@@ -200,11 +200,10 @@ def analyze(model, *, size=65., pitch=.5, bins=5, nozzle=.4, inlays=(), body_pit
             chosen_labels=[selected[k][1] for k in inlays]
             if auto_inlays:
                 from .auto_inlays import choose_two
-                from .projected_fidelity import measure
+                from .projected_fidelity import count_depth_and_color_matches
 
                 def visible_score(parts, labels):
-                    return measure(view_references,candidate,parts,[dominant,*labels],pitch)[
-                        "totals"]["result_depth_and_color"]
+                    return count_depth_and_color_matches(view_references,candidate,parts,[dominant,*labels],pitch)
 
                 report["inlay_trial"],parts,chosen_labels=choose_two(
                     candidate,automatic,depths=search_inlay_depths or (.7,.5),
