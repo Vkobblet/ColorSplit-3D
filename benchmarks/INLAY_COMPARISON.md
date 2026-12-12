@@ -737,3 +737,36 @@ not make the current exported stripe printable. Report the scope of
 the existing score and distinguish broad centroid agreement from
 verified within-triangle color fidelity. No physical print or slicer
 was used in this experiment.
+
+### UV audit without using a fixture's stripe location
+
+```sh
+python benchmarks/audit_uv_surface.py /tmp/subtriangle/same.glb \
+  /tmp/subtriangle/out.zip --samples 4096 --size 48 --surface-mm 0.05
+```
+
+This independent post-export tool draws a repeatable area-weighted
+sample of the source surface, keeps the subset with supported imported
+UV maps, and compares each interpolated UV color to the nearest
+part of the re-opened assembly. A distance beyond 0.05 mm or an
+ambiguous tie does not count as a color match. The same source points
+also receive a separate match count using their triangle's centroid
+RGB, so the two totals have the same denominator. Nearest/repeat UV
+sampling is a diagnostic approximation, not the original GPU shader;
+untextured faces and unsupported mappings are not declared accurate.
+Use the matching source and export with the same target size.
+
+| Blue stripe width | Centroid matches | Within-triangle UV matches | False centroid matches |
+| ---: | ---: | ---: | ---: |
+| 0 mm | 4,096/4,096 | 4,096/4,096 | 0 |
+| 1 mm | 4,096/4,096 | 4,011/4,096 | 85 |
+| 2 mm | 4,096/4,096 | 3,947/4,096 | 149 |
+| 4 mm | 4,096/4,096 | 3,784/4,096 | 312 |
+| 6 mm | 4,096/4,096 | 3,618/4,096 | 478 |
+
+These are all samples of the exact GLB beta exports above, now over
+their whole texture-backed surface, not the hand-selected panel probes.
+This run had zero off-surface points and ties. The separate solid-color
+GLB control correctly reported no supported texture samples; OBJ is
+explicitly unsupported in this UV audit. These diagnostics neither change
+the split nor make it eligible or ineligible for printing on their own.
