@@ -181,3 +181,29 @@ three used the same grid cuts and scores as `a3b7366`. At 25° and 45°, both
 revisions refused under the 95% model-wide threshold. This is a known
 limit of axial cuts, not an angle threshold that applies to other shapes.
 No physical printing or slicing of these variants was attempted.
+
+### Automatic material-edge sampling (research only)
+
+The two-color edge benchmark also works without hardcoded fixture points:
+
+```sh
+python benchmarks/measure_material_edges.py /tmp/slope.glb /tmp/slope.zip --size 48
+```
+
+It welds exact duplicate vertex positions, selects shared triangle edges
+with different face colors, and samples 128 positions by eligible edge
+length. On each side it probes 0.5 mm into the incident triangle, or
+20% of the triangle altitude if that is smaller. It reopens the assembly
+3MF and reports RGB distance matches (≤24), ambiguous nearest-part ties,
+and probes farther than 0.05 mm from either part separately.
+
+At ±15° both revisions matched 140/256 near-edge probes (54.7%), with no
+ties or off-surface probes. At 0° both matched 256/256 near the edge; the
+0.1 mm grid error in the original revision was smaller than the selected
+probe band's distance. This is a fixed-width warning signal, not a way to
+prove perfect alignment. Imported colors are per-face values, not an
+audit of texture interiors. Exact matching may miss split edges with
+different vertex coordinates. A source without eligible edges is
+unmeasured, not perfect; three or more source colors are not scored by
+this prototype. Long edges get more probes, so this aggregate is not a
+guarantee that very short seams are inspected. No threshold or UI changed.
