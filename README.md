@@ -51,3 +51,5 @@ python -m pytest -q
 The [CI workflow](.github/workflows/ci.yml) is configured to run tests on Linux and Windows. A manual run can optionally run the Qt test offscreen, build a portable Windows development artifact, and check that the packaged executable can export a synthetic control. This does not create an installer, tag or GitHub Release. Windows packaging and interactive use are **pending an actual Windows run**.
 
 Repository development notes: [AGENTS.md](AGENTS.md) · [Changelog](CHANGELOG.md).
+
+[Development state](DEVELOPMENT_STATE.json) · [Next steps](NEXT_STEPS.md) · [Benchmark protocol](BENCHMARKS.md)
