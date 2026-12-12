@@ -359,3 +359,76 @@ Creality counts remain nonzero. The eight other checks remain zero
 inside both cylinders. This is a fixed XY envelope at the commanded
 toolpath height, not a reconstruction of bead height, sag, scarring,
 or real pin fit.
+
+### OrcaSlicer 2.5.3: separate A1 plates
+
+This comparison used the [official Linux AppImage](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.3)
+(SHA-256 `9f267beb0d6264d0326c888616d2a5a81461acb847de1c44a5a3178b3049b89a`)
+and the tagged Orca Bambu Lab A1 / Generic PLA presets with inheritance
+and templates resolved. The 0.4 mm nozzle used 0.20 mm Standard layers;
+0.2 mm nozzle used 0.10 mm Standard layers. For each original Cat and
+Robot piece and a cube control, two isolated runs differed only by
+`enable_support` (normal auto support, otherwise unchanged):
+
+```sh
+AppRun --load-settings "machine.json;process.json" --load-filaments filament.json \
+  --orient 0 --arrange 1 --slice 0 --export-statistics --outputdir "$out" \
+  --export-3mf "a1.gcode.3mf" part.stl
+python benchmarks/orca_slice_evidence.py "$out" --nozzle 0.4 --supports on --input-stl part.stl
+```
+
+All 20 normal-mode plates generated G-code. Eighteen reported no
+warning; the Cat upper warned about floating regions with supports off
+at **both** nozzles, despite exit zero. The same two cases rerun with
+`--strict` returned nonzero with the floating warning. The verifier
+checks the loose G-code and Orca statistics against their archived
+copies, printer, nozzle, support setting and layer count. All 20
+normal plates had one filament in Orca statistics and zero detected
+in-layer tool changes or M600 commands. Profile macro tokens
+(e.g. startup T1000 and end T255) are reported separately; the printer
+did not execute them. Per-plate rows, including four extra tests below,
+are in [orca_a1_253_results.csv](orca_a1_253_results.csv).
+
+| Both pieces, normal supports | 0.4 mm nozzle | 0.2 mm nozzle |
+| --- | ---: | ---: |
+| Robot | 54m21s / 11.28 g | 2h19m38s / 10.77 g |
+| Cat | 2h03m03s / 40.47 g | 7h26m32s / 36.08 g |
+
+These sums are the slicer's estimates, not measured hardware timings.
+The profiles are not identical between Orca, Bambu Studio and Creality
+Print, so the results compare tested workflows, not isolated slicer
+algorithm speed.
+
+#### Orca: supports inside the sockets
+
+With normal automatic supports, support paths entered both upper
+sockets at both nozzle sizes, even though no plate warning was raised.
+The packed model's component and instance transforms placed the Cat
+socket near (128.15555, 120.65101); this is not the Bambu or Creality
+coordinate. Registration was verified against the source vertices
+(maximum distance 0.000004 mm). The test radius was 1.60 mm, height
+0–3.35 mm; adding a 0.50 mm horizontal margin did not add hits.
+
+| Upper piece | 0.4 mm nozzle, centerline hits | 0.2 mm nozzle, centerline hits |
+| --- | ---: | ---: |
+| Robot | 44 | 96 |
+| Cat | 26 | 127 |
+
+Changing only `bridge_no_support=1` (general supports still on) gave
+zero hits in all four slices with the same registration and no warnings.
+The Cat still had 0.8634 g / 0.4095 g of estimated support (0.4 / 0.2 mm);
+the Robot did not need any support in these runs. This is a useful
+candidate setting, not a recommendation to disable supports globally
+or proof of real bridging, surface quality or pin fit.
+
+#### Import and assembly distinction
+
+Orca opened the original ColorSplit assembly 3MF and read both named
+meshes with the expected dimensions. In the inspected print layout it
+placed them separately at Z=0 (the source upper piece starts at
+Z=30.70 mm in assembly coordinates). Neither preservation of the
+assembly pose nor filament assignments should be inferred from this
+import; use separate STL plates for monochrome jobs. A distinct test
+re-opening a **Bambu Studio 02.09.02.65 sliced project** in Orca rejected
+that version by default; `--allow-newer-file` then hit incompatible
+profile fields. That is not a failure of the ColorSplit STL outputs.
