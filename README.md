@@ -35,6 +35,8 @@ To trial a joint for two source groups, use `python -m colorsplit inspect model.
 
 Add `--joint-bands 6` to try a height-aware pocket. The thinner axial sections avoid cutting for wide geometry that is already above a given layer. This does not bypass the continuous gap check or prove surface fidelity.
 
+The read-only `python -m colorsplit color-patches model.glb --grid 0.4 --colors 5 --nozzle 0.4` reports color patches from the first surface in six orthographic directions. It flags patches that are tiny, narrow, on the silhouette, or have too much depth variation for the current design. The views can see the same surface twice and each triangle samples one source color. A candidate is not an insert or a printable part.
+
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.

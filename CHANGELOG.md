@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a visibility-aware color patch diagnostic with opaque first-surface rasterization and nozzle, footprint and relief filters.
+
 - Added optional height-aware clearance pockets with conservative per-slab projected envelopes and crossing-edge interpolation.
 
 - Added a diagnostic clearance-pocket trial that verifies a conservative continuous path for one pair; the standalone synthetic coupon can generate STL test pieces at 0.10–0.40 mm.
