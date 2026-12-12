@@ -609,3 +609,47 @@ unknown or missing colors separately. The source assembly SHA-256 was
 Keep the generic assembly as the color/pose reference. For printing
 without AMS/CFS, use the separate parts and choose the matching physical
 spool per plate; importing a colorful assembly is not enough.
+
+## First-print fit coupon: measurement and slicing
+
+Use the two files inside `fit-coupon/` before spending material on the full
+model. `01.stl` is the peg and `02.stl` is the socket. Print on separate
+plates with the intended nozzle, filament and material profile; remove any
+obstructions. Put the 9 mm square mating faces together with the pin above
+its opening. Do not force the parts together. A loose or tight coupon is
+a reason to adjust and retest, not proof that the full model will fit.
+
+```sh
+PYTHONPATH=/path/to/beta-checkout/src python -m colorsplit split flat.glb \
+  --size 48 --nozzle 0.4 --gap 0.2 --output /tmp/fit.zip
+python benchmarks/fit_coupon_audit.py /tmp/fit.zip
+```
+
+With the original flat 48 mm cylinder and exact released beta source
+`7f5e0d3c3dcfc8162bcc8700baa0dea28499110f`, the audit reopened the coupon
+STLs from eight bundles (four requested clearances × two nozzles). Both
+STLs in each bundle were bed-aligned positive single solids. Across
+three sections 0.25, 1.5 and 2.75 mm into the joint, the 2.7 mm peg's
+circumscribed diameters and the corresponding socket diameters matched
+the report. The 48-sided bore's face-to-face radial clearance measured
+about 0.2% smaller than the vertex-to-vertex radial clearance, as
+expected from the polygon. An axial ray measured pocket depth; it is
+not the same measurement as bore diameter. The regression test also
+catches a coupon from the wrong nominal gap.
+
+| Specified gap per side | Pocket diameter | Pocket depth | Measured axial gap |
+| ---: | ---: | ---: | ---: |
+| 0.10 mm | 2.90 mm | 3.20 mm | 0.10 mm |
+| 0.20 mm | 3.10 mm | 3.30 mm | 0.20 mm |
+| 0.30 mm | 3.30 mm | 3.40 mm | 0.30 mm |
+| 0.40 mm | 3.50 mm | 3.50 mm | 0.40 mm |
+
+OrcaSlicer 2.5.3 (Linux CLI), A1 / Generic PLA, supports off, strict
+mode: all sixteen single-part jobs passed without a warning. A pair
+estimated **19m 21s–19m 24s and 0.66 g** at 0.4 mm, versus
+**28m 34s–28m 35s and 0.61–0.62 g** at 0.2 mm. These are sums
+of separate jobs, including start/end overhead but excluding operator
+time. Packed and loose G-code and statistics were byte-matched, with
+no in-layer filament change. A clean slice does not show whether the
+pocket roof will sag, the first layer will close the opening, or the
+printed parts will seat. No printer or physical tolerance was tested.
