@@ -28,10 +28,12 @@ def snapshot(path):
     return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
 
 
-def run(checkout, model, pitch, timeout):
+def run(checkout, model, pitch, timeout, selection):
     opts = ["color-patches", str(model), "--size", "65", "--grid", ".5",
             "--colors", "5", "--nozzle", ".4", "--auto-inlays",
             "--sample-uv", "--nonconvex-inlays", "--body-pitch", str(pitch)]
+    if selection != "default":
+        opts.extend(("--inlay-selection", selection))
     env = dict(os.environ, PYTHONPATH=str(checkout / "src"))
     start = time.monotonic()
     try:
@@ -66,6 +68,9 @@ def main():
                         default=Path(__file__).with_name("inputs.csv"))
     parser.add_argument("--model", nargs=2, metavar=("MANIFEST_FILENAME", "PITCH_MM"),
                         action="append", required=True)
+    for side in ("before", "after"):
+        parser.add_argument(f"--{side}-selection", choices=("default", "area", "coverage"),
+                            default="default", help="Default omits the option for older commits.")
     parser.add_argument("--timeout", type=float, default=120)
     args = parser.parse_args()
     if sys.platform != "linux":
@@ -90,10 +95,11 @@ def main():
             parser.error("Body pitch outside the benchmark range [0.25, 1.5] mm.")
         prepared.append((p, pitch, sha))
     for p, pitch, sha in prepared:
-        for path, ref in zip(paths, refs, strict=True):
-            result = run(path, p, pitch, args.timeout)
+        for side, path, ref, selection in zip(("before", "after"), paths, refs,
+                                              (args.before_selection, args.after_selection), strict=True):
+            result = run(path, p, pitch, args.timeout, selection)
             print(json.dumps(dict(result, model=p.name, model_sha256=sha, body_pitch_mm=pitch,
-                                  commit=ref, python=sys.version.split()[0])), flush=True)
+                                  commit=ref, side=side, selection=selection, python=sys.version.split()[0])), flush=True)
 
 
 if __name__ == "__main__":
