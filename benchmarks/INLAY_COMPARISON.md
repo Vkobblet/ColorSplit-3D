@@ -807,3 +807,45 @@ refined. A finer mesh can reveal the loss to the solver, but does
 not restore the stripe: every accepted striped case still missed
 all of its stripe probes. This is diagnostic evidence, not a workflow
 recommendation to subdivide every input, and no prints were attempted.
+
+### Rigid input orientation
+
+The strict splitter examines planes perpendicular to the input axes.
+This control rotates the **whole** 48 mm tapered octagonal GLB (48
+triangles, two uniform face colors, 19,152 mm³), not just its paint.
+No mesh or color is added or removed. We compare the same geometry
+after a diagnostic pre-alignment: fit the shared planar color boundary
+and rotate its normal onto Z, rejecting nonplanar boundaries and
+colors that span both sides. Alignment operates on the original
+fixture data before GLB encoding, not arbitrary imported GLB files.
+
+```sh
+python benchmarks/rigid_orientation.py --checkout /path/to/beta-checkout \
+  --output-dir /tmp/new-orientation-evidence
+```
+
+All 12 runs use beta.1 source tree `1229b7605653e2ba61ec97bb41d6e5993b22c08f`,
+48 mm target, 0.4 mm nozzle and the 95% threshold.
+
+| Whole-model X rotation | As imported | After planar alignment |
+| ---: | --- | --- |
+| 0° | accepted, 100.00%, Z | accepted, 100.00%, Z |
+| 15° | accepted, 95.73%, Z | accepted, 100.00%, Z |
+| 30° | refused, best 91.48% | accepted, 100.00%, Z |
+| 45° | refused, best 86.03% | accepted, 100.00%, Z |
+| 90° | accepted, 100.00%, Y | accepted, 100.00%, Z |
+| 180° | accepted, 100.00%, Z | accepted, 100.00%, Z |
+
+The accepted bundles passed the STL/3MF round-trip and independent
+assembled-overlap audit (0 mm³); the solver logged 26 assembly poses
+for each. Strict refusal produced no ZIP. This is one synthetic model
+and six orientations, not six models, and no slicer or physical test.
+
+The target is the maximum axis-aligned bounding-box extent. It changes
+after rigid rotation: the as-is 15°, 30° and 45° runs apply scale
+factors 0.940749, 0.949194 and 1.028519 before solving. The aligned
+fixture restores the original extent. Future input alignment should
+decide and test when to size the output, not silently change its scale.
+This control shows a recoverable case of orientation sensitivity. It
+does not add alignment to the product or address curved color seams,
+multiple materials, or articulated assembly.
