@@ -1,0 +1,112 @@
+"""glTF base-color UV adapter. No rendering, image changes or on-disk rewriting."""
+import math
+
+import numpy as np
+
+EXT = "KHR_texture_transform"
+_SAMPLER_MODES = {10497, 33071, 33648}
+
+
+def _number(value):
+    if type(value) not in (int, float) or not -1e9 <= value <= 1e9:
+        raise ValueError(f"{EXT}: invalid or excessive UV transform value")
+    return float(value)
+
+
+def _pair(value):
+    if not isinstance(value, list) or len(value) != 2:
+        raise ValueError(f"{EXT}: expected a two-number UV vector")
+    return tuple(map(_number, value))
+
+
+def _entry(values, index, label):
+    if type(index) is not int or not 0 <= index < len(values):
+        raise ValueError(f"{EXT}: invalid {label} index")
+    return values[index]
+
+
+def adapt_base_uv(gl):
+    """Select the source UV accessor and tag the material for post-load math."""
+    plans = {}
+    pending = {}
+    materials = gl.get("materials", [])
+    occupied = {m.get("name") for m in materials if isinstance(m.get("name"), str)}
+    access = gl.get("accessors", [])
+    for i, material in enumerate(materials):
+        ref = material.get("pbrMetallicRoughness", {}).get("baseColorTexture", {})
+        extensions = ref.get("extensions", {})
+        if EXT not in extensions:
+            continue
+        tx = extensions[EXT]
+        if (not isinstance(tx, dict) or set(tx) - {"offset", "scale", "rotation", "texCoord", "extensions", "extras"}
+                or tx.get("extensions")):
+            raise ValueError(f"{EXT}: unsupported base-color transform fields")
+        offset = _pair(tx.get("offset", [0, 0]))
+        scale = _pair(tx.get("scale", [1, 1]))
+        angle = _number(tx.get("rotation", 0))
+        coord = tx.get("texCoord", ref.get("texCoord", 0))
+        if type(coord) is not int or not 0 <= coord <= 255:
+            raise ValueError(f"{EXT}: invalid base-color UV set")
+        texture = _entry(gl.get("textures", []), ref.get("index"), "base-color texture")
+        sampler = (_entry(gl.get("samplers", []), texture["sampler"], "sampler")
+                   if "sampler" in texture else {})
+        wrap = tuple(sampler.get(key, 10497) for key in ("wrapS", "wrapT"))
+        if any(type(x) is not int or x not in _SAMPLER_MODES for x in wrap):
+            raise ValueError(f"{EXT}: unsupported base-color texture wrap mode")
+        name = f"__colorsplit_base_uv_{i}"
+        while name in occupied:
+            name += "_"
+        occupied.add(name)
+        material["name"] = name
+        # Do not let a future Trimesh reader transform this a second time.
+        extensions.pop(EXT)
+        if not extensions:
+            ref.pop("extensions")
+        ref.pop("texCoord", None)
+        pending[i] = coord
+        plans[name] = (offset, scale, angle, wrap)
+
+    for mesh in gl.get("meshes", []):
+        for primitive in mesh.get("primitives", []):
+            index = primitive.get("material")
+            if index not in pending or primitive.get("mode", 4) not in (4, 5):
+                continue
+            attrs = primitive.get("attributes", {})
+            source = attrs.get(f"TEXCOORD_{pending[index]}")
+            uv = _entry(access, source, "base-color UV accessor")
+            xyz = _entry(access, attrs.get("POSITION"), "position accessor")
+            # Trimesh exposes this exact float data through TextureVisuals.
+            # Do not reinterpret integer or sparse accessors as if they were floats.
+            if (uv.get("type") != "VEC2" or uv.get("componentType") != 5126
+                    or uv.get("normalized", False) or "sparse" in uv or "bufferView" not in uv
+                    or uv.get("count") != xyz.get("count")):
+                raise ValueError(f"{EXT}: expected dense FLOAT VEC2 base-color UVs")
+            attrs["TEXCOORD_0"] = source
+    return plans
+
+
+def transformed_uv(uv, plan):
+    offset, scale, angle, _ = plan
+    uv = np.array(uv, dtype=np.float64, copy=True)
+    # Trimesh provides V-up; restore glTF top-left coordinates first.
+    uv[:, 1] = 1 - uv[:, 1]
+    uv *= scale
+    c, s = math.cos(angle), math.sin(angle)
+    return uv @ np.array([[c, s], [-s, c]]) + offset
+
+
+def sample_rows(pixels, uv, wrap):
+    """Nearest sRGB texel at transformed glTF top-left UV coordinates."""
+    if not np.isfinite(uv).all():
+        raise ValueError("Non-finite transformed texture coordinates")
+    coords = []
+    for axis, (mode, size) in enumerate(zip(wrap, pixels.shape[:2][::-1], strict=True)):
+        val = uv[:, axis]
+        if mode == 10497:
+            val = np.mod(val, 1.)
+        elif mode == 33648:
+            val = 1. - np.abs(np.mod(val, 2.) - 1.)
+        else:
+            val = np.clip(val, 0., 1.)
+        coords.append(np.minimum((val * size).astype(np.intp), size - 1))
+    return pixels[coords[1], coords[0]]

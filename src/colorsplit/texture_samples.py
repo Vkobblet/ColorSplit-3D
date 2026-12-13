@@ -23,9 +23,10 @@ class TextureSpan:
     image: object
     factor: np.ndarray
     vertex_at_corners: np.ndarray | None
+    wrap: tuple[int, int] | None = None
 
 
-def source_texture_span(mesh, faces, start, pixel_limit):
+def source_texture_span(mesh, faces, start, pixel_limit, uv_override=None, wrap=None):
     visual=mesh.visual
     if visual.kind!="texture" or visual.uv is None:
         return None
@@ -37,7 +38,8 @@ def source_texture_span(mesh, faces, start, pixel_limit):
         return None
     if image.width*image.height>pixel_limit:
         raise ValueError("Material texture exceeds the pixel limit.")
-    uv=np.asarray(visual.uv[faces],dtype=np.float64)
+    coords = visual.uv if uv_override is None else uv_override
+    uv=np.asarray(coords[faces],dtype=np.float64)
     if not np.isfinite(uv).all():
         raise ValueError("Non-finite texture coordinates.")
     factor=getattr(mat,"baseColorFactor",None)
@@ -49,7 +51,7 @@ def source_texture_span(mesh, faces, start, pixel_limit):
         vertex=colors[faces,:3].astype(float)
         if not np.issubdtype(colors.dtype,np.floating) or vertex.max(initial=0)>1:
             vertex/=255.
-    return TextureSpan(start,start+len(faces),uv,image,factor,vertex)
+    return TextureSpan(start,start+len(faces),uv,image,factor,vertex,wrap)
 
 
 def gather(model,ids,weights,pixels):
@@ -62,14 +64,18 @@ def gather(model,ids,weights,pixels):
         texcoords=np.einsum("ni,nij->nj",weights[use],uv)
         # Trimesh UVs use V-up; image memory uses row-down. This deliberately
         # uses repeat/nearest, not a reconstruction of a glTF GPU sampler.
-        uv_repeat=np.mod(texcoords,1.)
         key=id(span.image)
         if key not in pixels:
             pixels[key]=np.asarray(span.image.convert("RGB"))
         im=pixels[key]
-        h,w=im.shape[:2]
-        col,row=(uv_repeat*[w,h]).astype(int).T
-        u=im[h-1-row,col].astype(float)/255.
+        if span.wrap is not None:
+            from .gltf_uv import sample_rows
+            u=sample_rows(im,texcoords,span.wrap).astype(float)/255.
+        else:
+            uv_repeat=np.mod(texcoords,1.)
+            h,w=im.shape[:2]
+            col,row=(uv_repeat*[w,h]).astype(int).T
+            u=im[h-1-row,col].astype(float)/255.
         linear=np.where(u<=.04045,u/12.92,((u+.055)/1.055)**2.4)*span.factor
         if span.vertex_at_corners is not None:
             v=span.vertex_at_corners[ids[use]-span.start]
