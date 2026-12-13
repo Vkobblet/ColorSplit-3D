@@ -1,0 +1,424 @@
+{
+  "target_mm": 65.0,
+  "repair_pitch_mm": 0.6,
+  "projection_pitch_mm": 0.4,
+  "depth_limit_mm": 0.5,
+  "raw_probes_per_direction": 0,
+  "scope": "opaque geometry diagnostic only",
+  "print_files_exported": false,
+  "sliced": false,
+  "physically_printed": false,
+  "results": [
+    {
+      "input": "cube-pets__animal-cat.glb",
+      "sha256": "b28028c370f9a9d1d6c0478522d149d9a1676dd18c1ea6be9fbadb2d0540b734",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 47860,
+          "volume_mm3": 80485.47046427966,
+          "projection": {
+            "source": 80330,
+            "common": 80330,
+            "missing": 0,
+            "extra": 3061,
+            "near": 40414,
+            "common_depth_p95_mm": 0.9910974801746022,
+            "source_depth_match": 0.5030997136810657,
+            "silhouette_iou": 0.9632934009665312
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 47996,
+          "volume_mm3": 79577.77261415434,
+          "projection": {
+            "source": 80330,
+            "common": 80330,
+            "missing": 0,
+            "extra": 2392,
+            "near": 53221,
+            "common_depth_p95_mm": 0.8562460493202053,
+            "source_depth_match": 0.6625295655421387,
+            "silhouette_iou": 0.971083871279708
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 48012,
+          "volume_mm3": 78675.50575817698,
+          "projection": {
+            "source": 80330,
+            "common": 80326,
+            "missing": 4,
+            "extra": 1900,
+            "near": 64854,
+            "common_depth_p95_mm": 0.7652847774554599,
+            "source_depth_match": 0.8073447030997137,
+            "silhouette_iou": 0.9768454335400706
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "new_thin_patch",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 2,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 48086,
+          "volume_mm3": 78077.01228153375,
+          "projection": {
+            "source": 80330,
+            "common": 80024,
+            "missing": 306,
+            "extra": 1174,
+            "near": 70720,
+            "common_depth_p95_mm": 0.6453197398271587,
+            "source_depth_match": 0.8803684800199179,
+            "silhouette_iou": 0.9818413820180605
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "new_thin_patch",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 2,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "new_thin_patch",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 2,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "input": "mini-dungeon__character-orc.glb",
+      "sha256": "554bc8e8ccc032ed24947a787362054f4887eafd7ea994a8b84f0a57165086ef",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 36234,
+          "volume_mm3": 36319.13987562602,
+          "projection": {
+            "source": 55134,
+            "common": 55132,
+            "missing": 2,
+            "extra": 3468,
+            "near": 33459,
+            "common_depth_p95_mm": 1.269499422990252,
+            "source_depth_match": 0.6068669060833606,
+            "silhouette_iou": 0.9407870038565237
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 36252,
+          "volume_mm3": 35579.13406808297,
+          "projection": {
+            "source": 55134,
+            "common": 55103,
+            "missing": 31,
+            "extra": 2851,
+            "near": 41515,
+            "common_depth_p95_mm": 1.1053138207065907,
+            "source_depth_match": 0.752983639859252,
+            "silhouette_iou": 0.9502974907303613
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 36234,
+          "volume_mm3": 34844.477791211386,
+          "projection": {
+            "source": 55134,
+            "common": 55040,
+            "missing": 94,
+            "extra": 2025,
+            "near": 44429,
+            "common_depth_p95_mm": 0.9877647750800591,
+            "source_depth_match": 0.8058366887945733,
+            "silhouette_iou": 0.9629279728476705
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 36122,
+          "volume_mm3": 34357.66324164767,
+          "projection": {
+            "source": 55134,
+            "common": 54928,
+            "missing": 206,
+            "extra": 1655,
+            "near": 46910,
+            "common_depth_p95_mm": 0.8934875609631373,
+            "source_depth_match": 0.8508361446657235,
+            "silhouette_iou": 0.9672295691066932
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "input": "mini-characters__character-female-a.glb",
+      "sha256": "7a7f1015ebbb22d515babf6ce36fc41f5b0ce91c4886d5d963764585f709faa6",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 25088,
+          "volume_mm3": 16751.89842998983,
+          "projection": {
+            "source": 34398,
+            "common": 34396,
+            "missing": 2,
+            "extra": 3219,
+            "near": 17642,
+            "common_depth_p95_mm": 2.181294672654083,
+            "source_depth_match": 0.5128786557357986,
+            "silhouette_iou": 0.9143738203471835
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 25150,
+          "volume_mm3": 16308.661670861644,
+          "projection": {
+            "source": 34398,
+            "common": 34395,
+            "missing": 3,
+            "extra": 2615,
+            "near": 23406,
+            "common_depth_p95_mm": 1.7516997553782583,
+            "source_depth_match": 0.6804465375893948,
+            "silhouette_iou": 0.9292680949936509
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 24984,
+          "volume_mm3": 15869.833165787748,
+          "projection": {
+            "source": 34398,
+            "common": 34347,
+            "missing": 51,
+            "extra": 1964,
+            "near": 26058,
+            "common_depth_p95_mm": 1.436244578000216,
+            "source_depth_match": 0.757544043258329,
+            "silhouette_iou": 0.9445850063252846
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 25046,
+          "volume_mm3": 15579.724442446613,
+          "projection": {
+            "source": 34398,
+            "common": 34212,
+            "missing": 186,
+            "extra": 1620,
+            "near": 27372,
+            "common_depth_p95_mm": 1.2837835375054112,
+            "source_depth_match": 0.7957439386010815,
+            "silhouette_iou": 0.9498584041312677
+          },
+          "wall_regression_vs_midpoint": {
+            "0.2": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.2,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            },
+            "0.4": {
+              "status": "no_flag_in_samples",
+              "width_mm": 0.4,
+              "compared_sections": 16,
+              "target_sections": 16,
+              "flagged_sections": 0,
+              "reference_must_be_registered": true,
+              "totally_removed_patches_not_checked": true,
+              "physical_print_verified": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
