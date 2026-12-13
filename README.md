@@ -75,6 +75,17 @@ Each part is re-imported before its ZIP is written. If STL loses topology but in
 
 No physical print, printer compatibility or installation success is implied by a passed geometry check or by the presence of a CI workflow. See [known issues](docs/KNOWN_ISSUES.md) for what the alpha does not cover.
 
+For a read-only, optional thin-feature screen on the exported STLs, run
+`python -m colorsplit print-plan result.zip --wall-risk 0.4` (or `0.2`).
+It samples 16 XY sections of each bed-oriented binary STL and reports the
+height and extent of narrow regions that disappear under a nominal
+nozzle-width geometry check. Use that height in your slicer's preview.
+This does not predict toolpaths or measured bead width. A clean sample
+does not clear the whole part, and single-part 3MF and STLs above 60,000
+triangles are explicitly skipped. Jobs, colors and the ZIP are unchanged.
+See [issue #33](https://github.com/Vkobblet/ColorSplit-3D/issues/33) for
+profile-dependent Bambu Studio and OrcaSlicer evidence.
+
 For an existing Bambu Studio CLI result folder, run `python -m colorsplit a1-evidence ./job --nozzle 0.4`. It validates the embedded A1 profile, layer count, one-filament status, package digest, and standalone versus packed toolpath if both exist. A slicer warning is a separate non-passing status. It never runs the toolpath or infers physical fit.
 
 ## Develop and package

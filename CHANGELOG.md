@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional `print-plan --wall-risk 0.2|0.4` to flag sampled thin XY features in print STLs without changing a bundle or predicting slicer output.
+
 - Test strong axial source color boundaries alongside grid positions to avoid cutting beside an existing color seam.
 
 - Accelerate visible-color rasterization for triangles covering a single pixel while preserving depth ties and UV weights.

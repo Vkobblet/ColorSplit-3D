@@ -55,9 +55,14 @@ def main(argv=None):
     slice_audit.add_argument("folder",type=Path)
     slice_audit.add_argument("--nozzle",type=float,required=True,choices=[.2,.4])
     slice_audit.add_argument("--source",type=Path)
+    print_plan = sub.add_parser("print-plan", help="list separate single-spool jobs from a ColorSplit ZIP")
+    from . import no_ams_plan
+    no_ams_plan.add_arguments(print_plan)
     sub.add_parser("gui",help="open the desktop interface (optional Qt dependency)")
     args=p.parse_args(argv)
     try:
+        if args.command=="print-plan":
+            return no_ams_plan.run(args)
         if args.command=="gui":
             from .gui import main as gui_main
             return gui_main()
