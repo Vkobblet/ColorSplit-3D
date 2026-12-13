@@ -70,6 +70,8 @@ def _pose(p,axis):
 def _roundtrip(source, reloaded):
     if not _one(reloaded):
         return "not_a_single_solid"
+    if not _positive_face_areas(reloaded):
+        return "degenerate_faces"
     if np.max(np.abs(source.bounds-reloaded.bounds))>.02:
         return "bounds_changed"
     if abs(float(source.volume-reloaded.volume))>max(.0001,.001*source.volume):
@@ -77,11 +79,18 @@ def _roundtrip(source, reloaded):
     return None
 
 
+def _positive_face_areas(mesh):
+    areas = mesh.area_faces
+    return bool(np.all(np.isfinite(areas) & (areas > 0)))
+
+
 def verified_part_payload(part, posed=None):
     """Select a re-imported single solid; keep indexed geometry if STL loses connectivity."""
     source=part.mesh if posed is None else posed
     if not _one(source):
         raise ValueError(f"{part.name}: source for export is not a single solid.")
+    if not _positive_face_areas(source):
+        raise ValueError(f"{part.name}: source for export contains degenerate faces.")
     stl=source.export(file_type="stl")
     read_stl=tr.load_mesh(io.BytesIO(stl),file_type="stl")
     failed=_roundtrip(source,read_stl)

@@ -18,6 +18,8 @@ For automatic inlay placement, compare measured pair selection against area-rank
 
 Measure axial color seams on diverse models and characterize color boundaries that cross triangle interiors.
 
+Validate assembled 3MF placement and clearance after re-import. Use paired controls that distinguish contact from overlap.
+
 Next geometry gate: compare independent scene-group reconstruction with assembled-surface repair. Treat source groups as hypotheses, not ready-made printable parts; measure overlap, visible changes and continuous extraction before changing export rules.
 
 Not promised: arbitrary one-click 3D color separation, an AMS replacement for all figures, a model licensing service, or accurate physical fit without test prints.
