@@ -1,0 +1,420 @@
+{
+  "target_mm": 65.0,
+  "projection_pitch_mm": 0.4,
+  "depth_limit_mm": 0.5,
+  "source_surface_samples_per_direction": 2000,
+  "scope": "opaque six-view position only; not texture, color, or print quality",
+  "print_files_exported": false,
+  "sliced": false,
+  "physically_printed": false,
+  "results": [
+    {
+      "input": "materials-holdout__BarramundiFish.glb",
+      "sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
+      "repair_pitch_mm": 0.6,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 0.5652421888469387,
+      "projection": {
+        "source": 20446,
+        "common": 20446,
+        "missing": 0,
+        "extra": 1856,
+        "near": 10071,
+        "common_depth_p95_mm": 2.137999806832291,
+        "source_depth_match": 0.4925657830382471,
+        "silhouette_iou": 0.9167787642363914
+      }
+    },
+    {
+      "input": "materials-holdout__BarramundiFish.glb",
+      "sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
+      "repair_pitch_mm": 0.85,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 0.8111972259603021,
+      "projection": {
+        "source": 20446,
+        "common": 20446,
+        "missing": 0,
+        "extra": 2541,
+        "near": 4568,
+        "common_depth_p95_mm": 3.1137385659538133,
+        "source_depth_match": 0.22341778342952168,
+        "silhouette_iou": 0.8894592595815026
+      }
+    },
+    {
+      "input": "materials-holdout__BarramundiFish.glb",
+      "sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
+      "repair_pitch_mm": 1.2,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.1567979552092413,
+      "projection": {
+        "source": 20446,
+        "common": 20446,
+        "missing": 0,
+        "extra": 3668,
+        "near": 2776,
+        "common_depth_p95_mm": 4.179146446070227,
+        "source_depth_match": 0.1357722781962242,
+        "silhouette_iou": 0.847889192999917
+      }
+    },
+    {
+      "input": "materials-holdout__BoomBox.glb",
+      "sha256": "f8b918445ebdd006768232205a62f5182d2208ca57f84c6ccc084943c0bc8f15",
+      "repair_pitch_mm": 0.6,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 0.5810866038551098,
+      "projection": {
+        "source": 112219,
+        "common": 112219,
+        "missing": 0,
+        "extra": 3230,
+        "near": 41618,
+        "common_depth_p95_mm": 1.8380400994692694,
+        "source_depth_match": 0.37086411392010266,
+        "silhouette_iou": 0.9720222782354113
+      }
+    },
+    {
+      "input": "materials-holdout__BoomBox.glb",
+      "sha256": "f8b918445ebdd006768232205a62f5182d2208ca57f84c6ccc084943c0bc8f15",
+      "repair_pitch_mm": 0.85,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.0391771242350605,
+      "projection": {
+        "source": 112219,
+        "common": 112219,
+        "missing": 0,
+        "extra": 5176,
+        "near": 18869,
+        "common_depth_p95_mm": 2.6130248645597702,
+        "source_depth_match": 0.16814443186982597,
+        "silhouette_iou": 0.9559095361812684
+      }
+    },
+    {
+      "input": "materials-holdout__BoomBox.glb",
+      "sha256": "f8b918445ebdd006768232205a62f5182d2208ca57f84c6ccc084943c0bc8f15",
+      "repair_pitch_mm": 1.2,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.7670011914532486,
+      "projection": {
+        "source": 112219,
+        "common": 112219,
+        "missing": 0,
+        "extra": 6916,
+        "near": 5718,
+        "common_depth_p95_mm": 3.788996014192589,
+        "source_depth_match": 0.050953938281396195,
+        "silhouette_iou": 0.9419482100138499
+      }
+    },
+    {
+      "input": "materials-holdout__Fox.glb",
+      "sha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+      "repair_pitch_mm": 0.6,
+      "normalization": "weld_manifold",
+      "raw_bidirectional_p95_mm": 6.046713013354759e-07,
+      "projection": {
+        "source": 19309,
+        "common": 19309,
+        "missing": 0,
+        "extra": 0,
+        "near": 19309,
+        "common_depth_p95_mm": 1.155682170494998e-06,
+        "source_depth_match": 1.0,
+        "silhouette_iou": 1.0
+      }
+    },
+    {
+      "input": "materials-holdout__Fox.glb",
+      "sha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+      "repair_pitch_mm": 0.85,
+      "normalization": "weld_manifold",
+      "raw_bidirectional_p95_mm": 6.046713013354759e-07,
+      "projection": {
+        "source": 19309,
+        "common": 19309,
+        "missing": 0,
+        "extra": 0,
+        "near": 19309,
+        "common_depth_p95_mm": 1.155682170494998e-06,
+        "source_depth_match": 1.0,
+        "silhouette_iou": 1.0
+      }
+    },
+    {
+      "input": "materials-holdout__Fox.glb",
+      "sha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+      "repair_pitch_mm": 1.2,
+      "normalization": "weld_manifold",
+      "raw_bidirectional_p95_mm": 6.046713013354759e-07,
+      "projection": {
+        "source": 19309,
+        "common": 19309,
+        "missing": 0,
+        "extra": 0,
+        "near": 19309,
+        "common_depth_p95_mm": 1.155682170494998e-06,
+        "source_depth_match": 1.0,
+        "silhouette_iou": 1.0
+      }
+    },
+    {
+      "input": "materials-holdout__GlamVelvetSofa.glb",
+      "sha256": "67202c74a1a33377771f162dc7fad612a6c9bd51ee15124c488e9851d9ac5266",
+      "repair_pitch_mm": 0.6,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 0.6137482545147022,
+      "projection": {
+        "source": 34470,
+        "common": 34470,
+        "missing": 0,
+        "extra": 2712,
+        "near": 21376,
+        "common_depth_p95_mm": 1.861132760202513,
+        "source_depth_match": 0.6201334493762692,
+        "silhouette_iou": 0.9270614813619493
+      }
+    },
+    {
+      "input": "materials-holdout__GlamVelvetSofa.glb",
+      "sha256": "67202c74a1a33377771f162dc7fad612a6c9bd51ee15124c488e9851d9ac5266",
+      "repair_pitch_mm": 0.85,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 0.9406723597983734,
+      "projection": {
+        "source": 34470,
+        "common": 34470,
+        "missing": 0,
+        "extra": 3607,
+        "near": 13083,
+        "common_depth_p95_mm": 2.559820832042005,
+        "source_depth_match": 0.37954743255004353,
+        "silhouette_iou": 0.9052708984426294
+      }
+    },
+    {
+      "input": "materials-holdout__GlamVelvetSofa.glb",
+      "sha256": "67202c74a1a33377771f162dc7fad612a6c9bd51ee15124c488e9851d9ac5266",
+      "repair_pitch_mm": 1.2,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.4856401860097879,
+      "projection": {
+        "source": 34470,
+        "common": 34470,
+        "missing": 0,
+        "extra": 5199,
+        "near": 5178,
+        "common_depth_p95_mm": 3.6334629749965637,
+        "source_depth_match": 0.15021758050478676,
+        "silhouette_iou": 0.8689404824926265
+      }
+    },
+    {
+      "input": "materials-holdout__Lantern.glb",
+      "sha256": "a79458c4b02d695187a952f23a63b8bf278e7bc3d316a3c2a314f2d6974181f1",
+      "repair_pitch_mm": 0.6,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.3159658359300193,
+      "projection": {
+        "source": 13288,
+        "common": 13287,
+        "missing": 1,
+        "extra": 2020,
+        "near": 9897,
+        "common_depth_p95_mm": 1.001095657547669,
+        "source_depth_match": 0.7448073449729079,
+        "silhouette_iou": 0.8679775280898876
+      }
+    },
+    {
+      "input": "materials-holdout__Lantern.glb",
+      "sha256": "a79458c4b02d695187a952f23a63b8bf278e7bc3d316a3c2a314f2d6974181f1",
+      "repair_pitch_mm": 0.85,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.7386291350841794,
+      "projection": {
+        "source": 13288,
+        "common": 13288,
+        "missing": 0,
+        "extra": 3712,
+        "near": 5526,
+        "common_depth_p95_mm": 1.7993277236550664,
+        "source_depth_match": 0.4158639373871162,
+        "silhouette_iou": 0.7816470588235294
+      }
+    },
+    {
+      "input": "materials-holdout__Lantern.glb",
+      "sha256": "a79458c4b02d695187a952f23a63b8bf278e7bc3d316a3c2a314f2d6974181f1",
+      "repair_pitch_mm": 1.2,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 2.0051723387530407,
+      "projection": {
+        "source": 13288,
+        "common": 13287,
+        "missing": 1,
+        "extra": 4751,
+        "near": 3098,
+        "common_depth_p95_mm": 2.801236114579834,
+        "source_depth_match": 0.23314268512944009,
+        "silhouette_iou": 0.7365707633460835
+      }
+    },
+    {
+      "input": "materials-holdout__MaterialsVariantsShoe.glb",
+      "sha256": "e1d7cb190382111e5a5b37b51e9a7f007f7eb2ab1b6185e0188e8d0a0d1265a7",
+      "repair_pitch_mm": 0.6,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 0.935768670434405,
+      "projection": {
+        "source": 35957,
+        "common": 35957,
+        "missing": 0,
+        "extra": 2131,
+        "near": 17467,
+        "common_depth_p95_mm": 2.0468941840507893,
+        "source_depth_match": 0.4857746753066162,
+        "silhouette_iou": 0.9440506196177274
+      }
+    },
+    {
+      "input": "materials-holdout__MaterialsVariantsShoe.glb",
+      "sha256": "e1d7cb190382111e5a5b37b51e9a7f007f7eb2ab1b6185e0188e8d0a0d1265a7",
+      "repair_pitch_mm": 0.85,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.142379934194829,
+      "projection": {
+        "source": 35957,
+        "common": 35957,
+        "missing": 0,
+        "extra": 2917,
+        "near": 8903,
+        "common_depth_p95_mm": 2.8521804876067125,
+        "source_depth_match": 0.2476013015546347,
+        "silhouette_iou": 0.9249627000051448
+      }
+    },
+    {
+      "input": "materials-holdout__MaterialsVariantsShoe.glb",
+      "sha256": "e1d7cb190382111e5a5b37b51e9a7f007f7eb2ab1b6185e0188e8d0a0d1265a7",
+      "repair_pitch_mm": 1.2,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.5820989262237615,
+      "projection": {
+        "source": 35957,
+        "common": 35957,
+        "missing": 0,
+        "extra": 4221,
+        "near": 2870,
+        "common_depth_p95_mm": 3.911018741712285,
+        "source_depth_match": 0.07981755986316989,
+        "silhouette_iou": 0.8949425058489721
+      }
+    },
+    {
+      "input": "materials-holdout__SheenChair.glb",
+      "sha256": "f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399",
+      "repair_pitch_mm": 0.6,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.144837165829042,
+      "projection": {
+        "source": 66359,
+        "common": 66359,
+        "missing": 0,
+        "extra": 3286,
+        "near": 36243,
+        "common_depth_p95_mm": 2.1840400318556705,
+        "source_depth_match": 0.5461655540318571,
+        "silhouette_iou": 0.9528178620145021
+      }
+    },
+    {
+      "input": "materials-holdout__SheenChair.glb",
+      "sha256": "f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399",
+      "repair_pitch_mm": 0.85,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.6128255451334044,
+      "projection": {
+        "source": 66359,
+        "common": 66359,
+        "missing": 0,
+        "extra": 4654,
+        "near": 20422,
+        "common_depth_p95_mm": 3.056358868138657,
+        "source_depth_match": 0.3077502674844407,
+        "silhouette_iou": 0.9344627040119414
+      }
+    },
+    {
+      "input": "materials-holdout__SheenChair.glb",
+      "sha256": "f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399",
+      "repair_pitch_mm": 1.2,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 2.114706593095176,
+      "projection": {
+        "source": 66359,
+        "common": 66359,
+        "missing": 0,
+        "extra": 7433,
+        "near": 9579,
+        "common_depth_p95_mm": 4.164579632166704,
+        "source_depth_match": 0.14435118069892555,
+        "silhouette_iou": 0.8992709236773634
+      }
+    },
+    {
+      "input": "materials-holdout__WaterBottle.glb",
+      "sha256": "b337e526fd6a162013c2984aeec163f5fbb4f717252724dfc3f3458bd51df94b",
+      "repair_pitch_mm": 0.6,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.405038563567327,
+      "projection": {
+        "source": 43968,
+        "common": 43968,
+        "missing": 0,
+        "extra": 2058,
+        "near": 23792,
+        "common_depth_p95_mm": 1.2713145521792537,
+        "source_depth_match": 0.5411208151382824,
+        "silhouette_iou": 0.9552861426150436
+      }
+    },
+    {
+      "input": "materials-holdout__WaterBottle.glb",
+      "sha256": "b337e526fd6a162013c2984aeec163f5fbb4f717252724dfc3f3458bd51df94b",
+      "repair_pitch_mm": 0.85,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.6502065426607408,
+      "projection": {
+        "source": 43968,
+        "common": 43968,
+        "missing": 0,
+        "extra": 2980,
+        "near": 9913,
+        "common_depth_p95_mm": 1.9036237902700415,
+        "source_depth_match": 0.2254594250363901,
+        "silhouette_iou": 0.9365255175939338
+      }
+    },
+    {
+      "input": "materials-holdout__WaterBottle.glb",
+      "sha256": "b337e526fd6a162013c2984aeec163f5fbb4f717252724dfc3f3458bd51df94b",
+      "repair_pitch_mm": 1.2,
+      "normalization": "voxel_close_fill",
+      "raw_bidirectional_p95_mm": 1.7516730151250874,
+      "projection": {
+        "source": 43968,
+        "common": 43968,
+        "missing": 0,
+        "extra": 2641,
+        "near": 6252,
+        "common_depth_p95_mm": 2.3368269738077267,
+        "source_depth_match": 0.1421943231441048,
+        "silhouette_iou": 0.9433371237314682
+      }
+    }
+  ]
+}
