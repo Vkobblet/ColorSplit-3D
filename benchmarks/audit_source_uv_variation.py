@@ -57,13 +57,27 @@ def measure(model, *, count=8192, seeds=(2831, 907)):
     return dict(result, status=status)
 
 
-def measure_views(model, *, size_mm=65., pitch_mm=.4):
+VIEW_PHASES = ((0., 0.), (.5, 0.), (0., .5), (.5, .5))
+
+
+def _phase_grid(mesh, frame, pitch, phase):
+    xy = (mesh.vertices @ frame)[:, :2]
+    shift = np.asarray(phase, dtype=float)
+    lower = np.floor(-shift).astype(int)
+    upper = np.ceil(np.ptp(xy, axis=0)/pitch - shift).astype(int)
+    return (xy.min(axis=0) + (lower + .5 + shift)*pitch,
+            tuple(np.maximum(1, upper-lower)))
+
+
+def measure_views(model, *, size_mm=65., pitch_mm=.4, phase=(0., 0.)):
     """Six opaque orthographic first-hit grids; never count a fallback RGB as UV."""
     from colorsplit.clearance_pocket import DIRECTIONS, _frame
     from colorsplit.visible_color import _raster
 
     if not 15 <= size_mm <= 120 or not .2 <= pitch_mm <= 1.:
         raise ValueError("use size 15–120 mm and pitch 0.2–1 mm")
+    if phase not in VIEW_PHASES:
+        raise ValueError("use a supported raster grid phase")
     meta = dict(size_mm=size_mm, pitch_mm=pitch_mm, views=[])
     if not model.texture_spans or model.face_rgb is None:
         return dict(meta, status="no_supported_texture_samples")
@@ -82,7 +96,9 @@ def measure_views(model, *, size_mm=65., pitch_mm=.4):
     pixels = {}
     for direction in DIRECTIONS:
         try:
-            ids, _, _, weights = _raster(mesh, _frame(direction), pitch_mm, corner_weights=True)
+            frame = _frame(direction)
+            grid = None if phase == VIEW_PHASES[0] else _phase_grid(mesh, frame, pitch_mm, phase)
+            ids, _, _, weights = _raster(mesh, frame, pitch_mm, grid=grid, corner_weights=True)
         except ValueError as exc:
             return dict(meta, status="projection_refused", reason=str(exc))
         first = ids >= 0
@@ -100,7 +116,7 @@ def measure_views(model, *, size_mm=65., pitch_mm=.4):
     return dict(meta, status=status)
 
 
-def evidence(path, expected=None, *, count=8192, seeds=(2831, 907), view_pitch=None):
+def evidence(path, expected=None, *, count=8192, seeds=(2831, 907), view_pitch=None, view_phases=False):
     with path.open("rb") as f:
         digest = file_digest(f, "sha256").hexdigest()
     if expected is not None and digest != expected:
@@ -115,6 +131,12 @@ def evidence(path, expected=None, *, count=8192, seeds=(2831, 907), view_pitch=N
     result = dict(prefix, **measure(model, count=count, seeds=seeds))
     if view_pitch is not None:
         result["first_hit"] = measure_views(model, pitch_mm=view_pitch)
+        if view_phases:
+            result["first_hit_phases"] = [
+                dict(phase=list(phase), **(result["first_hit"] if phase == VIEW_PHASES[0] else
+                                          measure_views(model, pitch_mm=view_pitch, phase=phase)))
+                for phase in VIEW_PHASES
+            ]
     return result
 
 
@@ -124,7 +146,10 @@ def main():
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--samples", type=int, default=8192)
     parser.add_argument("--view-pitch", type=float, help="also measure six opaque views at this pitch in mm")
+    parser.add_argument("--view-phases", action="store_true", help="repeat views at four grid origins")
     args = parser.parse_args()
+    if args.view_phases and args.view_pitch is None:
+        parser.error("--view-phases requires --view-pitch")
     pinned = None
     if args.manifest is not None:
         with args.manifest.open(encoding="utf-8", newline="") as f:
@@ -134,7 +159,7 @@ def main():
         if missing:
             parser.error("inputs missing from SHA-256 manifest: " + ", ".join(missing))
     output = [evidence(path, None if pinned is None else pinned[path.name],
-                       count=args.samples, view_pitch=args.view_pitch)
+                       count=args.samples, view_pitch=args.view_pitch, view_phases=args.view_phases)
               for path in args.inputs]
     print(json.dumps(output, indent=2, allow_nan=False))
 

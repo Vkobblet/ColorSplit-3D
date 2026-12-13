@@ -82,3 +82,30 @@ coverage drops from 39% of surface area to 21% of first hits. Neither
 estimator is a substitute for the other. The six IridescenceLamp hits
 illustrate a sparse measurement, not a significance threshold or robust
 finding across grid alignments.
+
+### Sensitivity to raster pitch and grid origin
+
+With `--view-phases`, report four separate offsets in pixel units:
+(0,0), (0.5,0), (0,0.5), (0.5,0.5). Bounds are still registered to the
+source on each camera plane. Geometry-edge hits can enter or leave
+the grid. The canonical result is kept unchanged; the four measurements
+are not pooled as independent samples. Repeating at another pitch tests
+the measurement, not a printer resolution or nozzle profile.
+
+[32 paired grid conditions](source_uv_grid_sensitivity.csv) use the same
+four pinned GLBs and importer, at 0.4 and 0.2 mm. All canonical 0.4 mm
+counts and all earlier area-sampling reports for these assets match.
+The table reports the extrema of RGB-distance-above-24 fractions across
+four phases at each pitch, conditional on supported first hits:
+
+| Model | 0.4 mm | 0.2 mm |
+| --- | ---: | ---: |
+| Avocado | 16.15–16.38% | 16.25–16.30% |
+| MosquitoInAmber | 37.67–37.84% | 37.77–37.96% |
+| SheenWoodLeatherSofa | 49.42–51.45% | 50.52–51.69% |
+| IridescenceLamp | 1–6 hits (~0.0018–0.0106%) | 6–11 hits (~0.0026–0.0049%) |
+
+The Sofa's supported first-hit coverage stays near 21–22%, not whole-model
+coverage. Large signals persisted on these assets, but the sparse Lamp
+count and fraction varied with the grid. These are sensitivity ranges,
+not statistical confidence intervals or recommended warning thresholds.

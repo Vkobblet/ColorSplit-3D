@@ -113,3 +113,21 @@ def test_view_uv_variation_excludes_a_textured_inner_shell(tmp_path, benchmark):
     assert hidden["status"] == "no_supported_first_hits" and len(hidden["views"]) == 6
     assert all(v["uv_hits"] == 0 < v["first_hits"] for v in hidden["views"])
     assert all("over_rgb_distance_24" not in v for v in hidden["views"])
+
+
+def test_uv_view_phases_have_registered_origins_and_keep_canonical(tmp_path, benchmark):
+    from audit_source_uv_variation import VIEW_PHASES, _phase_grid, evidence
+
+    benchmark["generate"](tmp_path, 4)
+    path = tmp_path / "same.glb"
+    baseline = evidence(path, count=128, view_pitch=.4)
+    trial = evidence(path, count=128, view_pitch=.4, view_phases=True)
+    views = trial.pop("first_hit_phases")
+    assert trial == baseline
+    assert len(views) == 4 and [tuple(v["phase"]) for v in views] == list(VIEW_PHASES)
+    assert all(v["status"] == "measured" for v in views)
+    assert views[0] == dict(phase=[0., 0.], **baseline["first_hit"])
+
+    box = trimesh.creation.box(extents=[2., 3., 4.])
+    origins = [_phase_grid(box, np.eye(3), .4, phase)[0] for phase in VIEW_PHASES]
+    assert np.allclose(origins, [[-.8, -1.3], [-1., -1.3], [-.8, -1.5], [-1., -1.5]])
