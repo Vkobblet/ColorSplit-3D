@@ -51,7 +51,7 @@ Experimental `python -m colorsplit view-repair model.glb --pitch 0.45 --margin 0
 
 For glTF scenes with multiple source groups, an opt-in `--piecewise-body` can refine the experimental two-inlay host. It reconstructs in the original shared coordinates, and only fills tiny enclosed cavities after numerical bounds and geometric containment checks. Any nontrivial detached positive part or invalid outer solid refuses the trial.
 
-The experimental color projection supports `--sample-uv` for opaque repeat-wrapped glTF base textures on TEXCOORD_0 without UV transforms. It resolves nearest texels per visible hit instead of painting a whole triangle with its centroid color. See [upstream comparisons](docs/UPSTREAM_COMPARISON.md) for what was actually tested.
+The experimental color projection supports `--sample-uv` for supported opaque glTF base textures, including supported UV transforms, UV-set overrides and wrap modes. It resolves nearest texels per visible hit instead of painting a whole triangle with its centroid color. See [upstream comparisons](docs/UPSTREAM_COMPARISON.md) for what was actually tested.
 
 Add `--nonconvex-inlays` to try an expanded sweep built from face prisms instead of convex bands. This can preserve stock inside a concave footprint. The diagnostic budgets the number of triangles and rejects failed booleans; it never silently falls back or exports.
 
@@ -62,6 +62,7 @@ The experimental `--auto-inlays` option visits a bounded set of visible regions 
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
+- GLB/glTF base-color `KHR_texture_transform` supports dense float UV sets, offset, rotation, scale, and nearest repeat/mirror/clamp sampling. It does not evaluate normal maps, sheen, alternate material variants, or full rendering; unsupported transformed UV data is reported instead of silently sampled from another UV set.
 - The alpha searches for a straight, axis-aligned seam between two main color regions. It uses Manifold mesh booleans for both the solid cut and joining geometry. Cases that do not meet the supported topology or color conditions can be refused, which is an intended result.
 - Successful bundles include separate print STLs, a standard assembled 3MF, a fit coupon, a JSON report, and SVG assembly instructions. STL files have no filament color metadata; use the assembly/report to map each part to its spool.
 

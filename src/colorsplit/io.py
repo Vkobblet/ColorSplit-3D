@@ -21,7 +21,10 @@ _MAX_FILE = 128 * 1024**2
 _MAX_TOTAL = 256 * 1024**2
 _MAX_VERTS = 2_000_000
 _MAX_FACES = 2_000_000
-_MAX_PIXELS = 16_000_000
+_MAX_DEFAULT_PIXELS = 16_000_000
+_MAX_GLTF_PIXELS = 4096 * 4096
+# The embedded WebP per-model budget is deliberately separate from the per-image cap.
+_MAX_WEBP_COMBINED_PIXELS = 32_000_000
 _MAX_COORD = 1e9
 _CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 _UNITS = {"micron": .001, "millimeter": 1., "centimeter": 10., "inch": 25.4, "foot": 304.8, "meter": 1000.}
@@ -64,7 +67,7 @@ def _reference(raw: str, root: Path, relative_to: Path) -> Path:
 
 def _image(data: bytes):
     with Image.open(io.BytesIO(data)) as img:
-        if img.width * img.height > _MAX_PIXELS:
+        if img.width * img.height > _MAX_DEFAULT_PIXELS:
             raise ValueError("Material texture exceeds the pixel limit")
         return np.asarray(img.convert("RGB"))
 
@@ -202,7 +205,7 @@ def _obj(path, data):
     return _assemble([trimesh.Trimesh(vv,np.asarray(ff).reshape(-1,3),process=False)] if ff else [],[np.array(colors)] if colors else None,warnings)
 
 
-def _visual(mesh, warnings):
+def _visual(mesh, warnings, uv_override=None, wrap=None, linear_factor=None, *, pixel_limit=_MAX_DEFAULT_PIXELS):
     v = mesh.visual
     if v.kind == "face" and v.defined:
         return np.asarray(v.face_colors[:, :3], dtype=np.uint8)
@@ -221,24 +224,33 @@ def _visual(mesh, warnings):
             vc = vc[mesh.faces].mean(axis=1)
         except (KeyError, AttributeError, IndexError):
             vc = None
-        if im is not None and v.uv is not None:
-            if im.width * im.height > _MAX_PIXELS:
+        uv_input = uv_override if uv_override is not None else v.uv
+        if im is not None and uv_input is not None:
+            if im.width * im.height > pixel_limit:
                 raise ValueError("Material texture exceeds the pixel limit")
             pix = np.asarray(im.convert("RGB"))
-            uv = np.mod(v.uv[mesh.faces].mean(axis=1),1)
-            if not np.isfinite(uv).all():
-                raise ValueError("Non-finite texture coordinates")
-            h,w = pix.shape[:2]
-            j,i = (uv * [w,h]).astype(int).T
-            srgb = pix[h-1-i,j].astype(float)/255.
+            uv = uv_input[mesh.faces].mean(axis=1)
+            if wrap is not None:
+                from .gltf_uv import sample_rows
+                srgb = sample_rows(pix, uv, wrap).astype(float)/255.
+            else:
+                uv = np.mod(uv, 1)
+                if not np.isfinite(uv).all():
+                    raise ValueError("Non-finite texture coordinates")
+                h,w = pix.shape[:2]
+                j,i = (uv * [w,h]).astype(int).T
+                srgb = pix[h-1-i,j].astype(float)/255.
             c = np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)
             warnings.append("Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.")
-        elif factor is not None or vc is not None:
+        elif linear_factor is not None or factor is not None or vc is not None:
             c = np.ones((len(mesh.faces),3))
             if im is not None: warnings.append("Material image has no supported texture coordinates.")
         else:
             return np.full((len(mesh.faces),3),-1,dtype=np.int16)
-        if factor is not None: c = c*np.asarray(factor[:3],dtype=float)/255.
+        if linear_factor is not None:
+            c = c*linear_factor
+        elif factor is not None:
+            c = c*np.asarray(factor[:3],dtype=float)/255.
         if vc is not None: c = c*vc
         c = np.clip(c,0,1)
         return np.rint(255*np.where(c<=.0031308,12.92*c,1.055*c**(1/2.4)-.055)).astype(np.uint8)
@@ -254,6 +266,20 @@ def _gl_header(data, suffix):
     if version!=2 or total!=len(data) or kind!=0x4E4F534A or length>len(data)-20:
         raise ValueError("Unsupported or malformed GLB")
     return json.loads(data[20:20+length])
+
+
+def _replace_gltf_header(gl, data, suffix):
+    head = json.dumps(gl, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    if suffix == "gltf":
+        if len(head) > _MAX_FILE:
+            raise ValueError("Adapted glTF exceeds the input size limit")
+        return head
+    offset = 20 + struct.unpack_from("<I", data, 12)[0]
+    head += b" " * ((-len(head)) % 4)
+    total = 20 + len(head) + len(data) - offset
+    if total > _MAX_FILE:
+        raise ValueError("Adapted GLB exceeds the input size limit")
+    return struct.pack("<4sIIII", b"glTF", 2, total, len(head), 0x4E4F534A) + head + data[offset:]
 
 
 def _embedded_webp_glb(gl, data, suffix):
@@ -309,7 +335,7 @@ def _embedded_webp_glb(gl, data, suffix):
                         raise ValueError("Expected a single-frame WebP image")
                     pixels=picture.width*picture.height
                     combined_pixels+=pixels
-                    if not 0<pixels<=_MAX_PIXELS or combined_pixels>2*_MAX_PIXELS:
+                    if not 0<pixels<=_MAX_GLTF_PIXELS or combined_pixels>_MAX_WEBP_COMBINED_PIXELS:
                         raise ValueError("Embedded WebP exceeds the image pixel budget")
             except (OSError, Image.DecompressionBombError) as exc:
                 raise ValueError("Unable to decode the embedded WebP image header") from exc
@@ -325,11 +351,7 @@ def _embedded_webp_glb(gl, data, suffix):
             gl[key]=[name for name in gl[key] if name!=ext]
             if not gl[key]:
                 gl.pop(key)
-    head=json.dumps(gl,separators=(",",":"),ensure_ascii=False).encode("utf-8")
-    head+=b" "*((-len(head))%4)
-    if 20+len(head)+len(data)-offset>_MAX_FILE:
-        raise ValueError("Adapted GLB exceeds the input size limit")
-    return struct.pack("<4sIIII",b"glTF",2,20+len(head)+len(data)-offset,len(head),0x4E4F534A)+head+data[offset:],count
+    return _replace_gltf_header(gl, data, suffix), count
 
 
 def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
@@ -338,7 +360,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         raise ValueError("Only glTF 2.x is supported")
     warnings = ["glTF scene coordinates converted from meters/Y-up to millimeters/Z-up."]
     used = list(gl.get("extensionsUsed",[]))
-    supported={"KHR_materials_unlit","EXT_texture_webp"}
+    from .gltf_uv import EXT as UV_TRANSFORM, adapt_base_uv, transformed_uv
+    supported={"KHR_materials_unlit","EXT_texture_webp",UV_TRANSFORM}
     if "EXT_texture_webp" in used or "EXT_texture_webp" in gl.get("extensionsRequired",[]):
         other_required=set(gl.get("extensionsRequired",[]))-supported
         if not other_required:
@@ -401,6 +424,13 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             raise ValueError(f"Missing glTF buffer: {r.name}")
         else: warnings.append(f"Missing glTF image: {r.name}")
         if total>_MAX_TOTAL:raise ValueError("glTF resources exceed the total-size limit")
+    uv_plans = {}
+    if not geometry_only:
+        uv_plans = adapt_base_uv(gl)
+        if UV_TRANSFORM in used or UV_TRANSFORM in gl.get("extensionsRequired", []):
+            warnings.append("glTF UV transforms apply to base color only; other shading channels are not evaluated.")
+        if uv_plans:
+            data = _replace_gltf_header(gl, data, suffix)
     scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
                              merge_primitives=geometry_only,skip_materials=geometry_only)
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
@@ -420,14 +450,29 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         vcnt+=len(g.vertices); fcnt+=len(g.faces)
         if vcnt>_MAX_VERTS or fcnt>_MAX_FACES: raise ValueError("Instanced glTF scene exceeds the mesh-complexity limit")
         if not np.isfinite(tf).all(): raise ValueError("Non-finite glTF node transform")
+        uv, wrap, linear_factor = None, None, None
         if not geometry_only:
-            colors.append(_visual(g,warnings))
-        c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
+            visual = g.visual
+            name = getattr(getattr(visual, "material", None), "name", None)
+            if name in uv_plans:
+                if visual.uv is None or getattr(visual.material, "baseColorTexture", None) is None:
+                    raise ValueError(f"{UV_TRANSFORM}: adapted base-color texture or UVs were not decoded")
+                plan = uv_plans[name]
+                uv = transformed_uv(visual.uv, plan)
+                wrap, linear_factor = plan.wrap, plan.linear_rgb
+            colors.append(_visual(g,warnings,uv,wrap,linear_factor,pixel_limit=_MAX_GLTF_PIXELS))
+        # The joined mesh keeps only geometry; colors and projected UV spans
+        # are collected from the original primitive. Do not copy its material
+        # (which can deep-copy several full-resolution textures per instance).
+        c=g.copy(include_visual=False)
+        c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
         if capture_uv and fcnt>100_000:
             raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
-        if capture_uv and not geometry_only and uv_compatible:
+        adapted_opaque = (wrap is not None
+                              and getattr(g.visual.material, "alphaMode", None) in (None, "OPAQUE"))
+        if capture_uv and not geometry_only and (uv_compatible or adapted_opaque):
             from .texture_samples import source_texture_span
-            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS)
+            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_GLTF_PIXELS,uv,wrap,linear_factor)
             if span is not None:
                 spans.append(span)
     if geometry_only:

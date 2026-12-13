@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Honor core glTF clamp, mirrored-repeat and selected base-color UV sets even without a UV transform extension.
+
+- Avoid duplicating decoded glTF materials in geometry-only copies while preserving centroid and projected base-color samples.
+
+- Accept native 4K glTF base-color images within the per-image pixel budget. Keep the existing combined embedded WebP budget and other input limits.
+
+- Read glTF base-color UV offset, rotation, scale and UV-set overrides without rewriting the source. Apply the original linear material factor before rounding to final RGB. Normal maps, other shading channels and inactive material variants are not evaluated.
+
 - Test strong axial source color boundaries alongside grid positions to avoid cutting beside an existing color seam.
 
 - Accelerate visible-color rasterization for triangles covering a single pixel while preserving depth ties and UV weights.

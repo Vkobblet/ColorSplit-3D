@@ -163,7 +163,7 @@ def test_gltf_rejects_cyclic_node_graph(tmp_path):
         load_model(p)
 
 
-def _webp_fixture(color=(11,170,30), bad_source=False, bad_bounds=False):
+def _webp_fixture(color=(11,170,30), bad_source=False, bad_bounds=False, second_image=False):
     import io
     import struct
     from PIL import Image, features
@@ -190,6 +190,9 @@ def _webp_fixture(color=(11,170,30), bad_source=False, bad_bounds=False):
     h["images"][0].update(bufferView=index,mimeType="image/webp")
     h["textures"][0].pop("source",None)
     h["textures"][0]["extensions"]={"EXT_texture_webp":{"source":12345 if bad_source else 0}}
+    if second_image:
+        h["images"].append(dict(h["images"][0]))
+        h["textures"].append({"extensions":{"EXT_texture_webp":{"source":1}}})
     h["extensionsUsed"]=["EXT_texture_webp"]
     h["extensionsRequired"]=["EXT_texture_webp"]
     head=json.dumps(h,separators=(",",":")).encode()
@@ -215,3 +218,16 @@ def test_embedded_webp_rejects_bad_references(tmp_path,flags,pattern):
     p.write_bytes(_webp_fixture(**flags))
     with pytest.raises(ValueError,match=pattern):
         load_model(p)
+
+
+
+def test_embedded_webp_combined_limit_is_independent_of_per_image_limit(tmp_path, monkeypatch):
+    from colorsplit import io as loader
+    source = tmp_path / "combined-budget.glb"
+    source.write_bytes(_webp_fixture(second_image=True))
+    monkeypatch.setattr(loader, "_MAX_GLTF_PIXELS", 20)  # Each image is 4 × 3.
+    monkeypatch.setattr(loader, "_MAX_WEBP_COMBINED_PIXELS", 23)
+    with pytest.raises(ValueError, match="WebP exceeds the image pixel budget"):
+        load_model(source)
+    monkeypatch.setattr(loader, "_MAX_WEBP_COMBINED_PIXELS", 24)
+    assert load_model(source).face_rgb.tolist() == [[11, 170, 30]] * 12
