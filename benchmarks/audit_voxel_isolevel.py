@@ -12,6 +12,7 @@ from skimage.measure import marching_cubes
 import trimesh as tr
 
 from audit_repair_projection import projected_delta
+from audit_solid_union import shape_samples
 from colorsplit import engine
 from colorsplit.body_audit import _clean
 from colorsplit.io import load_model
@@ -30,7 +31,7 @@ def surface(mask, pitch, origin, occupancy):
     return out
 
 
-def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90)):
+def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90), *, raw_probes=0):
     work = _clean(source)
     work.fix_normals(multibody=True)
     if engine._one(work):
@@ -54,23 +55,32 @@ def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90)):
             continue
         row = projected_delta(source, candidate)
         del row["views"]
-        rows.append(dict(occupancy=level, status="valid_single_solid", faces=len(candidate.faces),
-                         volume_mm3=float(candidate.volume), projection=row))
+        metrics = dict(occupancy=level, status="valid_single_solid", faces=len(candidate.faces),
+                       volume_mm3=float(candidate.volume), projection=row)
+        if raw_probes:
+            raw = shape_samples(source, candidate, raw_probes)
+            metrics["raw_surface_p95_mm"] = max(x["p95_mm"] for x in raw.values())
+            metrics["raw_surface_sample_max_mm"] = max(x["max_mm"] for x in raw.values())
+        rows.append(metrics)
     return {"status": "compared", "variants": rows}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path)
+    parser.add_argument("--raw-probes", type=int, default=0,
+                        help="also measure raw bidirectional surface distance with N samples per direction")
     args = parser.parse_args()
+    if args.raw_probes and not 256 <= args.raw_probes <= 4000:
+        parser.error("--raw-probes must be 0 (off) or an integer in [256, 4000]")
     rows = []
     for path in args.inputs:
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         source = engine._normalize(load_model(path).mesh, 65.)
-        rows.append(dict(input=path.name, sha256=digest, **evaluate(source)))
+        rows.append(dict(input=path.name, sha256=digest, **evaluate(source, raw_probes=args.raw_probes)))
     print(json.dumps(dict(target_mm=65., repair_pitch_mm=.60, projection_pitch_mm=.4,
-                          depth_limit_mm=.5, scope="opaque geometry diagnostic only",
+                          depth_limit_mm=.5, raw_probes_per_direction=args.raw_probes, scope="opaque geometry diagnostic only",
                           print_files_exported=False, sliced=False, physically_printed=False,
                           results=rows), indent=2, allow_nan=False))
 

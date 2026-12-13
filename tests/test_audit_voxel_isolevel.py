@@ -32,3 +32,16 @@ def test_midpoint_matches_reference_and_offset_moves_both_sides():
 
 def test_closed_mesh_bypasses_alternate_reconstruction():
     assert evaluate(tr.creation.box()) == {"status": "single_solid_control"}
+
+
+def test_thin_rib_shrinks_despite_retaining_positive_single_solid():
+    sys.path.insert(0, str(BENCHMARKS))
+    try:
+        from measure_isolevel_rib import measure
+    finally:
+        sys.path.remove(str(BENCHMARKS))
+    for voxels, widths in ((1, (.6, .24, .12)), (2, (1.2, .84, .72))):
+        for level, width in zip((.50, .80, .90), widths):
+            result = measure(voxels, level)
+            assert result["positive_single_solid"]
+            assert result["cross_section_width_mm"] == pytest.approx(width, abs=1e-5)
