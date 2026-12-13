@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Warn when glTF MASK opacity cannot be verified or BLEND transparency is not reproduced. The RGB score, geometry and export decisions are unchanged.
+
 - Honor core glTF clamp, mirrored-repeat and selected base-color UV sets even without a UV transform extension.
 
 - Avoid duplicating decoded glTF materials in geometry-only copies while preserving centroid and projected base-color samples.

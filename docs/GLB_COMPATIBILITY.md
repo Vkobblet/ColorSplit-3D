@@ -69,3 +69,28 @@ Independent re-import found two watertight STLs and zero 3MF overlap volume
 in both cases. Both have the same print STL payloads as the default repeat
 positive control. The default repeat monochrome refusal still behaves the
 same. This is a digital test, not a physical print or a slicer check.
+
+### Material transparency warnings
+
+glTF and GLB imports warn when the active scene uses BLEND or a MASK whose
+opacity cannot be verified. An ordinary untextured MASK with constant alpha
+at or above its cutoff, absent vertex color or RGB-only vertex color, and no
+alternate material extensions does not warn. Textured MASK and RGBA vertex
+alpha are conservatively unqualified for a positive cutoff: no texture or
+vertex coverage analysis is performed. Transparent texels may lie outside
+the UV island, so the warning does not assert that holes exist. Geometry-only
+loading does not evaluate these warnings.
+
+The splitter still treats the surface as solid RGB. No alpha clipping,
+compositing, geometry changes or automatic export refusal are added. Inspect
+the source and export visually before using a color score as evidence of
+appearance.
+
+Paired check against importer revision `6a28e83`: 19 inputs at 48 mm,
+two colors and a 0.4 mm nozzle, including 17 original alpha controls and
+two Khronos structure holdouts. The candidate kept all 17 accepted split
+decisions with byte-identical print parts and both single-volume refusals.
+AlphaBlendModeTest now reports both warnings; TextureSettingsTest does not.
+The texture-based controls include two provably opaque UV islands that
+still warn, an intentional limitation of the conservative advisory.
+No slicer or physical print was run.
