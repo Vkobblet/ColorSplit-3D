@@ -73,3 +73,24 @@ were 5.28–8.48 and 16.16–27.20 mm². The rounded STL vertices and
 pre-export floating-point vertices are not assumed identical at silhouette
 edges. These are diagnostic projected areas, not dimensions of the
 printed rib or proof that any toolpath survives.
+
+### Matched six-model rerun
+
+The same six SHA-pinned inputs and 24 repair variants in the previous table
+were rerun at 0.40 mm with four offsets (96 grid-phase reports). Every
+canonical per-view record and aggregate matched the preceding results
+exactly. In [the min/max results](repair_phase_ranges.csv), each reported
+patch is the largest component in any of the six views *at that phase*;
+patches or sample counts are not summed across phases. These are ranges of
+four measurements, not guaranteed bounds.
+
+- At .90 occupancy, all six models gain global depth agreement relative to
+  .50 at every offset, but all six also acquire a larger missing-silhouette
+  patch, even comparing the least affected .90 phase with the most
+  affected .50 phase.
+- The cat's .90 missing patch is 9.28 mm² at every offset. BoomBox is
+  less stable: 2.08–6.88 mm² for the same mesh. An illustrative 5 mm²
+  cutoff would classify that mesh differently across offsets; this is not
+  a proposed acceptance threshold.
+
+No geometry policy, slice, or physical validation changed in this rerun.
