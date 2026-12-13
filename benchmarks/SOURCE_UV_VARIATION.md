@@ -417,3 +417,22 @@ the slicer generates 23 or 11 layers, respectively. All figures
 are digital results from diagnostic meshes staged in QA, not new
 product exports, evidence of physical fit, or a recommendation
 about print orientation.
+
+### Bound the whole straight trajectory, not just its samples
+
+The optional `audit_uv_trial_extraction.py --convex-sweep` mode forms
+the convex hull of each moving part's vertices at both ends of a
+straight +Z motion. Every intervening translation is contained in
+that hull. If its computed intersection with each fixed part is
+zero within 1e-5 mm³, the bound supports a collision-free result to
+that volume tolerance, including between sampled positions. An
+overlapping hull is **inconclusive**, not proof of a collision.
+A ring passing around a plug demonstrates this false-positive case;
+a thin barrier shows that two endpoint checks can miss an obstruction.
+
+[20 motions](uv_island_convex_sweep_results.csv) across the three flat
+and two curved reimported beta fixtures have zero computed overlap
+even with the outer bound. The checked direction and order are the
+same as in the sampled audit. The bound is not a minimum-gap, surface
+contact, numerical exactness, or physical-fit certificate. No
+production gate or solver has changed.
