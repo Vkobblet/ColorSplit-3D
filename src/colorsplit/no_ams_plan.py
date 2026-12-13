@@ -158,8 +158,10 @@ def _color_check(report):
 
 
 
-def make_plan(bundle: Path):
+def make_plan(bundle: Path, *, wall_risk_nozzle: float | None = None):
     """Match print files, the accepted report and assembly colors; never extract them."""
+    if wall_risk_nozzle is not None and wall_risk_nozzle not in (.2, .4):
+        raise ValueError("use a 0.2 or 0.4 mm nozzle")
     if bundle.stat().st_size > _MAX_DATA:
         raise ValueError("ZIP exceeds the print plan size limit")
     with zipfile.ZipFile(bundle) as archive:
@@ -184,8 +186,19 @@ def make_plan(bundle: Path):
                 raise ValueError(f"missing print file: {file}")
             if fmt == "3mf" and _palette(_read(archive, names, file, _MAX_3MF)) != {name: color}:
                 raise ValueError(f"indexed print file is not a single part matching {name}")
-            jobs.append(dict(job=len(jobs) + 1, part=name, filename=file, format=fmt,
-                             spool_color_hint=color, sha256=_sha(archive, names[file])))
+            job = dict(job=len(jobs) + 1, part=name, filename=file, format=fmt,
+                       spool_color_hint=color, sha256=_sha(archive, names[file]))
+            if wall_risk_nozzle is not None:
+                from . import wall_risk
+                if fmt != "stl":
+                    geometry = {"status": "not_checked_format", "nozzle_mm": wall_risk_nozzle}
+                elif names[file].file_size > wall_risk.MAX_STL_BYTES:
+                    geometry = {"status": "not_checked_size_limit", "nozzle_mm": wall_risk_nozzle}
+                else:
+                    geometry = wall_risk.assess_stl(_read(archive, names, file, wall_risk.MAX_STL_BYTES),
+                                                    wall_risk_nozzle)
+                job["wall_risk"] = geometry
+            jobs.append(job)
         if {n for n in names if n.lower().startswith("print/")} != {job["filename"] for job in jobs}:
             raise ValueError("unexpected extra print file; refusing an ambiguous plan")
         return dict(schema=1, mode="single_spool_separate_jobs", jobs=jobs,
@@ -225,6 +238,21 @@ def _text(plan):
         lines.append("Пара файлов пробника неполная или не распознана. Не используйте её для проверки.")
     for row in plan["jobs"]:
         lines.append(f'{row["job"]}. {row["filename"]} → катушка примерно {row["spool_color_hint"]}')
+        wall = row.get("wall_risk")
+        if wall:
+            status = wall["status"]
+            if status == "potential_thin_feature":
+                section = max(wall["flagged_sections"], key=lambda x: x["patch_area_mm2"])
+                lines.append(f'   Сопло {wall["nozzle_mm"]:g} мм: возможна потеря тонких деталей. '
+                             f'Проверьте слой около Z={section["z_mm"]:g} мм в слайсере.')
+            elif status == "no_flag_in_samples":
+                lines.append("   На выборочных сечениях риск не найден. Проверьте нарезку.")
+            elif status == "incomplete_no_flag":
+                lines.append("   Проверка сечений неполная. Проверьте нарезку.")
+            elif status == "not_checked_format":
+                lines.append("   Проверка тонких деталей пока доступна только для STL.")
+            else:
+                lines.append("   Не удалось проверить тонкие элементы. Проверьте нарезку.")
     lines.extend(["Цвет указан как образец, не как назначение слота.",
                   "Сборочный assembly.3mf не отправляйте на печать: он показывает положение деталей.",
                   "Проверьте опоры в слайсере. План не подтверждает физическую посадку."])
@@ -248,11 +276,13 @@ def _print(text, stream):
 def add_arguments(parser):
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--json", action="store_true", help="emit the plan as JSON instead of readable text")
+    parser.add_argument("--wall-risk", type=float, choices=(.2, .4), metavar="NOZZLE_MM",
+                        help="screen sampled STL sections for narrow features (0.2 or 0.4; not slicing)")
 
 
 def run(args):
     try:
-        plan = make_plan(args.bundle)
+        plan = make_plan(args.bundle, wall_risk_nozzle=args.wall_risk)
     except (OSError, ValueError, zipfile.BadZipFile, RuntimeError, XML.ParseError, DefusedXmlException) as exc:
         _print(f"Не удалось построить план: {exc}", sys.stderr)
         return 2

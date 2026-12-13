@@ -181,3 +181,51 @@ def test_unknown_score_schema_is_not_interpreted(tmp_path):
         "scope": "not_reported", "reported_score_fraction": None,
         "texture_detail_status": "not_reported", "independently_verified": False,
     }
+
+
+def test_opt_in_wall_risk_flags_narrow_feature_without_mutating_bundle(tmp_path, capsys):
+    import os
+    import subprocess
+    import sys
+
+    body = trimesh.creation.box([16, 16, 10]).apply_translation([0, 0, 5])
+    tab = trimesh.creation.box([9.5, .25, 10]).apply_translation([12.25, 0, 5])
+    base = trimesh.boolean.union([body, tab], engine="manifold")
+    upper = trimesh.creation.box([4, 3, 5]).apply_translation([0, 0, 14])
+    parts = [Part(base, (246, 119, 137), "01-base"), Part(upper, (104, 162, 246), "02-upper")]
+    report = {"schema": 1, "status": "accepted", "parts": 2, "nozzle_mm": .4,
+              "joints": {"gap_mm_each_side": .25}}
+    bundle = write_bundle(Result(report, base, parts, axis=2), tmp_path / "thin.zip")
+    before = bundle.read_bytes()
+    plain = make_plan(bundle)
+    assert all("wall_risk" not in j for j in plain["jobs"])
+    assert make_plan(bundle, wall_risk_nozzle=.2)["jobs"][0]["wall_risk"]["status"] == "no_flag_in_samples"
+    argv = [sys.executable, "-m", "colorsplit", "print-plan", str(bundle), "--wall-risk", "0.4"]
+    result = subprocess.run([*argv, "--json"], env=dict(os.environ, PYTHONIOENCODING="ascii"),
+                            capture_output=True, check=True, timeout=30)
+    plan = json.loads(result.stdout)
+    assert [j["sha256"] for j in plan["jobs"]] == [j["sha256"] for j in plain["jobs"]]
+    flag = plan["jobs"][0]["wall_risk"]
+    assert flag["status"] == "potential_thin_feature" and flag["slices_checked"] == 16
+    assert len(flag["flagged_sections"]) == 16 and not flag["physical_print_verified"]
+    assert all(s["patch_area_mm2"] > 2 and len(s["bounds_xy_mm"]) == 4 for s in flag["flagged_sections"])
+    assert plan["jobs"][1]["wall_risk"]["status"] == "no_flag_in_samples"
+    assert bundle.read_bytes() == before
+    assert main([str(bundle), "--wall-risk", ".4"]) == 0
+    assert "возможна потеря тонких деталей" in capsys.readouterr().out
+
+
+def test_wall_risk_format_and_bad_geometry_do_not_remove_jobs(tmp_path):
+    import struct
+    from colorsplit.wall_risk import MAX_TRIANGLES, assess_stl
+
+    fallback = make_plan(_bundle(tmp_path / "fallback-wall.zip", True), wall_risk_nozzle=.4)
+    assert fallback["jobs"][1]["wall_risk"]["status"] == "not_checked_format"
+    assert assess_stl(bytes(80) + struct.pack("<I", MAX_TRIANGLES + 1), .4)["status"] == "not_checked_size_limit"
+    box = trimesh.creation.box()
+    box.update_faces(list(range(11)))
+    assert assess_stl(box.export(file_type="stl"), .4)["status"] == "not_checked_invalid_volume"
+    src = _bundle(tmp_path / "okay.zip")
+    damaged = _rewrite(src, tmp_path / "broken-wall.zip",
+                       lambda items: items.update({"print/01-base.stl": b"not a mesh"}))
+    assert make_plan(damaged, wall_risk_nozzle=.4)["jobs"][0]["wall_risk"]["status"] == "invalid_stl"
