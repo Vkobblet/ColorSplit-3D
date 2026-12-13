@@ -55,9 +55,9 @@ def adapt_base_uv(gl):
         pbr = material.get("pbrMetallicRoughness", {})
         ref = pbr.get("baseColorTexture", {})
         extensions = ref.get("extensions", {})
-        if EXT not in extensions:
+        if not ref:
             continue
-        tx = extensions[EXT]
+        tx = extensions.get(EXT, {})
         if (not isinstance(tx, dict) or set(tx) - {"offset", "scale", "rotation", "texCoord", "extensions", "extras"}
                 or tx.get("extensions")):
             raise ValueError(f"{EXT}: unsupported base-color transform fields")
@@ -66,22 +66,26 @@ def adapt_base_uv(gl):
         angle = _number(tx.get("rotation", 0))
         coord = tx.get("texCoord", ref.get("texCoord", 0))
         if type(coord) is not int or not 0 <= coord <= 255:
-            raise ValueError(f"{EXT}: invalid base-color UV set")
+            raise ValueError(f"glTF base color ({EXT}): invalid base-color UV set")
         texture = _entry(gl.get("textures", []), ref.get("index"), "base-color texture")
         sampler = (_entry(gl.get("samplers", []), texture["sampler"], "sampler")
                    if "sampler" in texture else {})
         wrap = tuple(sampler.get(key, 10497) for key in ("wrapS", "wrapT"))
         if any(type(x) is not int or x not in _SAMPLER_MODES for x in wrap):
-            raise ValueError(f"{EXT}: unsupported base-color texture wrap mode")
+            raise ValueError("glTF base color: unsupported texture wrap mode")
+        if EXT not in extensions and wrap == (10497, 10497) and coord == 0:
+            # Leave the legacy default repeat/UV0 path unchanged.
+            continue
         name = f"__colorsplit_base_uv_{i}"
         while name in occupied:
             name += "_"
         occupied.add(name)
         material["name"] = name
         # Do not let a future Trimesh reader transform this a second time.
-        extensions.pop(EXT)
-        if not extensions:
-            ref.pop("extensions")
+        if EXT in extensions:
+            extensions.pop(EXT)
+            if not extensions:
+                ref.pop("extensions")
         ref.pop("texCoord", None)
         pending[i] = coord
         plans[name] = BaseUVPlan(offset, scale, angle, wrap, _color_factor(pbr))

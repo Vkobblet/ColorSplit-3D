@@ -425,12 +425,12 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         else: warnings.append(f"Missing glTF image: {r.name}")
         if total>_MAX_TOTAL:raise ValueError("glTF resources exceed the total-size limit")
     uv_plans = {}
-    if UV_TRANSFORM in used or UV_TRANSFORM in gl.get("extensionsRequired", []):
-        if not geometry_only:
-            uv_plans = adapt_base_uv(gl)
+    if not geometry_only:
+        uv_plans = adapt_base_uv(gl)
+        if UV_TRANSFORM in used or UV_TRANSFORM in gl.get("extensionsRequired", []):
             warnings.append("glTF UV transforms apply to base color only; other shading channels are not evaluated.")
-            if uv_plans:
-                data = _replace_gltf_header(gl, data, suffix)
+        if uv_plans:
+            data = _replace_gltf_header(gl, data, suffix)
     scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
                              merge_primitives=geometry_only,skip_materials=geometry_only)
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
@@ -468,9 +468,9 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
         if capture_uv and fcnt>100_000:
             raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
-        transformed_opaque = (wrap is not None
+        adapted_opaque = (wrap is not None
                               and getattr(g.visual.material, "alphaMode", None) in (None, "OPAQUE"))
-        if capture_uv and not geometry_only and (uv_compatible or transformed_opaque):
+        if capture_uv and not geometry_only and (uv_compatible or adapted_opaque):
             from .texture_samples import source_texture_span
             span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_GLTF_PIXELS,uv,wrap,linear_factor)
             if span is not None:

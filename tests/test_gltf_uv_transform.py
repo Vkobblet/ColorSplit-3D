@@ -176,3 +176,36 @@ def test_gltf_geometry_copy_does_not_duplicate_texture_material(tmp_path, monkey
     assert model.face_rgb.tolist() == [list(GREEN)]
     np.testing.assert_array_equal(model.mesh.bounds, [[0, 0, 0], [1000, 0, 1000]])
     assert gather(model, np.array([0]), np.array([[.2, .5, .3]]), {}).tolist() == [list(GREEN)]
+
+
+@pytest.mark.parametrize(("wrap", "uv", "expected"), [
+    ((33071, 10497), (1.125, .125), GREEN),
+    ((33648, 10497), (-.875, .125), GREEN),
+    ((10497, 33071), (.125, 1.125), BLUE),
+    ((10497, 33648), (.125, -.875), BLUE),
+    ((33071, 33071), (1., 1.), YELLOW),
+])
+def test_core_sampler_without_transform_honors_each_wrap_axis(tmp_path, wrap, uv, expected):
+    path = fixture(tmp_path / "core-sampler.glb", None, uv0=uv, wrap=wrap)
+    initial = path.read_bytes()
+    model = load_model(path, capture_uv=True)
+    assert model.face_rgb.tolist() == [list(expected)]
+    assert len(model.texture_spans) == 1
+    assert gather(model, np.array([0]), np.array([[.25, .5, .25]]), {}).tolist() == [list(expected)]
+    assert path.read_bytes() == initial
+
+
+def test_core_texture_info_can_choose_second_uv_set(tmp_path):
+    path = fixture(tmp_path / "core-uv1.gltf", None)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["texCoord"] = 1
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    model = load_model(path, capture_uv=True)
+    assert model.face_rgb.tolist() == [list(YELLOW)]
+    assert gather(model, np.array([0]), np.array([[.25, .5, .25]]), {}).tolist() == [list(YELLOW)]
+
+
+def test_invalid_core_sampler_cannot_fallback_to_repeat(tmp_path):
+    source = fixture(tmp_path / "unknown-wrap.glb", None, wrap=(12345, 10497))
+    with pytest.raises(ValueError, match="unsupported texture wrap"):
+        load_model(source)

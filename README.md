@@ -51,7 +51,7 @@ Experimental `python -m colorsplit view-repair model.glb --pitch 0.45 --margin 0
 
 For glTF scenes with multiple source groups, an opt-in `--piecewise-body` can refine the experimental two-inlay host. It reconstructs in the original shared coordinates, and only fills tiny enclosed cavities after numerical bounds and geometric containment checks. Any nontrivial detached positive part or invalid outer solid refuses the trial.
 
-The experimental color projection supports `--sample-uv` for opaque repeat-wrapped glTF base textures on TEXCOORD_0 without UV transforms. It resolves nearest texels per visible hit instead of painting a whole triangle with its centroid color. See [upstream comparisons](docs/UPSTREAM_COMPARISON.md) for what was actually tested.
+The experimental color projection supports `--sample-uv` for supported opaque glTF base textures, including supported UV transforms, UV-set overrides and wrap modes. It resolves nearest texels per visible hit instead of painting a whole triangle with its centroid color. See [upstream comparisons](docs/UPSTREAM_COMPARISON.md) for what was actually tested.
 
 Add `--nonconvex-inlays` to try an expanded sweep built from face prisms instead of convex bands. This can preserve stock inside a concave footprint. The diagnostic budgets the number of triangles and rejects failed booleans; it never silently falls back or exports.
 

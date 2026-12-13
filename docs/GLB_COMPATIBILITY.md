@@ -52,3 +52,20 @@ groups, warnings, centroid RGB, UV spans and sampled RGB as applicable.
 The strict 65 mm / 2-color / 0.4 mm CLI run still refused the amber model at
 the single-volume gate with no output. These measurements are not general
 memory requirements or proof of printability.
+
+## Core texture wrapping and UV sets
+
+In addition to transformed base colors, the importer honors ordinary
+[glTF sampler wrapping](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#wrapping)
+and explicit base-color UV-set selection. Repeat on the default UV0 path is
+unchanged. Adapted UV sets currently require dense FLOAT VEC2 data; unsupported
+coordinates are refused instead of being replaced by UV0. Color lookup remains
+nearest-texel, not GPU filtering or transparency compositing.
+
+On an original 48 mm closed two-color fixture, clamped and mirrored-repeat
+coordinates accidentally resolved to a single color on draft `bdf2121`. Both
+now match the independently chosen texels and export two parts at Z = 24 mm.
+Independent re-import found two watertight STLs and zero 3MF overlap volume
+in both cases. Both have the same print STL payloads as the default repeat
+positive control. The default repeat monochrome refusal still behaves the
+same. This is a digital test, not a physical print or a slicer check.
