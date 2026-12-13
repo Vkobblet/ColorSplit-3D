@@ -25,3 +25,7 @@ Not promised: arbitrary one-click 3D color separation, an AMS replacement for al
 For large glTF scenes, benchmark peak memory separately for centroid import
 and projected sampling. Preserve source colors and input limits when reducing
 copies of decoded textures.
+
+Qualify alpha warnings with independent coverage fixtures before attempting
+texture-based opacity proofs. Do not equate RGB score, alpha coverage,
+or mechanical openings in a print.

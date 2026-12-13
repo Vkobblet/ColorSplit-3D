@@ -69,3 +69,41 @@ Independent re-import found two watertight STLs and zero 3MF overlap volume
 in both cases. Both have the same print STL payloads as the default repeat
 positive control. The default repeat monochrome refusal still behaves the
 same. This is a digital test, not a physical print or a slicer check.
+
+### Material transparency warnings
+
+glTF and GLB imports warn when the active scene uses BLEND or a MASK whose
+opacity cannot be verified. An ordinary untextured MASK with constant alpha
+at or above its cutoff, absent vertex color or RGB-only vertex color, and no
+alternate material extensions does not warn. The same proof applies to a
+core embedded 8-bit RGB or grayscale PNG when its chunk structure rules out
+a transparency key or animation. The [PNG transparency rule](https://www.w3.org/TR/png-3/#11tRNS)
+allows even RGB PNGs to carry a transparent color. The advisory reads at most
+256 chunks per image and considers at most 128 distinct embedded images. It
+does not copy or decode image pixels. Other textures and RGBA vertex alpha
+remain unqualified for a positive cutoff. Transparent texels may lie outside
+the UV island, so the warning does not assert that holes exist. Geometry-only
+loading does not evaluate these warnings.
+The desktop shows a separate notice beside ZIP export. It stays visible
+while analyzing or exporting the same model, and clears on a new opaque file.
+
+The splitter still treats the surface as solid RGB. No alpha clipping,
+compositing, geometry changes or automatic export refusal are added. Inspect
+the source and export visually before using a color score as evidence of
+appearance.
+
+Paired check against importer revision `6a28e83`: 19 inputs at 48 mm,
+two colors and a 0.4 mm nozzle, including 17 original alpha controls and
+two Khronos structure holdouts. The candidate kept all 17 accepted split
+decisions with byte-identical print parts and both single-volume refusals.
+AlphaBlendModeTest now reports both warnings; TextureSettingsTest does not.
+The texture-based controls include two provably opaque UV islands that
+still warn, an intentional limitation of the conservative advisory.
+No slicer or physical print was run.
+
+The PNG follow-up compared four encodings of one original control at 48 mm,
+two colors and a 0.4 mm nozzle. Only opaque RGB with sufficient factor alpha
+lost its warning. RGB with a transparency key, RGBA and RGB with insufficient
+factor alpha still warned. All four accepted results retained identical print
+payloads before and after the change. The PNG metadata check is not a
+general image-validation, alpha-rendering or UV-coverage routine.

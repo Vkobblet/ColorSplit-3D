@@ -75,3 +75,63 @@ def test_desktop_load_split_preview_and_export(tmp_path, monkeypatch):
     finally:
         _idle(app, window)
         window.close()
+
+
+def test_alpha_notice_remains_visible_through_export(tmp_path):
+    import json
+    import struct
+
+    from colorsplit.gltf_alpha import BLEND_WARNING, MASK_WARNING
+
+    app = QApplication.instance() or QApplication([])
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks" / "controls.py"))
+    controls["generate"](tmp_path)
+    opaque = tmp_path / "control__stacked-two.glb"
+    raw = opaque.read_bytes()
+    length, = struct.unpack_from("<I", raw, 12)
+    doc = json.loads(raw[20:20+length])
+    doc["materials"][0].update(alphaMode="MASK", alphaCutoff=.8)
+    doc["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"][3] = .25
+    doc["materials"][1].update(alphaMode="BLEND")
+    replacement = json.dumps(doc).encode()
+    replacement += b" " * (-len(replacement) % 4)
+    chunk = raw[20+length:]
+    alpha = tmp_path / "two-alpha-modes.glb"
+    alpha.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 20+len(replacement)+len(chunk),
+                                  len(replacement), 0x4E4F534A) + replacement + chunk)
+    window = Window()
+    window.show()
+    try:
+        assert window.alpha_notice.isHidden()
+        window.load_path(str(alpha))
+        _idle(app, window)
+        assert window.alpha_notice.isVisible(), window.report.toPlainText()
+        text = window.alpha_notice.text()
+        assert "Непрозрачность маски не подтверждена." in text
+        assert "Полупрозрачность не воспроизводится." in text
+        assert "Оценка цвета не учитывает прозрачность." in text
+        for gap in (0.25, 0.35):
+            window.gap.setValue(gap)
+            assert window.alpha_notice.text() == text
+            QTest.mouseClick(window.analyze_button, Qt.MouseButton.LeftButton)
+            _idle(app, window)
+            assert window.export_button.isEnabled(), window.report.toPlainText()
+            assert window.alpha_notice.isVisible()
+            assert window.alpha_notice.text() == text
+            target = tmp_path / f"export-{gap}.zip"
+            window.export_path(str(target))
+            _idle(app, window)
+            assert window.summary.text().startswith("Сохранено:")
+            assert window.alpha_notice.isVisible()
+            with zipfile.ZipFile(target) as bundle:
+                assert bundle.testzip() is None
+                report = json.loads(bundle.read("report.json"))
+                assert set(report["warnings"]) >= {MASK_WARNING, BLEND_WARNING}
+                assert report["status"] == "accepted"
+        window.load_path(str(opaque))
+        _idle(app, window)
+        assert window.alpha_notice.isHidden()
+        assert not window.alpha_notice.text()
+    finally:
+        _idle(app, window)
+        window.close()
