@@ -130,3 +130,19 @@ def test_patch_audit_finds_local_loss_without_changing_uv_totals(tmp_path, bench
         largest.append(uv["largest_area_mm2"])
     assert patched == canonical
     assert max(largest) > 25
+
+
+def test_interior_texture_islands_are_visible_to_uv_candidate_screen(tmp_path, benchmark):
+    from colorsplit.visible_color import analyze
+
+    generator = Path(__file__).resolve().parents[1] / "benchmarks" / "texture_island_control.py"
+    source = tmp_path / "islands.glb"
+    runpy.run_path(str(generator))["generate"](source)
+    model = load_model(source, capture_uv=True)
+    plain = analyze(model, size=48, pitch=.4, bins=2)
+    sampled = analyze(model, size=48, pitch=.4, bins=2, sample_uv=True)
+    assert sum(v["candidate_count"] for v in plain["views"]) == 0
+    assert sum(v["candidate_count"] for v in sampled["views"]) == 2
+    top = next(v for v in sampled["views"] if v["direction"] == "+Z")
+    assert [c["pixels"] for c in top["top_candidates"]] == [225, 225]
+    assert not sampled["physical_inserts_created"]

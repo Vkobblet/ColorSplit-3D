@@ -1,0 +1,39 @@
+"""Generate an original two-island GLB for the inlay screening diagnostic."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+import trimesh
+
+
+def generate(path):
+    # Reposition the 48 x 36 x 8 mm solid into glTF meters/Y-up.
+    solid = trimesh.creation.box(extents=[48, 36, 8])
+    vertices = solid.vertices[:, [0, 2, 1]] / 1000.
+    vertices[:, 2] *= -1
+    top = solid.face_normals[:, 2] > .99
+    uv = (solid.vertices[:, :2] + [24, 18]) / [48, 36]
+    pixels = np.full((90, 120, 3), [220, 32, 24], dtype=np.uint8)
+    # Both islands are away from the top-face centroids and outer contour.
+    pixels[21:36, 18:33] = [24, 48, 220]
+    pixels[55:70, 87:102] = [24, 48, 220]
+    image = Image.fromarray(pixels)
+    artwork = trimesh.Trimesh(vertices, solid.faces[top], process=False)
+    artwork.visual = trimesh.visual.TextureVisuals(
+        uv=uv, material=trimesh.visual.material.PBRMaterial(baseColorTexture=image))
+    rest = trimesh.Trimesh(vertices, solid.faces[~top], process=False)
+    rest.visual = trimesh.visual.TextureVisuals(
+        uv=np.tile([.5, .5], (len(vertices), 1)),
+        material=trimesh.visual.material.PBRMaterial(baseColorTexture=image))
+    scene = trimesh.Scene()
+    scene.add_geometry(artwork, node_name="artwork", geom_name="artwork")
+    scene.add_geometry(rest, node_name="host", geom_name="host")
+    Path(path).write_bytes(scene.export(file_type="glb"))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    generate(parser.parse_args().output)

@@ -212,3 +212,41 @@ good global score nor a smaller count of false centroid matches shows
 that the stripe was recovered. These fixtures illustrate an advisory
 measurement; they do not establish an acceptance threshold or physical
 printability.
+
+## Does the beta's opt-in UV screen find a repair?
+
+Run the released beta (`7f5e0d3c`), not this diagnostic branch:
+
+```sh
+python -m colorsplit color-patches same.glb --size 48 --grid .4 --colors 2 --nozzle .4
+python -m colorsplit color-patches same.glb --size 48 --grid .4 --colors 2 --nozzle .4 --sample-uv
+```
+
+[32 paired screen runs](uv_screen_candidate_results.csv) use the same
+16 sources. The UV screen sees non-dominant regions on all striped
+sources, but yields **no eligible candidate** on any of the 16 inputs:
+the bands touch the silhouette in these views. Centroid-only screening
+returns three apparent candidates each on two striped meshes; the UV
+screen removes both groups from consideration. The CSV's final column
+is independent color loss on preexisting strict ZIPs, not an output of
+this screen. The screen does not modify or export those ZIPs.
+
+Positive control: generate an original flat solid with two interior
+6 by 6 mm painted islands using `texture_island_control.py`. The two
+islands avoid the face centroids and silhouette. The same beta screen
+finds none with centroid sampling, but two on the top face using UV
+(225 pixels each at 0.4 mm). With `--sample-uv --auto-inlays`, the beta
+also completes an **in-memory** two-insert trial: both extraction orders
+reported, zero intersection volumes, and 450 additional color matches
+in 30,000 first-hit samples. Joint depth-and-color agreement is
+29,872/30,000, not a perfect geometric match. This is the trial's own
+coarse-label measurement, not an independent exported-part check.
+There is no ZIP from the inlay trial. The same beta's ordinary strict
+split refuses the two-island fixture as `monochrome_source`; the
+3,072-face 2 mm band still exports via strict split but its UV inlay
+trial returns `no_joint_candidate_passed`.
+
+A UV-aware screen can find internal accents the centroid missed; it
+does not route wraparound regions into printable parts. This experiment
+changes no solver or acceptance gate and does not establish slicer or
+physical fit.
