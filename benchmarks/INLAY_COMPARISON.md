@@ -899,3 +899,37 @@ omitted tab if it must remain. These figures are profile-specific;
 a centerline is not proof of actual bead dimensions, strength or
 successful printing. All hashes and estimates are in
 `thin_tab_orca_results.csv`. No physical printing was performed.
+
+#### Same STL bytes in Bambu Studio
+
+Bambu Studio 02.09.02.65 Linux CLI was run on the **same ten base
+STLs** as Orca, with A1 / Generic PLA, supports off, standard layer
+height (0.10/0.20 mm), Classic/Arachne, and arc fitting and separate
+thin-wall detection off. Within each profile the inputs were
+arranged without auto-orienting. The two slicers' vendor presets are
+not identical. The audit now also counts recognized model infill and
+bridge moves, to distinguish a missing perimeter from a feature that
+was filled with an alternate toolpath.
+
+```sh
+AppRun --datadir "$cache" --load-settings "machine.json;process.json" \
+  --load-filaments filament.json --orient 0 --arrange 1 --slice 0 \
+  --outputdir "$out" --export-3mf "A1.gcode.3mf" tab.stl
+PYTHONPATH=src python benchmarks/audit_thin_tab.py "$out" tab.stl \
+  --width 0.25 --nozzle 0.4 --generator arachne --slicer bambu
+```
+
+All 20 Bambu jobs were warning-free single-filament slices. Bambu
+had no detected wall **or fill** paths in the distal probe in four
+cases, versus five for Orca. Four failures were shared: 0.15 mm with
+Classic at both nozzles, and 0.25/0.35 mm with Classic at 0.4 mm.
+Both sliced the 0.25/0.35 mm tab in Arachne at 0.4 mm. The only
+binary disagreement was **0.15 mm / 0.4 mm / Arachne**: Bambu
+generated 91 wall moves in the measured region, Orca generated none
+under its tested preset. On the 0.45 mm / 0.2 mm / Classic Bambu
+control, gap fill added 181 moves beyond the 362 perimeter moves.
+All paired STL hashes are identical; see
+`thin_tab_cross_slicer_results.csv` for hashes and estimates for both
+slicers. The comparison shows why there is no universal
+nozzle-only cutoff. It does not imply a 0.15 mm printed wall is
+dimensionally accurate or usable.

@@ -59,3 +59,14 @@ def test_arranged_transform_and_wall_filter(benchmark):
     result = probe["audit"](probe["perimeter_roles"](lines), x=128, y=136,
                             radius=.5, low=3, high=5)
     assert result["socket_linear_hits"] == 1
+
+
+def test_gap_fill_is_counted_separately_from_walls(benchmark):
+    _, probe = benchmark
+    lines = ["G90\n", "M83\n", "G0 X128 Y134 Z4\n", "; FEATURE: Gap infill\n",
+             "G1 Y137 E.2\n", "; FEATURE: Support\n", "G1 Y135 E.2\n"]
+    def hit(enabled):
+        return probe["audit"](probe["perimeter_roles"](lines, include_model_fill=enabled),
+                              x=128, y=136, radius=.5, low=3, high=5)["socket_linear_hits"]
+    assert hit(False) == 0
+    assert hit(True) == 1
