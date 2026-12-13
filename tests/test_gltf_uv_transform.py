@@ -153,3 +153,26 @@ def test_base_texture_above_4k_pixel_budget_is_refused(tmp_path):
         source = fixture(tmp_path / "above-budget.glb", None, paint=texture)
     with pytest.raises(ValueError, match="pixel limit"):
         load_model(source)
+
+
+def test_gltf_geometry_copy_does_not_duplicate_texture_material(tmp_path, monkeypatch):
+    from colorsplit import io as model_io
+
+    source = fixture(tmp_path / "geometry-copy.glb", {"offset": [.5, 0]})
+    original_load = model_io.trimesh.load_scene
+
+    def unexpected_copy():
+        pytest.fail("glTF assembly copied the decoded material")
+
+    def instrumented_load(*args, **kwargs):
+        scene = original_load(*args, **kwargs)
+        for mesh in scene.geometry.values():
+            if mesh.visual.kind == "texture":
+                monkeypatch.setattr(mesh.visual.material, "copy", unexpected_copy)
+        return scene
+
+    monkeypatch.setattr(model_io.trimesh, "load_scene", instrumented_load)
+    model = load_model(source, capture_uv=True)
+    assert model.face_rgb.tolist() == [list(GREEN)]
+    np.testing.assert_array_equal(model.mesh.bounds, [[0, 0, 0], [1000, 0, 1000]])
+    assert gather(model, np.array([0]), np.array([[.2, .5, .3]]), {}).tolist() == [list(GREEN)]

@@ -29,3 +29,26 @@ split still refused because the mesh did not form one solid; opt-in
 repair also refused (shape P95 15.8002 mm at 65 mm size). No bundle,
 slicing, physical printing, or reproduction of transparent material
 effects is claimed.
+
+### Avoiding duplicate decoded materials
+
+The scene assembly now copies the geometry without materials. The source
+primitive still supplies colors and projected UV spans; there is no resize
+and the image and file budgets are unchanged.
+
+On the same pinned MosquitoInAmber byte stream, median Linux process peak RSS
+of three fresh runs per case changed as follows (Python 3.12.16, Pillow 13.0.0,
+Trimesh 5.2.4; prior draft `d703a815`):
+
+| Import path | Before | After |
+| --- | ---: | ---: |
+| `load_model`, centroid colors | 410.2 MiB | 364.5 MiB |
+| `load_model(capture_uv=True)` + 4,096 sampled surface colors | 552.5 MiB | 378.6 MiB |
+| `load_geometry_groups`, materials skipped at load | 152.6 MiB | 152.7 MiB |
+
+For the 13 Khronos object and material holdout files in the benchmark manifest,
+all three import paths matched the baseline: vertex and face arrays, geometry
+groups, warnings, centroid RGB, UV spans and sampled RGB as applicable.
+The strict 65 mm / 2-color / 0.4 mm CLI run still refused the amber model at
+the single-volume gate with no output. These measurements are not general
+memory requirements or proof of printability.

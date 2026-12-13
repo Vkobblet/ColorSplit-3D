@@ -461,7 +461,11 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 uv = transformed_uv(visual.uv, plan)
                 wrap, linear_factor = plan.wrap, plan.linear_rgb
             colors.append(_visual(g,warnings,uv,wrap,linear_factor,pixel_limit=_MAX_GLTF_PIXELS))
-        c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
+        # The joined mesh keeps only geometry; colors and projected UV spans
+        # are collected from the original primitive. Do not copy its material
+        # (which can deep-copy several full-resolution textures per instance).
+        c=g.copy(include_visual=False)
+        c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
         if capture_uv and fcnt>100_000:
             raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
         transformed_opaque = (wrap is not None
