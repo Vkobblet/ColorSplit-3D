@@ -51,3 +51,39 @@ def test_ambiguous_and_off_surface_samples_do_not_count_as_correct(benchmark):
     )
     assert counts["ambiguous"] == counts["off_surface"] == counts["false_centroid_matches"] == 1
     assert counts["uv_matches"] == 0
+
+
+@pytest.mark.parametrize("stripe_width", [0, 6])
+def test_view_audit_distinguishes_geometry_and_color(tmp_path, benchmark, stripe_width):
+    measure, fixture = benchmark
+    fixture["generate"](tmp_path, stripe_width)
+    source = tmp_path / "same.glb"
+    result = split(load_model(source), Config(target_mm=48))
+    bundle = write_bundle(result, tmp_path / "actual.zip")
+    report = measure["audit_views"](source, bundle)
+    assert report["status"] == "measured_views" and len(report["views"]) == 6
+    for v in report["views"]:
+        assert v["uv_hits"] == v["compared"] + v["missing_output"] + v["outside_depth"]
+        assert v["compared"] == v.get("uv_matches", 0) + v.get("wrong_uv_color", 0)
+    false = sum(v.get("false_centroid_matches", 0) for v in report["views"])
+    assert false > 500 if stripe_width else false == 0
+
+    wrong_size = measure["audit_views"](source, bundle, size_mm=60)
+    assert sum(v["missing_output"] + v["outside_depth"] for v in wrong_size["views"]) > 5000
+    assert sum(v["compared"] for v in wrong_size["views"]) < sum(v["compared"] for v in report["views"])
+
+
+def test_view_audit_rejects_duplicate_assembly_without_extracting(tmp_path, benchmark):
+    import warnings
+    from zipfile import ZipFile
+
+    measure, _ = benchmark
+    bundle = tmp_path / "duplicate.zip"
+    with ZipFile(bundle, "w") as archive:
+        archive.writestr("assembly.3mf", b"first")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            archive.writestr("assembly.3mf", b"second")
+    with pytest.raises(ValueError, match="one bounded assembly"):
+        measure["_assembled_model"](bundle)
+    assert list(tmp_path.iterdir()) == [bundle]

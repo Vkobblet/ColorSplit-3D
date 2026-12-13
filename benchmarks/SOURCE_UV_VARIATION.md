@@ -109,3 +109,31 @@ The Sofa's supported first-hit coverage stays near 21–22%, not whole-model
 coverage. Large signals persisted on these assets, but the sparse Lamp
 count and fraction varied with the grid. These are sensitivity ranges,
 not statistical confidence intervals or recommended warning thresholds.
+
+## Comparing the original and the exported assembly
+
+The separate read-only bundle diagnostic uses source-normalized registration
+and the stored aligned `assembly.3mf`, not the bed-oriented individual
+print parts. Supply the actual source and export size. It does not infer a
+transform or certify that the supplied source made the bundle. Six grids
+are registered to the source; only depth-aligned hits with supported UV
+are compared. Missing output and depth-disagreeing hits are counted
+separately, never as color matches or color losses. Pixels outside the
+source footprint are out of scope. First-hit tie handling, opaque rendering
+and the RGB-distance threshold have the same limits as above.
+
+```sh
+python benchmarks/audit_uv_surface.py same.glb glb.zip \
+  --size 48 --view-pitch .4 --surface-mm .05
+```
+
+[Five hashed original-control bundles](assembled_uv_first_hit_results.csv)
+from exact beta `7f5e0d3c` all report 100% centroid agreement in their
+built-in split score. The read-only audit compares 31,510 depth-aligned
+hits per bundle; 31 source hits have no output and no supported hits
+exceed the depth tolerance. The separate view diagnostic finds 31,480
+centroid RGB matches in every case. But 0, 480, 1,187, 2,400 and 3,611
+of those matches fail the UV comparison as the stripe grows from 0, 1,
+2, 4 to 6 mm. Thus striping hidden from per-triangle color sampling can
+create a visible mismatch without lowering the splitter's score.
+This test is not a slicer check, printability claim, or physical print.
