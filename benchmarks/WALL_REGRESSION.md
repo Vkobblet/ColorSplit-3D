@@ -52,3 +52,34 @@ that does not show acceptable shape or digital printability: the raw
 geometry test still found large deviations. No new real-model slice or
 print was performed and the repair default is unchanged. See
 `kenney_wall_regression_results.json`.
+
+## Optional missing-footprint report
+
+The default screen still compares only surviving material. Add
+`--removed` to separately measure reference section area that is absent
+even after padding the candidate by 0.05 mm in XY. The result uses the
+same sampled heights and area floor, and breaks each loss down into
+material kept or rejected by the reference circular opening. Rejected
+regions can include sharp corners, not necessarily a distinct thin
+feature. The 0.05 mm slack is an evaluation tolerance, not automatic
+registration or a printing tolerance. Lost footprints are evaluated
+even if the candidate is empty at a sampled Z; features that fall
+between sample heights can still be missed.
+
+On an original 0.12 mm distal rib, trim away the protrusion at
+X = 7.25 mm with a closed half-space cut (keep X ≤ 7.25 mm). The
+legacy width-0.4 screen gave no new-thin flags. The optional report
+found rejected-region loss at 16/16 heights, with a largest patch of
+0.729 mm² reaching the distal edge. A uniformly shrunken wide box also
+lost footprint, but only in the opening-retained category above the
+area floor. Identical fixtures and the 0.025 mm XY translation control
+had no missing flags. Across the 24 earlier rib pairings, all six
+identities gave no missing flags; the 18 thinner variants lost
+opening-retained footprint, so counting any missing patch would be
+too broad for an automatic veto. The preceding legacy results are
+unchanged numerically.
+
+[Summary of the 26 comparisons](removed_rib_footprint.csv). These
+measure registered geometry in sampled sections, not printable wall
+width or the physical survival of a part. No new slicer run or
+physical print was performed.

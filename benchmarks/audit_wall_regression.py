@@ -28,7 +28,26 @@ def circular_open(section, radius):
     return inset if inset.is_empty() else inset.offset(radius, mf.JoinType.Round, circular_segments=32)
 
 
-def compare(reference, candidate, nominal_width, samples=16):
+def removed_patches(before, after, nominal_width, *, xy_slack=.05):
+    """Describe missing footprint, not whether a whole semantic feature is gone."""
+    if before.is_empty():
+        return {}
+    opened = circular_open(before, nominal_width/2)
+    kept = after if after.is_empty() else after.offset(xy_slack, mf.JoinType.Round, circular_segments=32)
+    missing = before-kept
+    # “narrow” means rejected by the opening, including sharp corner bands.
+    masks = {"opening_rejected": missing-opened, "opening_retained": missing ^ opened}
+    obj = {}
+    for kind, mask in masks.items():
+        qualifying = [x for x in mask.decompose() if x.area() >= .5 * nominal_width**2]
+        if qualifying:
+            p = max(qualifying, key=lambda x:x.area())
+            obj[kind] = dict(patch_count=len(qualifying), max_patch_area_mm2=round(p.area(), 6),
+                             bounds_xy_mm=[round(v, 5) for v in p.bounds()])
+    return obj
+
+
+def compare(reference, candidate, nominal_width, samples=16, *, removed=False):
     if nominal_width not in (.2, .4) or not 1 <= samples <= 64:
         raise ValueError("use a 0.2 or 0.4 mm width and 1–64 section samples")
     ref, cand = solid(reference), solid(candidate)
@@ -39,8 +58,16 @@ def compare(reference, candidate, nominal_width, samples=16):
     area_floor = .5 * nominal_width**2
     flags = []
     shared = 0
+    missing = []
+    reference_sections = 0
     for z in lower + (np.arange(samples)+.5)*(height/samples):
         before, after = ref.slice(float(z)), cand.slice(float(z))
+        if removed and not before.is_empty():
+            reference_sections += 1
+            patches_missing = removed_patches(before, after, nominal_width)
+            if patches_missing:
+                missing.append(dict(z_mm=round(float(z), 5), candidate_section_empty=after.is_empty(),
+                                    **patches_missing))
         if before.is_empty() or after.is_empty():
             continue
         shared += 1
@@ -52,12 +79,16 @@ def compare(reference, candidate, nominal_width, samples=16):
             patch = max(patches, key=lambda p:p.area())
             flags.append(dict(z_mm=round(float(z), 5), max_patch_area_mm2=round(patch.area(), 6),
                               bounds_xy_mm=[round(v, 5) for v in patch.bounds()]))
-    return dict(status=("new_thin_patch" if flags else "no_flag_in_samples" if shared == samples
+    report = dict(status=("new_thin_patch" if flags else "no_flag_in_samples" if shared == samples
                         else "incomplete_no_flag"),
                 width_mm=nominal_width, compared_sections=shared, target_sections=samples,
                 flagged_sections=flags, reference_must_be_registered=True,
                 totally_removed_patches_not_checked=True,
                 physical_print_verified=False)
+    if removed:
+        report["removed_footprint"] = dict(xy_slack_mm=.05, reference_sections=reference_sections,
+                                          flagged_sections=missing)
+    return report
 
 
 def main():
@@ -65,8 +96,9 @@ def main():
     parser.add_argument("reference", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--width", required=True, choices=(.2, .4), type=float)
+    parser.add_argument("--removed", action="store_true", help="also report missing reference footprint")
     args = parser.parse_args()
-    result = compare(tr.load_mesh(args.reference), tr.load_mesh(args.candidate), args.width)
+    result = compare(tr.load_mesh(args.reference), tr.load_mesh(args.candidate), args.width, removed=args.removed)
     for role in ("reference", "candidate"):
         with getattr(args, role).open("rb") as stream:
             result[f"{role}_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
