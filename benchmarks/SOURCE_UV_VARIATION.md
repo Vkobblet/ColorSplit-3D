@@ -137,3 +137,30 @@ of those matches fail the UV comparison as the stripe grows from 0, 1,
 2, 4 to 6 mm. Thus striping hidden from per-triangle color sampling can
 create a visible mismatch without lowering the splitter's score.
 This test is not a slicer check, printability claim, or physical print.
+
+### Identical texture and shape, different source tessellation
+
+[The 16 existing beta trials](assembled_uv_tessellation_results.csv)
+cross stripe widths 0, 2, 4 and 6 mm with 48, 192, 768 and 3,072 triangles.
+Reproduce the source and strict beta split as in the
+[tessellation control](INLAY_COMPARISON.md), then run the six-view command
+above for each accepted ZIP. The four color-threshold refusals have no
+assembly to audit; for these rows `app_score` is the best rejected
+candidate score, not a result on an exported assembly.
+
+- All four unstriped controls have zero centroid matches contradicted by
+  point-level UV. They still have 4–30 mismatches on depth-aligned hits,
+  so zero false centroid matches is not a perfect color guarantee.
+- All four 2 mm stripes export. At 3,072 faces the beta reports 97.10%
+  instead of 100%, while 1,284 of 31,476 depth-aligned view hits still
+  mismatch the source UV. The separate lower-panel oracle found 0/64
+  stripe points preserved for each tessellation, so the decrease in
+  false centroid matches (1,187 to 722) does not show stripe recovery.
+- At 4 and 6 mm only the two coarser meshes export, with 2,400 and
+  3,611–3,663 false centroid matches respectively. Finer tessellation
+  exposes the loss enough for beta to refuse those cases; it neither
+  fixes the output nor guarantees that thinner features will be refused.
+
+The 0.4 mm raster is a diagnostic grid, not a nozzle or printer test.
+Small differences in reported geometric hits across subdivisions are
+reported separately; no color denominator includes missing output hits.
