@@ -238,11 +238,16 @@ class Window(QMainWindow):
         self.report.setMinimumHeight(155)
         self.summary = QLabel("Откройте STL, OBJ, PLY, GLB или 3MF и проверьте модель.")
         self.summary.setWordWrap(True)
+        self.alpha_notice = QLabel()
+        self.alpha_notice.setWordWrap(True)
+        self.alpha_notice.setTextFormat(Qt.TextFormat.PlainText)
+        self.alpha_notice.hide()
 
         controls = QWidget()
         controls.setMaximumWidth(360)
         layout = QVBoxLayout(controls)
-        for child in (self.file_label, self.open_button, options, self.analyze_button, self.export_button, self.summary):
+        for child in (self.file_label, self.open_button, options, self.analyze_button,
+                      self.alpha_notice, self.export_button, self.summary):
             layout.addWidget(child)
         layout.addStretch()
 
@@ -403,6 +408,19 @@ class Window(QMainWindow):
             self.preview.display([(part.mesh, part.color) for part in self.result.parts])
             self.set_controls()
 
+    def set_alpha_notice(self, warnings) -> None:
+        from .gltf_alpha import BLEND_WARNING, MASK_WARNING
+
+        messages = []
+        if MASK_WARNING in warnings:
+            messages.append("Непрозрачность маски не подтверждена.")
+        if BLEND_WARNING in warnings:
+            messages.append("Полупрозрачность не воспроизводится.")
+        if messages:
+            messages.append("Оценка цвета не учитывает прозрачность.")
+        self.alpha_notice.setText(" ".join(messages))
+        self.alpha_notice.setVisible(bool(messages))
+
     @Slot(str, object)
     def on_success(self, mode: str, data):
         if mode == "load":
@@ -414,6 +432,7 @@ class Window(QMainWindow):
             warnings = getattr(self.model, "warnings", ())
             if warnings:
                 self.report.setPlainText("\n".join(map(str, warnings)))
+            self.set_alpha_notice(warnings)
             mesh = self.model.mesh
             self.summary.setText(
                 f"Загружено: {len(mesh.faces):,} треугольников. "

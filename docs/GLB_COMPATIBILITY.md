@@ -80,6 +80,8 @@ alpha are conservatively unqualified for a positive cutoff: no texture or
 vertex coverage analysis is performed. Transparent texels may lie outside
 the UV island, so the warning does not assert that holes exist. Geometry-only
 loading does not evaluate these warnings.
+The desktop shows a separate notice beside ZIP export. It stays visible
+while analyzing or exporting the same model, and clears on a new opaque file.
 
 The splitter still treats the surface as solid RGB. No alpha clipping,
 compositing, geometry changes or automatic export refusal are added. Inspect
