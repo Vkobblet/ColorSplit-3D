@@ -107,3 +107,26 @@ def test_view_phase_audit_preserves_canonical_and_separate_denominators(tmp_path
         assert sum(v["false_centroid_matches"] for v in p["views"]) > 0
         for v in p["views"]:
             assert v["uv_hits"] == v["compared"] + v["missing_output"] + v["outside_depth"]
+
+
+def test_patch_audit_finds_local_loss_without_changing_uv_totals(tmp_path, benchmark):
+    measure, fixture = benchmark
+    fixture["generate"](tmp_path, 2, subdivisions=3)
+    source = tmp_path / "same.glb"
+    bundle = write_bundle(split(load_model(source), Config(target_mm=48)), tmp_path / "actual.zip")
+    canonical = measure["audit_views"](source, bundle)
+    patched = measure["audit_views"](source, bundle, view_patches=True)
+    largest = []
+    for row in patched["views"]:
+        patches = row.pop("color_patches")
+        if not row["compared"]:
+            assert patches is None
+            continue
+        uv, false = patches["wrong_uv"], patches["false_centroid"]
+        assert 0 <= false["largest_pixels"] <= uv["largest_pixels"] <= row["wrong_uv_color"]
+        if uv["largest_pixels"]:
+            lo, hi = uv["bbox_camera_xy_mm"]
+            assert all(a < b for a, b in zip(lo, hi))
+        largest.append(uv["largest_area_mm2"])
+    assert patched == canonical
+    assert max(largest) > 25

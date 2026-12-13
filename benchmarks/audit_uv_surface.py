@@ -11,6 +11,7 @@ import trimesh
 
 from colorsplit.io import load_model
 from colorsplit.texture_samples import gather
+from audit_repair_projection import largest_patch
 from audit_source_uv_variation import VIEW_PHASES, _phase_grid
 from measure_ledge_collar import read_parts
 
@@ -92,7 +93,7 @@ def _assembled_model(bundle):
         return load_model(path)
 
 
-def audit_views(source, bundle, *, size_mm=48, pitch_mm=.4, depth_mm=.05, view_phases=False):
+def audit_views(source, bundle, *, size_mm=48, pitch_mm=.4, depth_mm=.05, view_phases=False, view_patches=False):
     """Compare visible opaque colors at depth-aligned hits, without re-registering the output."""
     from colorsplit.engine import _normalize
 
@@ -114,20 +115,21 @@ def audit_views(source, bundle, *, size_mm=48, pitch_mm=.4, depth_mm=.05, view_p
     for span in model.texture_spans:
         textured[span.start:span.end] = True
     cache = {}
-    canonical = _compare_view_phase(model, aligned, assembly, textured, cache, pitch_mm, depth_mm)
+    canonical = _compare_view_phase(model, aligned, assembly, textured, cache, pitch_mm, depth_mm,
+                                    patches=view_patches)
     result = {**meta, **canonical}
     if view_phases:
         result["phases"] = [
             dict(phase=list(phase), **(canonical if phase == VIEW_PHASES[0] else
                  _compare_view_phase(model, aligned, assembly, textured, cache,
-                                     pitch_mm, depth_mm, phase)))
+                                     pitch_mm, depth_mm, phase, patches=view_patches)))
             for phase in VIEW_PHASES
         ]
     return result
 
 
 def _compare_view_phase(model, aligned, assembly, textured, cache, pitch_mm, depth_mm,
-                        phase=VIEW_PHASES[0]):
+                        phase=VIEW_PHASES[0], *, patches=False):
     from colorsplit.clearance_pocket import DIRECTIONS, _frame
     from colorsplit.visible_color import _raster
 
@@ -145,15 +147,27 @@ def _compare_view_phase(model, aligned, assembly, textured, cache, pitch_mm, dep
         row = dict(direction=direction, source_hits=int((ids >= 0).sum()), uv_hits=int(mask.sum()),
                    missing_output=int((mask & ~common).sum()),
                    outside_depth=int((common & ~near).sum()), compared=int(near.sum()))
+        if patches:
+            row["color_patches"] = None
         if row["compared"]:
             face = ids[near]
             uv_rgb = gather(model, face, bary[near], cache).astype(float)
             rgb = assembly.face_rgb[other[near]].astype(float)
             uv_match = np.linalg.norm(rgb-uv_rgb, axis=1) <= 24
             centroid_match = np.linalg.norm(rgb-model.face_rgb[face], axis=1) <= 24
+            missed = centroid_match & ~uv_match
             row.update(uv_matches=int(uv_match.sum()), wrong_uv_color=int((~uv_match).sum()),
                        centroid_matches=int(centroid_match.sum()),
-                       false_centroid_matches=int((centroid_match & ~uv_match).sum()))
+                       false_centroid_matches=int(missed.sum()))
+            if patches:
+                bad = np.zeros_like(near)
+                bad[near] = ~uv_match
+                false = np.zeros_like(near)
+                false[near] = missed
+                row["color_patches"] = dict(
+                    wrong_uv=largest_patch(bad, origin, pitch_mm),
+                    false_centroid=largest_patch(false, origin, pitch_mm),
+                )
         views.append(row)
     if any(v["compared"] for v in views):
         status = "measured_views"
@@ -171,16 +185,18 @@ def main():
     parser.add_argument("--surface-mm", type=float, default=.05)
     parser.add_argument("--view-pitch", type=float, help="compare six registered opaque views at this pitch")
     parser.add_argument("--view-phases", action="store_true", help="repeat views at four grid origins")
+    parser.add_argument("--view-patches", action="store_true", help="locate the largest connected color error per view")
     args = parser.parse_args()
-    if args.view_phases and args.view_pitch is None:
-        parser.error("--view-phases requires --view-pitch")
+    if (args.view_phases or args.view_patches) and args.view_pitch is None:
+        parser.error("--view-phases and --view-patches require --view-pitch")
     try:
         if args.view_pitch is None:
             result = audit(args.source, args.bundle, size_mm=args.size, count=args.samples,
                            surface_mm=args.surface_mm)
         else:
             result = audit_views(args.source, args.bundle, size_mm=args.size,
-                                 pitch_mm=args.view_pitch, depth_mm=args.surface_mm, view_phases=args.view_phases)
+                                 pitch_mm=args.view_pitch, depth_mm=args.surface_mm,
+                                 view_phases=args.view_phases, view_patches=args.view_patches)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(result))

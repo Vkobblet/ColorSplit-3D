@@ -189,3 +189,26 @@ For the 3,072-face 2 mm control alone (beta score 97.10%), UV mismatch is
 3.852–4.079% at 0.4 mm and 3.836–3.932% at 0.2 mm. The observed loss on
 this fixture persists under the tested grid changes; this does not prove
 that a particular grid will detect every feature on arbitrary models.
+
+### Locating a missed patch
+
+Add `--view-patches` alongside `--view-pitch` (optionally with
+`--view-phases`). Each comparable view reports two edge-connected
+(4-neighbor) raster masks: all wrong UV colors and the subset that
+nevertheless matches the source face centroid. Each summary has the
+component count, largest patch in pixels and projected mm², and a
+camera-plane bounding box. A view with no comparable hits reports null;
+a comparable view with no errors reports zero. Missing or depth-shifted
+surface cannot connect two patches and is not included in either mask.
+Projected areas are not surface areas. Never add them across directions.
+
+[The same 96 grid conditions](assembled_uv_patch_results.csv) preserve
+all earlier totals. The largest single-view wrong-color patch ranges
+were 0–0.16 mm² at 0.4 mm (0–0.04 mm² at 0.2 mm) without a stripe, versus
+47.36–52.16 mm² (47.68–49.84 mm²) with the 2 mm stripe. For the 3,072-face
+2 mm control, even the subset that passes centroid RGB comparison covers
+25.92–31.36 mm² (25.56–26.16 mm²) in a single connected patch. Neither a
+good global score nor a smaller count of false centroid matches shows
+that the stripe was recovered. These fixtures illustrate an advisory
+measurement; they do not establish an acceptance threshold or physical
+printability.
