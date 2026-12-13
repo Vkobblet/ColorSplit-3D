@@ -46,3 +46,39 @@ centroid-to-centroid mismatch.
 Do not extrapolate a large fraction from a small supported area to a whole
 model. No solver changes, new splits, slicing, reports of actual color
 retention, or physical prints were made. Source bytes are not redistributed.
+
+## First-hit views, separate from area-weighted samples
+
+Add `--view-pitch .4` to normalize the longest extent to 65 mm and
+sample six axis-aligned orthographic grids. For each visible geometry hit,
+the same sampler compares its barycentric UV against the hit triangle's
+centroid UV. Only first hits with supported UV spans enter the RGB
+denominator. Background is excluded; unsupported geometry can occlude
+supported geometry but contributes no color match. Same-depth hits follow
+the raster's deterministic face-order tie convention.
+
+An original textured solid and an opaque gray outer shell test occlusion:
+the inner stripe still contributes area-weighted RGB variation, but no
+inner UV hit appears in any of the six views. No material transparency,
+lighting or arbitrary camera angles are modeled.
+
+[Six-view results for the same 20 pinned inputs](source_uv_first_hit_results.csv)
+preserve every prior area-sampling count. The three models without supported
+texture spans remain unmeasured. Examples, pooling pixels across the six
+views rather than treating them as one estimate of surface area:
+
+| Model | Supported UV first hits / all first hits | Distance >24 / supported UV first hits |
+| --- | ---: | ---: |
+| Avocado | 50,067/50,067 | 8,199/50,067 |
+| MosquitoInAmber | 109,466/109,466 | 41,414/109,466 |
+| SheenWoodLeatherSofa | 8,574/40,114 | 4,237/8,574 |
+| TextureSettingsTest | 2,352/51,834 | 1,303/2,352 |
+| Lantern | 13,288/13,288 | 6,164/13,288 |
+| IridescenceLamp | 56,630/56,630 | 6/56,630 |
+
+For Avocado the conditional fraction goes from about 23% on area samples
+to 16% on first hits; for the Sofa it goes from 42–45% to 49%, while UV
+coverage drops from 39% of surface area to 21% of first hits. Neither
+estimator is a substitute for the other. The six IridescenceLamp hits
+illustrate a sparse measurement, not a significance threshold or robust
+finding across grid alignments.

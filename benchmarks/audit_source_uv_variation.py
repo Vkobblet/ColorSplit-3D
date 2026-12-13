@@ -57,7 +57,50 @@ def measure(model, *, count=8192, seeds=(2831, 907)):
     return dict(result, status=status)
 
 
-def evidence(path, expected=None, *, count=8192, seeds=(2831, 907)):
+def measure_views(model, *, size_mm=65., pitch_mm=.4):
+    """Six opaque orthographic first-hit grids; never count a fallback RGB as UV."""
+    from colorsplit.clearance_pocket import DIRECTIONS, _frame
+    from colorsplit.visible_color import _raster
+
+    if not 15 <= size_mm <= 120 or not .2 <= pitch_mm <= 1.:
+        raise ValueError("use size 15–120 mm and pitch 0.2–1 mm")
+    meta = dict(size_mm=size_mm, pitch_mm=pitch_mm, views=[])
+    if not model.texture_spans or model.face_rgb is None:
+        return dict(meta, status="no_supported_texture_samples")
+    vertices = model.mesh.vertices
+    if not len(vertices) or not np.isfinite(vertices).all():
+        return dict(meta, status="invalid_source_extent")
+    extent = float(np.ptp(vertices, axis=0).max())
+    if not np.isfinite(extent) or extent <= 0:
+        return dict(meta, status="invalid_source_extent")
+    mesh = model.mesh.copy(include_visual=False)
+    mesh.apply_translation(-mesh.bounds[0])
+    mesh.apply_scale(size_mm/extent)
+    covered = np.zeros(len(mesh.faces), dtype=bool)
+    for span in model.texture_spans:
+        covered[span.start:span.end] = True
+    pixels = {}
+    for direction in DIRECTIONS:
+        try:
+            ids, _, _, weights = _raster(mesh, _frame(direction), pitch_mm, corner_weights=True)
+        except ValueError as exc:
+            return dict(meta, status="projection_refused", reason=str(exc))
+        first = ids >= 0
+        face_ids = ids[first]
+        mask = covered[face_ids]
+        face_ids, barycentric = face_ids[mask], weights[first][mask]
+        row = dict(direction=direction, first_hits=int(first.sum()), uv_hits=len(face_ids))
+        if len(face_ids):
+            uv_rgb = gather(model, face_ids, barycentric, pixels)
+            centroid = gather(model, face_ids, np.full(barycentric.shape, 1/3, dtype=float), pixels)
+            exact, above = counts(uv_rgb, centroid)
+            row.update(different_rgb=exact, over_rgb_distance_24=above)
+        meta["views"].append(row)
+    status = "measured" if any(v["uv_hits"] for v in meta["views"]) else "no_supported_first_hits"
+    return dict(meta, status=status)
+
+
+def evidence(path, expected=None, *, count=8192, seeds=(2831, 907), view_pitch=None):
     with path.open("rb") as f:
         digest = file_digest(f, "sha256").hexdigest()
     if expected is not None and digest != expected:
@@ -69,7 +112,10 @@ def evidence(path, expected=None, *, count=8192, seeds=(2831, 907)):
         model = load_model(path, capture_uv=True)
     except ValueError as exc:
         return dict(prefix, status="import_refused", reason=str(exc), trials=[])
-    return dict(prefix, **measure(model, count=count, seeds=seeds))
+    result = dict(prefix, **measure(model, count=count, seeds=seeds))
+    if view_pitch is not None:
+        result["first_hit"] = measure_views(model, pitch_mm=view_pitch)
+    return result
 
 
 def main():
@@ -77,6 +123,7 @@ def main():
     parser.add_argument("inputs", nargs="+", type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--samples", type=int, default=8192)
+    parser.add_argument("--view-pitch", type=float, help="also measure six opaque views at this pitch in mm")
     args = parser.parse_args()
     pinned = None
     if args.manifest is not None:
@@ -86,7 +133,8 @@ def main():
         missing = [path.name for path in args.inputs if not pinned.get(path.name)]
         if missing:
             parser.error("inputs missing from SHA-256 manifest: " + ", ".join(missing))
-    output = [evidence(path, None if pinned is None else pinned[path.name], count=args.samples)
+    output = [evidence(path, None if pinned is None else pinned[path.name],
+                       count=args.samples, view_pitch=args.view_pitch)
               for path in args.inputs]
     print(json.dumps(output, indent=2, allow_nan=False))
 

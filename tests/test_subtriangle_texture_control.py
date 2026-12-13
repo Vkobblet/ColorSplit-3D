@@ -94,3 +94,22 @@ def test_source_uv_variation_distance_does_not_overflow(benchmark):
 
     assert counts(np.array([[255, 255, 255], [24, 0, 0]], dtype=np.uint8),
                   np.zeros((2, 3), dtype=np.uint8)) == (2, 1)
+
+
+def test_view_uv_variation_excludes_a_textured_inner_shell(tmp_path, benchmark):
+    from audit_source_uv_variation import measure, measure_views
+
+    benchmark["generate"](tmp_path, 4)
+    model = load_model(tmp_path / "same.glb", capture_uv=True)
+    visible = measure_views(model)
+    assert visible["status"] == "measured" and len(visible["views"]) == 6
+    assert sum(v.get("over_rgb_distance_24", 0) for v in visible["views"]) > 0
+    cover = trimesh.creation.box(extents=model.mesh.extents * 1.3)
+    cover.apply_translation(model.mesh.bounds.mean(axis=0))
+    model.mesh = trimesh.util.concatenate([model.mesh, cover])
+    model.face_rgb = np.vstack((model.face_rgb, np.full((len(cover.faces), 3), 127)))
+    assert measure(model)["trials"][0]["within_face"]["over_rgb_distance_24"] > 0
+    hidden = measure_views(model)
+    assert hidden["status"] == "no_supported_first_hits" and len(hidden["views"]) == 6
+    assert all(v["uv_hits"] == 0 < v["first_hits"] for v in hidden["views"])
+    assert all("over_rgb_distance_24" not in v for v in hidden["views"])
