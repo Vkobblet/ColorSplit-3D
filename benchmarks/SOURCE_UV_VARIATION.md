@@ -304,3 +304,43 @@ python benchmarks/audit_uv_island_area.py islands.glb --width-texels 3 --grid .2
 
 These exact bounds describe flat axis-aligned squares, not arbitrary
 textured contours. No product threshold is relaxed.
+
+### Independent slicing of staged inlay samples
+
+The beta still does not export these trials as user bundles. The QA-only
+`stage_uv_island_trial.py` observes the three meshes returned by the
+unchanged beta diagnostic. It stages temporary binary STLs only after
+reimport checks for a single positive solid, nondegenerate faces,
+unchanged bounds and volume within tolerance, and no positive pairwise
+overlap. For example, with the beta source on `PYTHONPATH`:
+
+```sh
+python benchmarks/stage_uv_island_trial.py islands.glb scratch/   --grid .25 --nozzle .2
+```
+
+[18 strict one-object OrcaSlicer 2.5.3 jobs](uv_island_slicer_results.csv)
+use Bambu Lab A1, Generic PLA, Arachne, supports and arcs disabled. The
+same nine staged STL hashes were sliced at 0.2 and 0.4 mm nozzle
+settings. There were no slicer warnings or support paths, and every
+layer contained outer-wall extrusion inside the generated object
+section, separate from startup and purge code. The nominal 0.8 mm
+islands produced inserts approximately 0.752 mm across and 0.70 mm
+thick. Orca represented each as one outer wall on all seven layers
+with the 0.2 mm nozzle profile or all three layers with the 0.4 mm
+profile (0.10/0.20 mm nominal layer heights). The 0.8 mm diagnostic
+geometry was generated with the 0.2 mm setting, then re-sliced
+unchanged with the 0.4 mm profile; this does not mean the 0.4 mm
+diagnostic gate accepted it.
+
+The time and filament columns are slicer estimates per separate job
+and include startup overhead. A wall surviving slicing is not proof
+of dimensional accuracy, fit, strength, or assembly after printing.
+No product export path, printer settings or release changed.
+
+Pin the implementation for any repeat. The QA branch's inlay search
+starts from a different base than the released beta. Against the QA
+branch, the two smallest stage attempts (0.8 and 1.2 mm) instead report
+`no_visible_gain_over_single` and stage nothing; the 6 mm case stages the
+same three STL hashes. The 18 slicer jobs above use only the exact beta
+meshes. This is a separate scoring result from the raster-area cutoff,
+not a reason to bypass either screen.
