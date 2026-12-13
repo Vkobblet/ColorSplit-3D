@@ -202,7 +202,7 @@ def _obj(path, data):
     return _assemble([trimesh.Trimesh(vv,np.asarray(ff).reshape(-1,3),process=False)] if ff else [],[np.array(colors)] if colors else None,warnings)
 
 
-def _visual(mesh, warnings, uv_override=None, wrap=None):
+def _visual(mesh, warnings, uv_override=None, wrap=None, linear_factor=None):
     v = mesh.visual
     if v.kind == "face" and v.defined:
         return np.asarray(v.face_colors[:, :3], dtype=np.uint8)
@@ -239,12 +239,15 @@ def _visual(mesh, warnings, uv_override=None, wrap=None):
                 srgb = pix[h-1-i,j].astype(float)/255.
             c = np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)
             warnings.append("Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.")
-        elif factor is not None or vc is not None:
+        elif linear_factor is not None or factor is not None or vc is not None:
             c = np.ones((len(mesh.faces),3))
             if im is not None: warnings.append("Material image has no supported texture coordinates.")
         else:
             return np.full((len(mesh.faces),3),-1,dtype=np.int16)
-        if factor is not None: c = c*np.asarray(factor[:3],dtype=float)/255.
+        if linear_factor is not None:
+            c = c*linear_factor
+        elif factor is not None:
+            c = c*np.asarray(factor[:3],dtype=float)/255.
         if vc is not None: c = c*vc
         c = np.clip(c,0,1)
         return np.rint(255*np.where(c<=.0031308,12.92*c,1.055*c**(1/2.4)-.055)).astype(np.uint8)
@@ -444,16 +447,17 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         vcnt+=len(g.vertices); fcnt+=len(g.faces)
         if vcnt>_MAX_VERTS or fcnt>_MAX_FACES: raise ValueError("Instanced glTF scene exceeds the mesh-complexity limit")
         if not np.isfinite(tf).all(): raise ValueError("Non-finite glTF node transform")
-        uv, wrap = None, None
+        uv, wrap, linear_factor = None, None, None
         if not geometry_only:
             visual = g.visual
             name = getattr(getattr(visual, "material", None), "name", None)
             if name in uv_plans:
                 if visual.uv is None or getattr(visual.material, "baseColorTexture", None) is None:
                     raise ValueError(f"{UV_TRANSFORM}: adapted base-color texture or UVs were not decoded")
-                uv = transformed_uv(visual.uv, uv_plans[name])
-                wrap = uv_plans[name][-1]
-            colors.append(_visual(g,warnings,uv,wrap))
+                plan = uv_plans[name]
+                uv = transformed_uv(visual.uv, plan)
+                wrap, linear_factor = plan.wrap, plan.linear_rgb
+            colors.append(_visual(g,warnings,uv,wrap,linear_factor))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
         if capture_uv and fcnt>100_000:
             raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
@@ -461,7 +465,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                               and getattr(g.visual.material, "alphaMode", None) in (None, "OPAQUE"))
         if capture_uv and not geometry_only and (uv_compatible or transformed_opaque):
             from .texture_samples import source_texture_span
-            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS,uv,wrap)
+            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS,uv,wrap,linear_factor)
             if span is not None:
                 spans.append(span)
     if geometry_only:

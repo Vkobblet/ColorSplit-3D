@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Read glTF base-color UV offset, rotation, scale and UV-set overrides without rewriting the source. Normal maps, other shading channels and inactive material variants are not evaluated.
+- Read glTF base-color UV offset, rotation, scale and UV-set overrides without rewriting the source. Apply the original linear material factor before rounding to final RGB. Normal maps, other shading channels and inactive material variants are not evaluated.
 
 - Test strong axial source color boundaries alongside grid positions to avoid cutting beside an existing color seam.
 

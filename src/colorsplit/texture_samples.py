@@ -26,7 +26,7 @@ class TextureSpan:
     wrap: tuple[int, int] | None = None
 
 
-def source_texture_span(mesh, faces, start, pixel_limit, uv_override=None, wrap=None):
+def source_texture_span(mesh, faces, start, pixel_limit, uv_override=None, wrap=None, linear_factor=None):
     visual=mesh.visual
     if visual.kind!="texture" or visual.uv is None:
         return None
@@ -42,8 +42,11 @@ def source_texture_span(mesh, faces, start, pixel_limit, uv_override=None, wrap=
     uv=np.asarray(coords[faces],dtype=np.float64)
     if not np.isfinite(uv).all():
         raise ValueError("Non-finite texture coordinates.")
-    factor=getattr(mat,"baseColorFactor",None)
-    factor=np.ones(3) if factor is None else np.asarray(factor[:3],dtype=float)/255.
+    if linear_factor is None:
+        material_factor = getattr(mat, "baseColorFactor", None)
+        factor = np.ones(3) if material_factor is None else np.asarray(material_factor[:3], dtype=float)/255.
+    else:
+        factor = np.asarray(linear_factor, dtype=float)
     colors=getattr(visual,"vertex_attributes",{}).get("color")
     vertex=None
     if colors is not None:

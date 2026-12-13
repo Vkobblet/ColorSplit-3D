@@ -1,10 +1,29 @@
 """glTF base-color UV adapter. No rendering, image changes or on-disk rewriting."""
+from dataclasses import dataclass
 import math
 
 import numpy as np
 
 EXT = "KHR_texture_transform"
 _SAMPLER_MODES = {10497, 33071, 33648}
+
+
+@dataclass(frozen=True)
+class BaseUVPlan:
+    offset: tuple[float, float]
+    scale: tuple[float, float]
+    angle: float
+    wrap: tuple[int, int]
+    linear_rgb: tuple[float, float, float]
+
+
+def _color_factor(pbr):
+    value = pbr.get("baseColorFactor", [1., 1., 1., 1.])
+    if not isinstance(value, list) or len(value) != 4:
+        raise ValueError(f"{EXT}: expected four base-color factors")
+    if any(type(x) not in (int, float) or not 0 <= x <= 1 for x in value):
+        raise ValueError(f"{EXT}: base-color factors must be finite numbers from 0 to 1")
+    return tuple(map(float, value[:3]))
 
 
 def _number(value):
@@ -33,7 +52,8 @@ def adapt_base_uv(gl):
     occupied = {m.get("name") for m in materials if isinstance(m.get("name"), str)}
     access = gl.get("accessors", [])
     for i, material in enumerate(materials):
-        ref = material.get("pbrMetallicRoughness", {}).get("baseColorTexture", {})
+        pbr = material.get("pbrMetallicRoughness", {})
+        ref = pbr.get("baseColorTexture", {})
         extensions = ref.get("extensions", {})
         if EXT not in extensions:
             continue
@@ -64,7 +84,7 @@ def adapt_base_uv(gl):
             ref.pop("extensions")
         ref.pop("texCoord", None)
         pending[i] = coord
-        plans[name] = (offset, scale, angle, wrap)
+        plans[name] = BaseUVPlan(offset, scale, angle, wrap, _color_factor(pbr))
 
     for mesh in gl.get("meshes", []):
         for primitive in mesh.get("primitives", []):
@@ -86,13 +106,12 @@ def adapt_base_uv(gl):
 
 
 def transformed_uv(uv, plan):
-    offset, scale, angle, _ = plan
     uv = np.array(uv, dtype=np.float64, copy=True)
     # Trimesh provides V-up; restore glTF top-left coordinates first.
     uv[:, 1] = 1 - uv[:, 1]
-    uv *= scale
-    c, s = math.cos(angle), math.sin(angle)
-    return uv @ np.array([[c, s], [-s, c]]) + offset
+    uv *= plan.scale
+    c, s = math.cos(plan.angle), math.sin(plan.angle)
+    return uv @ np.array([[c, s], [-s, c]]) + plan.offset
 
 
 def sample_rows(pixels, uv, wrap):

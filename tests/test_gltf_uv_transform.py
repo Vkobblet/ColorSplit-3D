@@ -15,7 +15,7 @@ RED, GREEN, BLUE, YELLOW = (255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)
 
 
 def fixture(path: Path, transform, uv0=(.125, .125), uv1=(.625, .625),
-            wrap=(10497, 10497), omit_uv1=False, alpha="OPAQUE"):
+            wrap=(10497, 10497), omit_uv1=False, alpha="OPAQUE", factor=None):
     paint = Image.new("RGB", (2, 2))
     paint.putdata((RED, GREEN, BLUE, YELLOW))
     png = io.BytesIO()
@@ -45,6 +45,8 @@ def fixture(path: Path, transform, uv0=(.125, .125), uv1=(.625, .625),
             {"uri": "data:image/png;base64," + base64.b64encode(png.getvalue()).decode()}],
         "samplers": [{"wrapS": wrap[0], "wrapT": wrap[1]}],
     }
+    if factor is not None:
+        doc["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"] = factor
     if transform is not None:
         doc["extensionsUsed"] = [spec]
         doc["extensionsRequired"] = [spec]
@@ -113,3 +115,21 @@ def test_projected_sample_interpolates_varying_transformed_uv(tmp_path):
     assert model.face_rgb.tolist() == [list(RED)]
     hits = gather(model, np.array([0, 0, 0]), np.eye(3), {})
     assert hits.tolist() == [list(RED), list(GREEN), list(BLUE)]
+
+
+
+def test_transformed_material_does_not_quantize_linear_base_factor(tmp_path):
+    p = fixture(tmp_path / "linear-factor.glb", {"offset": [.5, .5]},
+                factor=[.01, .07, .14, 1.])
+    model = load_model(p, capture_uv=True)
+    # The source texel is yellow. Exact .01 linear produces 25 rather
+    # than 28 (the result of first rounding the factor to 3/255).
+    assert model.face_rgb.tolist() == [[25, 75, 0]]
+    assert gather(model, np.array([0]), np.array([[.2, .5, .3]]), {}).tolist() == [[25, 75, 0]]
+
+
+@pytest.mark.parametrize("factor", [[1.,1.,1.], [1.,1.,0.,True], [1.,1.,float("nan"),1.]])
+def test_bad_transformed_base_factor_is_rejected(tmp_path, factor):
+    p = fixture(tmp_path / "bad-factor.gltf", {}, factor=factor)
+    with pytest.raises(ValueError, match="base-color factor"):
+        load_model(p)
