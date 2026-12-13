@@ -11,6 +11,7 @@ import trimesh
 
 from colorsplit.io import load_model
 from colorsplit.texture_samples import gather
+from audit_source_uv_variation import VIEW_PHASES, _phase_grid
 from measure_ledge_collar import read_parts
 
 
@@ -91,11 +92,9 @@ def _assembled_model(bundle):
         return load_model(path)
 
 
-def audit_views(source, bundle, *, size_mm=48, pitch_mm=.4, depth_mm=.05):
+def audit_views(source, bundle, *, size_mm=48, pitch_mm=.4, depth_mm=.05, view_phases=False):
     """Compare visible opaque colors at depth-aligned hits, without re-registering the output."""
-    from colorsplit.clearance_pocket import DIRECTIONS, _frame
     from colorsplit.engine import _normalize
-    from colorsplit.visible_color import _raster
 
     if not 15 <= size_mm <= 120 or not .2 <= pitch_mm <= 1 or not .001 <= depth_mm <= .5:
         raise ValueError("use size 15–120 mm, pitch 0.2–1 mm and depth tolerance 0.001–0.5 mm")
@@ -115,9 +114,28 @@ def audit_views(source, bundle, *, size_mm=48, pitch_mm=.4, depth_mm=.05):
     for span in model.texture_spans:
         textured[span.start:span.end] = True
     cache = {}
+    canonical = _compare_view_phase(model, aligned, assembly, textured, cache, pitch_mm, depth_mm)
+    result = {**meta, **canonical}
+    if view_phases:
+        result["phases"] = [
+            dict(phase=list(phase), **(canonical if phase == VIEW_PHASES[0] else
+                 _compare_view_phase(model, aligned, assembly, textured, cache,
+                                     pitch_mm, depth_mm, phase)))
+            for phase in VIEW_PHASES
+        ]
+    return result
+
+
+def _compare_view_phase(model, aligned, assembly, textured, cache, pitch_mm, depth_mm,
+                        phase=VIEW_PHASES[0]):
+    from colorsplit.clearance_pocket import DIRECTIONS, _frame
+    from colorsplit.visible_color import _raster
+
+    views = []
     for direction in DIRECTIONS:
         frame = _frame(direction)
-        ids, source_depth, origin, bary = _raster(aligned, frame, pitch_mm, corner_weights=True)
+        grid = None if phase == VIEW_PHASES[0] else _phase_grid(aligned, frame, pitch_mm, phase)
+        ids, source_depth, origin, bary = _raster(aligned, frame, pitch_mm, grid=grid, corner_weights=True)
         other, output_depth, _ = _raster(assembly.mesh, frame, pitch_mm, grid=(origin, ids.shape[::-1]))
         mask = ids >= 0
         mask[mask] = textured[ids[mask]]
@@ -136,12 +154,12 @@ def audit_views(source, bundle, *, size_mm=48, pitch_mm=.4, depth_mm=.05):
             row.update(uv_matches=int(uv_match.sum()), wrong_uv_color=int((~uv_match).sum()),
                        centroid_matches=int(centroid_match.sum()),
                        false_centroid_matches=int((centroid_match & ~uv_match).sum()))
-        meta["views"].append(row)
-    if any(v["compared"] for v in meta["views"]):
+        views.append(row)
+    if any(v["compared"] for v in views):
         status = "measured_views"
     else:
-        status = "no_comparable_depth_hits" if any(v["uv_hits"] for v in meta["views"]) else "no_supported_first_hits"
-    return dict(meta, status=status)
+        status = "no_comparable_depth_hits" if any(v["uv_hits"] for v in views) else "no_supported_first_hits"
+    return dict(status=status, views=views)
 
 
 def main():
@@ -152,14 +170,17 @@ def main():
     parser.add_argument("--samples", type=int, default=2048)
     parser.add_argument("--surface-mm", type=float, default=.05)
     parser.add_argument("--view-pitch", type=float, help="compare six registered opaque views at this pitch")
+    parser.add_argument("--view-phases", action="store_true", help="repeat views at four grid origins")
     args = parser.parse_args()
+    if args.view_phases and args.view_pitch is None:
+        parser.error("--view-phases requires --view-pitch")
     try:
         if args.view_pitch is None:
             result = audit(args.source, args.bundle, size_mm=args.size, count=args.samples,
                            surface_mm=args.surface_mm)
         else:
             result = audit_views(args.source, args.bundle, size_mm=args.size,
-                                 pitch_mm=args.view_pitch, depth_mm=args.surface_mm)
+                                 pitch_mm=args.view_pitch, depth_mm=args.surface_mm, view_phases=args.view_phases)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(result))

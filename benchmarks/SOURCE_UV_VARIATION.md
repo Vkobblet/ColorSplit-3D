@@ -164,3 +164,28 @@ candidate score, not a result on an exported assembly.
 The 0.4 mm raster is a diagnostic grid, not a nozzle or printer test.
 Small differences in reported geometric hits across subdivisions are
 reported separately; no color denominator includes missing output hits.
+
+### Sensitivity of the bundle comparison
+
+Add `--view-phases` to report the four half-pixel origin offsets for
+both the source and assembly together. The original top-level result
+stays canonical; phases are not pooled. Repeat with `--view-pitch .2`
+for a finer raster, with the same 0.05 mm depth tolerance.
+
+[96 separate grid conditions](assembled_uv_phase_results.csv) cover the
+same 12 accepted beta ZIPs. All 12 canonical 0.4 mm reports match the
+earlier results exactly. The extrema below include all accepted
+tessellations and phases for each stripe width; the percentage is UV
+mismatch conditional on depth-aligned hits, not whole-model color error.
+
+| Stripe | 0.4 mm raster | 0.2 mm raster |
+| --- | ---: | ---: |
+| 0 mm | 0–0.095% | 0–0.048% |
+| 2 mm | 3.740–4.079% | 3.769–3.932% |
+| 4 mm | 7.584–7.712% | 7.595–7.665% |
+| 6 mm | 11.384–11.663% | 11.411–11.518% |
+
+For the 3,072-face 2 mm control alone (beta score 97.10%), UV mismatch is
+3.852–4.079% at 0.4 mm and 3.836–3.932% at 0.2 mm. The observed loss on
+this fixture persists under the tested grid changes; this does not prove
+that a particular grid will detect every feature on arbitrary models.

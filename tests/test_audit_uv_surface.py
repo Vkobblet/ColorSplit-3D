@@ -87,3 +87,23 @@ def test_view_audit_rejects_duplicate_assembly_without_extracting(tmp_path, benc
     with pytest.raises(ValueError, match="one bounded assembly"):
         measure["_assembled_model"](bundle)
     assert list(tmp_path.iterdir()) == [bundle]
+
+
+def test_view_phase_audit_preserves_canonical_and_separate_denominators(tmp_path, benchmark):
+    measure, fixture = benchmark
+    fixture["generate"](tmp_path, 2, subdivisions=3)
+    source = tmp_path / "same.glb"
+    result = split(load_model(source), Config(target_mm=48))
+    bundle = write_bundle(result, tmp_path / "actual.zip")
+    canonical = measure["audit_views"](source, bundle)
+    phased = measure["audit_views"](source, bundle, view_phases=True)
+    phases = phased.pop("phases")
+    assert phased == canonical
+    assert [p["phase"] for p in phases] == [[0, 0], [.5, 0], [0, .5], [.5, .5]]
+    assert phases[0]["views"] == canonical["views"]
+    assert any(p["views"] != phases[0]["views"] for p in phases[1:])
+    for p in phases:
+        assert p["status"] == "measured_views"
+        assert sum(v["false_centroid_matches"] for v in p["views"]) > 0
+        for v in p["views"]:
+            assert v["uv_hits"] == v["compared"] + v["missing_output"] + v["outside_depth"]
