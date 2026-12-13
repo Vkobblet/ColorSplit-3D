@@ -250,3 +250,29 @@ A UV-aware screen can find internal accents the centroid missed; it
 does not route wraparound regions into printable parts. This experiment
 changes no solver or acceptance gate and does not establish slicer or
 physical fit.
+
+### How small can the interior islands be?
+
+Generate the same box using
+`python benchmarks/texture_island_control.py islands.glb --width-texels 3`.
+The texture maps one texel to 0.4 mm; six widths change the texture only.
+The default 15-texel control is byte-identical to the earlier model.
+[24 beta trials](uv_island_width_results.csv) use the diagnostic
+`color-patches --sample-uv --auto-inlays --size 48 --colors 2`,
+two `--grid` values and two `--nozzle` settings.
+
+| Island width | Grid .4 / nozzle .4 | Grid .4 / nozzle .2 | Grid .25 / nozzle .4 | Grid .25 / nozzle .2 |
+| --- | --- | --- | --- | --- |
+| 0.4 mm | no pair | no pair | no pair | no pair |
+| 0.8 mm | no pair | no pair | no pair | digital pair |
+| 1.2 mm | digital pair | digital pair | no pair | digital pair |
+| 2, 4, 6 mm (each) | digital pair | digital pair | digital pair | digital pair |
+
+All 16 passing runs report both extraction orders, with no coarse-label
+hits lost. The 1.2 mm reversal with nozzle .4 occurs **before** the
+geometry trial: at grid .25 one island falls below the `(3 × nozzle)²`
+screen, while grid .4 counts both as large enough. A finer grid is not
+a guaranteed improvement near a binary area threshold. Grid .25 is a
+sampling pitch, not a physical layer height or nozzle. All runs are
+in-memory trials of the same flat fixture, not exports or slicer tests;
+the apparent width limits are not printable-size recommendations.

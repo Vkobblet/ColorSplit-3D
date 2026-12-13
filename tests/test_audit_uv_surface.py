@@ -146,3 +146,41 @@ def test_interior_texture_islands_are_visible_to_uv_candidate_screen(tmp_path, b
     top = next(v for v in sampled["views"] if v["direction"] == "+Z")
     assert [c["pixels"] for c in top["top_candidates"]] == [225, 225]
     assert not sampled["physical_inserts_created"]
+
+
+def test_texture_island_width_changes_artwork_without_changing_geometry(tmp_path, benchmark):
+    from colorsplit.visible_color import analyze
+
+    generator = Path(__file__).resolve().parents[1] / "benchmarks" / "texture_island_control.py"
+    generate = runpy.run_path(str(generator))["generate"]
+    thin, wide = tmp_path / "thin.glb", tmp_path / "wide.glb"
+    generate(thin, 1)
+    generate(wide, 15)
+    with pytest.raises(ValueError, match="1–15 texels"):
+        generate(tmp_path / "invalid.glb", 0)
+    a, b = [load_model(path, capture_uv=True) for path in (thin, wide)]
+    np.testing.assert_array_equal(a.mesh.vertices, b.mesh.vertices)
+    np.testing.assert_array_equal(a.mesh.faces, b.mesh.faces)
+    assert np.array_equal(a.face_rgb, b.face_rgb)
+    result = analyze(a, size=48, pitch=.4, bins=2, sample_uv=True)
+    top = next(v for v in result["views"] if v["direction"] == "+Z")
+    assert top["candidate_count"] == 0
+    assert top["rejected_by_first_reason"]["small_area"] == 2
+
+
+def test_texture_island_screen_can_change_near_area_cutoff(tmp_path, benchmark):
+    from colorsplit.visible_color import analyze
+
+    generator = Path(__file__).resolve().parents[1] / "benchmarks" / "texture_island_control.py"
+    source = tmp_path / "edge.glb"
+    runpy.run_path(str(generator))["generate"](source, 3)
+    model = load_model(source, capture_uv=True)
+
+    def top(pitch, nozzle):
+        result = analyze(model, size=48, pitch=pitch, bins=2, nozzle=nozzle, sample_uv=True)
+        return next(v for v in result["views"] if v["direction"] == "+Z")
+
+    assert top(.4, .4)["candidate_count"] == 2
+    fine = top(.25, .4)
+    assert fine["candidate_count"] == fine["rejected_by_first_reason"]["small_area"] == 1
+    assert top(.25, .2)["candidate_count"] == 2

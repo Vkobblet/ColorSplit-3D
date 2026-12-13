@@ -8,7 +8,9 @@ from PIL import Image
 import trimesh
 
 
-def generate(path):
+def generate(path, width_texels=15):
+    if type(width_texels) is not int or not 1 <= width_texels <= 15:
+        raise ValueError("use an island width of 1–15 texels")
     # Reposition the 48 x 36 x 8 mm solid into glTF meters/Y-up.
     solid = trimesh.creation.box(extents=[48, 36, 8])
     vertices = solid.vertices[:, [0, 2, 1]] / 1000.
@@ -17,8 +19,8 @@ def generate(path):
     uv = (solid.vertices[:, :2] + [24, 18]) / [48, 36]
     pixels = np.full((90, 120, 3), [220, 32, 24], dtype=np.uint8)
     # Both islands are away from the top-face centroids and outer contour.
-    pixels[21:36, 18:33] = [24, 48, 220]
-    pixels[55:70, 87:102] = [24, 48, 220]
+    pixels[21:21 + width_texels, 18:18 + width_texels] = [24, 48, 220]
+    pixels[55:55 + width_texels, 87:87 + width_texels] = [24, 48, 220]
     image = Image.fromarray(pixels)
     artwork = trimesh.Trimesh(vertices, solid.faces[top], process=False)
     artwork.visual = trimesh.visual.TextureVisuals(
@@ -36,4 +38,6 @@ def generate(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    generate(parser.parse_args().output)
+    parser.add_argument("--width-texels", type=int, default=15)
+    args = parser.parse_args()
+    generate(args.output, args.width_texels)
