@@ -15,9 +15,10 @@ RED, GREEN, BLUE, YELLOW = (255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)
 
 
 def fixture(path: Path, transform, uv0=(.125, .125), uv1=(.625, .625),
-            wrap=(10497, 10497), omit_uv1=False, alpha="OPAQUE", factor=None):
-    paint = Image.new("RGB", (2, 2))
-    paint.putdata((RED, GREEN, BLUE, YELLOW))
+            wrap=(10497, 10497), omit_uv1=False, alpha="OPAQUE", factor=None, paint=None):
+    if paint is None:
+        paint = Image.new("RGB", (2, 2))
+        paint.putdata((RED, GREEN, BLUE, YELLOW))
     png = io.BytesIO()
     paint.save(png, format="PNG")
     def corners(uv):
@@ -133,3 +134,22 @@ def test_bad_transformed_base_factor_is_rejected(tmp_path, factor):
     p = fixture(tmp_path / "bad-factor.gltf", {}, factor=factor)
     with pytest.raises(ValueError, match="base-color factor"):
         load_model(p)
+
+
+def test_full_4k_base_texture_samples_small_detail_at_native_resolution(tmp_path):
+    with Image.new("RGB", (4096, 4096), RED) as texture:
+        texture.putpixel((2560, 512), GREEN)
+        source = fixture(tmp_path / "native-4k.glb", {"offset": [.5, 0]}, paint=texture)
+    original = source.read_bytes()
+    model = load_model(source, capture_uv=True)
+    assert model.face_rgb.tolist() == [list(GREEN)]
+    assert gather(model, np.array([0]), np.array([[.2, .5, .3]]), {}).tolist() == [list(GREEN)]
+    assert model.texture_spans[0].image.size == (4096, 4096)
+    assert source.read_bytes() == original
+
+
+def test_base_texture_above_4k_pixel_budget_is_refused(tmp_path):
+    with Image.new("L", (4097, 4096)) as texture:
+        source = fixture(tmp_path / "above-budget.glb", None, paint=texture)
+    with pytest.raises(ValueError, match="pixel limit"):
+        load_model(source)

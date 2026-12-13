@@ -21,7 +21,10 @@ _MAX_FILE = 128 * 1024**2
 _MAX_TOTAL = 256 * 1024**2
 _MAX_VERTS = 2_000_000
 _MAX_FACES = 2_000_000
-_MAX_PIXELS = 16_000_000
+_MAX_DEFAULT_PIXELS = 16_000_000
+_MAX_GLTF_PIXELS = 4096 * 4096
+# The embedded WebP per-model budget is deliberately separate from the per-image cap.
+_MAX_WEBP_COMBINED_PIXELS = 32_000_000
 _MAX_COORD = 1e9
 _CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 _UNITS = {"micron": .001, "millimeter": 1., "centimeter": 10., "inch": 25.4, "foot": 304.8, "meter": 1000.}
@@ -64,7 +67,7 @@ def _reference(raw: str, root: Path, relative_to: Path) -> Path:
 
 def _image(data: bytes):
     with Image.open(io.BytesIO(data)) as img:
-        if img.width * img.height > _MAX_PIXELS:
+        if img.width * img.height > _MAX_DEFAULT_PIXELS:
             raise ValueError("Material texture exceeds the pixel limit")
         return np.asarray(img.convert("RGB"))
 
@@ -202,7 +205,7 @@ def _obj(path, data):
     return _assemble([trimesh.Trimesh(vv,np.asarray(ff).reshape(-1,3),process=False)] if ff else [],[np.array(colors)] if colors else None,warnings)
 
 
-def _visual(mesh, warnings, uv_override=None, wrap=None, linear_factor=None):
+def _visual(mesh, warnings, uv_override=None, wrap=None, linear_factor=None, *, pixel_limit=_MAX_DEFAULT_PIXELS):
     v = mesh.visual
     if v.kind == "face" and v.defined:
         return np.asarray(v.face_colors[:, :3], dtype=np.uint8)
@@ -223,7 +226,7 @@ def _visual(mesh, warnings, uv_override=None, wrap=None, linear_factor=None):
             vc = None
         uv_input = uv_override if uv_override is not None else v.uv
         if im is not None and uv_input is not None:
-            if im.width * im.height > _MAX_PIXELS:
+            if im.width * im.height > pixel_limit:
                 raise ValueError("Material texture exceeds the pixel limit")
             pix = np.asarray(im.convert("RGB"))
             uv = uv_input[mesh.faces].mean(axis=1)
@@ -332,7 +335,7 @@ def _embedded_webp_glb(gl, data, suffix):
                         raise ValueError("Expected a single-frame WebP image")
                     pixels=picture.width*picture.height
                     combined_pixels+=pixels
-                    if not 0<pixels<=_MAX_PIXELS or combined_pixels>2*_MAX_PIXELS:
+                    if not 0<pixels<=_MAX_GLTF_PIXELS or combined_pixels>_MAX_WEBP_COMBINED_PIXELS:
                         raise ValueError("Embedded WebP exceeds the image pixel budget")
             except (OSError, Image.DecompressionBombError) as exc:
                 raise ValueError("Unable to decode the embedded WebP image header") from exc
@@ -457,7 +460,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 plan = uv_plans[name]
                 uv = transformed_uv(visual.uv, plan)
                 wrap, linear_factor = plan.wrap, plan.linear_rgb
-            colors.append(_visual(g,warnings,uv,wrap,linear_factor))
+            colors.append(_visual(g,warnings,uv,wrap,linear_factor,pixel_limit=_MAX_GLTF_PIXELS))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
         if capture_uv and fcnt>100_000:
             raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
@@ -465,7 +468,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                               and getattr(g.visual.material, "alphaMode", None) in (None, "OPAQUE"))
         if capture_uv and not geometry_only and (uv_compatible or transformed_opaque):
             from .texture_samples import source_texture_span
-            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS,uv,wrap,linear_factor)
+            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_GLTF_PIXELS,uv,wrap,linear_factor)
             if span is not None:
                 spans.append(span)
     if geometry_only:
