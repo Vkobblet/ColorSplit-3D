@@ -1,11 +1,11 @@
 {
-  "base_commit": "a3b73661a6ec5f64a63e762de0e8fd55a4c787b7",
-  "branch": "fix/axial-color-boundaries",
-  "scope": "Try prominent axial source color seams alongside the grid search without bypassing geometry checks.",
+  "base_commit": "cd117670dd39b44db955ec6a3b890e9e7801d256",
+  "branch": "fix/export-degenerate-faces",
+  "scope": "Reject zero-area or non-finite-area triangles in source and re-imported print part payloads.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "100 passed with Qt offscreen",
+    "full": "101 passed on Debian 13 with Python 3.12.14 and Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -36,10 +36,11 @@
       "fixture": "control__stacked-two.glb from benchmarks/controls.py",
       "before": "3993/4000 matching samples; cut at 5.000 mm",
       "after": "4000/4000 matching samples; cut at source boundary 4.875 mm; two STL round trips; zero overlap across 26 poses"
-    }
+    },
+    "export_faces": "Closed indexed shell with one collinear triangle failed the regression on the base. It is refused after the patch. Narrow-channel 3MF fallback and stacked-two CLI export passed."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure exact-seam candidates on a fixed set of licensed models and audit imported texture seams that have no matching mesh edge.",
+  "next_step": "Check assembled 3MF part placement and relative clearance after re-import on exact-contact and overlapping controls.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -47,8 +48,8 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 26,
-    "commit": "a3b73661a6ec5f64a63e762de0e8fd55a4c787b7",
-    "pr_ci": 48959264689
+    "pull_request": 28,
+    "commit": "cd117670dd39b44db955ec6a3b890e9e7801d256",
+    "pr_ci": 48965767104
   }
 }

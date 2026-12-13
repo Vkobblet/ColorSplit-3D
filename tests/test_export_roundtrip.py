@@ -5,7 +5,7 @@ import pytest
 import trimesh
 
 from colorsplit.engine import Part,_one
-from colorsplit.export import verified_part_payload
+from colorsplit.export import _roundtrip, verified_part_payload
 from colorsplit.io import load_model
 
 
@@ -55,3 +55,18 @@ def test_indexed_fallback_preserves_channel_away_from_origin(tmp_path):
     path.write_bytes(payload)
     reopened = load_model(path).mesh
     assert np.array_equal(reopened.vertices, source.vertices)
+
+
+def test_refuse_collinear_face_even_when_indexed_shell_is_closed():
+    box = trimesh.creation.box()
+    a, b, c = box.faces[0]
+    vertices = np.vstack([box.vertices, (box.vertices[a]+box.vertices[b])/2])
+    midpoint = len(vertices)-1
+    faces = np.vstack([box.faces[1:], [[a,b,midpoint],[b,c,midpoint],[c,a,midpoint]]])
+    collapsed = trimesh.Trimesh(vertices,faces,process=False)
+
+    assert _one(collapsed)
+    np.testing.assert_allclose(collapsed.volume, box.volume)
+    assert _roundtrip(box,collapsed) == "degenerate_faces"
+    with pytest.raises(ValueError,match="degenerate faces"):
+        verified_part_payload(Part(collapsed,(8,9,10),"collapsed"))

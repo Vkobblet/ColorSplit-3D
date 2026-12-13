@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reject zero-area faces when validating individual print parts before export and after re-import.
+
 - Test strong axial source color boundaries alongside grid positions to avoid cutting beside an existing color seam.
 
 - Accelerate visible-color rasterization for triangles covering a single pixel while preserving depth ties and UV weights.
