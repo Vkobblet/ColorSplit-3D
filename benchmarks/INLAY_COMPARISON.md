@@ -976,3 +976,36 @@ explicit identity transform. An importer should preserve those
 coordinates rather than suppressing the error. That would only
 clear the import gate, not prove color, geometry, slice, or assembly.
 No slicer ran on these outputs because there were no bundles.
+
+### UV import: independent source-texel audit
+
+This read-only audit checks the PR #35 importer against the actual GLB
+accessors and embedded images, not a second invocation of its sampler.
+It reconstructs world-space triangle positions independently to register
+each tested primitive with a single imported face range. The reference
+rotates complex-valued UV coordinates in the original top-left
+coordinate system. It checks each eligible face at its centroid and
+at a fixed off-center barycentric location, with nearest repeat
+sampling. It applies the glTF base-color factor in linear space.
+
+```sh
+PYTHONPATH=/path/to/pr35/src python benchmarks/check_uv_transform_reference.py SheenChair.glb
+```
+
+On the pinned Sheen Chair, three opaque base-color primitives contributed
+**72,192 comparisons**. The report separates 229 near texel edges,
+where the importer's float32 V conversion can change the texel decision.
+For the remaining **71,963** comparisons, the reference using the exact
+glTF factor agreed to within 3 RGB byte levels. It was exactly equal in
+36,414 comparisons; 1,536 had an error of 3. Repeating the independent
+calculation with the factor rounded to 8 bits, as the current
+Trimesh material object stores it, gave **71,963/71,963 exact** interior
+matches. The wood material accounts for all 3-level differences. The
+result isolates premature factor quantization from UV mapping on
+these tested faces; it is not an allowance for arbitrary loss of color.
+
+Glam Velvet Sofa imported but had no transformed opaque **base-color**
+textures to audit; the transforms are on its normal maps. Neither
+asset is claimed to render exactly, export, slice, or print.
+See `khronos_uv_reference_results.json` for hashes and per-primitive
+breakdown. Only aggregated metrics are stored, not the model or textures.

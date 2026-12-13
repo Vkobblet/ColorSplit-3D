@@ -1,0 +1,148 @@
+{
+  "colorsplit_revision": "f8bea80753b35fa4438e8b676111d2a33e9390a1",
+  "source_revision": "e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea",
+  "sources": {
+    "SheenChair": {
+      "source_sha256": "f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399",
+      "transformed_opaque_primitives": [
+        {
+          "name": "SheenChair_fabric",
+          "range": [
+            0,
+            26176
+          ],
+          "centroid": {
+            "samples": 26176,
+            "near_texel_edge": 100,
+            "exact_interior": 17974,
+            "within_one_interior": 26076,
+            "within_two_interior": 26076,
+            "max_interior_byte_delta": 1,
+            "above_two_at_edge": 0,
+            "with_8bit_factor_model": {
+              "samples": 26176,
+              "near_texel_edge": 100,
+              "exact_interior": 26076,
+              "within_one_interior": 26076,
+              "within_two_interior": 26076,
+              "max_interior_byte_delta": 0,
+              "above_two_at_edge": 0
+            }
+          },
+          "off_center": {
+            "samples": 26176,
+            "near_texel_edge": 59,
+            "exact_interior": 18164,
+            "within_one_interior": 26117,
+            "within_two_interior": 26117,
+            "max_interior_byte_delta": 1,
+            "above_two_at_edge": 0,
+            "with_8bit_factor_model": {
+              "samples": 26176,
+              "near_texel_edge": 59,
+              "exact_interior": 26117,
+              "within_one_interior": 26117,
+              "within_two_interior": 26117,
+              "max_interior_byte_delta": 0,
+              "above_two_at_edge": 0
+            }
+          }
+        },
+        {
+          "name": "SheenChair_wood",
+          "range": [
+            30144,
+            39936
+          ],
+          "centroid": {
+            "samples": 9792,
+            "near_texel_edge": 29,
+            "exact_interior": 6,
+            "within_one_interior": 549,
+            "within_two_interior": 9011,
+            "max_interior_byte_delta": 3,
+            "above_two_at_edge": 1,
+            "with_8bit_factor_model": {
+              "samples": 9792,
+              "near_texel_edge": 29,
+              "exact_interior": 9763,
+              "within_one_interior": 9763,
+              "within_two_interior": 9763,
+              "max_interior_byte_delta": 0,
+              "above_two_at_edge": 0
+            }
+          },
+          "off_center": {
+            "samples": 9792,
+            "near_texel_edge": 40,
+            "exact_interior": 15,
+            "within_one_interior": 548,
+            "within_two_interior": 8968,
+            "max_interior_byte_delta": 3,
+            "above_two_at_edge": 2,
+            "with_8bit_factor_model": {
+              "samples": 9792,
+              "near_texel_edge": 40,
+              "exact_interior": 9752,
+              "within_one_interior": 9752,
+              "within_two_interior": 9752,
+              "max_interior_byte_delta": 0,
+              "above_two_at_edge": 0
+            }
+          }
+        },
+        {
+          "name": "SheenChair_label",
+          "range": [
+            26176,
+            26304
+          ],
+          "centroid": {
+            "samples": 128,
+            "near_texel_edge": 1,
+            "exact_interior": 127,
+            "within_one_interior": 127,
+            "within_two_interior": 127,
+            "max_interior_byte_delta": 0,
+            "above_two_at_edge": 0,
+            "with_8bit_factor_model": {
+              "samples": 128,
+              "near_texel_edge": 1,
+              "exact_interior": 127,
+              "within_one_interior": 127,
+              "within_two_interior": 127,
+              "max_interior_byte_delta": 0,
+              "above_two_at_edge": 0
+            }
+          },
+          "off_center": {
+            "samples": 128,
+            "near_texel_edge": 0,
+            "exact_interior": 128,
+            "within_one_interior": 128,
+            "within_two_interior": 128,
+            "max_interior_byte_delta": 0,
+            "above_two_at_edge": 0,
+            "with_8bit_factor_model": {
+              "samples": 128,
+              "near_texel_edge": 0,
+              "exact_interior": 128,
+              "within_one_interior": 128,
+              "within_two_interior": 128,
+              "max_interior_byte_delta": 0,
+              "above_two_at_edge": 0
+            }
+          }
+        }
+      ],
+      "status": "measured",
+      "scope": "nearest base-color samples only; no rendering, export, slicing or print"
+    },
+    "GlamVelvetSofa": {
+      "source_sha256": "67202c74a1a33377771f162dc7fad612a6c9bd51ee15124c488e9851d9ac5266",
+      "transformed_opaque_primitives": [],
+      "status": "no_transformed_opaque_base_textures",
+      "scope": "nearest base-color samples only; no rendering, export, slicing or print"
+    }
+  }
+}
