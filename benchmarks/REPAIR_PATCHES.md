@@ -94,3 +94,36 @@ four measurements, not guaranteed bounds.
   a proposed acceptance threshold.
 
 No geometry policy, slice, or physical validation changed in this rerun.
+
+### Finer grids on width-calibrated ribs
+
+This separate control compares **the same reimported STL meshes** at three
+raster pitches (0.40, 0.20, 0.10 mm), with four phases per pitch. Each
+candidate is compared with its original .50-occupancy rib, using one,
+two, or three occupied cells across the rib. The distal cross-section
+width is measured directly from the mesh and checked against the
+previous [calibration and slicer inputs](voxel_rib_slicer_results.json)
+by SHA-256. A raster pitch is not a nozzle or a model wall thickness.
+
+```sh
+python benchmarks/measure_isolevel_rib.py --stl-dir /tmp/rib-controls
+python benchmarks/audit_rib_projection_resolution.py /tmp/rib-controls
+```
+
+Across [nine STL comparisons and 108 grid-phase reports](rib_projection_resolution.csv),
+the 0.10 mm raster separated the .80 and .90 occupancy cases on all three
+rib widths. For the one-cell rib the two ranges were 13.57–13.60 mm²
+and 14.87–19.07 mm². The corresponding 0.20 mm ranges touched at
+13.60 mm². Finer grids improved separation in this comparison, but did
+not make all measurements independent of phase: the .65 case still
+ranged from 2.56 to 6.82 mm² at 0.10 mm.
+
+More importantly, at .90 occupancy, **all three ribs have the same
+14.87–19.07 mm² range** at 0.10 mm even though their distal cross-section
+widths are **0.12, 0.72, and 1.32 mm**. The largest missing patch describes
+the difference in silhouette, not the material left at the rib. At the
+narrowest width, the same earlier Orca A1 G-code retained 120 recognized
+distal moves at 0.2 mm nozzle and zero at 0.4 mm, verified here by exact
+STL hash. No slicer run exists in this table for the wider ribs. These
+values do not support estimating printable width or nozzle suitability
+from projected loss alone. No new toolpaths or physical prints were made.

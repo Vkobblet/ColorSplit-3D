@@ -101,3 +101,16 @@ def test_phase_registration_of_identical_offset_box(monkeypatch):
     for sample in result["raster_phase_samples"]:
         assert sample["source_depth_match"] == sample["silhouette_iou"] == 1
         assert all(p["largest_pixels"] == 0 for p in sample["max_patch_by_class"].values())
+
+
+def test_rib_resolution_report_separates_phase_and_pitch(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_rib_projection_resolution import compare
+
+    source = tr.creation.box(extents=[4, 4, 4])
+    shaved = tr.creation.box(extents=[4, 3.9, 4]).apply_translation([0, .05, 0])
+    rows = compare(source, shaved, (.4, .1))
+    assert [r["raster_pitch_mm"] for r in rows] == [.4, .1]
+    assert all(len(r["phases"]) == 4 for r in rows)
+    assert rows[0]["phases"][0]["largest_missing_mm2"] == 0
+    assert rows[1]["phases"][0]["largest_missing_mm2"] == pytest.approx(.4)
