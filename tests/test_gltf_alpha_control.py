@@ -105,3 +105,23 @@ def test_alpha_bounds_normalized_strided_vertices(monkeypatch):
                bufferViews=[dict(buffer=0, byteLength=len(values), byteStride=16)],
                accessors=[dict(bufferView=0, count=2, type="VEC4", componentType=5123, normalized=True)])
     assert vertex_min(doc, values, dict(attributes={"COLOR_0": 0})) == Fraction(32768, 65535)
+
+
+def test_used_uv_island_can_avoid_alpha_but_filtering_can_restore_it(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from gltf_alpha_uv_island import CASES as UV_CASES, reference, variant as uv_variant
+
+    generate(tmp_path)
+    base = (tmp_path / "same.glb").read_bytes()
+    base_doc, base_bin = unpack(base)
+    ref_len = base_doc["buffers"][0]["byteLength"]
+    counts = dict(nearest_island=24, linear_island=20, linear_inner=24, nearest_transparent=0)
+    for name, *settings in UV_CASES:
+        raw = uv_variant(base, *settings)
+        doc, buf = unpack(raw)
+        assert buf[8:8+ref_len] == base_bin[8:8+ref_len]
+        assert doc["accessors"][:len(base_doc["accessors"])] == base_doc["accessors"]
+        checks = reference(raw)
+        assert checks["kept_centroids"] == counts[name]
+        assert checks["all_covered"] == (counts[name] == 24)
+        assert checks["whole_texture_status"] == "mask_not_proven_opaque"

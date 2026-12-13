@@ -104,3 +104,37 @@ are reported unmeasured. Material variants are not evaluated. This only
 qualifies alpha coverage, not transmission, appearance, rendering,
 geometry, color fidelity or printability. It changes no production gates
 and does not propose converting transparent pixels into physical openings.
+
+## A UV island can avoid transparent texels
+
+Four original controls reuse the same 48-triangle solid, red RGB everywhere
+in the mask texture, and alpha texels 0 and 1. Cutoff is 0.8. The sampler
+is clamped, explicitly non-mipmapped, and uses the same min/mag filter.
+An independent oracle reads the encoded image, face indices, and UVs.
+For this two-texel 1D fixture, the alpha function is monotonic under either
+filter; the interval between used UV vertex extrema bounds every face.
+It also records each red triangle centroid independently.
+
+| Filter and used U range | Sampled alpha bounds | Red centroids kept |
+| --- | ---: | ---: |
+| Nearest, 0.625–0.875 | 1–1 | 24/24 |
+| Linear, 0.625–0.875 | 0.75–1 | 20/24 |
+| Linear, 0.8125–0.9375 | 1–1 | 24/24 |
+| Nearest, 0.125–0.375 | 0–0 | 0/24 |
+
+The whole-image bound cannot prove opacity in any of the four cases. A
+warning should say opacity could not be verified, not that holes were found.
+Conversely, assuming nearest filtering would misclassify the second case.
+This is not a GPU oracle for mipmapping, anisotropy, material extensions
+or general UV atlases.
+
+```sh
+python benchmarks/gltf_alpha_uv_island.py /tmp/glb-alpha-islands
+python -m colorsplit split /tmp/glb-alpha-islands/linear_island.glb \
+  --size 48 --colors 2 --nozzle 0.4 -o /tmp/linear-island.zip
+```
+
+[Eight exact beta/draft runs](gltf_alpha_uv_island_results.csv) accepted at
+score 1.0, with identical sets of two print STL payload hashes and no
+alpha-specific warning. No importer, export policy, slicer or physical
+print changes were made.
