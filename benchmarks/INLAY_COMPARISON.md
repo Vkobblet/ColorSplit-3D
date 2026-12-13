@@ -849,3 +849,53 @@ decide and test when to size the output, not silently change its scale.
 This control shows a recoverable case of orientation sensitivity. It
 does not add alignment to the product or address curved color seams,
 multiple materials, or articulated assembly.
+
+### Thin tab: clean slicer report can still lose a wall
+
+One 48 mm original GLB contains a 16 × 16 mm two-color body and a
+vertical tab on its lower half (9 mm reach, 24 mm height, variable
+width). There are no overlaps or welded-together phantom parts in the
+input. Exact beta.1 accepted all five widths at both nozzles, with
+color scores 99.775–99.900%. The lower print STL retained the tab;
+the independent probe verifies points just inside and outside its
+nominal width, 2 mm in from the distal end, before reading toolpaths.
+
+```sh
+python benchmarks/thin_tab_control.py tab.glb --width 0.25
+PYTHONPATH=/path/to/beta-checkout/src python -m colorsplit split tab.glb \
+  --size 48 --nozzle 0.4 -o tab.zip
+unzip -p tab.zip print/01-base.stl > tab.stl
+# Slice only tab.stl using the official Orca 2.5.3 Linux CLI and the
+# A1 / Generic PLA presets above, supports off and strict mode.
+# Set wall_generator to classic or arachne; disable enable_arc_fitting
+# in both runs. Leave detect_thin_wall at the preset's 0.
+python benchmarks/audit_thin_tab.py "$out" tab.stl \
+  --width 0.25 --nozzle 0.4 --generator arachne
+```
+
+The audit checks the loose/packed G-code and STL correspondence,
+applies both packed 3MF transforms (including arranger rotation), and
+counts inner/outer perimeter extrusion centerlines touching a 1 mm
+radius around the tab probe between Z=2 and 20 mm. A second probe on
+the main body's side wall must show extrusion. These are counts of
+G-code moves, not independently printed layers or mm³ of material.
+
+| Nominal tab | 0.2 classic | 0.2 Arachne | 0.4 classic | 0.4 Arachne |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.15 mm | 0 | 181 | 0 | 0 |
+| 0.25 mm | 362 | 181 | 0 | 91 |
+| 0.35 mm | 362 | 362 | 0 | 91 |
+| 0.45 mm | 362 | 362 | 182 | 91 |
+| 0.80 mm | 724 | 724 | 182 | 182 |
+
+All 20 plates sliced without warnings, with a single filament. Five
+nevertheless showed **zero** measured wall paths in the distal tab.
+Arachne preserved wall paths for the 0.25/0.35 mm tabs with the
+0.4 mm nozzle that Classic omitted; it still omitted the 0.15 mm tab
+with that nozzle. Do not treat successful slicing as proof that a
+thin feature survives. Check the sliced preview at that feature,
+try Arachne or a smaller nozzle when appropriate, and thicken an
+omitted tab if it must remain. These figures are profile-specific;
+a centerline is not proof of actual bead dimensions, strength or
+successful printing. All hashes and estimates are in
+`thin_tab_orca_results.csv`. No physical printing was performed.
