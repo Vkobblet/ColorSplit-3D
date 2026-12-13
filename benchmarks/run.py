@@ -19,7 +19,7 @@ def sha(path):
     return h.hexdigest()
 
 def write_json(path,value):
-    path.write_text(json.dumps(value,ensure_ascii=False,indent=2,default=str)+'\n')
+    path.write_text(json.dumps(value,ensure_ascii=False,indent=2,default=str)+'\n',encoding='utf-8')
 
 def find_input(entry,directory,roots,download):
     name=entry['filename']; target=directory/name
@@ -97,6 +97,25 @@ def process(args,timeout,env=None):
         if watcher:watcher.join()
     return p.returncode,stdout,stderr,round(time.monotonic()-begin,3),timed,max(rss_kib,default=None)
 
+def verified_print_files(report, members):
+    """Count actual verified print payloads, including indexed 3MF fallbacks."""
+    checks=report.get('export_roundtrip')
+    if (report.get('status')!='accepted' or not isinstance(checks,dict)
+            or report.get('parts')!=2 or len(checks)!=2):
+        raise ValueError('missing accepted report with two round-trip results')
+    expected=set()
+    for part,check in checks.items():
+        if (not re.fullmatch(r'[A-Za-z0-9_-]+',part)
+                or not isinstance(check,dict) or check.get('roundtrip')!='verified'
+                or check.get('format') not in ('stl','3mf')):
+            raise ValueError('invalid per-part round-trip result')
+        expected.add(f'print/{part}.{check["format"]}')
+    actual=[name for name in members if name.split('/',1)[0].lower()=='print']
+    if set(actual)!=expected or len(actual)!=len(expected):
+        raise ValueError('archive print files do not match report')
+    return sorted(expected)
+
+
 def run_case(our_args,entry,path,mode):
     dest=our_args.output/'runs'/mode/Path(entry['filename']).stem
     dest.mkdir(parents=True,exist_ok=True)
@@ -112,7 +131,7 @@ def run_case(our_args,entry,path,mode):
     else:cmd=options
     rc,out,err,elapsed,timed,sampled_rss=process(cmd,our_args.timeout)
     (dest/'stdout.log').write_bytes(out); (dest/'stderr.log').write_bytes(err)
-    report={}; geometry=[]; errors=[]; has_zip=False
+    report={}; geometry=[]; print_files=[]; errors=[]; has_zip=False
     if bundle.exists():
         try:
             with zipfile.ZipFile(bundle) as z:
@@ -123,6 +142,8 @@ def run_case(our_args,entry,path,mode):
                 if len(report_names)!=1:
                     errors.append('archive missing unique report.json')
                 else:report=json.loads(z.read(report_names[0]))
+                if isinstance(report,dict) and report.get('status')=='accepted':
+                    print_files=verified_print_files(report,files)
                 geometry=[name for name in files if Path(name).suffix.lower() in {'.stl','.3mf','.obj','.ply'}]
                 has_zip=True
         except (OSError,ValueError,zipfile.BadZipFile) as e:
@@ -140,21 +161,20 @@ def run_case(our_args,entry,path,mode):
         matches=re.findall(r'^([0-9]+)$',rss.read_text(errors='replace'),re.M)
         if matches:
             approximate_rss=round(int(matches[-1])/1024,2)
-    stls=[f for f in geometry if f.lower().endswith('.stl') and Path(f).parts[0]=='print']
     reasons=report.get('reason') or report.get('reasons') or report.get('blocking_reasons') or report.get('error')
     if not reasons: reasons='; '.join(errors)
     if timed: status='timeout'; reasons=f'Exceeded {our_args.timeout}s'
-    elif rc==0 and has_zip and stls and not errors: status='exported'
+    elif rc==0 and has_zip and print_files and not errors: status='exported'
     elif report.get('status')=='refused' or rc==2:status='refused'
     else:
         status='error'
-        reasons=reasons or ('CLI succeeded without a valid STL bundle' if rc==0 else err.decode(errors='replace').strip()[-400:])
+        reasons=reasons or ('CLI succeeded without a valid verified print bundle' if rc==0 else err.decode(errors='replace').strip()[-400:])
     return {'filename':entry['filename'],'partition':entry['partition'],'mode':mode,
             'source_sha256':entry['sha256'],'status':status,'exit_code':rc,
             'reason':reasons,'seconds':elapsed,'peak_rss_mib':approximate_rss,
             'color_score':metric(report,('color_agreement','colour_agreement','agreement','color_score','score','color_agreement_pct','overall_agreement')),
             'best_raw_score':metric(report,('best_raw_score',)), 'input_format_used':path.suffix,
-            'triangles':glb_triangles(path), 'part_count':len(stls), 'geometry_files':geometry,
+            'triangles':glb_triangles(path), 'part_count':len(print_files), 'geometry_files':geometry,
             'bundle':str(bundle.relative_to(our_args.output)) if has_zip else None,'report':report}
 
 def bambu_sample(args,rows):
@@ -174,8 +194,12 @@ def bambu_sample(args,rows):
     for case in chosen[:args.bambu_limit]:
         key=Path(case['filename']).stem
         with zipfile.ZipFile(args.output/case['bundle']) as z:
-            names=[n for n in case['geometry_files'] if n.lower().endswith('.stl') and Path(n).parts[0]=='print']
+            names=verified_print_files(case['report'],z.namelist())
             for j,name in enumerate(names,1):
+                if not name.endswith('.stl'):
+                    results.append({'filename':case['filename'],'mode':case['mode'],'payload':name,
+                                    'result':'not_checked_3mf_in_stl_harness'})
+                    continue
                 dest=root/key/f'{j:02}';dest.mkdir(parents=True,exist_ok=True)
                 payload=dest/'part.stl';payload.write_bytes(z.read(name))
                 home=dest/'home';home.mkdir(exist_ok=True)
@@ -219,7 +243,7 @@ def main():
     args=p.parse_args()
     args.output=args.output.resolve()
     inputs=args.output/'inputs'; generate(inputs)
-    with (HERE/'inputs.csv').open() as f: entries=list(csv.DictReader(f))
+    with (HERE/'inputs.csv').open(encoding='utf-8') as f: entries=list(csv.DictReader(f))
     for k in CONTROLS:
         entries.append({'filename':k,'partition':'synthetic-controls','sha256':sha(inputs/k),
                         'kind':'generated','license':'CC0-1.0','source_url':'benchmarks/controls.py'})
@@ -254,7 +278,7 @@ def main():
               'configuration':{'colors':args.colors,'size_mm':args.size,'timeout_seconds':args.timeout},
               'partitions':run_summary,'results':rows,'bambu_slices':slicer,
               'scope':'Digital only; CLI export is not proof of fit, collision-free assembly, or successful physical printing.'})
-    with (args.output/'results.csv').open('w',newline='') as f:
+    with (args.output/'results.csv').open('w',newline='',encoding='utf-8') as f:
         w=csv.DictWriter(f,FIELDS,extrasaction='ignore');w.writeheader()
         for row in rows:
             w.writerow({k:json.dumps(v,ensure_ascii=False) if isinstance(v,(dict,list)) else v for k,v in row.items()})
