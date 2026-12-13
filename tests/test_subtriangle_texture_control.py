@@ -65,3 +65,32 @@ def test_subdivision_keeps_exact_shape_and_affine_uv_artwork(tmp_path, benchmark
     weights = trimesh.triangles.points_to_barycentric(model.mesh.triangles[ids], surface)
     actual = gather(model, ids, weights, {})
     assert actual.tolist() == [[255, 0, 0]] * 2 + [[0, 0, 255]] * 3 + [[255, 0, 0]] * 2
+
+
+def test_source_uv_variation_excludes_missing_spans_and_detects_stripe(tmp_path, benchmark):
+    from audit_source_uv_variation import measure
+
+    results = []
+    for width in (0, 4):
+        folder = tmp_path / str(width)
+        folder.mkdir()
+        benchmark["generate"](folder, width)
+        model = load_model(folder / "same.glb", capture_uv=True)
+        a = measure(model, count=4096, seeds=(2831,))
+        b = measure(model, count=4096, seeds=(2831,))
+        assert a == b and a["status"] == "measured"
+        assert a["supported_area_fraction"] > 0
+        assert 0 < a["trials"][0]["uv_samples"] <= 4096
+        results.append(a["trials"][0]["within_face"]["over_rgb_distance_24"])
+        model.texture_spans = []
+        assert measure(model)["status"] == "no_supported_texture_samples"
+        assert measure(model)["trials"] == []
+    assert results[0] == 0
+    assert results[1] > 100
+
+
+def test_source_uv_variation_distance_does_not_overflow(benchmark):
+    from audit_source_uv_variation import counts
+
+    assert counts(np.array([[255, 255, 255], [24, 0, 0]], dtype=np.uint8),
+                  np.zeros((2, 3), dtype=np.uint8)) == (2, 1)
