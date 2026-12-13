@@ -69,3 +69,43 @@ test; all three figures are well above the existing 1.5 mm limit by
 this measurement. No real-model split or slice was run for this
 experiment. The numeric results and input hashes are in
 `kenney_voxel_isolevel_results.json`.
+
+## Matched-width slicer follow-up
+
+The same OrcaSlicer 2.5.3 binary and the six machine, filament, and
+process JSON files were checked against the hashes above. All 12 width ×
+occupancy STL combinations were sliced for both A1 nozzles: 18 new
+slices and six earlier slices re-audited with matching G-code hashes.
+Every plate passed strict single-filament verification, had no
+warnings or support material, and retained model moves at the body
+control point. Source STL and packed/loose G-code evidence were checked.
+The [full matrix](voxel_rib_width_slicer_matrix.csv) records the inputs,
+layer-probe counts and slicer estimates.
+
+At .90 occupancy, the previous [0.10 mm raster comparison](REPAIR_PATCHES.md)
+reported the *same* 14.87–19.07 mm² largest missing-silhouette range for
+all three ribs. The actual generated distal paths differed:
+
+| STL distal width | 0.2 mm nozzle | 0.4 mm nozzle |
+| --- | ---: | ---: |
+| 0.12 mm | 120 | **0** |
+| 0.72 mm | 360 | 120 |
+| 1.32 mm | 720 | 180 |
+
+The 0.12 mm rib with the 0.4 mm nozzle was the only empty distal probe
+among the 24 plates. The 0.24 mm rib, narrower than that nozzle, still
+had recognized distal moves. Therefore neither the silhouette metric
+nor a rule equating nominal nozzle diameter to minimum STL wall width
+predicts these Arachne paths. Counts depend on profile, layer height
+and segmentation: use them as presence evidence, not as measured
+dimensions or strength. No physical printing was performed.
+
+To reproduce, slice each STL from `measure_isolevel_rib.py` using the
+same profiles and strict flags as above. Write the process status to
+`exit.txt`; keep the G-code, statistics, result JSON, and
+`a1.gcode.3mf` together in directories named `0.4-90` (original width-1
+runs) or `n0.4-r2-90` (additional runs). Then use:
+
+```sh
+python benchmarks/audit_isolevel_rib_matrix.py /tmp/rib-stls /tmp/earlier-runs /tmp/new-runs
+```

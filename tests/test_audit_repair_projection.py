@@ -114,3 +114,16 @@ def test_rib_resolution_report_separates_phase_and_pitch(monkeypatch):
     assert all(len(r["phases"]) == 4 for r in rows)
     assert rows[0]["phases"][0]["largest_missing_mm2"] == 0
     assert rows[1]["phases"][0]["largest_missing_mm2"] == pytest.approx(.4)
+
+
+def test_rib_slice_audit_rejects_lost_body_or_unverified_plate(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_isolevel_rib_matrix import require_verified
+
+    clean = dict(supplied_input_sha256="pin", status="sliced_clean", strict_mode=True,
+                 monochrome_toolpath=True, version="2.5.3", support_g=0, body_path_hits=1)
+    require_verified(clean, "pin")
+    for changed in (dict(body_path_hits=0), dict(monochrome_toolpath=None),
+                    dict(status="sliced_with_warning"), dict(supplied_input_sha256="changed")):
+        with pytest.raises(ValueError):
+            require_verified(clean | changed, "pin")
