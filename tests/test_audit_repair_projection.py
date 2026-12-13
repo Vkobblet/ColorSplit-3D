@@ -28,3 +28,48 @@ def test_registration_counts_lost_and_added_silhouettes():
     assert result["common_depth_p95_mm"] == pytest.approx(1)
     assert result["source_depth_match"] == pytest.approx(.5)
     assert result["silhouette_iou"] == pytest.approx(5/7)
+
+
+def test_largest_patch_keeps_diagonal_pixels_separate(monkeypatch):
+    import numpy as np
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_repair_projection import largest_patch
+
+    a = np.array([[True, True, False], [False, False, True]])
+    record = largest_patch(a, (-.5, 1.), .25)
+    assert record["components"] == 2
+    assert record["largest_pixels"] == 2
+    assert record["largest_area_mm2"] == .125
+    assert record["bbox_camera_xy_mm"] == [[-.625, .875], [-.125, 1.125]]
+
+
+def test_patch_audit_separates_missing_and_signed_depth_shifts():
+    source = tr.creation.box(extents=[4, 4, 4])
+    shifted = source.copy().apply_translation([1, 0, 0])
+    result = projected_delta(source, shifted, pitch=.25, patches=True)
+    views = {v["direction"]:v for v in result["views"]}
+    plus = views["+X"]["patches"]
+    minus = views["-X"]["patches"]
+    assert plus["depth_advanced"]["largest_pixels"] == 256
+    assert minus["depth_retreated"]["largest_pixels"] == 256
+    assert plus["depth_retreated"]["pixels"] == 0
+    assert views["+Y"]["patches"]["silhouette_missing"]["largest_pixels"] == 64
+    for v in views.values():
+        p = v["patches"]
+        assert p["depth_advanced"]["pixels"] + p["depth_retreated"]["pixels"] == v["common"] - v["near"]
+        assert p["silhouette_missing"]["pixels"] == v["missing"]
+        assert p["silhouette_added"]["pixels"] == v["extra"]
+
+
+def test_same_error_count_can_hide_a_larger_connected_patch(monkeypatch):
+    import numpy as np
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_repair_projection import largest_patch
+
+    scattered = np.zeros((4, 4), dtype=bool)
+    scattered[::2, ::2] = True
+    block = np.zeros_like(scattered)
+    block[:2, :2] = True
+    assert scattered.sum() == block.sum() == 4
+    assert largest_patch(scattered, (0, 0), .4)["largest_pixels"] == 1
+    assert largest_patch(block, (0, 0), .4)["largest_pixels"] == 4

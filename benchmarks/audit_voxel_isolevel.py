@@ -31,7 +31,7 @@ def surface(mask, pitch, origin, occupancy):
     return out
 
 
-def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90), *, raw_probes=0, compare_walls=False):
+def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90), *, raw_probes=0, compare_walls=False, patches=False):
     work = _clean(source)
     work.fix_normals(multibody=True)
     if engine._one(work):
@@ -54,8 +54,9 @@ def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90), *, raw_probes=0, co
         if not engine._one(candidate):
             rows.append(dict(occupancy=level, status="not_single_solid"))
             continue
-        row = projected_delta(source, candidate)
-        del row["views"]
+        row = projected_delta(source, candidate, patches=patches)
+        if not patches:
+            del row["views"]
         metrics = dict(occupancy=level, status="valid_single_solid", faces=len(candidate.faces),
                        volume_mm3=float(candidate.volume), projection=row)
         if raw_probes:
@@ -87,6 +88,7 @@ def main():
                         help="also measure raw bidirectional surface distance with N samples per direction")
     parser.add_argument("--compare-walls", action="store_true",
                         help="report thin XY patches newly present relative to the midpoint")
+    parser.add_argument("--patches", action="store_true", help="report localized per-view damage")
     args = parser.parse_args()
     if args.raw_probes and not 256 <= args.raw_probes <= 4000:
         parser.error("--raw-probes must be 0 (off) or an integer in [256, 4000]")
@@ -95,7 +97,7 @@ def main():
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         source = engine._normalize(load_model(path).mesh, 65.)
-        rows.append(dict(input=path.name, sha256=digest, **evaluate(source, raw_probes=args.raw_probes, compare_walls=args.compare_walls)))
+        rows.append(dict(input=path.name, sha256=digest, **evaluate(source, raw_probes=args.raw_probes, compare_walls=args.compare_walls, patches=args.patches)))
     print(json.dumps(dict(target_mm=65., repair_pitch_mm=.60, projection_pitch_mm=.4,
                           depth_limit_mm=.5, raw_probes_per_direction=args.raw_probes, scope="opaque geometry diagnostic only",
                           print_files_exported=False, sliced=False, physically_printed=False,

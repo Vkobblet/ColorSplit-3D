@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 from audit_solid_union import shape_samples
 from colorsplit import engine
@@ -15,7 +16,25 @@ from colorsplit.io import load_model
 from colorsplit.visible_color import _raster
 
 
-def projected_delta(source, candidate, pitch=.4, depth_limit=.5):
+def largest_patch(mask, origin, pitch):
+    """Report the largest edge-connected group on this registered view."""
+    labels, count = ndimage.label(mask)
+    if not count:
+        return {"components": 0, "largest_pixels": 0, "largest_area_mm2": 0.,
+                "bbox_camera_xy_mm": None}
+    sizes = np.bincount(labels.ravel())[1:]
+    # ndimage labels in raster order; the first label breaks area ties.
+    label = int(np.argmax(sizes)) + 1
+    yy, xx = np.where(labels == label)
+    lo = np.asarray(origin) + (np.array([xx.min(), yy.min()]) - .5) * pitch
+    hi = np.asarray(origin) + (np.array([xx.max(), yy.max()]) + .5) * pitch
+    pixels = int(sizes[label-1])
+    return {"components": count, "largest_pixels": pixels,
+            "largest_area_mm2": pixels*pitch**2,
+            "bbox_camera_xy_mm": [lo.tolist(), hi.tolist()]}
+
+
+def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=False):
     """Sample opaque first-hit depths on one registered grid per axis/sign."""
     vertices = np.concatenate([source.vertices, candidate.vertices])
     total = dict(source=0, common=0, missing=0, extra=0, near=0)
@@ -31,11 +50,22 @@ def projected_delta(source, candidate, pitch=.4, depth_limit=.5):
         out_id, out_z, _ = _raster(candidate, axes, pitch, grid=grid)
         src, out = src_id >= 0, out_id >= 0
         common = src & out
-        delta = np.abs(src_z[common] - out_z[common])
+        signed = out_z[common] - src_z[common]
+        delta = np.abs(signed)
         values = dict(source=int(src.sum()), common=int(common.sum()),
                       missing=int((src & ~out).sum()), extra=int((out & ~src).sum()),
                       near=int((delta <= depth_limit + 1e-9).sum()))
-        views.append(dict(direction=direction, **values))
+        view = dict(direction=direction, **values)
+        if patches:
+            cut = depth_limit + 1e-9
+            inward, outward = np.zeros_like(common), np.zeros_like(common)
+            inward[common] = signed < -cut
+            outward[common] = signed > cut
+            masks = dict(silhouette_missing=src & ~out, silhouette_added=out & ~src,
+                         depth_retreated=inward, depth_advanced=outward)
+            view["patches"] = {name: dict(pixels=int(mask.sum()), **largest_patch(mask, grid[0], pitch))
+                               for name, mask in masks.items()}
+        views.append(view)
         for key in total:
             total[key] += values[key]
         chunks.append(delta)
@@ -51,6 +81,7 @@ def projected_delta(source, candidate, pitch=.4, depth_limit=.5):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path)
+    parser.add_argument("--patches", action="store_true", help="report localized per-view damage")
     args = parser.parse_args()
     repair_pitches = (.60, .85, 1.20)
     rows = []
@@ -66,8 +97,9 @@ def main():
                        normalization=method)
             if candidate is not None:
                 raw = shape_samples(source, candidate, 2000)
-                view = projected_delta(source, candidate)
-                del view["views"]
+                view = projected_delta(source, candidate, patches=args.patches)
+                if not args.patches:
+                    del view["views"]
                 row.update(raw_bidirectional_p95_mm=max(x["p95_mm"] for x in raw.values()),
                            projection=view)
             rows.append(row)
