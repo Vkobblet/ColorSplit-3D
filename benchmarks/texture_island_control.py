@@ -8,15 +8,25 @@ from PIL import Image
 import trimesh
 
 
-def generate(path, width_texels=15):
+def generate(path, width_texels=15, *, crown_mm=None):
     if type(width_texels) is not int or not 1 <= width_texels <= 15:
         raise ValueError("use an island width of 1–15 texels")
     # Reposition the 48 x 36 x 8 mm solid into glTF meters/Y-up.
     solid = trimesh.creation.box(extents=[48, 36, 8])
-    vertices = solid.vertices[:, [0, 2, 1]] / 1000.
-    vertices[:, 2] *= -1
+    if crown_mm is not None:
+        if not np.isfinite(crown_mm) or not 0 <= crown_mm <= 16:
+            raise ValueError("use a crown in 0–16 mm")
+        for _ in range(4):
+            solid = solid.subdivide()
     top = solid.face_normals[:, 2] > .99
-    uv = (solid.vertices[:, :2] + [24, 18]) / [48, 36]
+    xyz = solid.vertices.copy()
+    uv = (xyz[:, :2] + [24, 18]) / [48, 36]
+    if crown_mm is not None:
+        # Fixed topology and XY. Top rises quadratically toward the X ends;
+        # lower edge stays flat and intermediate side heights stretch.
+        xyz[:, 2] += crown_mm * (xyz[:, 0]/24)**2 * ((xyz[:, 2]+4)/8)
+    vertices = xyz[:, [0, 2, 1]] / 1000.
+    vertices[:, 2] *= -1
     pixels = np.full((90, 120, 3), [220, 32, 24], dtype=np.uint8)
     # Both islands are away from the top-face centroids and outer contour.
     pixels[21:21 + width_texels, 18:18 + width_texels] = [24, 48, 220]
@@ -39,5 +49,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--width-texels", type=int, default=15)
+    parser.add_argument("--crown-mm", type=float, help="subdivide and curve the top, holding XY fixed")
     args = parser.parse_args()
-    generate(args.output, args.width_texels)
+    generate(args.output, args.width_texels, crown_mm=args.crown_mm)

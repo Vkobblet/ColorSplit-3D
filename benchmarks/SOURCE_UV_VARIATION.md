@@ -367,3 +367,30 @@ excluded layer, or physical fit.
 ```sh
 python benchmarks/audit_uv_island_pockets.py sliced-host/ host.stl   insert-a.stl insert-b.stl --nozzle .4
 ```
+
+### Curved holdout: relief can reject the same visible colors
+
+Generate a fixed-tessellation holdout with
+`python benchmarks/texture_island_control.py islands.glb --crown-mm 5.8`.
+This optional variant keeps the two 6 × 6 mm projected color islands
+and the 3,072-face topology fixed. Its top rises quadratically toward
+both X ends; the floor stays flat. All six earlier flat-width fixtures
+are unaffected by the new option. The weld-only preparation gives one
+closed positive volume on every tested crown.
+
+[16 exact beta trials](uv_curved_island_results.csv) use the diagnostic
+`color-patches --sample-uv --auto-inlays --size 48 --colors 2 --nozzle .4`,
+with grid .4 or .25. Both islands are visible in every +Z view
+(450 blue samples on grid .4, 1,152 on grid .25). At crowns 0, 2 and
+4 mm, both pitches pass both internal extraction orders. At 6.1 mm
+and higher, both islands in both pitches fail the relief screen before
+inserts are built. At the 5.8 mm transition, the measured
+95th-to-5th-percentile depth spans are 1.559 mm at grid .4 and 1.458 mm
+at grid .25, on opposite sides of the 1.5 mm cutoff. The fine grid
+produces a valid in-memory pair; the coarse grid refuses. The 7
+passing trials report no lost coarse-label hits.
+
+The check cannot conclude that the fine-grid pair will print or fit.
+The relief gate is nominally tied to sampled depth span, not radius
+of curvature; no production settings, acceptance gates, exports or
+slicer profiles changed.
