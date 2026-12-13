@@ -344,3 +344,26 @@ branch, the two smallest stage attempts (0.8 and 1.2 mm) instead report
 same three STL hashes. The 18 slicer jobs above use only the exact beta
 meshes. This is a separate scoring result from the raster-area cutoff,
 not a reason to bypass either screen.
+
+### Do the host pockets stay open in the sliced files?
+
+[12 pocket probes](uv_island_pocket_slicer_results.csv) re-audit the
+six exact beta host plates above. The highest vertical center ray hit
+on each reimported STL marks the cavity floor (7.035 mm in this
+fixture); the entry plane is at 8.000 mm. Registration checks the
+embedded slicer mesh against the supplied STL before locating the
+probe in the arranged plate. The tested central radius is one quarter
+of the insert's smaller XY extent. The sampled band starts one
+nominal layer above the STL floor and ends at the opening. The first
+layer above the floor is intentionally excluded from conclusions.
+
+All 12 opening probes saw **zero** recognized model-extrusion
+centerlines crossing the central band. All 12 below-floor controls
+saw extrusion (6–45 hits per probe). A synthetic positive control
+detects an added centerline but not travel. The audit does not measure
+the pocket rim, deposited bead width, effective clearance, the
+excluded layer, or physical fit.
+
+```sh
+python benchmarks/audit_uv_island_pockets.py sliced-host/ host.stl   insert-a.stl insert-b.stl --nozzle .4
+```
