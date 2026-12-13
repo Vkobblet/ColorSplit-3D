@@ -69,3 +69,38 @@ coverage of the original material.
 This fixed two-point oracle does not test GPU sampling on edges or
 arbitrary transparency. It does not interpret alpha as a mechanical
 hole, change the importer, or run a slicer.
+
+## Coverage qualification without rendering
+
+The independent GLB audit enumerates core primitives reachable from the default
+scene (first scene as a documented fallback, or all nodes when no scenes are
+declared). It counts unique mesh primitives, not instances. Following the
+[glTF alpha rules](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#alpha-coverage),
+it classifies OPAQUE by mode; BLEND remains unqualified. For MASK it multiplies
+material alpha by the minimum over all vertex alphas and all base-color texels.
+Missing or VEC3 vertex color and absent base-color texture each imply an alpha
+multiplier of one. A lower bound at or above the cutoff proves opaque coverage
+for the supported inputs. A lower bound below cutoff is **not** proof that
+a used fragment is discarded: the two minima might not occur together or UVs
+may never reach a low-alpha texel.
+
+```sh
+python benchmarks/audit_gltf_alpha_bounds.py /path/to/structure-holdout/inputs/*.glb \
+  /tmp/glb-alpha-product/*.glb > /tmp/alpha-bounds.json
+```
+
+[Hash-pinned results](gltf_alpha_bounds_results.csv): 14 Khronos GLBs from
+the [structure holdout](STRUCTURE_HOLDOUT.md), 148 reachable primitives.
+Of these, 143 were OPAQUE, three MASK bounds fell below cutoff (0.25, 0.50,
+0.75), and two BLEND primitives were unqualified. All five non-opaque
+primitives came from AlphaBlendModeTest. On the layered controls, the three
+keep-both MASK variants were proven opaque and the discard/keep variant
+was not. The latter finding agrees with the independent registered probes.
+
+This diagnostic is for well-formed core GLB only, with bounded embedded
+8-bit PNG/JPEG and dense float or normalized unsigned vertex alpha. External
+or alternative texture sources, sparse VEC4 and unsupported MASK inputs
+are reported unmeasured. Material variants are not evaluated. This only
+qualifies alpha coverage, not transmission, appearance, rendering,
+geometry, color fidelity or printability. It changes no production gates
+and does not propose converting transparent pixels into physical openings.

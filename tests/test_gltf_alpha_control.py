@@ -51,3 +51,57 @@ def test_alpha_product_has_three_independent_multipliers(tmp_path, monkeypatch):
     assert [r["kept"] for r in outcomes.pop("mask_vec4")] == [False, True]
     assert all(r["kept"] for rows in outcomes.values() for r in rows)
     assert [r["vertex_alpha"] for r in outcomes["mask_vec3"]] == [1, 1]
+
+
+def test_alpha_bounds_distinguish_opaque_mask_and_blend(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_gltf_alpha_bounds import audit
+    from gltf_alpha_product_control import CASES as PRODUCT_CASES, make_variant
+
+    generate(tmp_path)
+    base = (tmp_path / "same.glb").read_bytes()
+    expected = {"opaque": "mask_proven_opaque", "discarded": "mask_not_proven_opaque"}
+    for _, mode, alpha, cutoff, expectation in CASES:
+        status = ("opaque_by_mode" if mode in (None, "OPAQUE") else
+                  "blend_not_qualified" if mode == "BLEND" else expected[expectation])
+        assert status in {row["status"] for row in audit(variant(base, mode, alpha, cutoff))}
+    for name, *settings in PRODUCT_CASES:
+        rows = audit(make_variant(base, *settings))
+        assert len(rows) == 2
+        status = ("mask_not_proven_opaque" if name == "mask_vec4" else
+                  "opaque_by_mode" if name == "opaque_vec4" else "mask_proven_opaque")
+        assert status in {row["status"] for row in rows}
+
+
+def test_alpha_bounds_scope_and_unknown_image(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_gltf_alpha_bounds import audit
+    from gltf_alpha_product_control import CASES as PRODUCT_CASES, make_variant, pack, red_primitive
+
+    generate(tmp_path)
+    doc, chunk = unpack(make_variant((tmp_path / "same.glb").read_bytes(), *PRODUCT_CASES[0][1:]))
+    doc["images"][0]["uri"] = "unused-external.png"
+    doc["images"][0].pop("bufferView")
+    data = chunk[8:]
+    assert "mask_unmeasured" in {r["status"] for r in audit(pack(doc, data))}
+    red = next(i for i, m in enumerate(doc["meshes"]) if m["primitives"][0] is red_primitive(doc))
+    other = next(i for i in range(len(doc["meshes"])) if i != red)
+    doc["nodes"] = [{"children": [1]}, {"mesh": other}, {"mesh": red}]
+    doc["scenes"] = [{"nodes": [2]}, {"nodes": [0]}]
+    doc["scene"] = 1
+    assert [r["status"] for r in audit(pack(doc, data))] == ["opaque_by_mode"]
+
+
+def test_alpha_bounds_normalized_strided_vertices(monkeypatch):
+    from fractions import Fraction
+    from struct import pack
+
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_gltf_alpha_bounds import vertex_min
+
+    values = pack("<8H", 65535, 65535, 65535, 32768, 0, 0, 0, 0)
+    values += pack("<8H", 65535, 65535, 65535, 49152, 0, 0, 0, 0)
+    doc = dict(buffers=[dict(byteLength=len(values))],
+               bufferViews=[dict(buffer=0, byteLength=len(values), byteStride=16)],
+               accessors=[dict(bufferView=0, count=2, type="VEC4", componentType=5123, normalized=True)])
+    assert vertex_min(doc, values, dict(attributes={"COLOR_0": 0})) == Fraction(32768, 65535)
