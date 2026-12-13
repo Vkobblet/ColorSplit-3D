@@ -39,3 +39,33 @@ geometry silently. Alpha texture samples, per-vertex alpha, and
 transmissive PBR effects need their own controls. This change only
 records QA evidence; it does not change the importer, export policy,
 or slicer, and the fixtures were not physically printed.
+
+## Texture, vertex, and material alpha together
+
+The stronger original control adds a two-texel RGBA PNG to the lower
+part. Both texels have the same red RGB and alphas 192/255 and 1.
+Nearest filtering and clamping are explicit. The GLB probe reads the
+PNG, material factor and actual vertex attributes independently of
+ColorSplit, at triangle centroids registered to UV (0.25, 0.5) and
+(0.75, 0.5). With MASK cutoff 0.50 and alpha 0.75 in both the material
+factor and COLOR_0 VEC4, the products are **0.423529 and 0.562500**.
+The first fragment is discarded and the second kept. Dropping any one
+multiplier would keep both. The controls (OPAQUE, COLOR_0 VEC3, factor
+alpha one, or full texture alpha) keep both probes.
+
+```sh
+python benchmarks/gltf_alpha_product_control.py /tmp/glb-alpha-product
+python -m colorsplit split /tmp/glb-alpha-product/mask_vec4.glb \
+  --size 48 --colors 2 --nozzle 0.4 -o /tmp/mask-multilayer.zip
+```
+
+[All ten exact beta/draft runs](gltf_alpha_product_results.csv) accepted
+with score 1.0; each produced the same two print STL payload hashes, and
+none mentioned alpha specifically. The generic centroid-color warning
+was present even for the opaque control. Import initially estimating
+opaque face color and verifying print volume does not verify the
+coverage of the original material.
+
+This fixed two-point oracle does not test GPU sampling on edges or
+arbitrary transparency. It does not interpret alpha as a mechanical
+hole, change the importer, or run a slicer.
