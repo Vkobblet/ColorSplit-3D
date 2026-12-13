@@ -1,15 +1,17 @@
 # ColorSplit-3D benchmark
 
-This is a fixed-SHA **software benchmark**, not a print or physical joint-fit test. It uses 30 legally accessible public meshes and three code-generated calibration controls. It does not contain Valve Deadlock or Funko-branded mesh files; the public models are unbranded analogs, not claims about those products.
+This is a fixed-SHA **software benchmark**, not a print or physical joint-fit test. It uses 38 legally accessible public meshes and three code-generated calibration controls. It does not contain Valve Deadlock or Funko-branded mesh files; the public models are unbranded analogs, not claims about those products.
 
 | Partition | Count | Purpose |
 | --- | ---: | --- |
 | `known-night-trio` | 3 | Known regression inputs: Kenney cat, orc and female-A. Do not treat as new samples. |
 | `prior-corpus` | 21 | Additional already selected public models; not a fresh holdout. |
 | `fresh-public` | 6 | New Kenney cube pets selected before recording scores; different hashes, same asset family, not a population-wide holdout. |
+| `materials-holdout` | 8 | Pinned Khronos assets chosen for skinning, varied textures, materials, and multi-shell topology. |
 | `synthetic-controls` | 3 | Known geometry: clean two-color seam, disconnected three-color boxes, 0.2 mm color band at output scale. |
 
-Source attribution and SHA-256 commitments are in `inputs.csv`. The 30 sources include Kenney (CC0), Khronos ToyCar (CC0), CesiumMan (CC BY 4.0, logos excluded), RobotExpressive (CC0), and Seed-san (VRM Public License 1.0; VirtualCast, Inc., attribution required). The runner uses Seed-san’s byte-identical binary glTF container under a local `.glb` alias; it does not claim full VRM/MToon rendering support. The three original hand-built controls are reproducible through `controls.py`.
+Source attribution and SHA-256 commitments are in `inputs.csv`. The original 30 sources include Kenney (CC0), Khronos ToyCar (CC0), CesiumMan (CC BY 4.0, logos excluded), RobotExpressive (CC0), and Seed-san (VRM Public License 1.0; VirtualCast, Inc., attribution required). The runner uses Seed-san’s byte-identical binary glTF container under a local `.glb` alias; it does not claim full VRM/MToon rendering support. The three original hand-built controls are reproducible through `controls.py`.
+The eight additional Khronos inputs retain per-asset license and credit in the manifest. See the [materials holdout baseline](INLAY_COMPARISON.md#khronos-materials-holdout) for scoped results.
 
 Install the project first, then from its root:
 

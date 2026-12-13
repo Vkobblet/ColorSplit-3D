@@ -933,3 +933,46 @@ All paired STL hashes are identical; see
 slicers. The comparison shows why there is no universal
 nozzle-only cutoff. It does not imply a 0.15 mm printed wall is
 dimensionally accurate or usable.
+
+## Khronos materials holdout
+
+Eight unmodified GLBs from [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea)
+were added to the 30 existing public inputs. The pinned sample contains
+textured props, a skinned character, several forms of multi-shell
+geometry, and assets that require non-identity UV transforms. None
+were selected using their acceptance scores. Original asset credits,
+licenses and SHA-256s are in `inputs.csv`; only metadata/results are
+committed to ColorSplit. This is a material/rendering stress set,
+not a representative collection of printable game figurines.
+
+```sh
+PYTHONPATH=/path/to/beta-checkout/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python benchmarks/run.py --output /tmp/materials-holdout --download \
+  --filter materials-holdout__ --jobs 2 --timeout 40
+```
+
+Exact beta.1 `7f5e0d3c3dcfc8162bcc8700baa0dea28499110f` and QA
+`199fd35bac60ddbaedff0f3515200f8c663e1396`, 65 mm,
+two colors and the default 0.4 mm nozzle, had identical outcomes
+and reported scores on this set. With strict settings, six imported
+but were refused and two failed import with an unsupported required
+extension. Six separate repair/allow-loss runs did not export.
+See `khronos_materials_holdout_results.csv` for hashes, times and memory.
+
+| Input | Strict | Repair + allow loss |
+| --- | --- | --- |
+| Barramundi Fish | single-volume gate; three welded closed components | best color 39.925% |
+| Boom Box | single-volume gate | best color 56.075% but no assemblable cut |
+| Fox | no candidate met color gate; static mesh only | still refused; no candidate score |
+| Glam Velvet Sofa | required `KHR_texture_transform` unsupported | not attempted |
+| Lantern | single-volume gate | shape P95 1.7647 mm above 1.5 mm gate |
+| Materials Variants Shoe | single-volume gate; alternative materials not evaluated | best color 31.175% |
+| Sheen Chair | required `KHR_texture_transform` unsupported | not attempted |
+| Water Bottle | single-volume gate | shape P95 1.6494 mm above 1.5 mm gate |
+
+Sofa material metadata contains 5× UV tiling and rotations. Chair
+contains offsets, scales and a UV-set override, not merely an
+explicit identity transform. An importer should preserve those
+coordinates rather than suppressing the error. That would only
+clear the import gate, not prove color, geometry, slice, or assembly.
+No slicer ran on these outputs because there were no bundles.
