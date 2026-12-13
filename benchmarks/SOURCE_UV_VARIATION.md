@@ -276,3 +276,31 @@ a guaranteed improvement near a binary area threshold. Grid .25 is a
 sampling pitch, not a physical layer height or nozzle. All runs are
 in-memory trials of the same flat fixture, not exports or slicer tests;
 the apparent width limits are not printable-size recommendations.
+
+### Independent check of the area threshold
+
+`audit_uv_island_area.py` compares the original GLB's top-view opaque
+hits to the known half-open texture rectangles. In 192 sampled grids
+(six widths, two pitches, 16 subpixel offsets), all expected and
+observed blue pixel masks agree exactly. If the sampled masks disagree
+with this fixture description, the tool withholds the area verdict.
+
+An axis-aligned square of side `w` on a grid of pitch `p` can count
+between `floor(w/p)²` and `ceil(w/p)²` pixel centers as the origin moves.
+The diagnostic area-only cutoff is
+`max(4, ceil((3 × nozzle/p)²))` pixels. The
+[24 exact bounds and sampled outcomes](uv_island_area_oracle.csv) isolate
+this one gate from core width, silhouette, geometry and extraction.
+For the 1.2 mm islands with a 0.4 mm nozzle setting, pitch 0.4 fixes the
+count at 9 and the threshold at 9; pitch 0.25 permits 16–25 against a
+threshold of 24. Both islands meet the area cutoff in 6 of the 16
+sampled fine-grid offsets. This is not a probability estimate. The
+0.8 mm case at pitch 0.4/nozzle 0.2 separately demonstrates why passing
+the area test does not suffice: the legacy screen rejects its inset core.
+
+```sh
+python benchmarks/audit_uv_island_area.py islands.glb --width-texels 3 --grid .25
+```
+
+These exact bounds describe flat axis-aligned squares, not arbitrary
+textured contours. No product threshold is relaxed.
