@@ -66,3 +66,66 @@ def test_inactive_blend_material_does_not_warn_from_actual_default_scene(tmp_pat
         doc["scene"] = scene
         path.write_text(json.dumps(doc))
         assert (BLEND_WARNING in load_model(path).warnings) is expected
+
+
+def embedded_fixture(path, mode, transparency=None, alpha=.75):
+    import base64
+    import struct
+
+    from PIL import Image
+
+    source = fixture(path.with_suffix(".gltf"), None, alpha="MASK",
+                     factor=[1, 1, 1, alpha], paint=Image.new(mode, (2, 2), 255))
+    doc = json.loads(source.read_text())
+    data = base64.b64decode(doc["buffers"][0].pop("uri").split(",", 1)[1])
+    if transparency is not None:
+        from io import BytesIO
+
+        pic = Image.new("RGB", (2, 2), (255, 0, 0))
+        encoded = BytesIO()
+        pic.save(encoded, format="PNG", transparency=transparency)
+        png = encoded.getvalue()
+    else:
+        png = base64.b64decode(doc["images"][0]["uri"].split(",", 1)[1])
+    doc["images"][0] = dict(mimeType="image/png", bufferView=len(doc["bufferViews"]))
+    doc["bufferViews"].append(dict(buffer=0, byteOffset=len(data), byteLength=len(png)))
+    data += png
+    doc["buffers"][0]["byteLength"] = len(data)
+    data += b"\0" * (-len(data) % 4)
+    head = json.dumps(doc).encode()
+    head += b" " * (-len(head) % 4)
+    path.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 28+len(head)+len(data),
+                                 len(head), 0x4E4F534A) + head +
+                     struct.pack("<I4s", len(data), b"BIN\0") + data)
+    return path, png
+
+
+@pytest.mark.parametrize(("mode", "trns", "factor", "expected"), [
+    ("RGB", None, .75, False),
+    ("RGB", None, .5, False),
+    ("L", None, .75, False),
+    ("RGB", (255, 0, 0), .75, True),
+    ("RGBA", None, .75, True),
+    ("RGB", None, .49, True),
+])
+def test_embedded_png_only_affects_advisory(tmp_path, mode, trns, factor, expected):
+    path, _ = embedded_fixture(tmp_path / "texture.glb", mode, trns, factor)
+    before = path.read_bytes()
+    model = load_model(path)
+    assert (MASK_WARNING in model.warnings) is expected
+    assert len(model.mesh.faces) == 1
+    assert path.read_bytes() == before
+
+
+def test_png_metadata_requires_complete_chunk_framing(tmp_path):
+    import struct
+
+    from colorsplit.gltf_alpha import _opaque_png
+
+    _, png = embedded_fixture(tmp_path / "texture.glb", "RGB")
+    assert _opaque_png(memoryview(png))
+    assert not _opaque_png(memoryview(png[:-1]))
+    assert not _opaque_png(memoryview(png+b"x"))
+    assert not _opaque_png(memoryview(png[:33]+struct.pack(">I", 2**31)+png[37:]))
+    chunk = struct.pack(">I4sI", 0, b"tEXt", 0)
+    assert not _opaque_png(memoryview(png[:33]+chunk*256+png[33:]))

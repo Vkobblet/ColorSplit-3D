@@ -427,7 +427,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     uv_plans = {}
     if not geometry_only:
         from .gltf_alpha import alpha_warnings
-        warnings.extend(alpha_warnings(gl))
+        warnings.extend(alpha_warnings(gl, glb=data if suffix == "glb" else None))
         uv_plans = adapt_base_uv(gl)
         if UV_TRANSFORM in used or UV_TRANSFORM in gl.get("extensionsRequired", []):
             warnings.append("glTF UV transforms apply to base color only; other shading channels are not evaluated.")
