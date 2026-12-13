@@ -34,8 +34,13 @@ def largest_patch(mask, origin, pitch):
             "bbox_camera_xy_mm": [lo.tolist(), hi.tolist()]}
 
 
-def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=False):
+RASTER_PHASES = ((0., 0.), (.5, 0.), (0., .5), (.5, .5))
+
+
+def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=False, phase=(0., 0.)):
     """Sample opaque first-hit depths on one registered grid per axis/sign."""
+    if phase not in RASTER_PHASES:
+        raise ValueError("Unsupported raster phase")
     vertices = np.concatenate([source.vertices, candidate.vertices])
     total = dict(source=0, common=0, missing=0, extra=0, near=0)
     chunks, views = [], []
@@ -43,9 +48,9 @@ def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=Fals
         axes = _frame(direction)
         xy = (vertices @ axes)[:, :2]
         anchor = xy[:len(source.vertices)].min(axis=0)
-        lower = np.floor((xy.min(axis=0) - anchor) / pitch).astype(int)
-        upper = np.ceil((xy.max(axis=0) - anchor) / pitch).astype(int)
-        grid = (anchor + (lower + .5) * pitch, tuple(np.maximum(1, upper - lower)))
+        lower = np.floor((xy.min(axis=0) - anchor) / pitch - phase).astype(int)
+        upper = np.ceil((xy.max(axis=0) - anchor) / pitch - phase).astype(int)
+        grid = (anchor + (lower + .5 + phase) * pitch, tuple(np.maximum(1, upper - lower)))
         src_id, src_z, _ = _raster(source, axes, pitch, grid=grid)
         out_id, out_z, _ = _raster(candidate, axes, pitch, grid=grid)
         src, out = src_id >= 0, out_id >= 0
@@ -78,10 +83,34 @@ def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=Fals
                 views=views)
 
 
+def report_projection(source, candidate, *, patches=False, phases=False, pitch=.4):
+    """Keep canonical counts and report independent per-phase maxima, never pooled."""
+    result = projected_delta(source, candidate, pitch=pitch, patches=patches or phases)
+    if phases:
+        samples = []
+        for phase in RASTER_PHASES:
+            view = result if phase == RASTER_PHASES[0] else projected_delta(
+                source, candidate, pitch=pitch, patches=True, phase=phase)
+            maxima = {}
+            for name in view["views"][0]["patches"]:
+                worst = max(view["views"], key=lambda v: v["patches"][name]["largest_pixels"])
+                maxima[name] = dict(direction=worst["direction"],
+                                    **worst["patches"][name])
+            samples.append(dict(offset_pitch=list(phase),
+                                source_depth_match=view["source_depth_match"],
+                                silhouette_iou=view["silhouette_iou"],
+                                max_patch_by_class=maxima))
+        result["raster_phase_samples"] = samples
+    if not patches:
+        del result["views"]
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path)
     parser.add_argument("--patches", action="store_true", help="report localized per-view damage")
+    parser.add_argument("--phases", action="store_true", help="compare four registered raster offsets")
     args = parser.parse_args()
     repair_pitches = (.60, .85, 1.20)
     rows = []
@@ -97,9 +126,7 @@ def main():
                        normalization=method)
             if candidate is not None:
                 raw = shape_samples(source, candidate, 2000)
-                view = projected_delta(source, candidate, patches=args.patches)
-                if not args.patches:
-                    del view["views"]
+                view = report_projection(source, candidate, patches=args.patches, phases=args.phases)
                 row.update(raw_bidirectional_p95_mm=max(x["p95_mm"] for x in raw.values()),
                            projection=view)
             rows.append(row)

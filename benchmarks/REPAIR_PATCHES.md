@@ -52,3 +52,24 @@ different true cross-section widths in the independent rib test. Sampling
 density/phase can hide changes; interpretation should not conflate mesh
 raster pitch, nozzle width and actual toolpaths. No new slicing or printing
 was run.
+
+## Raster phase sensitivity
+`python benchmarks/audit_voxel_isolevel.py --phases /path/to/sha-pinned.glb`
+
+Use the optional `--phases` flag on either diagnostic to compare the
+canonical grid against three grids shifted by half a pixel along camera X,
+Y or both. On every grid the source and candidate remain registered, with
+enclosing bounds recalculated for that phase. Canonical metrics, and the
+per-view records requested by `--patches`, are unchanged. The four results
+are **separate measurements**, not pooled samples and not a finer raster.
+A sample on a silhouette edge can change which pixels join a patch.
+
+On the one-voxel rib STL roundtrip, using the .50 occupancy mesh as reference
+and keeping the raster settings fixed, the largest missing-silhouette patch
+measured from **5.12 to 13.60 mm²** at .80 occupancy and from **13.60 to
+24.52 mm²** at .90 on the 0.20 mm raster. The unshifted grid alone gave
+the same 13.60 mm² in both cases. At 0.40 mm, the corresponding ranges
+were 5.28–8.48 and 16.16–27.20 mm². The rounded STL vertices and
+pre-export floating-point vertices are not assumed identical at silhouette
+edges. These are diagnostic projected areas, not dimensions of the
+printed rib or proof that any toolpath survives.

@@ -73,3 +73,31 @@ def test_same_error_count_can_hide_a_larger_connected_patch(monkeypatch):
     assert scattered.sum() == block.sum() == 4
     assert largest_patch(scattered, (0, 0), .4)["largest_pixels"] == 1
     assert largest_patch(block, (0, 0), .4)["largest_pixels"] == 4
+
+
+def test_phase_summary_preserves_canonical_and_detects_subpixel_strip(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_repair_projection import report_projection
+
+    source = tr.creation.box(extents=[4, 4, 4])
+    shaved = tr.creation.box(extents=[4, 3.9, 4]).apply_translation([0, .05, 0])
+    canonical = report_projection(source, shaved, patches=True)
+    phased = report_projection(source, shaved, patches=True, phases=True)
+    samples = phased.pop("raster_phase_samples")
+    assert phased == canonical
+    assert [s["offset_pitch"] for s in samples] == [[0, 0], [.5, 0], [0, .5], [.5, .5]]
+    areas = [s["max_patch_by_class"]["silhouette_missing"]["largest_area_mm2"] for s in samples]
+    assert areas[0] == 0
+    assert max(areas) >= 1.6
+
+
+def test_phase_registration_of_identical_offset_box(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_repair_projection import report_projection
+
+    source = tr.creation.box(extents=[4.1, 3.9, 5]).apply_translation([.127, 7.2, -.331])
+    result = report_projection(source, source.copy(), phases=True)
+    assert "views" not in result
+    for sample in result["raster_phase_samples"]:
+        assert sample["source_depth_match"] == sample["silhouette_iou"] == 1
+        assert all(p["largest_pixels"] == 0 for p in sample["max_patch_by_class"].values())
