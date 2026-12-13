@@ -2,7 +2,7 @@
 
 import argparse
 import hashlib
-from itertools import permutations
+from itertools import permutations, product
 import json
 from pathlib import Path
 
@@ -12,11 +12,15 @@ import trimesh
 from colorsplit.engine import _intersect, _one
 
 
-def convex_sweep_bound(moving, fixed, travel):
+def convex_sweep_bound(moving, fixed, travel, *, xy_margin=0.):
     """Outer bound of a straight sweep; overlap is inconclusive, never proof of collision."""
     if not np.isfinite(travel) or travel <= 0 or len(moving.vertices) > 60_000:
         raise ValueError("invalid or oversized convex sweep")
-    points = np.concatenate((moving.vertices, moving.vertices + [0, 0, travel]))
+    if not np.isfinite(xy_margin) or not 0 <= xy_margin <= 1:
+        raise ValueError("use a lateral margin between 0 and 1 mm")
+    offsets = [(x,y,z) for x,y in product((-xy_margin, xy_margin), repeat=2)
+               for z in (0, travel)] if xy_margin else [(0, 0, 0), (0, 0, travel)]
+    points = np.concatenate([moving.vertices + offset for offset in offsets])
     hull = trimesh.convex.convex_hull(points)
     if not _one(hull):
         raise ValueError("invalid convex envelope")
@@ -28,10 +32,12 @@ def convex_sweep_bound(moving, fixed, travel):
                 status="no_overlap_above_tolerance" if maximum <= 1e-5 else "inconclusive_overlap")
 
 
-def sweep_extraction(host, inserts, *, poses=26, bounds_check=False):
+def sweep_extraction(host, inserts, *, poses=26, bounds_check=False, xy_margin=0.):
     """Sample vertical motions in each order; this is not a continuous proof."""
     if len(inserts) != 2 or type(poses) is not int or not 2 <= poses <= 101:
         raise ValueError("two inserts and 2–101 sampled positions required")
+    if xy_margin and not bounds_check:
+        raise ValueError("lateral margin requires a convex sweep")
     if not all(_one(p) for p in (host, *inserts)):
         raise ValueError("expected three positive connected solids")
     end = max(p.bounds[1, 2] for p in (host, *inserts))
@@ -53,23 +59,30 @@ def sweep_extraction(host, inserts, *, poses=26, bounds_check=False):
             motion = dict(insert=index+1, travel_mm=travel, max_intersection_mm3=maximum,
                           first_collision_mm=first_collision)
             if bounds_check:
-                motion["convex_sweep"] = convex_sweep_bound(original, fixed, travel)
+                motion["convex_sweep"] = convex_sweep_bound(original, fixed, travel, xy_margin=xy_margin)
             moving_results.append(motion)
         orders.append(dict(order=[i+1 for i in order], motions=moving_results,
                            passed=all(x["first_collision_mm"] is None for x in moving_results)))
-    return dict(sampled_poses_per_motion=poses, orders=orders)
+    result = dict(sampled_poses_per_motion=poses, orders=orders)
+    if xy_margin:
+        result["swept_xy_margin_per_axis_mm"] = xy_margin
+    return result
 
 
-def inspect(directory, *, bounds_check=False):
+def inspect(directory, *, bounds_check=False, xy_margin=0.):
     paths = [Path(directory) / f"{n}.stl" for n in ("host", "insert-a", "insert-b")]
     parts = [trimesh.load_mesh(path) for path in paths]
     return dict(stl_sha256=[hashlib.sha256(path.read_bytes()).hexdigest() for path in paths],
-                **sweep_extraction(parts[0], parts[1:], bounds_check=bounds_check))
+                **sweep_extraction(parts[0], parts[1:], bounds_check=bounds_check, xy_margin=xy_margin))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", help="QA directory containing the host and two assembled-coordinate STLs")
     parser.add_argument("--convex-sweep", action="store_true", help="also bound all straight translation positions")
+    parser.add_argument("--xy-margin", type=float, default=0.,
+                        help="also bound lateral shifts up to ±this amount in each axis (mm)")
     args = parser.parse_args()
-    print(json.dumps(inspect(args.directory, bounds_check=args.convex_sweep)))
+    if args.xy_margin and not args.convex_sweep:
+        parser.error("--xy-margin requires --convex-sweep")
+    print(json.dumps(inspect(args.directory, bounds_check=args.convex_sweep, xy_margin=args.xy_margin)))

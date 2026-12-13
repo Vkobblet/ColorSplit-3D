@@ -436,3 +436,22 @@ even with the outer bound. The checked direction and order are the
 same as in the sampled audit. The bound is not a minimum-gap, surface
 contact, numerical exactness, or physical-fit certificate. No
 production gate or solver has changed.
+
+### Sensitivity to lateral positioning
+
+`--convex-sweep --xy-margin .26` expands the swept hull by shifts
+of ±0.26 mm in each horizontal axis. The square expansion includes
+the whole corresponding radial disc and allows diagonal offsets
+larger than the stated per-axis margin. It includes no rotation,
+vertical error, bead-width model, or shrinkage.
+
+[40 tested fixture/margin combinations](uv_island_lateral_margin_results.csv)
+cover five staged assemblies, eight lateral margins and four motions
+per condition. Every computed bound up to and including ±0.26 mm per
+axis had zero intersection to the tested tolerance. At ±0.30 and
+±0.40 mm every envelope overlaps the fixed geometry and is inconclusive,
+even though the centerline motions still pass. This brackets the
+**outer-bound test** for those fixtures, not the exact usable margin
+or the physical clearance of a printed part. Zero-margin reports
+remain unchanged. A one-sided 0.25 mm box clearance is an analytic
+control: the 0.24 mm bound clears and the 0.26 mm bound overlaps.

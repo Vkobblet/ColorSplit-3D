@@ -43,3 +43,16 @@ def test_overlapping_envelope_is_not_a_collision_claim():
         assert order["passed"]
         assert next(m for m in order["motions"] if m["insert"] == 1)["convex_sweep"]["status"] == "inconclusive_overlap"
         assert next(m for m in order["motions"] if m["insert"] == 2)["convex_sweep"]["status"] == "no_overlap_above_tolerance"
+
+
+def test_sweep_lateral_margin_brackets_a_known_one_sided_gap():
+    script = Path(__file__).resolve().parents[1] / "benchmarks" / "audit_uv_trial_extraction.py"
+    bound = runpy.run_path(str(script))["convex_sweep_bound"]
+    part = trimesh.creation.box()
+    # The moving part ends at x=.5, and the obstacle starts at x=.75.
+    obstacle = trimesh.creation.box().apply_translation([1.25, 0, 1])
+    safe = bound(part, [obstacle], 2, xy_margin=.24)
+    overlap = bound(part, [obstacle], 2, xy_margin=.26)
+    assert safe["status"] == "no_overlap_above_tolerance"
+    assert overlap["status"] == "inconclusive_overlap"
+    assert overlap["max_envelope_intersection_mm3"] > .009
