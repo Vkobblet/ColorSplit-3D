@@ -394,3 +394,26 @@ The check cannot conclude that the fine-grid pair will print or fit.
 The relief gate is nominally tied to sampled depth span, not radius
 of curvature; no production settings, acceptance gates, exports or
 slicer profiles changed.
+
+### Round trips and slices for the curved holdout
+
+Using the exact beta, the 4 mm crown at grid .4 and the 5.8 mm crown
+at grid .25 each stage three validated STLs via the QA helper.
+Stage attempts for the 5.8 mm crown at grid .4 and the 6.1 mm crown
+at grid .25 create no directory or meshes. The six successful STL
+round trips are positive connected solids with zero assembled volume
+overlap. The separate `audit_uv_trial_extraction.py` checks both +Z
+extraction orders on reimport (26 positions per motion, 208 sampled
+positions across two fixtures); no positive intersection was found.
+A blocked-path control confirms the probe is not limited to
+static overlap. Sampling does not exclude intersample collisions.
+
+[12 additional OrcaSlicer 2.5.3 jobs](uv_curved_island_slicer_results.csv)
+use the same single-object A1 profiles as the flat test. The six
+curved host/insert STLs slice without warnings or supports at both
+0.2 and 0.4 mm, with each job using one filament. For the 5.8 mm
+crown the inserts are about 2.34 mm high in assembled coordinates;
+the slicer generates 23 or 11 layers, respectively. All figures
+are digital results from diagnostic meshes staged in QA, not new
+product exports, evidence of physical fit, or a recommendation
+about print orientation.
