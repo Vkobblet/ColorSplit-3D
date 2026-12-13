@@ -45,3 +45,19 @@ def test_thin_rib_shrinks_despite_retaining_positive_single_solid():
             result = measure(voxels, level)
             assert result["positive_single_solid"]
             assert result["cross_section_width_mm"] == pytest.approx(width, abs=1e-5)
+
+
+def test_optional_footprint_leaves_midpoint_comparison_unchanged(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    one = tr.creation.box(extents=[6, 6, 6])
+    two = tr.creation.box(extents=[6, 6, 6]).apply_translation([2.8, .45, .2])
+    source = tr.util.concatenate([one, two])
+    baseline = evaluate(source, levels=(.50, .90), compare_walls=True)
+    measured = evaluate(source, levels=(.50, .90), compare_removed=True)
+    assert measured["status"] == "compared"
+    for width in ("0.2", "0.4"):
+        record = measured["variants"][1]["wall_regression_vs_midpoint"][width]
+        report = record.pop("removed_footprint")
+        assert report["reference_sections"] == 16
+        assert report["flagged_sections"]
+    assert measured == baseline

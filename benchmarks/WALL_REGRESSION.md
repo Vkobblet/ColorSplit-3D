@@ -83,3 +83,33 @@ unchanged numerically.
 measure registered geometry in sampled sections, not printable wall
 width or the physical survival of a part. No new slicer run or
 physical print was performed.
+
+### Registered repair variants of six sourced models
+
+```sh
+python benchmarks/audit_voxel_isolevel.py --patches --compare-removed /path/to/sha-pinned.glb
+```
+
+The section comparison is **between repaired solids**: each higher
+occupancy is measured against the .50 occupancy repair of the same
+source, not against the original possibly open mesh. This run fixed all
+models to 65 mm and the repair voxel pitch to 0.60 mm. The prior
+source-to-candidate projection metrics remain a different measurement.
+
+[The pinned model rerun](removed_model_footprint.csv) attempted 36
+comparisons (six inputs, three nonmidpoint levels, two widths). All
+24 preceding projection and geometry records were reproduced exactly
+before adding the section results. BoomBox was explicitly unmeasured
+for all six section pairs; the reference repair has 73,420 triangles
+and exceeds the diagnostic's 60,000-face budget.
+
+Of the 30 measured pairs, all had some loss in the portion retained
+by the reference opening, but none had a qualifying loss in the
+opening-rejected portion. This is not evidence that no features were
+entirely removed. For example, at width 0.4 mm and .90 occupancy,
+the female-A figure had no legacy new-thin flag and nevertheless lost
+an opening-retained patch of 56.52 mm² in one section. BarramundiFish
+had new-thin flags on 12 of 16 heights and up to 25.54 mm² in a lost
+retained patch. The measurements describe different effects and do
+not independently qualify a repair for export. No new slices or
+physical prints were used.

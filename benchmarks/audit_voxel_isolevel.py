@@ -31,7 +31,7 @@ def surface(mask, pitch, origin, occupancy):
     return out
 
 
-def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90), *, raw_probes=0, compare_walls=False, patches=False, phases=False):
+def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90), *, raw_probes=0, compare_walls=False, compare_removed=False, patches=False, phases=False):
     work = _clean(source)
     work.fix_normals(multibody=True)
     if engine._one(work):
@@ -63,12 +63,12 @@ def evaluate(source, pitch=.60, levels=(.50, .65, .80, .90), *, raw_probes=0, co
             metrics["raw_surface_sample_max_mm"] = max(x["max_mm"] for x in raw.values())
         if level == .50:
             baseline_solid = candidate
-        if compare_walls and level != .50 and baseline_solid is not None:
+        if (compare_walls or compare_removed) and level != .50 and baseline_solid is not None:
             from audit_wall_regression import compare
             checks = {}
             for width in (.2, .4):
                 try:
-                    guard = compare(baseline_solid, candidate, width)
+                    guard = compare(baseline_solid, candidate, width, removed=compare_removed)
                 except (ValueError, RuntimeError) as error:
                     guard = dict(status="not_checked_geometry", detail=str(error))
                 if "flagged_sections" in guard:
@@ -86,6 +86,8 @@ def main():
                         help="also measure raw bidirectional surface distance with N samples per direction")
     parser.add_argument("--compare-walls", action="store_true",
                         help="report thin XY patches newly present relative to the midpoint")
+    parser.add_argument("--compare-removed", action="store_true",
+                        help="include removed footprint vs midpoint in the XY wall comparison")
     parser.add_argument("--patches", action="store_true", help="report localized per-view damage")
     parser.add_argument("--phases", action="store_true", help="compare four registered raster offsets")
     args = parser.parse_args()
@@ -96,7 +98,7 @@ def main():
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         source = engine._normalize(load_model(path).mesh, 65.)
-        rows.append(dict(input=path.name, sha256=digest, **evaluate(source, raw_probes=args.raw_probes, compare_walls=args.compare_walls, patches=args.patches, phases=args.phases)))
+        rows.append(dict(input=path.name, sha256=digest, **evaluate(source, raw_probes=args.raw_probes, compare_walls=args.compare_walls, compare_removed=args.compare_removed, patches=args.patches, phases=args.phases)))
     print(json.dumps(dict(target_mm=65., repair_pitch_mm=.60, projection_pitch_mm=.4,
                           depth_limit_mm=.5, raw_probes_per_direction=args.raw_probes, scope="opaque geometry diagnostic only",
                           print_files_exported=False, sliced=False, physically_printed=False,
