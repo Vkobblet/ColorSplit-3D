@@ -47,3 +47,36 @@ unchanged exterior hits can mask changes to small components. The
 disconnected BoomBox candidates are not a replacement for the existing
 single-volume input. None of these candidates justified removing a color,
 shape, or assembly gate. No export, slicer, or physical print was tested.
+
+## Does the geometry improvement unlock the existing split?
+
+A follow-up injects each same-frame repaired body only at mesh preparation,
+then runs the exact draft split with all remaining gates unchanged:
+65 mm, two colors, 4,000 scoring samples, 0.4 mm nozzle, 1.50 mm
+P95 shape limit and 95% color threshold. Both connected candidate models,
+both pitches and both repair strategies produce eight trials. BoomBox
+was excluded because its selective repair was disconnected.
+
+| Model | Whole shape P95 at 0.60 / 0.85 mm | Selective shape P95 | Remaining gate |
+| --- | ---: | ---: | --- |
+| GlamVelvetSofa | 0.634 / 0.910 mm | 0.223 / 0.348 mm | No qualifying opposing-color planes; one cluster covers 98.4–99.0% of scoring samples |
+| Avocado | 1.828 / 2.137 mm | 0.469 / 0.673 mm | 16 planes considered per selective repair, best score 29.675% / 25.775% |
+
+The Avocado whole repairs stopped at the shape gate. Both selective
+repairs passed that gate but stopped at the color gate, before attempting
+joints. All eight trials refused and produced **zero parts**. The
+[results](selective_split_gate_results.csv) also record independent
+2,000-point surface probes per direction with different seeds.
+
+On 50,067 visible Avocado UV hits (six opaque views at 0.4 mm pitch),
+even assigning each hit independently to its nearest color from
+the **actual two-color solver palette** puts only 27.00% / 26.55%
+within RGB distance 24. This is a ceiling for those particular palettes
+and sampled source colors, not for all possible palettes or for a printed
+result. GlamVelvetSofa had no supported UV base-color hits for this check;
+its normal-map texture is not a base-color texture. No model was exported,
+sliced or printed.
+
+Reproduce with `PYTHONPATH=DRAFT/src python
+benchmarks/audit_selective_split_gates.py --source-tree DRAFT --manifest
+benchmarks/inputs.csv --root STAGED_INPUT_DIRS --output results.csv`.
