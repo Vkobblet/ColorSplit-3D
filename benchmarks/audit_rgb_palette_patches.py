@@ -41,25 +41,30 @@ def patch_ids(labels, depth):
     return np.where(labels >= 0, ids.reshape(labels.shape) + 1, 0)
 
 
+def disk_core(ids, pitch, diameter):
+    rows, cols = ids.shape
+    radius = diameter / (2 * pitch)
+    extent = int(np.floor(radius + 1e-10))
+    padded = np.pad(ids, extent)
+    core = ids > 0
+    for dr in range(-extent, extent + 1):
+        for dc in range(-extent, extent + 1):
+            if dr**2 + dc**2 <= radius**2 + 1e-10:
+                window = padded[extent+dr:extent+dr+rows, extent+dc:extent+dc+cols]
+                core &= ids == window
+    return core
+
+
 def patch_metrics(labels, depth, pitch):
     ids = patch_ids(labels, depth)
     sizes = np.bincount(ids.ravel())
     sizes[0] = 0
     present = sizes > 0
     result = dict(patches=int(present.sum()))
-    rows, cols = ids.shape
     for diameter in DIAMETERS:
         if diameter + 1e-10 < 2 * pitch:
             continue  # Disk contains only its center; do not report a trivial result.
-        radius = diameter / (2 * pitch)
-        extent = int(np.floor(radius + 1e-10))
-        padded = np.pad(ids, extent)
-        core = ids > 0
-        for dr in range(-extent, extent + 1):
-            for dc in range(-extent, extent + 1):
-                if dr**2 + dc**2 <= radius**2 + 1e-10:
-                    window = padded[extent+dr:extent+dr+rows, extent+dc:extent+dc+cols]
-                    core &= ids == window
+        core = disk_core(ids, pitch, diameter)
         misses = present.copy()
         misses[ids[core]] = False
         key = str(int(round(diameter * 100)))
@@ -105,7 +110,7 @@ def evaluate(views, palette, pitch):
     return dict(total)
 
 
-def main():
+def main(evaluator=evaluate):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, nargs="+", required=True)
     parser.add_argument("--source-tree", type=Path, required=True)
@@ -142,7 +147,7 @@ def main():
                         palette = np.asarray(json.loads(old["greedy_palette"]))
                     else:
                         palette, _ = engine._cluster(fit, k)
-                    row = evaluate(views, palette, pitch)
+                    row = evaluator(views, palette, pitch)
                     if pitch == .4 and phase == (.5, .5):
                         if (row["uv_hits"], row["matched_hits"]) != (int(old["held_uv"]), int(old[key+"_hits"])):
                             raise ValueError("RGB hit count disagrees with prior palette run")
