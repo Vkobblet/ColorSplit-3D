@@ -1,13 +1,15 @@
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 import io
+import json
 import zipfile
 
 import numpy as np
 import pytest
 import trimesh as tr
+import colorsplit.export as exporter
 
-from colorsplit.engine import Config, split, _one, _intersect
+from colorsplit.engine import Config, Part, split, _one, _intersect
 from colorsplit.export import write_bundle, _coupon
 
 
@@ -42,6 +44,9 @@ def test_dark_and_bright_closed_block_exports_verified(tmp_path):
     write_bundle(r,dest)
     with zipfile.ZipFile(dest) as z:
         assert z.testzip() is None
+        assembly_check = json.loads(z.read("report.json"))["assembly_roundtrip"]
+        assert assembly_check["roundtrip"]=="verified"
+        assert assembly_check["overlap_mm3"]<=.0001
         for n in ("print/01-base.stl","print/02-upper.stl","fit-coupon/01.stl","fit-coupon/02.stl"):
             m=tr.load(io.BytesIO(z.read(n)),file_type="stl")
             assert _one(m) and abs(m.bounds[0,2])<1e-5
@@ -69,6 +74,20 @@ def test_reject_colorless_malformed_and_color_ambiguity(tmp_path):
     with pytest.raises(ValueError):split(m,Config(gap_mm=.01))
     m.face_rgb[:]=np.array([125,50,47],dtype=np.uint8)
     assert split(m,Config(samples=1024)).report["reason"]=="monochrome_source"
+
+
+def test_bundle_refuses_shifted_assembly_even_when_stls_are_valid(tmp_path, monkeypatch):
+    result = split(color_block(),Config(samples=1024))
+    serialize = exporter.assembly_3mf
+    def shifted(parts):
+        first, second = parts
+        moved = second.mesh.copy().apply_translation([0,0,-.5])
+        return serialize([first, Part(moved,second.color,second.name)])
+    monkeypatch.setattr(exporter,"assembly_3mf",shifted)
+    path = tmp_path/"shifted.zip"
+    with pytest.raises(ValueError,match="Assembly 3MF.*placement"):
+        write_bundle(result,path)
+    assert not path.exists()
 
 
 def test_open_box_not_mistaken_for_printable():
