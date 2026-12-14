@@ -710,3 +710,29 @@ The coarser 1.20 mm rib’s 0.50 cap improved depth agreement by over
 with at most 0.16 mm² new connected loss. Its measured distal span
 was still 2.38 mm versus 1.20 mm in the input. This is diagnostic
 evidence for conservative backtracking, not print or assembly approval.
+
+### Recheck the selected caps on a finer grid
+
+The [finer verification](voxel_inward_fine_check_results.csv) reconstructs
+only the five earlier selected caps, without picking new ones. It repeats
+the same depth/local-loss screen at 0.2 mm raster pitch across four
+offsets. This is diagnostic sampling resolution, not nozzle width.
+A generated 0.15 mm strip loss is absent on the coarse canonical grid
+but detectable at 0.2 mm.
+
+For the generated ribs only, measure lateral spans in five fixed
+distal sections spaced 0.5 mm apart. A span over 0.12 mm from the
+original fails this separate screening check. The span is not uniform
+wall thickness, and passing either check alone is not print readiness.
+
+```sh
+PYTHONPATH=/path/to/checkout/src python benchmarks/audit_inward_fine_check.py \
+  --source-tree /path/to/checkout --input-root /path/to/objects --output /tmp/fit-fine
+```
+
+All five previously selected caps still pass the projected check on
+all four finer grids. That does not resolve dimensional accuracy:
+the nominal 0.60 mm rib measures 0.637 mm at all five sections, but
+the nominal 1.20 mm rib measures 2.371–2.384 mm and fails the span
+check. Neither new thresholds nor fitted geometry were added to the
+application or sent to a slicer.
