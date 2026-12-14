@@ -149,3 +149,43 @@ See `authored_color_clearance_results.csv`. After generating the
 fixtures, run
 `PYTHONPATH=<beta checkout>/src python benchmarks/audit_authored_clearance.py
 --cases <fixture directory> --output <new CSV>`.
+
+## Convex keyed inserts: when a bounding box is too conservative
+
+A second fixture set used original diamond and octagon inserts in
+matching 16 mm hosts. For a convex solid translating in a straight
+line without turning, the hull of its two endpoint poses is its exact
+swept solid. The 25 tests used five fixture poses and lateral margins
+0, 0.05, 0.10, 0.20 and 0.30 mm, implemented as a convex expansion
+in X/Y. An independent planar polygon clipping and area calculation
+matched all swept overlaps within 0.0001 mm³.
+
+| Fixture at nominal pose | Convex swept overlap | Bounding-box swept overlap |
+| --- | ---: | ---: |
+| Open diamond | 0 mm³ | 52.981 mm³ |
+| Open octagon | 0 mm³ | 31.341 mm³ |
+| Octagon pre-rotated 22.5° | 0.598 mm³ | 15.552 mm³ |
+| Octagon offset 0.20 mm | 2.490 mm³ | 32.803 mm³ |
+| Roof over the octagon | 33.941 mm³ | 60.908 mm³ |
+
+The box rejected all 25 tests and falsely rejected five clear paths.
+The exact sweep correctly preserved both clear nominal paths without
+missing the rotated, offset or trapped controls. On exact beta.1
+source tree `1229b7605653e2ba61ec97bb41d6e5993b22c08f`, the existing
+banded inlay check agreed on 25/25 using the internal helper directly.
+The separate face sweep agreed on the 15/15 tested margins it supports
+(0.10, 0.20, 0.30 mm). The production envelopes also pad Z, unlike this
+lateral-only oracle; these fixtures have 0.35 mm floor clearance, so
+that distinction did not affect the results. This checks an internal
+sweep, not a feature that imports and exports these parts automatically.
+
+The radius differences between matching polygons are not per-side
+XY translation budgets. For example, the nominal 0.10 mm radius
+difference octagon passed a 0.05 mm XY margin but failed 0.10 mm in
+the square error envelope. The misindexed insert was held at its
+rotated pose for the vertical sweep; no rotating trajectory or
+nonconvex exact sweep was tested. No physical print or fit test.
+
+See `convex_socket_sweep_results.csv`. Reproduce with
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_convex_socket_sweep.py
+--output <new CSV>`.
