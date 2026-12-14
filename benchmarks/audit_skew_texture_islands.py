@@ -23,7 +23,7 @@ def normal_views(shear_deg, tilt_deg):
             "side": rotation @ [0., np.cos(a), -np.sin(a)]}
 
 
-def face_frame(mesh, normal):
+def face_rotation(normal):
     axis = np.cross(normal, [0., 0., 1.])
     length = np.linalg.norm(axis)
     dot = float(normal[2])
@@ -33,7 +33,11 @@ def face_frame(mesh, normal):
         matrix = np.eye(4)
     else:
         matrix = trimesh.transformations.rotation_matrix(np.arctan2(length, dot), axis)
-    return mesh.copy().apply_transform(matrix)
+    return matrix
+
+
+def face_frame(mesh, normal):
+    return mesh.copy().apply_transform(face_rotation(normal))
 
 
 def measure(path, shear_deg, tilt_deg, pitch):

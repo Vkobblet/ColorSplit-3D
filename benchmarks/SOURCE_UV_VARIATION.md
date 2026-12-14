@@ -838,3 +838,32 @@ from different frames, test unlisted orientations, or export parts.
 PYTHONPATH=/path/to/beta/src python benchmarks/audit_skew_texture_islands.py \
   --source-tree /path/to/beta --output /tmp/skew-islands
 ```
+
+### Combine separately aligned cuts on the skewed control
+
+The [local-frame pair audit](local_frame_inlay_pair_results.csv) takes
+the cases above with 25–45° shear. It constructs one actual pocket
+and insert per known face normal using beta `7f5e0d3c`'s existing
+single-inlay carver (0.7 mm cut, nominal 0.25 mm fitting gap).
+After mapping both results back to model coordinates, it intersects
+the two cut bodies to obtain a host with both pockets. The audit
+checks that the host and inserts are positive connected solids,
+that the two pocket floors are retained, and that both insertion
+orders are clear along the nominal face normals.
+
+All 12 pairs pass the digital check: zero measured static overlap,
+zero measured overlap in 26 poses per motion and in all 48 convex
+sweep bounds, with less than 0.00001 mm³ measured floor difference.
+Duplicating the exact same insert instead of building the second
+one rejects all 12 negative controls, with about 25.22 mm³ of overlap.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_local_frame_inlay_pair.py \
+  --source-tree /path/to/beta --output /tmp/local-frame-pairs
+```
+
+This shows the fixed-frame screening failure need not imply impossible
+assembly on this fixture. Candidate normals come from the generator,
+the patches are separated, and the sweep is evaluated without lateral
+position error. No product behavior, exported parts, slicer results or
+physical fit were tested.
