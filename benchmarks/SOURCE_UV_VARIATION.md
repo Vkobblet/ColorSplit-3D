@@ -1020,3 +1020,35 @@ floor. The new 32° shear/19° tilt/24° spin four-texel holdout
 never passes (minimum floor loss 0.25/0.76 mm³ at the two pitches).
 This is a narrow alternative for QA, not an automatic fallback,
 a production behavior change, a print or physical fit check.
+
+### Slice the recovered shallow pair as separate A1 jobs
+
+The [shallow-pair slicing audit](shallow_inlay_slicer_results.csv)
+stages the exact beta `7f5e0d3c` geometry of the previously refused
+four-texel/0.25 mm fixture at 0.5/0.5 and 0.7/0.5 mm depths. Only
+the QA files are bed-oriented and written. All six STLs reimport
+as positive connected solids. Transformed back into assembly
+coordinates, both builds still have zero measured static overlap
+and zero sampled or convex sweep overlap. Each retains 1,890/1,890
+blue witness pixels, with 30 extra blue pixels.
+
+All 16 standalone A1 jobs complete in strict OrcaSlicer 2.5.3 with
+Generic PLA, Arachne and no filament changes. Inserts are sliced
+without supports; the 0.50 mm inserts retain outer-wall extrusion
+on **five layers at the 0.2 mm nozzle** (0.10 mm nominal layers)
+and **two layers at the 0.4 mm nozzle** (0.20 mm nominal layers).
+The 0.70 mm insert retains walls on seven and three layers,
+respectively. Both host models also slice without warnings with
+supports on and off; supports add about 0.054–0.074 g per host
+job. That does not establish whether supports stay clear of both
+pockets. No print, strength, bead width or physical fit was tested.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/stage_shallow_inlay_slicer.py \
+  --source-tree /path/to/beta --output /tmp/staged-shallow
+python benchmarks/audit_shallow_inlay_slices.py --orca /path/to/AppRun \
+  --presets /path/to/A1-Generic-PLA-presets --staged /tmp/staged-shallow \
+  --output /tmp/shallow-slices
+```
+
+These files do not use or modify the product's print-bundle export.
