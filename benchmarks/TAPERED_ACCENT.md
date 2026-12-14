@@ -127,3 +127,41 @@ python benchmarks/audit_tapered_carrier_slices.py \
   --orca <Orca CLI> --presets <A1 presets> --staged <staging output> \
   --output <new directory>
 ```
+
+## Blind bores: clean slicing did not imply a clear socket
+
+Reused the 8 supports-off slices for the red cap and carrier.
+Sliced both parts again at both belt widths and nozzles, with A1
+supports on in two modes: the default `bridge_no_support=0` and
+the bridge exclusion `bridge_no_support=1`. All 24 jobs (including
+8 reused baseline jobs) were clean, single-spool slices.
+
+The archived, arranged mesh was matched to the input STL before
+mapping extrusion centerlines back to the assembly. Two circular
+probes lie inside the respective 48-sided peg and socket
+sections, with a 0.05 mm inset in XY and from each end in Z.
+Counts are centerline witnesses, not extrusion volume.
+
+| Mode | Jobs with support in the intended peg core | Lines per affected job |
+| --- | ---: | ---: |
+| Supports off | 0 / 8 | 0 |
+| Supports on, default | 8 / 8 | 521–1,117 |
+| Supports on, exclude bridges | 0 / 8 | 0 |
+
+No model extrusion centerline entered either inset core. With
+bridge exclusion there was no support material at all on these
+parts, and the print-layer G-code body matched supports off
+byte for byte in all eight comparisons. This is not a general
+recommendation to disable bridge support: bridge sag, removal
+of any supports, and physical fit were not measured. Slicer
+warnings alone miss the support intrusion shown here. Apply
+these results only to the same part orientation and profiles.
+
+See `tapered_carrier_bore_results.csv`. Use the stage and the
+supports-off output paths from above:
+
+```sh
+python benchmarks/audit_tapered_carrier_bores.py \
+  --orca <Orca CLI> --presets <A1 presets> --staged <staging output> \
+  --baseline <supports-off slicing output> --output <new directory>
+```
