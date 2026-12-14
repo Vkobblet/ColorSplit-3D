@@ -202,3 +202,52 @@ python benchmarks/audit_tapered_carrier_bambu.py \
   --bambu <Bambu Studio CLI> --presets <Bambu A1 presets> \
   --staged <staging output> --output <new directory>
 ```
+
+## Small fit coupons: flat versus conical socket roof
+
+The generator below makes an original 12 mm square coupon with
+the carrier's 48-sided, 4.70 mm diameter, 3.10 mm engagement pin.
+A single pin tests 10 blind sockets (five radial gaps, 0.10 to
+0.40 mm, and two roof shapes). The bore cylinder ends 0.25 mm
+above the seated pin even when the cone continues higher. The
+cone leaves 2.05 mm of stock above its apex at 0.25 mm radial
+gap, versus 4.65 mm above the flat roof; it is not a drop-in
+replacement where less stock is available.
+
+All 11 bed-oriented STL files reimported as single closed,
+positive solids. All sockets cleared the nominal straight
+insertion sweep. An intentional 0.20 mm lateral offset
+intersected both 0.10 mm sockets by 1.02046 mm³; a 0.20 mm
+nominal clearance is at contact in the offset direction, not
+a tolerance guarantee. A bore 0.10 mm smaller than the pin and
+a flat roof 0.10 mm shorter than the pin were rejected by
+overlap checks (4.46713 and 1.72999 mm³); neither negative
+control was written to STL.
+
+Ten actual OrcaSlicer 2.5.3 A1 jobs (common pin at both nozzles,
+two 0.25 mm sockets at both nozzles with supports off/on) sliced
+clean with one spool each. With ordinary supports on, support
+centerlines entered the peg core under the flat roof (1,117 at
+0.2 mm, 521 at 0.4 mm) and none entered under the cone.
+The cone emitted no support at either nozzle but still emitted
+a bridge on one layer. Bridge-tagged extrusion moves decreased
+from 93 to 26 (0.2 mm) and from 38 to 20 (0.4 mm); move counts
+do not measure bridge length, sag or seating quality.
+
+With 0.4 mm nozzle and supports off, the pin plus one socket are
+estimated at 23.4 min and 1.39 g (flat) or 1.41 g (cone) as two
+separate jobs. These are slicer estimates. The remaining gaps
+were geometry-checked only. No physical coupon has been printed.
+
+Generate the original STLs (do not use intermediate G-code as a
+universal printer profile) and reproduce the slice results:
+
+```sh
+PYTHONPATH=src python benchmarks/audit_tapered_fit_coupons.py --output /tmp/fit-coupons
+PYTHONPATH=src python benchmarks/audit_tapered_coupon_slices.py \
+  --orca <Orca CLI> --presets <A1 presets> --staged /tmp/fit-coupons \
+  --output /tmp/fit-coupon-slices
+```
+
+See `tapered_fit_coupon_geometry_results.csv` and
+`tapered_fit_coupon_slice_results.csv`.
