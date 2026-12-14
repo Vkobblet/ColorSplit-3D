@@ -261,3 +261,35 @@ fixtures, run
 --orca <CLI> --orca-presets <A1 presets> --output <new directory>`.
 Native archive hashes identify measured runs; slicer-generated
 metadata can change the bytes without changing the geometry.
+
+## Grouped save control: preserving pose does not preserve color
+
+The same original 3MF meshes and materials were left untouched, but
+their two build items were replaced by one parent with two core
+components. Bambu Studio and OrcaSlicer then saved both models with
+and without arranging (eight real project saves). This time both
+slicers retained one build item with two cross-file mesh references.
+Composing the parent build placement with each component placement
+showed no change in relative position to within 0.00002 mm. Both
+parts retained their centered shape and zero static overlap.
+
+After subtracting only the common bed translation for stable mesh
+Booleans, the upward sweep still had zero overlap on the open case
+and 48 mm³ on the blocked case. Thus the grouping preserved exactly
+the placement distinction that the separate build item saves lost.
+It did **not** solve color: both parts were assigned slot 1 in every
+grouped save and neither received its original RGB. Nor does an
+arbitrary multipart print object establish intended assembly;
+these fixtures did so by construction. The native `assemble`
+metadata was empty in the measured saves.
+
+The beta.1 reader still refuses all eight native projects with
+`Cross-file 3MF components are unsupported`. It accepts the grouped
+core input for inspection as one flattened group; the split refuses
+`single_volume_required`. This is a save and inspection comparison,
+not actual slicing, physical validation, or a new import feature.
+
+See `grouped_socket_project_results.csv`. Reproduce with
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_grouped_socket_projects.py
+--cases <fixture directory> --bambu <CLI> --bambu-presets <A1 presets>
+--orca <CLI> --orca-presets <A1 presets> --output <new directory>`.

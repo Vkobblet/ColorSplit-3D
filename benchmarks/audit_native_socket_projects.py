@@ -34,8 +34,8 @@ def transform(raw):
     return m
 
 
-def saved_objects(path):
-    """Read only the specific one-component-per-object form emitted for these fixtures."""
+def saved_objects(path, *, grouped=False):
+    """Read only the native output forms emitted for these locally built fixtures."""
     with ZipFile(path) as project:
         model = ET.fromstring(project.read("3D/3dmodel.model"))
         cfg = ET.fromstring(project.read("Metadata/model_settings.config"))
@@ -46,32 +46,43 @@ def saved_objects(path):
         if any(name.endswith(".gcode") for name in project.namelist()):
             raise ValueError("expected a save-only project")
         objects = {}
-        for item in model.findall(f"{CORE}build/{CORE}item"):
+        items = model.findall(f"{CORE}build/{CORE}item")
+        if len(items) != (1 if grouped else 2):
+            raise ValueError("unexpected build-item count")
+        for item in items:
             ident = item.attrib["objectid"]
             node = model.find(f'{CORE}resources/{CORE}object[@id="{ident}"]')
-            (component,) = node.findall(f"{CORE}components/{CORE}component")
-            target = component.attrib[PROD+"path"].lstrip("/")
-            if not (target.startswith("3D/Objects/") and Path(target).parent.as_posix() == "3D/Objects"):
-                raise ValueError("unexpected fixture child model")
-            child = ET.fromstring(project.read(target))
-            mesh = child.find(f'{CORE}resources/{CORE}object[@id="{component.attrib["objectid"]}"]/{CORE}mesh')
-            vertices = [[float(v.attrib[k]) for k in "xyz"]
-                        for v in mesh.findall(f"{CORE}vertices/{CORE}vertex")]
-            faces = [[int(t.attrib[k]) for k in ("v1", "v2", "v3")]
-                     for t in mesh.findall(f"{CORE}triangles/{CORE}triangle")]
-            moved = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
-            moved.apply_transform(transform(item.attrib["transform"]) @
-                                  transform(component.attrib["transform"]))
             settings = cfg.find(f'object[@id="{ident}"]')
-            (part,) = settings.findall("part")
-            index = int(part.find('metadata[@key="source_object_id"]').attrib["value"])
-            if index in objects or not engine._one(moved):
-                raise ValueError("fixture expected two independently closed parts")
-            slot = int(settings.find('metadata[@key="extruder"]').attrib["value"])
-            color = palette[slot-1].upper() if 1 <= slot <= len(palette) else None
-            objects[index] = (moved, slot, color)
+            components = node.findall(f"{CORE}components/{CORE}component")
+            if len(components) != (2 if grouped else 1):
+                raise ValueError("unexpected component count")
+            for component in components:
+                target = component.attrib[PROD+"path"].lstrip("/")
+                if Path(target).parent.as_posix() != "3D/Objects":
+                    raise ValueError("unexpected fixture child model")
+                child = ET.fromstring(project.read(target))
+                sub = component.attrib["objectid"]
+                mesh = child.find(f'{CORE}resources/{CORE}object[@id="{sub}"]/{CORE}mesh')
+                vertices = [[float(v.attrib[k]) for k in "xyz"]
+                            for v in mesh.findall(f"{CORE}vertices/{CORE}vertex")]
+                faces = [[int(t.attrib[k]) for k in ("v1", "v2", "v3")]
+                         for t in mesh.findall(f"{CORE}triangles/{CORE}triangle")]
+                moved = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
+                moved.apply_transform(transform(item.attrib["transform"]) @
+                                      transform(component.attrib["transform"]))
+                part = settings.find(f'part[@id="{sub}"]')
+                key = "source_volume_id" if grouped else "source_object_id"
+                index = int(part.find(f'metadata[@key="{key}"]').attrib["value"])
+                if index in objects or not engine._one(moved):
+                    raise ValueError("fixture expected two independently closed parts")
+                slot_meta = part.find('metadata[@key="extruder"]')
+                if slot_meta is None:
+                    slot_meta = settings.find('metadata[@key="extruder"]')
+                slot = int(slot_meta.attrib["value"])
+                color = palette[slot-1].upper() if 1 <= slot <= len(palette) else None
+                objects[index] = (moved, slot, color)
     if set(objects) != {0, 1}:
-        raise ValueError("fixture did not retain both source object IDs")
+        raise ValueError("fixture did not retain both source part IDs")
     return meta.get("OrcaSlicer") or meta["Application"], objects
 
 
@@ -106,8 +117,8 @@ def save(app, presets, slicer, source, output, arrange):
     return output / "project.3mf"
 
 
-def inspect_native(path, source_sha, case, original, slicer, arrange):
-    version, objects = saved_objects(path)
+def inspect_native(path, source_sha, case, original, slicer, arrange, *, grouped=False):
+    version, objects = saved_objects(path, grouped=grouped)
     (host, left_slot, left_rgb), (insert, right_slot, right_rgb) = (objects[i] for i in range(2))
     host_shift, host_error = registered_shape(original[0], host)
     insert_shift, insert_error = registered_shape(original[1], insert)
