@@ -189,3 +189,38 @@ nonconvex exact sweep was tested. No physical print or fit test.
 See `convex_socket_sweep_results.csv`. Reproduce with
 `PYTHONPATH=<beta checkout>/src python benchmarks/audit_convex_socket_sweep.py
 --output <new CSV>`.
+
+## Concave keyed inserts: when a convex hull closes the notch
+
+Original L and U prisms provided a held-open concave notch.
+Their exact straight vertical sweeps are unions of two or three
+swept rectangular prisms, including the selected X/Y error margin.
+A separate coordinate-cell area calculation predicted the overlap
+volumes within 0.0001 mm³ across four poses and four margins.
+
+| Pose | Exact swept overlap at margin zero | Convex hull overlap at margin zero |
+| --- | ---: | ---: |
+| Open L | 0 mm³ | 21.516 mm³ |
+| Open U | 0 mm³ | 21.250 mm³ |
+| U offset 0.375 mm | 6.906 mm³ | 25.500 mm³ |
+| Roof over the L | 25.313 mm³ | 50.578 mm³ |
+
+The global hull and beta's banded envelope blocked all 16 cases,
+including six clear paths. They cannot distinguish material in the
+unoccupied notch from actual motion interference here. The optional
+face envelope matched 12/12 cases at 0.125, 0.25 and 0.375 mm:
+four cases without positive-volume conflict and eight blocked.
+At 0.25 mm the open fixtures are at the contact boundary, not a
+guaranteed fit. At 0.375 mm they are blocked even with the exact sweep.
+The optional face envelope was not called at zero margin (unsupported).
+
+The beta comparison uses `1229b7605653e2ba61ec97bb41d6e5993b22c08f`.
+The internal face sweep applies Z padding as well; the fixture's
+0.50 mm base clearance avoided a change in outcome. The finding is
+limited to extruded rectilinear controls and does not justify relaxing
+shape, collision, runtimes or export gates. No physical fit, rotating
+path, print or production change.
+
+See `concave_socket_sweep_results.csv`. Reproduce with
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_concave_socket_sweep.py
+--output <new CSV>`.

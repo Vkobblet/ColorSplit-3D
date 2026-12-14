@@ -1,0 +1,17 @@
+case,margin_xy_mm,gap_xy_mm,offset_x_mm,static_overlap_mm3,union_sweep_overlap_mm3,oracle_sweep_overlap_mm3,convex_hull_sweep_overlap_mm3,union_blocked,convex_hull_blocked,product_banded_blocked,product_face_sweep_blocked
+L_open,0.0,0.25,0.0,0.0,0.0,0.0,21.515625,False,True,True,
+L_open,0.125,0.25,0.0,0.0,0.0,0.0,26.5625,False,True,True,False
+L_open,0.25,0.25,0.0,0.0,0.0,0.0,32.140625,False,True,True,False
+L_open,0.375,0.25,0.0,9.25,19.65625,19.65625,51.796875,True,True,True,True
+U_open,0.0,0.25,0.0,0.0,0.0,0.0,21.25,False,True,True,
+U_open,0.125,0.25,0.0,0.0,0.0,0.0,22.3125,False,True,True,False
+U_open,0.25,0.25,0.0,0.0,0.0,0.0,23.375,False,True,True,False
+U_open,0.375,0.25,0.0,12.0,25.5,25.5,43.03125,True,True,True,True
+U_offset,0.0,0.25,0.375,3.25,6.90625,6.90625,25.5,True,True,True,
+U_offset,0.125,0.25,0.375,6.875,14.609375,14.609375,31.34375,True,True,True,True
+U_offset,0.25,0.25,0.375,10.875,23.109375,23.109375,37.71875,True,True,True,True
+U_offset,0.375,0.25,0.375,19.125,40.640625,40.640625,52.59375,True,True,True,True
+L_roof,0.0,0.25,0.0,0.0,25.3125,25.3125,50.578125,True,True,True,
+L_roof,0.125,0.25,0.0,0.0,31.5,31.5,60.03125,True,True,True,True
+L_roof,0.25,0.25,0.0,0.0,38.0625,38.0625,70.203125,True,True,True,True
+L_roof,0.375,0.25,0.0,9.25,57.71875,57.71875,89.859375,True,True,True,True
