@@ -224,3 +224,40 @@ path, print or production change.
 See `concave_socket_sweep_results.csv`. Reproduce with
 `PYTHONPATH=<beta checkout>/src python benchmarks/audit_concave_socket_sweep.py
 --output <new CSV>`.
+
+## Slicer-native saves can change the assembly pose
+
+The open and enclosed 0.25 mm originals were loaded and saved as
+projects by Bambu Studio 02.09.02.65 and OrcaSlicer 2.5.3 CLI with
+A1 profiles, with arrangement off and on. These were **eight actual
+project saves**, not generated lookalikes or slices. An independent
+test-only reader followed the two native cross-file mesh references
+and both placement transforms. All eight retained two closed original
+part shapes (centered vertex sets within 0.00002 mm, unchanged triangle
+counts, volume difference at most 0.001 mm³).
+
+| Save setting | Original assembly overlap | Saved project overlap | What moved |
+| --- | ---: | ---: | --- |
+| Arrange off, both slicers | 0 mm³ | 48 mm³ | Insert lowered by 3.35 mm relative to host |
+| Arrange on, Bambu Studio | 0 mm³ | 0 mm³ | Insert lowered by 3.35 mm and separated by about 12 mm in Y |
+| Arrange on, OrcaSlicer | 0 mm³ | 0 mm³ | Insert lowered by 3.35 mm and separated by 22 mm in Y |
+
+A clean plate pose is not the authored assembly pose. Even with
+arrangement disabled, the CLI dropped each part independently to the
+bed. Do not treat these build transforms as assembly transforms;
+recovering intent from arbitrary vendor metadata is unverified.
+The exact beta.1 source rejects all eight native projects with
+`Cross-file 3MF components are unsupported`. It reads the original
+core 3MFs as one flattened group each. Neither slicer save retained
+the two source RGBs in the assigned slots; Orca assigned 1/1 and
+Bambu saved 1/2, but the Bambu palette only specified one slot here.
+Slot IDs are not proof of correct color. No native parser, print or
+corrected export was shipped in this check.
+
+See `native_socket_project_results.csv`. After generating the
+fixtures, run
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_native_socket_projects.py
+--cases <fixture directory> --bambu <CLI> --bambu-presets <A1 presets>
+--orca <CLI> --orca-presets <A1 presets> --output <new directory>`.
+Native archive hashes identify measured runs; slicer-generated
+metadata can change the bytes without changing the geometry.
