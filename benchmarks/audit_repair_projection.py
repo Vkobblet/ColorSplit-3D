@@ -37,10 +37,12 @@ def largest_patch(mask, origin, pitch):
 RASTER_PHASES = ((0., 0.), (.5, 0.), (0., .5), (.5, .5))
 
 
-def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=False, phase=(0., 0.)):
+def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=False, phase=(0., 0.), silhouette_band_mm=None):
     """Sample opaque first-hit depths on one registered grid per axis/sign."""
     if phase not in RASTER_PHASES:
         raise ValueError("Unsupported raster phase")
+    if silhouette_band_mm is not None and (not np.isfinite(silhouette_band_mm) or silhouette_band_mm <= 0):
+        raise ValueError("Expected a finite positive silhouette band width")
     vertices = np.concatenate([source.vertices, candidate.vertices])
     total = dict(source=0, common=0, missing=0, extra=0, near=0)
     chunks, views = [], []
@@ -61,15 +63,26 @@ def projected_delta(source, candidate, pitch=.4, depth_limit=.5, *, patches=Fals
                       missing=int((src & ~out).sum()), extra=int((out & ~src).sum()),
                       near=int((delta <= depth_limit + 1e-9).sum()))
         view = dict(direction=direction, **values)
-        if patches:
+        if patches or silhouette_band_mm is not None:
             cut = depth_limit + 1e-9
             inward, outward = np.zeros_like(common), np.zeros_like(common)
             inward[common] = signed < -cut
             outward[common] = signed > cut
-            masks = dict(silhouette_missing=src & ~out, silhouette_added=out & ~src,
-                         depth_retreated=inward, depth_advanced=outward)
-            view["patches"] = {name: dict(pixels=int(mask.sum()), **largest_patch(mask, grid[0], pitch))
-                               for name, mask in masks.items()}
+            if patches:
+                masks = dict(silhouette_missing=src & ~out, silhouette_added=out & ~src,
+                             depth_retreated=inward, depth_advanced=outward)
+                view["patches"] = {name: dict(pixels=int(mask.sum()), **largest_patch(mask, grid[0], pitch))
+                                   for name, mask in masks.items()}
+            if silhouette_band_mm is not None:
+                # A false border is needed even on grids fully covered by the source.
+                d = ndimage.distance_transform_edt(np.pad(src, 1))[1:-1, 1:-1] * pitch
+                fields = dict(source=src, missing=src & ~out, advanced=outward, retreated=inward,
+                              matched=common & ~(outward | inward))
+                view["source_silhouette_bands"] = {
+                    name: {k: int((mask & zone).sum()) for k, mask in fields.items()}
+                    for name, zone in (("edge", d <= silhouette_band_mm + 1e-9),
+                                       ("interior", d > silhouette_band_mm + 1e-9))
+                }
         views.append(view)
         for key in total:
             total[key] += values[key]

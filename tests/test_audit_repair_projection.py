@@ -127,3 +127,40 @@ def test_rib_slice_audit_rejects_lost_body_or_unverified_plate(monkeypatch):
                     dict(status="sliced_with_warning"), dict(supplied_input_sha256="changed")):
         with pytest.raises(ValueError):
             require_verified(clean | changed, "pin")
+
+
+def test_silhouette_band_splits_depth_errors_without_changing_canonical_counts():
+    source = tr.creation.box(extents=[4, 4, 4])
+    shifted = source.copy().apply_translation([1, 0, 0])
+    canonical = projected_delta(source, shifted, pitch=.25)
+    measured = projected_delta(source, shifted, pitch=.25, silhouette_band_mm=1)
+    for view in measured["views"]:
+        bands = view.pop("source_silhouette_bands")
+        assert sum(b["source"] for b in bands.values()) == view["source"]
+        for b in bands.values():
+            assert b["source"] == sum(b[k] for k in ("advanced", "retreated", "matched", "missing"))
+        if view["direction"] in ("+X", "-X"):
+            field = "advanced" if view["direction"] == "+X" else "retreated"
+            assert bands["interior"][field] == 64
+            assert bands["edge"][field] == 192
+    assert measured == canonical
+    with pytest.raises(ValueError, match="band width"):
+        projected_delta(source, shifted, silhouette_band_mm=float("nan"))
+
+
+def test_voxel_stage_trace_preserves_final_geometry_and_handles_weld(monkeypatch):
+    monkeypatch.syspath_prepend(str(BENCHMARKS))
+    from audit_voxel_depth_stages import capture, projection
+    from colorsplit import engine
+
+    outer = tr.creation.box(extents=[8, 8, 8])
+    inner = tr.creation.box(extents=[3, 3, 3]).apply_translation([2, 0, 0])
+    source = tr.util.concatenate([outer, inner])
+    measured = capture(source, .6)
+    assert measured["method"] == "voxel_close_fill"
+    stages = measured["stages"]
+    assert stages["voxel_shell"]["occupied"] < stages["filled"]["occupied"]
+    repaired, method = engine._prepared(source, engine.Config(repair=True, repair_pitch_mm=.6))
+    assert method == measured["method"]
+    assert projection(source, repaired) == stages["validated"]["projection"]
+    assert capture(outer, .6) == {"method": "weld_manifold", "stages": {}}

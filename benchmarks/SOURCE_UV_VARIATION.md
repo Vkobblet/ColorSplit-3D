@@ -554,3 +554,41 @@ shape gate (which samples the repaired host with different seeds).
 Two collision-free insertion orders did not repair the global shape.
 No print meshes were staged or sliced for these three inputs, and
 nothing here shows physical assembly or changes the application.
+
+### Where the outward depth error first appears
+
+The [repair-stage audit](voxel_depth_stage_results.csv) observes the
+voxel, morphological closing and hole-fill masks passed through the
+unchanged repair path. It extracts diagnostic marching-cubes surfaces
+at the same voxel origin before comparing them to the surface accepted
+by the repair backend. It does not treat the shell stages as usable
+volumes. The six projection grids stay anchored to the source at 0.4 mm
+pitch. An interior pixel is more than 2 mm from the nearest off-source
+pixel center in that view (including the outer raster border). Missing,
+matched, advanced and retreated source rays are counted separately.
+
+```sh
+PYTHONPATH=/path/to/checkout/src python benchmarks/audit_voxel_depth_stages.py \
+  --source-tree /path/to/checkout --input-root /path/to/objects --output /tmp/voxel-depth
+```
+
+As a phase control, two generated nested box shells are shifted together
+relative to the voxel grid; the viewing raster follows the source.
+At 0.85 mm voxels, the unshifted shell and final body both have 0% of
+source rays within 0.5 mm and P95 depth error of about 0.675 mm.
+With a 0.25 mm translation on each axis, both reach 100% within the
+depth cutoff and final P95 falls to 0.425 mm; silhouette IoU is still
+only 90.7%. This diagnostic bypasses normal size and placement
+normalization to isolate sensitivity to grid origin. It is not a
+claim that production results change when moving a model in the UI.
+
+Across the six real trials (three pinned GLBs at 0.60 and 0.85 mm),
+30.2–71.3% of interior first hits were already closer to the viewer by
+more than 0.5 mm on the initial voxel-shell reconstruction. The final
+validated hosts were at 31.7–72.2%; closing, filling and validation together
+added at most 1.45 percentage points in these tests. The final registered
+counts match the preceding host audit exactly. The displacement is not
+confined to the silhouette and cannot be explained mainly by the fill
+step in these six trials; prioritize the initial voxel sampling and
+surface reconstruction. No repair default, acceptance threshold, or
+print export changed.
