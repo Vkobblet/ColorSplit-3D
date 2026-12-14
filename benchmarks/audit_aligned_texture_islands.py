@@ -37,20 +37,24 @@ def panel_frame(mesh):
 
 
 def sweep(parts, normal, poses=26):
-    """Check transformed geometry directly, including a convex outer sweep bound."""
+    """Check transformed geometry directly, with a common or per-insert axis and a convex sweep bound."""
     if len(parts) != 3 or not all(engine._one(p) for p in parts):
         raise ValueError("expected three positive connected solids")
-    end = max((p.vertices @ normal).max() for p in parts)
+    axes = np.broadcast_to(np.asarray(normal, dtype=float), (2, 3))
+    if not np.all(np.isfinite(axes)) or not np.allclose(np.linalg.norm(axes, axis=1), 1):
+        raise ValueError("expected unit extraction axes")
     results = []
     for order in permutations((1, 2)):
         for i,k in enumerate(order):
+            direction = axes[k-1]
+            end = max((p.vertices @ direction).max() for p in parts)
             part = parts[k]
             fixed = (parts[0], *(parts[j] for j in order[i+1:]))
-            travel = float(end - (part.vertices @ normal).min() + .5)
+            travel = float(end - (part.vertices @ direction).min() + .5)
             hull = trimesh.convex.convex_hull(np.concatenate(
-                [part.vertices, part.vertices + travel * normal]))
+                [part.vertices, part.vertices + travel * direction]))
             bound = max(engine._intersect(hull, f) for f in fixed)
-            hits = [max(engine._intersect(part.copy().apply_translation(d * normal), f) for f in fixed)
+            hits = [max(engine._intersect(part.copy().apply_translation(d * direction), f) for f in fixed)
                     for d in np.linspace(0, travel, poses)]
             results.append(dict(order=list(order), insert=k, sampled_max_mm3=max(hits),
                                 envelope_max_mm3=bound, travel_mm=travel))

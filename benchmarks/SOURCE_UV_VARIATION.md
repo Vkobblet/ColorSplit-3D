@@ -786,3 +786,29 @@ The largest-upward-face heuristic is deliberately fixture-specific:
 it is not a robust way to select an insertion direction on a real
 model with paint spread over multiple faces. No product behavior,
 release, slicing, or physical validation changed.
+
+### Separate extraction axes for adjacent faces
+
+The [two-face control](multiface_texture_island_results.csv) moves one
+6 mm island from the top to a perpendicular side of a 48 × 36 × 8 mm
+box. The top and side each carry a separate UV island; the size,
+geometry, and paint stay fixed across five rigid tilts. On exact
+beta `7f5e0d3c`, probing two grid pitches yields three pairs out of
+ten without alignment and ten out of ten with planar alignment.
+
+The aligned trials select one insert from +Y and one from +Z. Treating
+both inserts as if they left along the top normal causes a measured
+collision on every aligned trial (about 3.92–4.13 mm³ maximum overlap
+per trial). With each insert's own axis transformed back to model
+coordinates, both orders have zero measured overlap at 26 sampled
+poses per motion and zero overlap with their convex sweep bounds
+(40 aligned motions). The tolerance and directions here are nominal.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_multiface_texture_islands.py \
+  --source-tree /path/to/beta --output /tmp/multiface-islands
+```
+
+This checks an orthogonal fixture aligned by a single rigid transform,
+not arbitrary angled or curved surfaces. No product code, export,
+slicer result, or physical fit was changed or tested.
