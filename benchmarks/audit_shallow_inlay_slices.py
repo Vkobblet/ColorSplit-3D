@@ -33,12 +33,14 @@ def outer_wall_layers(gcode):
     return total
 
 
-def slice_part(binary, presets, staged, target, *, nozzle, supports):
+def slice_part(binary, presets, staged, target, *, nozzle, supports, exclude_bridges=False):
     target.mkdir(parents=True, exist_ok=False)
     home = target / "home"
     home.mkdir()
     process = json.loads((presets / f"{nozzle}-process{'-off' if not supports else ''}.json").read_text())
     process.update(enable_arc_fitting="0", wall_generator="arachne")
+    if exclude_bridges:
+        process["bridge_no_support"] = "1"
     settings = target / "process.json"
     settings.write_text(json.dumps(process), encoding="utf-8")
     machine = presets / f"{nozzle}-machine.json"

@@ -1052,3 +1052,38 @@ python benchmarks/audit_shallow_inlay_slices.py --orca /path/to/AppRun \
 ```
 
 These files do not use or modify the product's print-bundle export.
+
+### Supports inside shallow, slanted pockets
+
+Toolpath audit on the two staged hosts above, using the same OrcaSlicer 2.5.3
+standalone A1 profiles. Eight original jobs were re-read; four more were
+sliced with supports enabled and only `bridge_no_support=1` changed. Each
+exported project mesh was matched to its input STL and its embedded G-code to
+the sidecar. The model and support extrusion centerlines were transformed into
+each insert's own assembly frame before clipping against a radius-1.5 mm
+cylinder. Its axial span starts 0.06 mm above the nominal floor and ends
+0.04 mm short of the opening. The negative-height companion cylinder
+(-0.46 to -0.06 mm) is a below-floor control.
+
+* Original supports enabled: the slanted pocket contained **19 support
+  moves at 0.2 mm and 9 at 0.4 mm**, for both pocket-depth layouts.
+  No model moves entered either core. The top pockets had no support core
+  hits. Below-floor model paths were present on all eight top-pocket
+  observations and all four 0.2 mm side observations; the 0.4 mm side
+  control did not intersect a model path in this narrow band.
+* With bridge exclusion, only **one of four** side-pocket readings cleared:
+  the all-shallow host at 0.2 mm. That job generated no supports anywhere.
+  The mixed host at 0.2 mm retained all 19 intrusions and each 0.4 mm job
+  retained all nine. All four reslices had no slicer warning. The recorded
+  model extrusion centerlines were identical between all three support
+  variants for each layout/nozzle pair.
+* Disabling all supports cleared the probe in these four baselines. This
+  says nothing about droop or whether those bridges print acceptably. Neither
+  bridge exclusion nor no-support is a general recommendation. The probe
+  covers only the central cylinder and ignores bead width, wall deformation,
+  removal access and tolerances. It does not confirm fit or printability.
+
+With the preceding staged models and original slices kept locally, reproduce
+the table with `python benchmarks/audit_shallow_pocket_paths.py --staged
+STAGED --sliced ORIGINAL_SLICES --bridge-excluded-dir NEW_SLICES --orca
+APP_RUN --presets PRESETS --output shallow_pocket_path_results.csv`.
