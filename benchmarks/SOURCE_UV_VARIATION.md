@@ -1152,3 +1152,34 @@ Reproduce from the previously staged baseline and side-up STL directories with
 `python benchmarks/audit_shallow_pocket_bambu.py --staged STAGED --side-up
 ORIENTATION_STAGED --bambu APP_RUN --presets BAMBU_PRESETS --output
 NEW_DIRECTORY`.
+
+### Held-out curved pocket volumes, not a center-cylinder proxy
+
+The two previously staged crowned blocks (4 mm at grid 0.4 mm, 5.8 mm
+at grid 0.25 mm) have curved inserts in a common STL assembly frame.
+On the unchanged, reoriented host meshes, 16 new strict OrcaSlicer 2.5.3
+A1 jobs cover pockets up or down, 0.2 or 0.4 mm nozzle, and supports off/on.
+The recorded print transforms are inverted before probing. The check clips
+each potentially relevant linear extrusion at intersections with the
+nominal insert surface, then tests interval midpoints. A positive segment
+has an inside midpoint more than 0.02 mm from the insert boundary. This
+observes the insert body rather than a small center cylinder; zero positives
+does not rule out very shallow contact, bead overlap or registration error.
+
+* **Pockets up:** all eight jobs sliced cleanly, and none generated
+  supports even when enabled. No positive model or support centerlines in
+  either insert. The 1,728 mm² original planar base remained on the bed.
+* **Pockets down, supports off:** all four jobs refused, with floating
+  regions and no flat face on the bed. These are refusals, not zero hits.
+* **Pockets down, supports on:** all four jobs sliced without warnings, but
+  supports entered **both** insert volumes every time. For each pocket
+  the probe found 245–356 positive linear support segments at 0.2 mm and
+  107–134 at 0.4 mm. A segment count is not a volume, nor an estimate of
+  how many supports must be removed. No model extrusion showed a positive.
+  The inverted jobs added about 4–15 minutes and 0.946–2.433 g of support
+  to the corresponding upright job. There was no physical print.
+
+Reproduce with `python benchmarks/audit_curved_pocket_orientation.py --cases
+STAGING_PARENT --orca APP_RUN --presets PRESETS --output NEW_DIRECTORY`.
+The staging parent contains both original crown directories and their
+adjacent JSON manifests from `stage_uv_island_trial.py`.

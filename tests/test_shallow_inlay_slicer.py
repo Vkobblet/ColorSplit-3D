@@ -159,3 +159,17 @@ G3 X0 Y1 I-1 J0 E.2
                           pad=audit["ARC_PAD_MM"])["core"] > 0
     with pytest.raises(ValueError, match="unsupported extrusion arc"):
         audit["lines_by_role"](gcode.replace("G3 X", "G18\nG3 X"), arc_sink=arcs)
+
+
+def test_solid_witness_finds_crossings_with_both_endpoints_outside(monkeypatch):
+    audit = load_audit(monkeypatch, "audit_curved_pocket_orientation.py")
+    insert = trimesh.creation.box(extents=[2, 2, 2])
+    segments = [
+        ((-3., 0, 0), (3., 0, 0)),  # crosses both faces
+        ((0., 0, 0), (.6, 0, 0)),  # entirely inside
+        ((-3., .99, 0), (3., .99, 0)),  # too close to a surface
+        ((-3., 1., 0), (3., 1., 0)),  # exactly along the boundary
+        ((-3., 2., 0), (3., 2., 0)),  # misses the bounding box
+    ]
+    assert audit["solid_witness"](segments, insert) == 2
+    assert audit["solid_witness"]([], insert) == 0
