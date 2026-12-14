@@ -736,3 +736,26 @@ the nominal 0.60 mm rib measures 0.637 mm at all five sections, but
 the nominal 1.20 mm rib measures 2.371–2.384 mm and fails the span
 check. Neither new thresholds nor fitted geometry were added to the
 application or sent to a slicer.
+
+### Rigid tilt of a flat, textured island pair
+
+The [rigid-tilt control](tilted_texture_island_results.csv) rotates the
+same flat 48 × 36 × 8 mm solid about model X while preserving its two
+6 mm square UV islands, triangulation, and size. At exact beta
+`7f5e0d3c`, every orientation still welds to a positive single solid
+of 13,824 mm³ within 0.002 mm³. No voxel repair is involved.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_tilted_texture_islands.py \
+  --source-tree /path/to/beta --output /tmp/tilted-islands
+```
+
+The diagnostic reports both extraction orders at 0°, 5°, 10° and
+90° on both grids, and at 15° only on the 0.25 mm grid. At 25°,
+45° and 70° it reports no eligible pair on either grid. At those
+angles the apparent relief rejection can be triggered by an oblique
+view of a perfectly flat surface: the underlying source is unchanged.
+The 90° control succeeds using a different axis-aligned view. This
+suggests testing locally aligned projection frames before changing
+any depth limit. These were in-memory trials, not production
+splits, exports, slices, or physical assemblies.

@@ -8,7 +8,7 @@ from PIL import Image
 import trimesh
 
 
-def generate(path, width_texels=15, *, crown_mm=None):
+def generate(path, width_texels=15, *, crown_mm=None, tilt_deg=0.):
     if type(width_texels) is not int or not 1 <= width_texels <= 15:
         raise ValueError("use an island width of 1–15 texels")
     # Reposition the 48 x 36 x 8 mm solid into glTF meters/Y-up.
@@ -25,6 +25,13 @@ def generate(path, width_texels=15, *, crown_mm=None):
         # Fixed topology and XY. Top rises quadratically toward the X ends;
         # lower edge stays flat and intermediate side heights stretch.
         xyz[:, 2] += crown_mm * (xyz[:, 0]/24)**2 * ((xyz[:, 2]+4)/8)
+    if not np.isfinite(tilt_deg) or not -90 <= tilt_deg <= 90:
+        raise ValueError("use a finite tilt from -90 to 90 degrees")
+    if tilt_deg:
+        # Rigidly tilt around model X, with the original UVs unchanged.
+        a = np.deg2rad(tilt_deg)
+        c, s = np.cos(a), np.sin(a)
+        xyz[:, 1:] = xyz[:, 1:] @ np.array([[c, s], [-s, c]])
     vertices = xyz[:, [0, 2, 1]] / 1000.
     vertices[:, 2] *= -1
     pixels = np.full((90, 120, 3), [220, 32, 24], dtype=np.uint8)
