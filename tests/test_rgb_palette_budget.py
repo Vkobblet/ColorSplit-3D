@@ -37,3 +37,33 @@ def test_inclusive_integer_aabb_threshold_agrees_with_brute_force():
     cover = cell_cover(points, 16)
     assert np.array_equal(cover[0], np.flatnonzero(exact))
     assert cover[-1].tolist() == [5]
+
+
+def test_reweighting_certificate_removes_repeat_coverage():
+    from audit_rgb_palette_budget import coverage_matrix, reweighted_bound
+    matrix = coverage_matrix([np.array([0, k]) for k in (1, 2, 3)], 4)
+    weights = np.array([8, 2, 2, 2])
+    bound, solved = reweighted_bound(matrix, weights, 2, rounds=2)
+    assert solved >= 1
+    assert bound == 12
+
+
+def test_reweighted_certificate_is_valid_for_all_small_cell_unions():
+    from itertools import combinations
+
+    import pytest
+    from audit_rgb_palette_budget import CERT_SCALE, coverage_matrix, verify_reweighted_bound
+
+    rng = np.random.default_rng(1281)
+    for _ in range(10):
+        cells = [np.flatnonzero(row) for row in rng.random((7, 9)) > .6]
+        matrix = coverage_matrix(cells, 9)
+        weights = rng.integers(1, 100, size=9)
+        units = rng.integers(0, weights * CERT_SCALE + 1)
+        for k in (1, 2, 4):
+            exact = max(weights[np.unique(np.concatenate(sel))].sum()
+                        for sel in combinations(cells, k))
+            assert exact <= verify_reweighted_bound(matrix, weights, k, units) <= weights.sum()
+    units[0] = weights[0] * CERT_SCALE + 1
+    with pytest.raises(ValueError):
+        verify_reweighted_bound(matrix, weights, 2, units)

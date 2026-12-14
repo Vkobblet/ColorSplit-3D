@@ -7,7 +7,8 @@ from pathlib import Path
 import subprocess
 
 import numpy as np
-from scipy.sparse import csr_matrix
+from scipy.optimize import linprog
+from scipy.sparse import csr_matrix, hstack
 from scipy.spatial import cKDTree
 
 from audit_source_uv_variation import _phase_grid
@@ -56,6 +57,58 @@ def top_k_bound(points, weights, step, budgets):
     return {k: min(total, sum(counts[:k])) for k in budgets}
 
 
+
+CERT_SCALE = 1024
+
+
+def coverage_matrix(indices, n):
+    counts = np.asarray([len(x) for x in indices], dtype=np.int64)
+    cols = np.concatenate(indices)
+    return csr_matrix((np.ones(len(cols), dtype=np.int8), cols, np.r_[0, counts.cumsum()]),
+                      shape=(len(indices), n))
+
+
+def verify_reweighted_bound(matrix, weights, k, units):
+    """Integer-only upper bound, independent of solver status or claimed objective."""
+    weights = np.asarray(weights, dtype=np.int64) * CERT_SCALE
+    units = np.asarray(units)
+    if (units.dtype.kind not in "iu" or units.shape != weights.shape
+            or np.any(units < 0) or np.any(units > weights)):
+        raise ValueError("certificate weights outside allowed range")
+    covered = matrix @ units.astype(np.int64)
+    top = int(np.sort(covered)[-k:].sum())
+    return min(int(weights.sum()), int((weights - units).sum()) + top) // CERT_SCALE
+
+
+def reweighted_bound(matrix, weights, k, *, rounds=6, seconds=2.):
+    """Try a small LP; validate every candidate on every cell using integer arithmetic."""
+    n = len(weights)
+    order = np.argsort(-(matrix @ weights), kind="stable")
+    active = set(order[:32])
+    exact = verify_reweighted_bound(matrix, weights, k, weights * CERT_SCALE)
+    best = exact
+    solved = 0
+    for _ in range(rounds):
+        inds = sorted(active)
+        lp = linprog(np.r_[-np.ones(n), k], A_ub=hstack(
+            (matrix[inds, :], -np.ones((len(inds), 1))), format="csr"),
+            b_ub=np.zeros(len(inds)), bounds=list(zip(np.zeros(n), weights)) + [(0, None)],
+            method="highs-ipm", options={"time_limit": seconds})
+        if lp.x is None or not np.isfinite(lp.x).all():
+            break
+        solved += 1
+        units = np.clip(np.rint(lp.x[:n] * CERT_SCALE), 0, weights * CERT_SCALE).astype(np.int64)
+        best = min(best, verify_reweighted_bound(matrix, weights, k, units))
+        covered = matrix @ units
+        order = np.argsort(-covered, kind="stable")
+        # Solver solves a maximum-cell-weight relaxation on a small active set.
+        # Add high-weight violations; reported bound always checks ALL cells.
+        new = [i for i in order if i not in active and covered[i] > lp.x[-1]*CERT_SCALE + 1][:32]
+        if not new:
+            break
+        active.update(new)
+    return best, solved
+
 def greedy_palettes(rgb, budgets, step=8):
     points, weights = np.unique(rgb.astype(np.int32), axis=0, return_counts=True)
     centers = np.unique(np.vstack((grid_range(step), grid_range(step, step//2), points)), axis=0)
@@ -97,19 +150,26 @@ def view_rgb(model, phase):
     return np.concatenate(uv_rgb) if uv_rgb else np.empty((0, 3), dtype=np.uint8), first_hits
 
 
-def inspect(fit, held):
+def inspect(fit, held, *, tighten=False):
     pixels, weights = np.unique(held.astype(np.int32), axis=0, return_counts=True)
     upper8 = top_k_bound(pixels, weights, 8, BUDGETS)
     upper16 = top_k_bound(pixels, weights, 16, BUDGETS)
     greedy = greedy_palettes(fit, BUDGETS)
+    matrix = coverage_matrix(cell_cover(pixels, 8), len(pixels)) if tighten else None
     for k in BUDGETS:
         lloyd, _ = engine._cluster(fit, k)
         counts = dict(lloyd_hits=int(hits(held, lloyd).sum()),
                       greedy_hits=int(hits(held, greedy[k]).sum()))
-        if max(counts.values()) > min(upper8[k], upper16[k]):
+        verified = min(upper8[k], upper16[k])
+        extra = {}
+        if tighten and k <= 8:
+            candidate, solved = reweighted_bound(matrix, weights, k)
+            verified = min(verified, candidate)
+            extra = dict(certified_upper_hits=verified, lp_rounds_with_vector=solved)
+        if max(counts.values()) > verified:
             raise ValueError("feasible palette beats optimistic upper bound")
         yield dict(palette_budget=k, **counts, upper_cell8_hits=upper8[k],
-                   upper_cell16_hits=upper16[k],
+                   upper_cell16_hits=upper16[k], **extra,
                    greedy_palette=json.dumps(greedy[k], separators=(",", ":")))
 
 
@@ -118,6 +178,7 @@ def main():
     parser.add_argument("--root", type=Path, nargs="+", required=True)
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--tighten", action="store_true", help="try a checked reweighting certificate")
     args = parser.parse_args()
     checkout = args.source_tree.resolve()
     if not Path(engine.__file__).resolve().is_relative_to(checkout / "src"):
@@ -145,7 +206,7 @@ def main():
         held, held_all = view_rgb(model, (.5, .5))
         if not len(fit) or not len(held):
             raise ValueError(f"{name}: no supported UV base-color hits")
-        for row in inspect(fit, held):
+        for row in inspect(fit, held, tighten=args.tighten):
             fixed = int(hits(held, FIXED).sum()) if name == MODELS[0] and row["palette_budget"] == 2 else None
             rows.append(dict(input=name, sha256=digest, source_tree=tree, fit_uv=len(fit),
                              fit_first_hits=fit_all, held_uv=len(held), held_first_hits=held_all,

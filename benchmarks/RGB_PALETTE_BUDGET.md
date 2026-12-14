@@ -49,3 +49,35 @@ Reproduce with `PYTHONPATH=<PR35 checkout>/src python benchmarks/audit_rgb_palet
 --root <object assets directory> <material assets directory>
 --source-tree <PR35 checkout> --output <csv>`. The runner verifies asset
 hashes and records the source tree.
+
+## Tightening the upper bound without trusting an optimizer
+
+On the exact same votes, split each demand weight into two nonnegative
+pieces: the residual weight and a reweighted portion. Count the entire
+residual weight (even if it is never covered); bound the other portion by
+the sum of the K largest reweighted cell coverages. Taking the minimum
+of this new bound and the original bound cannot exclude any byte palette.
+
+A bounded SciPy/HiGHS LP proposes a reweighting on a small active set of
+cells. Additional high-weight cells are added between attempts. Every
+candidate is rounded and clipped to a 1/1024-vote fixed-point reweighting;
+the verifier checks the weight range and sums **all** cell coverages with
+integer arithmetic. The bound is valid even if the LP terminates early or
+the active set is incomplete. An exhaustive small-set test compares it
+with exact unions. The LP is a proposal engine, not the proof.
+
+| Model | 2 colors: new upper | 4 colors: new upper | 8 colors: new upper |
+| --- | ---: | ---: | ---: |
+| Avocado | ≤70.55% | ≤82.05% | ≤97.61% |
+| Corset | ≤73.35% | ≤93.89% | ≤100% |
+| SheenChair | ≤96.95% | ≤99.65% | ≤100% |
+
+Upper percentages are rounded upward; exact counts are in
+`rgb_palette_tight_results.csv`. No two- or four-color palette can
+reach 95% of these votes on Avocado or Corset. This still does not rule
+out an eight-color palette reaching 95% on Avocado, and says nothing
+about whether the color regions can be built as printable pieces.
+All previously measured feasible palette counts are unchanged.
+Reproduce with the command above plus `--tighten`. The bounded solver
+may find different reweightings depending on runtime; the verification
+rule stays the same. Measured using SciPy 1.17.0. No production change.
