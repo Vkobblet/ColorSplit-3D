@@ -85,4 +85,45 @@ See `tapered_carrier_results.csv`. The stage file records the rigid
 bed-to-assembly transform and matching spool color of each STL.
 Reproduce with
 `PYTHONPATH=<beta checkout>/src python benchmarks/audit_tapered_carrier.py
---work <new directory>`. No slicing or printing was done here.
+--work <new directory>`. The staging step itself does not slice or print.
+
+## Standalone A1 slicing without supports
+
+OrcaSlicer **2.5.3**, Bambu Lab A1 / Generic PLA, Arachne, arc
+fitting and supports off, staged orientation retained, one STL
+per plate. The 16 actual slices (2 belts × 4 parts × 2 nozzles)
+ran in strict mode with no warnings and no filament changes.
+Every external-wall layer was present in both green rings.
+The 2 mm ring has 20 outer-wall layers with the 0.2 mm nozzle
+and 10 with the 0.4 mm nozzle; the 5 mm ring has 50 and 25.
+The cap and carrier G-code includes bridge and internal-bridge
+features with both nozzles. Clean slices do not establish that
+the bridges print to tolerance over the blind bores.
+
+| Green belt | Nozzle | Sum of four separate jobs | Filament estimate |
+| --- | ---: | ---: | ---: |
+| 2 mm | 0.2 mm | 173 min | 11.59 g |
+| 2 mm | 0.4 mm | 73 min | 12.36 g |
+| 5 mm | 0.2 mm | 177 min | 11.62 g |
+| 5 mm | 0.4 mm | 74 min | 12.38 g |
+
+These estimates exclude human handling and are not measurements
+of physical printing or fit. The four separate jobs use three
+spool colors; two red jobs may use the same spool. No claim is
+made for multi-object packing or automated color assignment.
+
+`tapered_carrier_a1_orca_results.csv` records each input and
+G-code digest. The audit verifies the sliced archive against the
+loose G-code and statistics and checks the input digest against
+the staged manifest on either side of slicing. Both identical
+blue bases were sliced. A second 16-job run matched all metrics
+and all G-code bytes except the generator timestamp line. Follow
+the A1 preset setup in
+[INLAY_COMPARISON.md](INLAY_COMPARISON.md) (A1 / Generic PLA
+0.10 mm and 0.20 mm layer presets), then run:
+
+```sh
+python benchmarks/audit_tapered_carrier_slices.py \
+  --orca <Orca CLI> --presets <A1 presets> --staged <staging output> \
+  --output <new directory>
+```
