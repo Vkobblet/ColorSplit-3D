@@ -926,3 +926,32 @@ PYTHONPATH=/path/to/beta/src python benchmarks/audit_blind_edge_inlay_pair.py \
 This in-memory QA preserves the construction guards and runs a separate
 joint check; it does not change the app or verify any exported parts
 or physical prints.
+
+### Rotate the local raster without changing the extraction axis
+
+The [raster-twist audit](inlay_raster_twist_results.csv) repeats local
+pocket construction after rotating the local XY raster 0–75° in
+15° steps. The input, discovered normal, nozzle parameter, cut depth,
+and physical sampling pitch are unchanged. The target normalization
+size compensates for the changed bounding-box extent, so the mesh
+does not shrink or grow with the rotation. Saved parts are mapped
+back into their original frame before joint evaluation. A transform
+test checks unchanged scale and axis and recovers the original
+vertex positions.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_inlay_raster_twist.py \
+  --source-tree /path/to/beta --output /tmp/inlay-raster-twist
+```
+
+Across five layouts and both 0.25/0.4 mm pitches on beta `7f5e0d3c`,
+13 of 60 trials pass nominal assembly. The wide positive passes all
+12 tests, the spun wide negative fails pocket-floor continuity in
+all 12, and the edge-touching negative never produces a forward
+cut. At two texels from the shared edge, all 12 trials overlap
+(0.064–0.325 mm³). At four texels, only the previously passing
+0°/0.4 mm case passes; the other 11 lose pocket floor
+(0.0065–0.1567 mm³). None of the tested rotations recovers a
+previously refused case. This rules out a simple twist-only retry
+for these fixtures without loosening guards, not every possible
+orientation or shape. No product, slice, or physical change.

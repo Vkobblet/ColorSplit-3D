@@ -19,13 +19,25 @@ from colorsplit.local_inlays import carve_patch
 from colorsplit.visible_color import analyze
 
 
-def local_cut(model, normal, pitch):
+def raster_frame(mesh, normal, twist_deg=0.):
+    if not np.isfinite(twist_deg) or abs(twist_deg) > 360:
+        raise ValueError("use a finite local raster twist within 360 degrees")
     matrix = face_rotation(normal)
-    mesh = model.mesh.copy().apply_transform(matrix)
-    anchor = np.array([*mesh.bounds.mean(axis=0)[:2], mesh.bounds[0, 2]])
-    scale = max(mesh.extents) / 48.
+    turned = mesh.copy().apply_transform(matrix)
+    scale = max(turned.extents) / 48.
+    if twist_deg:
+        twist = trimesh.transformations.rotation_matrix(np.deg2rad(twist_deg), [0, 0, 1])
+        turned.apply_transform(twist)
+        matrix = twist @ matrix
+    anchor = np.array([*turned.bounds.mean(axis=0)[:2], turned.bounds[0, 2]])
     restore = (np.linalg.inv(matrix) @ trimesh.transformations.translation_matrix(anchor)
                @ np.diag([scale, scale, scale, 1]))
+    # Preserve the physical scale of the zero-twist frame despite new AABB extents.
+    return turned, 48. if not twist_deg else max(turned.extents) / scale, restore
+
+
+def local_cut(model, normal, pitch, *, twist_deg=0.):
+    mesh, size, restore = raster_frame(model.mesh, normal, twist_deg)
     captured = []
 
     def observe(host, candidates, **kwargs):
@@ -33,7 +45,7 @@ def local_cut(model, normal, pitch):
         return dict(passed=False, reason="qa_single_view_capture"), (), ()
 
     with patch.object(auto_inlays, "choose_two", observe):
-        analyze(replace(model, mesh=mesh), size=48, pitch=pitch, bins=2, nozzle=.4,
+        analyze(replace(model, mesh=mesh), size=size, pitch=pitch, bins=2, nozzle=.4,
                 sample_uv=True, auto_inlays=True)
     if len(captured) != 1 or len(captured[0][1]) != 1:
         raise ValueError("fixture must expose exactly one forward patch in each frame")

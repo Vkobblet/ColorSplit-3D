@@ -12,7 +12,7 @@ from colorsplit import engine
 from colorsplit.io import load_model
 
 
-def probe(path, pitch):
+def probe(path, pitch, *, twist_deg=0.):
     model = load_model(path, capture_uv=True)
     proposals = discover(model, pitch)
     row = dict(proposals=len(proposals))
@@ -22,7 +22,7 @@ def probe(path, pitch):
     cuts = []
     for direction in normals:
         try:
-            cuts.append(local_cut(model, direction, pitch))
+            cuts.append(local_cut(model, direction, pitch, twist_deg=twist_deg))
         except ValueError as exc:
             return dict(row, reason="single_cut_refused", cut_detail=str(exc), cuts=len(cuts))
     insert_overlap = engine._intersect(cuts[0][1], cuts[1][1])
