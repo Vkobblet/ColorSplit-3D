@@ -812,3 +812,29 @@ PYTHONPATH=/path/to/beta/src python benchmarks/audit_multiface_texture_islands.p
 This checks an orthogonal fixture aligned by a single rigid transform,
 not arbitrary angled or curved surfaces. No product code, export,
 slicer result, or physical fit was changed or tested.
+
+### Orthogonal views miss valid patches on skewed faces
+
+The [skew control](skew_texture_island_results.csv) shears the same
+two-face box in Y as a function of Z, retaining the UVs and a
+13,824 mm³ solid host without repair. The two painted face normals
+are separated by 90° plus the shear parameter; the side island
+stretches along the slope. The test compares the native orientation
+with two rigid rotations, one aligning each known face normal to +Z.
+These are fixture normals used as an oracle, not inferred directions.
+
+On exact beta `7f5e0d3c`, six shears (0°, 5°, 15°, 25°, 35°, 45°),
+two X tilts (0°, 30°) and two grid pitches (0.25/0.4 mm) give 72
+diagnostic runs. The native, top-aligned and side-aligned frames
+find 5, 10 and 12 pairs out of 24 trials each, respectively.
+At 25–45° shear, none of the 36 runs finds a pair. Yet each painted
+patch becomes eligible in its own aligned view in all 24 corresponding
+top/side runs. Aligning one plane does not make the other plane
+axis-aligned. This isolates a screening limitation, not failure of
+a joint assembled geometry. The audit did not combine candidates
+from different frames, test unlisted orientations, or export parts.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_skew_texture_islands.py \
+  --source-tree /path/to/beta --output /tmp/skew-islands
+```

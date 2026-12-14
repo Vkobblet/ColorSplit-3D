@@ -17,10 +17,15 @@ from colorsplit.io import load_model
 from colorsplit.visible_color import analyze
 
 
-def generate(path, tilt):
+def generate(path, tilt, *, shear_deg=0.):
+    if not np.isfinite(shear_deg) or abs(shear_deg) > 45:
+        raise ValueError("use finite shear within 45 degrees")
     box = trimesh.creation.box(extents=[48., 36., 8.])
     xyz = box.vertices
-    rotated = box.copy().apply_transform(trimesh.transformations.rotation_matrix(
+    sheared = box.copy()
+    if shear_deg:
+        sheared.vertices[:, 1] += xyz[:, 2] * np.tan(np.deg2rad(shear_deg))
+    rotated = sheared.apply_transform(trimesh.transformations.rotation_matrix(
         np.deg2rad(tilt), [1, 0, 0])).vertices
     vertices = rotated[:, [0, 2, 1]] / 1000
     vertices[:, 2] *= -1
