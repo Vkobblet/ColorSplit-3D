@@ -116,3 +116,46 @@ G1 X3 E.2
     counts = audit["lines_by_role"](gcode)
     assert counts["model"] == [((1, 2, .2), (2, 2, .2)), ((2, 2, .4), (3, 2, .4))]
     assert not counts["support"]
+
+
+def test_bambu_arc_lift_updates_position_but_is_not_extrusion(monkeypatch):
+    audit = load_audit(monkeypatch, "audit_shallow_pocket_paths.py")
+    gcode = """G90
+M83
+; CHANGE_LAYER
+G1 X1 Y2 Z.2
+G17
+G3 Z.6 I1.217 J0 P1 F42000
+; FEATURE: Support transition
+G1 X2 E.2
+; filament end gcode
+; use_relative_e_distances = 1"""
+    counts = audit["lines_by_role"](gcode)
+    assert counts["support"] == [((1, 2, .6), (2, 2, .6))]
+    assert not counts["model"]
+    with pytest.raises(ValueError, match="unsupported extrusion arc"):
+        audit["lines_by_role"](gcode.replace("P1 F42000", "P1 E.15 F42000"))
+
+
+def test_bambu_support_arc_is_a_separate_bounded_probe(monkeypatch):
+    audit = load_audit(monkeypatch, "audit_shallow_pocket_paths.py")
+    gcode = """G90
+M83
+; CHANGE_LAYER
+G1 X1 Y0 Z.2
+; FEATURE: Support transition
+G3 X0 Y1 I-1 J0 E.2
+; filament end gcode
+; use_relative_e_distances = 1"""
+    arcs = {"model": [], "support": []}
+    lines = audit["lines_by_role"](gcode, arc_sink=arcs)
+    assert not lines["support"] and not lines["model"]
+    chords, = arcs["support"]
+    assert chords[0][0] == (1, 0, .2)
+    assert chords[-1][1] == (0, 1, .2)
+    # A probe just outside the unit circle is included only with conservative padding.
+    assert audit["probe"](chords, np.eye(4), .5, radius=.996)["core"] == 0
+    assert audit["probe"](chords, np.eye(4), .5, radius=.996,
+                          pad=audit["ARC_PAD_MM"])["core"] > 0
+    with pytest.raises(ValueError, match="unsupported extrusion arc"):
+        audit["lines_by_role"](gcode.replace("G3 X", "G18\nG3 X"), arc_sink=arcs)

@@ -1120,3 +1120,35 @@ with supports on/off (16 new strict jobs).
 Reproduce with `python benchmarks/audit_shallow_pocket_orientation.py
 --staged STAGED --orca APP_RUN --presets PRESETS --output NEW_DIRECTORY`.
 The CSV includes refusals rather than treating them as zero-intrusion slices.
+
+### Bambu Studio cross-check of the side-up result
+
+Eight supported-profile A1 jobs in **Bambu Studio 02.09.02.65**:
+two unchanged hosts, two orientations and 0.2/0.4 mm nozzles. Explicit
+Arachne, normal auto supports, 30° threshold and extrusion arc fitting off
+were read back from every saved 3MF. The two slicer profiles are not
+identical. The probe registered the embedded host mesh and verified the packed
+G-code hash. All eight jobs were monochrome and warning-free.
+
+* The original orientation reproduced Orca's **19/9 linear support hits**
+  in the central side-pocket cylinder at 0.2/0.4 mm, on both hosts. Side-up
+  cleared **both** pocket cores in all four cases. At 0.2 mm, side-up still
+  generated exterior supports; the 0.4 mm jobs generated none despite the
+  setting being on. No model extrusion entered either core.
+* Bambu emitted travel arcs and eight support/interface/transition arcs
+  across the eight jobs even with arc fitting off. Non-extruding travel
+  arcs update the endpoint only; supported extrusion arcs are audited
+  independently. For relative-center G17 arcs the chord sagitta is bounded
+  by 0.002 mm and accepted endpoint rounding by 0.005 mm. Radial and axial
+  probe limits are padded by 0.007 mm for these arcs; none could enter either
+  core under that bound. The CSV counts possible arc contacts separately
+  from exact linear centerline contacts. Unsupported extrusion arcs fail.
+* Side-up increased estimated time by about 27–28 min at 0.2 mm and 13 min
+  at 0.4 mm. Estimated filament rose by approximately 0.94 g and 0.23–0.24 g,
+  respectively. Those are slicer predictions for these two hosts. No print,
+  removal, overhang finish or fit was verified.
+
+Reproduce from the previously staged baseline and side-up STL directories with
+`python benchmarks/audit_shallow_pocket_bambu.py --staged STAGED --side-up
+ORIENTATION_STAGED --bambu APP_RUN --presets BAMBU_PRESETS --output
+NEW_DIRECTORY`.
