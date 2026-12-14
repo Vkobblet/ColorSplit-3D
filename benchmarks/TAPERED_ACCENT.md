@@ -44,3 +44,45 @@ See `tapered_accent_results.csv`. Regenerate the original fixtures
 and rerun with
 `PYTHONPATH=<beta checkout>/src python benchmarks/audit_tapered_accent.py
 --work <new directory>`.
+
+## Authored four-part alternative
+
+A diagnostic fixture shows that the two-piece limit, rather than
+a lack of volume for all three colors, blocks the narrow belt
+here. Two red areas separated by green need independently placed
+pieces in this design: blue base, red carrier, green through-ring,
+and red cap. The lower red carrier has a peg long enough to pass
+through the green ring and enter the cap. The upper and lower peg
+interfaces have nominal 0.25 mm radial and axial clearance in
+the designed frame. This is programmed for these authored test
+fixtures; it is not automatic decomposition for other models.
+
+For 2 mm and 5 mm belts, four bed-oriented STL meshes reimported
+as individually positive, closed solids and were registered to
+their assembly poses. The installed parts did not overlap. The
+reverse extraction order cap → ring → carrier passed three
+continuous +Z clearance checks using conservative swept annular
+envelopes. Since the skirt and its bore roof both move up, the
+envelope is an outer cylinder minus the guaranteed lower bore,
+truncated only beyond the height of every stationary part.
+Assembly uses the reverse order starting with the blue base.
+
+| Belt | Ring moved 0.2 mm with cap installed | Ring bore deliberately 0.10 mm too small |
+| --- | ---: | ---: |
+| 2 mm | 92.434 mm³ overlap | 2.882 mm³ overlap |
+| 5 mm | 81.160 mm³ overlap | 7.205 mm³ overlap |
+
+These are negative controls, not geometries for printing. The
+verified reference 3MFs preserve all three original RGBs.
+At 3,072 stratified original exterior probes per case, the matching
+colored output surface lay within 0.000001 mm of each probe; this
+is a sampled exterior check, not a full color or physical guarantee.
+No added volume outside the original was measured. Zero
+geometric overlap does not certify surface finish, strength,
+toolpath behavior, printer tolerances, or physical fit.
+
+See `tapered_carrier_results.csv`. The stage file records the rigid
+bed-to-assembly transform and matching spool color of each STL.
+Reproduce with
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_tapered_carrier.py
+--work <new directory>`. No slicing or printing was done here.

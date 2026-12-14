@@ -1,0 +1,3 @@
+source_sha256,width_mm,meshes,static_overlap_mm3,cap_sweep_bound_mm3,ring_sweep_bound_mm3,carrier_sweep_bound_mm3,ring_first_collision_mm3,tight_ring_overlap_mm3,color_sample_max_distance_mm,original_surface_probes,added_outside_volume_mm3,reference_rgb_count,reference_sha256
+1daf4977b9b9350acc625043bcaba1dd351d74cc801700c61f498207d36dc345,2.0,4,0.0,0.0,0.0,0.0,92.434466,2.882016,5e-07,3072,0.0,3,ff2120c3d17d4f0a9990a4f3f926f2697c2e385cb7dd457f9d160aa58298bf49
+ed9bb7160599341ded2e81b8b427429eac7fd58830db04a21c017abd95702b65,5.0,4,0.0,0.0,0.0,0.0,81.160267,7.205041,5e-07,3072,0.0,3,4ef1aab2e4269894ad41cd8434a44e6bd8f1d0faca8d71dac9b84f1dbf1a298a
