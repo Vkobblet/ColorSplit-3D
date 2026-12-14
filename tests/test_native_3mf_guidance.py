@@ -74,3 +74,60 @@ def test_native_3mf_desktop_explains_which_file_to_open(tmp_path, monkeypatch):
         if window.work is not None:
             window.work.wait(10_000)
         window.close()
+
+
+def test_failed_second_load_disables_stale_export_until_reanalysis(tmp_path, monkeypatch):
+    import runpy
+    import time
+    from pathlib import Path
+
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    widgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtTest import QTest
+    from colorsplit.gui import Window
+
+    app = widgets.QApplication.instance() or widgets.QApplication([])
+    fixture = Path(__file__).resolve().parents[1] / "benchmarks" / "controls.py"
+    runpy.run_path(str(fixture))["generate"](tmp_path)
+    good = tmp_path / "control__stacked-two.glb"
+    bad = tmp_path / "slicer-project.3mf"
+    output = tmp_path / "print.zip"
+    native_fixture(bad)
+    window = Window()
+    window.size.setValue(36)
+
+    def idle():
+        end = time.monotonic() + 90
+        while window.work is not None and time.monotonic() < end:
+            app.processEvents()
+            QTest.qWait(20)
+        assert window.work is None
+        app.processEvents()
+
+    try:
+        window.load_path(str(good))
+        idle()
+        window.analyze()
+        idle()
+        assert window.export_button.isEnabled() and window.result.report["status"] == "accepted"
+        prior = window.model
+        window.load_path(str(bad))
+        idle()
+        assert window.model is prior and window.file_label.text() == good.name
+        assert "Показана предыдущая модель" in window.summary.text()
+        assert "Откройте исходную модель" in window.report.toPlainText()
+        assert window.result is None and not window.export_button.isEnabled()
+        assert window.analyze_button.isEnabled() and not window.parts_btn.isEnabled()
+        window.export_path(str(output))
+        assert not output.exists()
+        window.analyze()
+        idle()
+        assert window.export_button.isEnabled()
+        window.export_path(str(output))
+        idle()
+        with zipfile.ZipFile(output) as bundle:
+            assert bundle.testzip() is None
+    finally:
+        if window.work is not None:
+            window.work.wait(10_000)
+        window.close()

@@ -451,7 +451,12 @@ class Window(QMainWindow):
     def on_failure(self, mode: str, reason: str) -> None:
         self.summary.setText("Не удалось выполнить операцию. Подробности ниже.")
         self.report.setPlainText(f"{mode}: {reason}")
-        if mode == "split":
+        if mode == "load" and self.model is not None:
+            self.summary.setText(
+                "Новый файл не открыт. Показана предыдущая модель. "
+                "Чтобы сохранить её детали, запустите проверку снова."
+            )
+        if mode in {"load", "split"}:
             self.result = None
             self.show_source()
 
