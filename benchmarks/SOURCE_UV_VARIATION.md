@@ -524,3 +524,33 @@ diagnostic's own net coarse-label gains are only 92–319 of
 40,114–51,524 source view hits; those are not measured texture
 fidelity or all-model color retention. No print files were staged,
 sliced, or physically tested here.
+
+### Check the actual assembled diagnostic meshes
+
+[Independent assembly geometry results](uv_repair_assembly_shape_results.csv)
+observe the three meshes returned by the unchanged inlay diagnostic on the
+same six trials. The observer verifies single positive volumes, recomputes
+static intersections, and measures their Boolean union. Contacting faces
+cancel in the union, but the boundary can still include clearance walls.
+The first-hit depth metric excludes hidden boundary faces. An original
+48 mm two-island control on the same draft reached 99.57% of source hits
+within 0.5 mm after assembly; an intentionally overlapping analytic
+control is rejected before shape measurement.
+
+```sh
+PYTHONPATH=/path/to/checkout/src python benchmarks/audit_uv_trial_shape.py \
+  --source-tree /path/to/checkout --input-root /path/to/objects --output /tmp/assembly-shape
+```
+
+All six show zero static intersection and report both diagnostic
+extraction orders. Their actual assembled surface still deviates
+substantially: only 25.6–65.5% of source hits are within 0.5 mm, versus
+25.7–66.2% before the inserts. Sampled raw-to-assembly P95 ranges from
+1.43 to 5.58 mm. The largest connected patches with depth closer to the
+viewer span 659–1,663 mm² on a single projected view per trial. These
+are projected patch areas, not surface area or a direct volume estimate.
+That is an independent measurement, not a replay of the production
+shape gate (which samples the repaired host with different seeds).
+Two collision-free insertion orders did not repair the global shape.
+No print meshes were staged or sliced for these three inputs, and
+nothing here shows physical assembly or changes the application.
