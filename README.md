@@ -1,12 +1,20 @@
 # ColorSplit 3D
 
-**0.1.0-alpha · local preflight for printing colored models without an AMS**
+**Local preflight for printing colored models without an AMS**
 
 [По-русски](README.ru.md) · [Roadmap](ROADMAP.md) · [Algorithm](docs/ALGORITHM.md) · [Known issues](docs/KNOWN_ISSUES.md)
 
 ColorSplit 3D makes separate printable solids **when a model’s color regions fit a conservative two-part planar cut**. It is not a slicer, an AI painter, or a general solver for decals, eyes and arbitrary islands of color. It does not send models to a server.
 
 ## Quick start
+
+### Windows x64 portable beta
+
+[Download v0.5.0-beta.1 ZIP](https://github.com/Vkobblet/ColorSplit-3D/releases/download/v0.5.0-beta.1/ColorSplit-3D-v0.5.0-beta.1-win-x64-portable.zip) · [Release notes and checksum](https://github.com/Vkobblet/ColorSplit-3D/releases/tag/v0.5.0-beta.1)
+
+Extract the entire ZIP and run `ColorSplit-3D.exe` from the extracted folder. The beta is unsigned and has no installer. [Windows release CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/48996674994) launched the packaged executable and verified export of a test model. Manual Windows 10/11 use, physical printing and fit are not yet verified.
+
+### Run from source
 
 Python 3.11 or 3.12 is the CI target. From a checked-out source tree:
 
@@ -30,7 +38,7 @@ The CLI returns `0` for an accepted model, `2` for a refused model, and `1` for 
 ### Input and output
 
 - Import targets: GLB/glTF, OBJ with its MTL/textures, PLY, STL and basic 3MF. What can be preserved depends on the mesh and how the source stores colors. STL has no standard surface paint; do not assume that a normal STL can be split by color automatically. Vendor-specific painted projects and unusual material extensions are not guaranteed.
-- The alpha searches for a straight, axis-aligned seam between two main color regions. It uses Manifold mesh booleans for both the solid cut and joining geometry. Cases that do not meet the supported topology or color conditions can be refused, which is an intended result.
+- The splitter searches for a straight, axis-aligned seam between two main color regions. It uses Manifold mesh booleans for both the solid cut and joining geometry. Cases that do not meet the supported topology or color conditions can be refused, which is an intended result.
 - Successful bundles include separate print STLs, a standard assembled 3MF, a fit coupon, a JSON report, and SVG assembly instructions. STL files have no filament color metadata; use the assembly/report to map each part to its spool.
 
 ## Check the result before printing
@@ -39,7 +47,7 @@ The CLI returns `0` for an accepted model, `2` for a refused model, and `1` for 
 2. In your slicer (for example, Bambu Studio with the A1 profile), open the print STLs and put one filament color on each plate. Check orientation, supports, small features and the sliced preview. The assembled 3MF is for inspection and material mapping, not a single-filament print job.
 3. Print the supplied coupon in the actual material/profile and dry-fit before printing the model. A nominal clearance is not a guarantee of fit. Then print the parts and check the physical assembly before applying glue.
 
-No physical print, printer compatibility or installation success is implied by a passed geometry check or by the presence of a CI workflow. See [known issues](docs/KNOWN_ISSUES.md) for what the alpha does not cover.
+A passed geometry check does not verify physical printing, printer compatibility or fit. See [known issues](docs/KNOWN_ISSUES.md) for the current limits.
 
 ## Develop and package
 
@@ -48,6 +56,6 @@ python -m pip install -e ".[test]"
 python -m pytest -q
 ```
 
-The [CI workflow](.github/workflows/ci.yml) is configured to run tests on Linux and Windows. A manual run can optionally run the Qt test offscreen, build a portable Windows development artifact, and check that the packaged executable can export a synthetic control. This does not create an installer, tag or GitHub Release. Windows packaging and interactive use are **pending an actual Windows run**.
+The [CI workflow](.github/workflows/ci.yml) is configured to run tests on Linux and Windows. A manual run can optionally run the Qt test offscreen, build a portable Windows development artifact, and check that the packaged executable can export a synthetic control. A development artifact is separate from the published beta above.
 
 Repository development notes: [AGENTS.md](AGENTS.md) · [Changelog](CHANGELOG.md).
