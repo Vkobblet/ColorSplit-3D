@@ -11,14 +11,14 @@ from audit_shallow_pocket_paths import inspect as inspect_paths
 from colorsplit.a1_evidence import inspect_slice
 
 
-def slice_host(app, presets, stl, output, nozzle):
+def slice_host(app, presets, stl, output, nozzle, *, supports=True):
     output.mkdir(parents=True, exist_ok=False)
     home = output / "home"
     home.mkdir()
     suffix = "-02" if nozzle == .2 else ""
     process = json.loads((presets / f"process{suffix}.json").read_text())
     # Match the earlier Orca experiment's main toggles, not all profile rules.
-    required = dict(enable_support="1", enable_arc_fitting="0",
+    required = dict(enable_support=str(int(supports)), enable_arc_fitting="0",
                     wall_generator="arachne", support_type="normal(auto)",
                     support_threshold_angle="30")
     process.update(required)

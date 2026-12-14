@@ -82,3 +82,36 @@ After generating the authored fixtures above, run
 `PYTHONPATH=<beta checkout>/src python benchmarks/audit_authored_color_slices.py
 --cases <fixture directory> --orca <Orca CLI> --presets <A1 presets>
 --output <new directory>`. No printer was contacted.
+
+## Bambu Studio counterpart
+
+Bambu Studio 02.09.02.65 sliced the exact Orca STL bytes for the open
+0.25 mm, interfering, and enclosed hosts plus the common insert.
+Eight standalone A1 / Generic PLA jobs were clean at 0.2 and 0.4 mm
+with Arachne and supports off. Every job had one filament and zero
+filament changes. Mesh placement, nozzle, support settings, embedded
+G-code digest, and the sidecar were verified. No model or support
+extrusion arcs occurred in these cases. Profile algorithms and estimates
+are slicer-specific even though these inputs and key toggles match.
+
+| Host | Bambu static box hits, 0.2 / 0.4 mm | Bambu upward transit hits, 0.2 / 0.4 mm | Orca upward transit hits, 0.2 / 0.4 mm |
+| --- | ---: | ---: | ---: |
+| 0.25 mm positive gap | 0 / 0 | 0 / 0 | 0 / 0 |
+| Interfering | 160 / 0 | 348 / 0 | 348 / 0 |
+| Vented enclosed | 0 / 0 | 463 / 128 | 458 / 132 |
+
+Both slicers miss the interference at 0.4 mm with the centerline
+check; the source mesh still has 6.24 mm³ static overlap. Both catch
+roof paths that obstruct installation on the enclosed model while
+leaving the static box empty. The cross-check supports keeping the
+solid sweep check independent of slicing, not treating matching
+warnings or centerline results as proof of physical fit. Bambu's
+estimated two-job total for the open 0.25 mm case is 42:13 / 1.82 g
+at 0.2 mm and 24:20 / 1.98 g at 0.4 mm. No print or physical assembly
+was performed.
+
+See `authored_color_bambu_results.csv` for hashes and counts.
+After reproducing the Orca staging above, run
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_authored_color_bambu.py
+--cases <fixture directory> --staged <Orca output directory>
+--bambu <Bambu Studio CLI> --presets <A1 presets> --output <new directory>`.
