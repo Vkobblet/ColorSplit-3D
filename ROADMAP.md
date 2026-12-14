@@ -18,7 +18,7 @@ For automatic inlay placement, compare measured pair selection against area-rank
 
 Measure axial color seams on diverse models and characterize color boundaries that cross triangle interiors.
 
-Validate assembled 3MF placement and clearance after re-import. Use paired controls that distinguish contact from overlap.
+The local 3MF re-import gate checks placement and overlap with paired contact and overlap controls. Check slicer placement independently.
 
 Next geometry gate: compare independent scene-group reconstruction with assembled-surface repair. Treat source groups as hypotheses, not ready-made printable parts; measure overlap, visible changes and continuous extraction before changing export rules.
 

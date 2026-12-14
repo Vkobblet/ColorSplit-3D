@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Re-import the assembled 3MF to verify part coordinates, colors, solid geometry and overlap before saving the print bundle.
+
 - Reject zero-area faces when validating individual print parts before export and after re-import.
 
 - Test strong axial source color boundaries alongside grid positions to avoid cutting beside an existing color seam.

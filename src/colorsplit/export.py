@@ -12,7 +12,7 @@ import numpy as np
 from scipy.spatial import ConvexHull
 import trimesh as tr
 
-from .engine import _bool, _sphere_cylinder, _one, _intersect
+from .engine import OVERLAP_TOL_MM3, _bool, _sphere_cylinder, _one, _intersect
 
 _NS = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 _REL = "http://schemas.openxmlformats.org/package/2006/relationships"
@@ -65,6 +65,39 @@ def _pose(p,axis):
     q=p.mesh.copy().apply_transform(m)
     center=q.bounds.mean(axis=0)
     return q.apply_translation([-center[0],-center[1],-q.bounds[0,2]])
+
+
+def _verify_assembly(parts, payload):
+    from .io import _three
+
+    loaded = _three(Path("assembly.3mf"), payload)
+    dz = -min(part.mesh.bounds[0,2] for part in parts)
+    vertex_offset = face_offset = 0
+    solids = []
+    for part in parts:
+        vertices = part.mesh.vertices.copy()
+        vertices[:,2] += dz
+        vertex_end = vertex_offset + len(vertices)
+        face_end = face_offset + len(part.mesh.faces)
+        reopened = loaded.mesh.vertices[vertex_offset:vertex_end]
+        if not np.array_equal(reopened, vertices):
+            raise ValueError(f"Assembly 3MF changed placement or coordinates of {part.name}.")
+        faces = loaded.mesh.faces[face_offset:face_end] - vertex_offset
+        if not np.array_equal(faces, part.mesh.faces):
+            raise ValueError(f"Assembly 3MF changed faces of {part.name}.")
+        if loaded.face_rgb is None or not np.all(loaded.face_rgb[face_offset:face_end] == part.color):
+            raise ValueError(f"Assembly 3MF changed color of {part.name}.")
+        solid = tr.Trimesh(reopened, faces, process=False)
+        if not _one(solid) or not _positive_face_areas(solid):
+            raise ValueError(f"Assembly 3MF did not retain a valid solid for {part.name}.")
+        solids.append(solid)
+        vertex_offset, face_offset = vertex_end, face_end
+    if vertex_offset != len(loaded.mesh.vertices) or face_offset != len(loaded.mesh.faces):
+        raise ValueError("Assembly 3MF contains unexpected geometry.")
+    overlap = _intersect(*solids)
+    if not np.isfinite(overlap) or overlap > OVERLAP_TOL_MM3:
+        raise ValueError("Assembly 3MF parts overlap beyond the allowed tolerance.")
+    return {"roundtrip":"verified", "overlap_mm3":overlap}
 
 
 def _roundtrip(source, reloaded):
@@ -159,7 +192,10 @@ def write_bundle(result,path):
         ext,data,check=verified_part_payload(p,_pose(p,result.axis))
         payloads.append((f"print/{p.name}.{ext}",data))
         checks[p.name]=check
-    report=json.dumps(dict(result.report,export_roundtrip=checks),ensure_ascii=False,indent=2,allow_nan=False)
+    assembly = assembly_3mf(result.parts)
+    assembly_check = _verify_assembly(result.parts, assembly)
+    report=json.dumps(dict(result.report,export_roundtrip=checks,assembly_roundtrip=assembly_check),
+                      ensure_ascii=False,indent=2,allow_nan=False)
     tmp=None
     try:
         # Keep the transaction on the same filesystem as its final path.
@@ -167,7 +203,7 @@ def write_bundle(result,path):
             tmp=Path(f.name)
         with zipfile.ZipFile(tmp,"w",zipfile.ZIP_DEFLATED) as z:
             z.writestr("report.json",report)
-            z.writestr("assembly.3mf",assembly_3mf(result.parts))
+            z.writestr("assembly.3mf",assembly)
             z.writestr("assembly.svg",_assembly_svg(result))
             for name,data in payloads:
                 z.writestr(name,data)

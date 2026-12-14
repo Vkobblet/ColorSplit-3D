@@ -5,7 +5,7 @@ import pytest
 import trimesh
 
 from colorsplit.engine import Part,_one
-from colorsplit.export import _roundtrip, verified_part_payload
+from colorsplit.export import _roundtrip, _verify_assembly, assembly_3mf, verified_part_payload
 from colorsplit.io import load_model
 
 
@@ -70,3 +70,16 @@ def test_refuse_collinear_face_even_when_indexed_shell_is_closed():
     assert _roundtrip(box,collapsed) == "degenerate_faces"
     with pytest.raises(ValueError,match="degenerate faces"):
         verified_part_payload(Part(collapsed,(8,9,10),"collapsed"))
+
+
+@pytest.mark.parametrize("offset",[10.25, 10.0, 9.75])
+def test_assembled_3mf_distinguishes_clearance_contact_and_overlap(offset):
+    first = trimesh.creation.box(extents=[10,10,10])
+    second = first.copy().apply_translation([offset,0,0])
+    parts = [Part(first,(8,9,10),"base"), Part(second,(20,30,40),"top")]
+    payload = assembly_3mf(parts)
+    if offset < 10:
+        with pytest.raises(ValueError,match="Assembly 3MF parts overlap"):
+            _verify_assembly(parts,payload)
+    else:
+        assert _verify_assembly(parts,payload) == {"roundtrip":"verified","overlap_mm3":0.0}

@@ -1,7 +1,7 @@
 # Next steps
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
-- Reopen the assembled 3MF and measure whether inter-part clearance survives export. Validate with exact-contact and overlapping controls before adding an export gate.
+- Compare how Bambu Studio and OrcaSlicer place the same verified assembly. Record slicer placement and physical fit separately.
 - Use the existing SHA-pinned benchmark manifest and any authorized local character models to expand the held-out cases. Report geometry, color sampling, slicer results and physical assembly separately.
 - Reuse the four experiments in docs/UPSTREAM_COMPARISON.md when evaluating new color or geometry approaches.
 
