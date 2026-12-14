@@ -8,9 +8,11 @@ from pathlib import Path
 import subprocess
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from audit_rgb_palette_budget import MODELS, RADIUS
-from audit_rgb_palette_patches import PHASES
+from audit_rgb_palette_patches import PHASES, patch_ids, patch_metrics
 from audit_rgb_patch_absorption import absorb
 from audit_source_uv_variation import _phase_grid
 from colorsplit import engine
@@ -55,28 +57,9 @@ def pair_counts(before, after):
                 conflicting_probes=int(affected.sum()), conflicting_pairs=disagree)
 
 
-def inspect(model, palette, phase):
-    source = engine._normalize(model.mesh.copy(include_visual=False), 65.)
-    mask = np.zeros(len(source.faces), dtype=bool)
-    for span in model.texture_spans:
-        mask[span.start:span.end] = True
-    rng = np.random.default_rng(81531)
-    area = np.asarray(source.area_faces)
-    faces = rng.choice(len(area), size=PROBES, p=area/area.sum())
-    faces = faces[mask[faces]]
-    uv = rng.random((len(faces), 2))
-    reflected = uv.sum(axis=1) > 1
-    uv[reflected] = 1 - uv[reflected]
-    weights = np.c_[1 - uv.sum(axis=1), uv]
-    world = np.einsum("ni,nij->nj", weights, source.triangles[faces])
+def build_views(model, source, mask, palette, phase):
     cache = {}
-    raw_probe = gather(model, faces, weights, cache)
-    raw_delta = raw_probe[:, None].astype(np.int32) - palette[None].astype(np.int32)
-    raw_d = np.einsum("ijk,ijk->ij", raw_delta, raw_delta)
-    raw_label = raw_d.argmin(axis=1)
-    raw_match = raw_d[np.arange(len(faces)), raw_label] <= RADIUS**2
-    before, after, before8, after8 = [], [], [], []
-    registered = exact_rgb = over_at_probe = 0
+    next_id = 1
     for direction in DIRECTIONS:
         frame = _frame(direction)
         grid = _phase_grid(source, frame, PITCH, phase)
@@ -95,12 +78,40 @@ def inspect(model, palette, phase):
         updated, _ = absorb(labels, depth, dist, PITCH)
         pix_rgb = np.zeros((*ids.shape, 3), dtype=np.uint8)
         pix_rgb[sampled] = rgb
+        changed = labels != updated
+        groups = patch_ids(labels, depth)
+        group_ids = np.zeros(int(groups.max())+1, dtype=int)
+        unique = np.unique(groups[changed])
+        group_ids[unique] = np.arange(next_id, next_id+len(unique))
+        move = group_ids[groups]
+        if not np.array_equal(move > 0, changed):
+            raise ValueError("nonuniform original patch move")
+        next_id += len(unique)
+        yield frame, ids, depth, origin, pix_rgb, labels, updated, move
+
+
+def collect_witnesses(model, source, mask, palette, views, seed):
+    rng = np.random.default_rng(seed)
+    area = np.asarray(source.area_faces)
+    faces = rng.choice(len(area), size=PROBES, p=area/area.sum())
+    faces = faces[mask[faces]]
+    uv = rng.random((len(faces), 2))
+    reflected = uv.sum(axis=1) > 1
+    uv[reflected] = 1 - uv[reflected]
+    weights = np.c_[1 - uv.sum(axis=1), uv]
+    world = np.einsum("ni,nij->nj", weights, source.triangles[faces])
+    raw_probe = gather(model, faces, weights, {})
+    raw_delta = raw_probe[:, None].astype(np.int32) - palette[None].astype(np.int32)
+    raw_d = np.einsum("ijk,ijk->ij", raw_delta, raw_delta)
+    raw_label = raw_d.argmin(axis=1)
+    raw_match = raw_d[np.arange(len(faces)), raw_label] <= RADIUS**2
+    before, after, before8, after8, moves, over = [], [], [], [], [], []
+    registered = exact_rgb = 0
+    for frame, ids, depth, origin, pix_rgb, labels, updated, move in views:
         hit, r, c = register(world, faces, frame, origin, PITCH, ids, depth)
         difference = pix_rgb[r, c].astype(np.int32) - raw_probe[hit].astype(np.int32)
         square = np.einsum("ij,ij->i", difference, difference)
         same = square == 0
-        # The relaxed screen still holds the original nearest label fixed.
-        # New colors outside tolerance at the 3D point are counted separately.
         new_labels = np.maximum(updated[r, c], 0)
         stable = ((square <= 8**2) & raw_match[hit] & (labels[r, c] == raw_label[hit])
                   & (updated[r, c] >= 0))
@@ -113,21 +124,93 @@ def inspect(model, palette, phase):
             old[point], new[point] = labels[yy, xx], updated[yy, xx]
             old_rows.append(old)
             new_rows.append(new)
-        # Keep out-of-tolerance relabels as separate evidence, not omissions.
-        over_at_probe += int((stable & (raw_d[hit, new_labels] > RADIUS**2)).sum())
-    before, after = np.stack(before), np.stack(after)
-    return dict(probes=PROBES, supported_uv_probes=len(faces), registered_views=registered,
-                exact_rgb_views=exact_rgb, matched_views=int((before >= 0).sum()),
-                near_views=int((np.stack(before8) >= 0).sum()), near_after_over_rgb24=over_at_probe,
-                **pair_counts(before, after),
-                **{"near_"+k:v for k,v in pair_counts(np.stack(before8), np.stack(after8)).items()})
+        active = np.zeros(len(faces), dtype=int)
+        risk = np.zeros(len(faces), dtype=bool)
+        active[hit[stable]] = move[r[stable], c[stable]]
+        risk[hit[stable]] = raw_d[hit[stable], new_labels[stable]] > RADIUS**2
+        moves.append(active)
+        over.append(risk)
+    before, after, old, new, moves, over = map(np.stack, (before, after, before8, after8, moves, over))
+    stats = dict(probes=PROBES, supported_uv_probes=len(faces), registered_views=registered,
+                 exact_rgb_views=exact_rgb, matched_views=int((before >= 0).sum()),
+                 near_views=int((old >= 0).sum()), near_after_over_rgb24=int(over.sum()),
+                 **pair_counts(before, after),
+                 **{"near_"+k:v for k,v in pair_counts(old, new).items()})
+    return stats, (old, new, moves, over)
 
+
+def freeze_moves(old, new, moves, over, size):
+    """Solve exact equality constraints for the fixed set of witnessed binary moves."""
+    frozen = np.zeros(size, dtype=bool)
+    frozen[moves[over]] = True
+    pairs = []
+    for a, b in combinations(range(len(old)), 2):
+        both = (old[a] >= 0) & (old[b] >= 0)
+        if np.any(both & (old[a] != old[b])):
+            raise ValueError("inconsistent original labels")
+        disagree = both & (new[a] != new[b])
+        frozen[moves[a, disagree]] = True
+        frozen[moves[b, disagree]] = True
+        agree_move = both & (moves[a] > 0) & (moves[b] > 0) & (new[a] == new[b])
+        pairs.append(np.column_stack((moves[a, agree_move], moves[b, agree_move])))
+    edges = np.concatenate(pairs) if pairs else np.empty((0, 2), dtype=int)
+    graph = coo_matrix((np.ones(len(edges), dtype=bool), (edges[:, 0], edges[:, 1])),
+                       shape=(size, size)).tocsr()
+    _, group = connected_components(graph, directed=False, return_labels=True)
+    bad = np.zeros(size, dtype=bool)
+    bad[group[frozen]] = True
+    selected = bad[group]
+    selected[0] = False
+    return selected
+
+
+def consensus_stats(data, frozen):
+    old, new, moves, over = data
+    final = np.where(frozen[moves], old, new)
+    result = pair_counts(old, final)
+    result["over_rgb24"] = int((over & ~frozen[moves]).sum())
+    return result
+
+
+def inspect(model, palette, phase, *, consensus=False):
+    source = engine._normalize(model.mesh.copy(include_visual=False), 65.)
+    mask = np.zeros(len(source.faces), dtype=bool)
+    for span in model.texture_spans:
+        mask[span.start:span.end] = True
+    views = list(build_views(model, source, mask, palette, phase))
+    stats, train = collect_witnesses(model, source, mask, palette, views, 81531)
+    if not consensus:
+        return stats
+    size = 1 + max(int(v[-1].max()) for v in views)
+    frozen = freeze_moves(*train, size)
+    checked = consensus_stats(train, frozen)
+    if checked["conflicting_probes"] or checked["over_rgb24"]:
+        raise ValueError("witness constraints violated")
+    hold_stats, hold = collect_witnesses(model, source, mask, palette, views, 91531)
+    checked_hold = consensus_stats(hold, frozen)
+    plain = kept = before_coreless = after_coreless = 0
+    for _, _, depth, _, _, labels, updated, move in views:
+        final = np.where(frozen[move], labels, updated)
+        plain += int((labels != updated).sum())
+        kept += int((labels != final).sum())
+        before_coreless += patch_metrics(labels, depth, PITCH)["no_core_80_hits"]
+        after_coreless += patch_metrics(final, depth, PITCH)["no_core_80_hits"]
+    stats.update(proposed_pixels=plain, kept_pixels=kept, frozen_patch_moves=int(frozen.sum()),
+                 before_coreless=before_coreless, after_coreless=after_coreless,
+                 train_conflicts_after=checked["conflicting_probes"], train_over_after=checked["over_rgb24"],
+                 hold_multi_view_probes=hold_stats["near_multi_view_probes"],
+                 hold_near_views=hold_stats["near_views"],
+                 hold_conflicts_before=hold_stats["near_conflicting_probes"],
+                 hold_conflicts_after=checked_hold["conflicting_probes"],
+                 hold_over_before=hold_stats["near_after_over_rgb24"], hold_over_after=checked_hold["over_rgb24"])
+    return stats
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, nargs="+", required=True)
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--consensus", action="store_true")
     args = parser.parse_args()
     checkout = args.source_tree.resolve()
     if not Path(engine.__file__).resolve().is_relative_to(checkout / "src"):
@@ -150,7 +233,7 @@ def main():
         model = load_model(path, capture_uv=True)
         palette = np.asarray(json.loads(prior[name]["palette"]))
         for phase in PHASES:
-            row = inspect(model, palette, phase)
+            row = inspect(model, palette, phase, consensus=args.consensus)
             rows.append(dict(input=name, sha256=digest, source_tree=tree, pitch_mm=PITCH,
                              phase_x=phase[0], phase_y=phase[1], **row))
             print(name, phase, row, flush=True)
