@@ -635,3 +635,41 @@ also increased the common-hit depth P95 from 1.53 to 1.58 mm.
 This is evidence of sensitivity, not a practical correction. The
 validated bodies were not split, exported or sliced; repair,
 production placement and acceptance rules are unchanged.
+
+### Pull the repaired surface inward, but only where supported
+
+A [geometry-only pilot](voxel_inward_fit_results.csv) casts no vote to
+export. It moves a vertex inward on its existing normal only when the
+closest source surface is within 1.5 voxel pitches and the inward
+component is at least 70% of the full offset. The compared move caps
+are 0.25 and 0.50 voxel pitches. Pre-existing degenerate triangles
+block fitting. Other guards reject new near-zero faces, nearly
+perpendicular or flipped faces, non-single solids and a volume changed
+by the Boolean backend. These checks do **not** exhaustively detect
+self-intersections. The baseline is measured as-is for comparison.
+
+```sh
+PYTHONPATH=/path/to/checkout/src python benchmarks/audit_voxel_inward_fit.py \
+  --source-tree /path/to/checkout --input-root /path/to/objects --output /tmp/voxel-fit
+```
+
+This tests the same unshifted public inputs and rib controls. It does
+not change the production voxel repair, shape thresholds, or splitter.
+No meshes were exported, sliced or printed.
+
+Only 7 of 20 fitted candidates passed the pilot’s local and backend
+guards: nine distorted faces and four had a degenerate baseline.
+At the 0.25-voxel cap, Avocado at 0.85 mm improved from 25.7% to
+50.8% of projected source hits within 0.5 mm (common-hit depth P95
+2.13 → 1.50 mm), and Corset at 0.60 mm from 53.7% to 77.9%
+(P95 1.90 → 1.33 mm). Other fitted real-object trials were refused.
+These P95 values are for view depths, not the production gate’s
+bidirectional surface-distance metric.
+
+At 0.85 mm voxels, the nominal 0.60 mm test rib went from
+0.850 mm repaired to 0.637 mm after fitting, with no new missing
+projected hits. Some other ribs gained global depth agreement while
+losing projected source hits. For example, the nominal 1.20 mm rib
+at the 0.50-voxel cap gained about 40 percentage points of depth
+agreement but lost 54 source hits. A better aggregate score cannot
+justify automatically adopting the fitted shape.
