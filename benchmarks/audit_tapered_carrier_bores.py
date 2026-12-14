@@ -17,7 +17,7 @@ from orca_slice_evidence import summarize
 from support_socket_probe import enters_cylinder
 
 
-def bore_witnesses(paths, bottom):
+def bore_witnesses(paths, bottom, *, pad=0.):
     """Use inscribed circles and a 0.05 mm inset, including along Z."""
     inset = .05
     spans = {
@@ -28,7 +28,7 @@ def bore_witnesses(paths, bottom):
     }
     return {
         f"{role}_{label}_lines": sum(
-            enters_cylinder(a, b, 0., 0., radius, lo, hi) for a, b in lines
+            enters_cylinder(a, b, 0., 0., radius + pad, lo - pad, hi + pad) for a, b in lines
         )
         for role, lines in paths.items() for label, (radius, lo, hi) in spans.items()
     }

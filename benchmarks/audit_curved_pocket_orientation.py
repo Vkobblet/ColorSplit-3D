@@ -51,11 +51,11 @@ def solid_witness(moves, insert, margin=.02):
     return int(len(np.unique(parent[covered][surface_distance > margin])))
 
 
-def from_sliced(target, stl, restore):
+def from_sliced(target, stl, restore, *, archive_name="a1.gcode.3mf", arc_sink=None):
     """Verify arranged mesh and recover the toolpaths in assembly coordinates."""
     from zipfile import ZipFile
 
-    archive = target / "a1.gcode.3mf"
+    archive = target / archive_name
     gcode = (target / "plate_1.gcode").read_bytes()
     with ZipFile(archive) as project:
         if project.read("Metadata/plate_1.gcode") != gcode:
@@ -68,9 +68,16 @@ def from_sliced(target, stl, restore):
     host_to_plate = np.eye(4)
     host_to_plate[:3, :3], host_to_plate[:3, 3] = rotation, origin
     transform = restore @ np.linalg.inv(host_to_plate)
-    segments = lines_by_role(gcode.decode("utf-8"))
-    return {role: trimesh.transform_points(np.asarray(lines).reshape(-1, 3), transform).reshape(-1, 2, 3)
-            for role, lines in segments.items()}
+    segments = lines_by_role(gcode.decode("utf-8"), arc_sink=arc_sink)
+
+    def registered(lines):
+        return trimesh.transform_points(np.asarray(lines).reshape(-1, 3),
+                                         transform).reshape(-1, 2, 3)
+
+    if arc_sink is not None:
+        for role, groups in arc_sink.items():
+            arc_sink[role] = [registered(group) for group in groups]
+    return {role: registered(lines) for role, lines in segments.items()}
 
 
 def load_fixture(root, name):

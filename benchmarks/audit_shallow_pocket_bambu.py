@@ -11,7 +11,8 @@ from audit_shallow_pocket_paths import inspect as inspect_paths
 from colorsplit.a1_evidence import inspect_slice
 
 
-def slice_host(app, presets, stl, output, nozzle, *, supports=True):
+def slice_host(app, presets, stl, output, nozzle, *, supports=True,
+               exclude_bridges=None):
     output.mkdir(parents=True, exist_ok=False)
     home = output / "home"
     home.mkdir()
@@ -21,6 +22,8 @@ def slice_host(app, presets, stl, output, nozzle, *, supports=True):
     required = dict(enable_support=str(int(supports)), enable_arc_fitting="0",
                     wall_generator="arachne", support_type="normal(auto)",
                     support_threshold_angle="30")
+    if exclude_bridges is not None:
+        required["bridge_no_support"] = str(int(exclude_bridges))
     process.update(required)
     config = output / "process.json"
     config.write_text(json.dumps(process), encoding="utf-8")

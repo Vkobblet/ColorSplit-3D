@@ -165,3 +165,40 @@ python benchmarks/audit_tapered_carrier_bores.py \
   --orca <Orca CLI> --presets <A1 presets> --staged <staging output> \
   --baseline <supports-off slicing output> --output <new directory>
 ```
+
+## Bambu Studio cross-check on the same STLs
+
+Bambu Studio **02.09.02.65** sliced 24 single-filament A1 jobs
+without warnings, using the same red-part STL hashes and
+bed orientation, 0.2/0.4 mm nozzles, Generic PLA and Arachne.
+The support-on runs used normal automatic support at a 30°
+threshold. Embedded project settings verified the requested
+`bridge_no_support` value for all jobs. The support algorithms
+and other vendor profile defaults are not assumed identical.
+
+| Mode | Bambu jobs with support in peg core | Orca jobs with support in peg core |
+| --- | ---: | ---: |
+| Supports off | 0 / 8 | 0 / 8 |
+| Supports on, bridges included | 8 / 8 | 8 / 8 |
+| Supports on, bridges excluded | 0 / 8 | 0 / 8 |
+
+Each Bambu positive has 27–54 crossing **linear** support
+centerlines in the peg core. A further 35–66 curved support
+moves per positive may cross it, based on reconstructed chords
+and a 0.007 mm conservative probe expansion. The two slicers
+segment toolpaths differently, so counts do not compare support
+amount. No model extrusion was detected inside the inset peg
+or socket probes. With bridges excluded, Bambu had no support,
+but unlike Orca, Bambu's layer-body bytes differed from supports
+off in all eight jobs. The maximum differences between those
+two Bambu modes were 1.38 s and 0.0011 g in slicer estimates.
+
+See `tapered_carrier_bambu_results.csv`. The two slicers agree
+on these fixtures, not on all sockets or support settings.
+Bridge sag, removal and fit still require a physical print.
+
+```sh
+python benchmarks/audit_tapered_carrier_bambu.py \
+  --bambu <Bambu Studio CLI> --presets <Bambu A1 presets> \
+  --staged <staging output> --output <new directory>
+```
