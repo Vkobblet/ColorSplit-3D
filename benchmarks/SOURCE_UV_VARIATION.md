@@ -759,3 +759,30 @@ The 90° control succeeds using a different axis-aligned view. This
 suggests testing locally aligned projection frames before changing
 any depth limit. These were in-memory trials, not production
 splits, exports, slices, or physical assemblies.
+
+### Reorient a known planar fixture before screening
+
+The [alignment pilot](aligned_texture_island_results.csv) takes the
+largest upward triangle normal in this specific panel fixture and
+rotates it to +Z without using the generator’s tilt angle. It does
+not change the depth threshold or score, and the same UVs remain
+attached to the original triangles. After the diagnostic, all parts
+are returned to the original model frame and checked directly there.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_aligned_texture_islands.py \
+  --source-tree /path/to/beta --output /tmp/aligned-islands
+```
+
+All ten runs on the exact beta engine report a pair after alignment,
+versus three beforehand. For the returned parts, both extraction
+orders along the panel normal had zero measured overlap at 26 poses
+per motion and zero overlap with the convex sweep envelopes (40
+motions). The largest Boolean difference outside the original
+panel was 0.00131 mm³. That is numerical agreement on these inputs,
+not exact containment or proof of tolerance on a physical printer.
+
+The largest-upward-face heuristic is deliberately fixture-specific:
+it is not a robust way to select an insertion direction on a real
+model with paint spread over multiple faces. No product behavior,
+release, slicing, or physical validation changed.
