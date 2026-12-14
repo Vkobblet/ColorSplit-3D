@@ -36,7 +36,7 @@ def raster_frame(mesh, normal, twist_deg=0.):
     return turned, 48. if not twist_deg else max(turned.extents) / scale, restore
 
 
-def local_cut(model, normal, pitch, *, twist_deg=0.):
+def local_cut(model, normal, pitch, *, twist_deg=0., cut_depth=.7):
     mesh, size, restore = raster_frame(model.mesh, normal, twist_deg)
     captured = []
 
@@ -50,7 +50,7 @@ def local_cut(model, normal, pitch, *, twist_deg=0.):
     if len(captured) != 1 or len(captured[0][1]) != 1:
         raise ValueError("fixture must expose exactly one forward patch in each frame")
     host, patches = captured[0]
-    info, base, insert, floor = carve_patch(host, host, patches[0], cut_depth=.7, min_insert_core=.45)
+    info, base, insert, floor = carve_patch(host, host, patches[0], cut_depth=cut_depth, min_insert_core=.45)
     if not info["passed"]:
         raise ValueError(info["reason"])
     return tuple(m.copy().apply_transform(restore) for m in (base, insert, floor))

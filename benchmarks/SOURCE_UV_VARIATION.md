@@ -986,3 +986,37 @@ PYTHONPATH=/path/to/beta/src python benchmarks/audit_pocket_floor_attribution.py
 
 This is diagnosis on synthetic fixtures, not a change to acceptance
 guards or a print, fit, or strength test.
+
+### Test a shallower cut without changing core or gap requirements
+
+The [cut-depth audit](shallow_inlay_pair_results.csv) compares
+all four combinations of the existing 0.7 and 0.5 mm cut depths along
+the two proposed axes. The 0.45 mm insert core, 0.25 mm nominal
+gap, and 0.8 mm floor check remain in place. The pair still has to
+pass the independent static and swept-volume checks. The recorded
+first and second depths follow proposal order, not an asserted
+universal preference for either face.
+
+For nominally clear pairs, a 0.2 mm registered first-hit raster from
+each proposed axis counts expected blue pixels facing that axis,
+blue pixels recovered close to the source depth (≤0.08 mm), and
+extra blue pixels on the originally red face. This is a geometric
+paint witness for these fixtures, not a global color score or a
+check of how the parts will look after printing.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_shallow_inlay_pairs.py \
+  --source-tree /path/to/beta --output /tmp/shallow-inlay-pairs
+```
+
+Across five layouts and two raster pitches on exact beta
+`7f5e0d3c`, fixed 0.7/0.7 mm cuts pass on three of ten conditions.
+Trying all four combinations recovers one additional condition:
+the existing four-texel control on a 0.25 mm carving raster.
+Both passing depth combinations recover 1,890/1,890 blue witness
+pixels with 30 extra blue pixels. The two-texel controls stop
+overlapping at 0.5/0.5 mm but still lose 0.80–1.82 mm³ of pocket
+floor. The new 32° shear/19° tilt/24° spin four-texel holdout
+never passes (minimum floor loss 0.25/0.76 mm³ at the two pitches).
+This is a narrow alternative for QA, not an automatic fallback,
+a production behavior change, a print or physical fit check.
