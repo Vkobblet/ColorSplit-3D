@@ -1,0 +1,46 @@
+# A small third accent can disappear from a high-scoring split
+
+This control uses a closed 48 mm original 24-sided tapered trophy
+with two main colors and a saturated green belt at Z=36 mm. Only the
+belt width changes. This is a face-material 3MF, not a texture assay.
+Exact release source tree `1229b7605653e2ba61ec97bb41d6e5993b22c08f`
+was run at 48 mm, default 4,000 scoring samples, strict 0.95 threshold,
+0.4 mm nozzle and 0.25 mm clearance. The input palette budget was set
+to two or three; the release still emits at most two monochrome parts.
+
+| Belt height | Belt fraction of original surface | Beta score (2 / 3 input palette) | Result | Green in saved assembly |
+| --- | ---: | ---: | --- | --- |
+| 0 mm | 0% | 100 / 100% | Accepted | No green in source |
+| 0.40 mm | 0.715% | 99.575 / 99.575% | Accepted | None |
+| 1.00 mm | 1.777% | 98.600 / 98.600% | Accepted | None |
+| 2.00 mm | 3.519% | 96.850 / 96.850% | Accepted | None |
+| 5.00 mm | 8.538% | 40.300 / 92.100% best raw | Refused by color threshold | No bundle |
+
+All accepted cases split at Z=24 mm, away from the belt. Eight
+resulting ZIPs were checked and their assembled 3MF files reimported
+to verify the two actual palette entries. A separate exact
+triangle-plane area calculation maps the two output RGBs back to
+the original exterior; this is a planar color assignment check, not
+a scan of the final surfaces or a measurement of joint shape. Within
+RGB distance 24 the accepted area's deficit equals the entire
+green belt. The difference between the sampled score and this
+exact area is visible even on an analytically controlled model.
+
+At palette budget 2, the blue palette entry also moved by up to
+nine byte levels in one channel, so exact-byte matching is not a
+perceptual metric. Raising the budget to 3 preserved both broad
+RGBs exactly but did not recover any green. With 5 mm of green no
+two exact input colors could cover 95% of the original area: the
+two most frequent colors cover at most 91.462%. That is an area
+bound for exact RGB (also for the two separated supplied colors
+under the distance-24 criterion), not a claim about alternative
+multi-part or material-changing methods. No slicing or print.
+
+The useful distinction is between a global acceptance score and a
+statement that **each** authored color is represented. Changing
+the input palette budget does not change the two-part output limit.
+
+See `tapered_accent_results.csv`. Regenerate the original fixtures
+and rerun with
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_tapered_accent.py
+--work <new directory>`.
