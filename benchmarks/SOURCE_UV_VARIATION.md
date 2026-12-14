@@ -592,3 +592,46 @@ confined to the silhouette and cannot be explained mainly by the fill
 step in these six trials; prioritize the initial voxel sampling and
 surface reconstruction. No repair default, acceptance threshold, or
 print export changed.
+
+### Shift the repair grid and re-register the output
+
+The [voxel-origin trials](voxel_origin_phase_results.csv) call the same
+repair on each source after a rigid translation of 0, 0.25, 0.50 or 0.75
+voxel pitches along **all three axes together**. The output is moved
+back before projection onto the same source-anchored 0.4 mm raster.
+This changes the voxel-sampling origin relative to geometry, not the
+view grid. Four diagonal phases do not cover all possible origins.
+
+```sh
+PYTHONPATH=/path/to/checkout/src python benchmarks/audit_voxel_origin_phase.py \
+  --source-tree /path/to/checkout --input-root /path/to/objects --output /tmp/voxel-origin
+```
+
+On three generated ribs, an invisible nested shell forces the voxel
+path without changing opaque views. The 0.6 mm rib widened to 1.20 mm
+at 0.60 mm voxels in all four phases and to 0.85–1.70 mm at 0.85
+mm voxels. The 1.2 and 1.8 mm ribs measured 1.70–2.55 and 2.55–3.40
+mm respectively at the coarser pitch. These are spans at one fixed
+distal section, not uniform wall thickness or a slicer result.
+
+For the two 65 mm public objects, the ranges below count only first
+hits that match the original depth to within 0.5 mm. The median,
+a broader search and alternative metrics are not used to select a
+“best” phase for production.
+
+| Source | Voxel pitch | Zero-phase match | Four-phase range |
+| --- | ---: | ---: | ---: |
+| Avocado | 0.60 mm | 44.6% | 30.1–46.0% |
+| Avocado | 0.85 mm | 25.7% | 9.8–28.4% |
+| Corset | 0.60 mm | 53.7% | 53.1–54.2% |
+| Corset | 0.85 mm | 34.7% | 17.3–35.6% |
+
+All four zero-phase depth results match the previous repaired-host
+references. Choosing the most favorable of the four sampled phases
+improves depth by at most 2.7 percentage points over zero on these
+models, while an unfavorable phase can lose more than 17 points.
+At Avocado’s 0.60 mm pitch, the phase with the best 0.5 mm match
+also increased the common-hit depth P95 from 1.53 to 1.58 mm.
+This is evidence of sensitivity, not a practical correction. The
+validated bodies were not split, exported or sliced; repair,
+production placement and acceptance rules are unchanged.
