@@ -867,3 +867,33 @@ assembly on this fixture. Candidate normals come from the generator,
 the patches are separated, and the sweep is evaluated without lateral
 position error. No product behavior, exported parts, slicer results or
 physical fit were tested.
+
+### Infer proposal directions from painted first-hit pixels
+
+The [normal-discovery pilot](painted_normal_discovery_results.csv)
+uses six opaque axis-aligned views of the original mesh to suggest
+local projection frames without receiving fixture normals. It
+clusters the first-hit colors into two bins, counts minority
+pixels by the hit triangle, excludes grazing/back-facing samples,
+and groups directions within 5° of a seed normal. Support is the
+maximum projected area in any one view, not a sum over views; groups
+under 4 mm² are omitted. These are normal proposals, not patch
+identification or fit validation.
+
+On exact beta `7f5e0d3c`, 18 GLBs cover three shears, three rigid
+tilt/spin combinations, with and without side paint. At two pitches
+(0.25/0.4 mm), per-hit UV sampling finds all 54 expected directions
+in 36 runs (0 extra; worst angular error under 0.00001°).
+The same geometry using only centroid colors finds none of the
+54 directions. A separate coplanar two-island test returns one
+direction, not two. Known fixture normals are used only for scoring.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_painted_normal_discovery.py \
+  --source-tree /path/to/beta --output /tmp/painted-normal-discovery
+```
+
+This is bounded QA on planar, brightly painted fixtures. Visibility
+behind other surfaces, curved or rough patches, gradients and multiple
+minority colors may behave differently. Proposed axes were not used
+to cut or export parts in this experiment.
