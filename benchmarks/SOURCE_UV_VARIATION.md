@@ -673,3 +673,40 @@ losing projected source hits. For example, the nominal 1.20 mm rib
 at the 0.50-voxel cap gained about 40 percentage points of depth
 agreement but lost 54 source hits. A better aggregate score cannot
 justify automatically adopting the fitted shape.
+
+### Backtrack rather than accepting a new silhouette defect
+
+The [backtracking pilot](voxel_inward_backtrack_results.csv) tests
+caps of 0.50, 0.25, 0.125 and 0.0625 voxel pitches with the same
+geometry guards. It compares all three silhouettes (source, prior
+repair, and fitted repair) on one grid per view. A newly lost ray
+must have hit both source and prior repair but miss the candidate.
+Recovered rays are reported separately and do not offset a newly
+lost patch. An analytic control trades one missing strip for a
+different strip of equal size; the local check still rejects it.
+
+Both 0.4 mm raster phases must gain at least two percentage points
+of source depth match without worsening common-hit depth P95. The
+largest newly lost four-connected patch must be at most 0.64 mm² in
+each phase. The first passing cap is recorded, not exported. These
+are screening thresholds for this pilot, not production gates, an
+exhaustive silhouette check, or a feature-thickness guarantee.
+
+```sh
+PYTHONPATH=/path/to/checkout/src python benchmarks/audit_inward_backtrack.py \
+  --source-tree /path/to/checkout --input-root /path/to/objects --output /tmp/fit-backtrack
+```
+
+Five of seven host cases had a passing cap, out of 25 examined caps.
+For the added sofa input at 0.85 mm voxels, both larger caps distorted
+faces; the 0.125 backstep improved the two projected depth matches from
+27.5–27.7% to 45.1–45.8% with no new missing rays on these grids.
+Projected P95 still exceeded 2.2 mm. At 0.60 mm voxels that sofa was
+refused before fitting due to a degenerate baseline face.
+
+The coarser 1.20 mm rib’s 0.50 cap improved depth agreement by over
+40 points in both phases but erased a connected patch of up to
+7.84 mm². The selected 0.125 cap instead gained 10.4–13.6 points,
+with at most 0.16 mm² new connected loss. Its measured distal span
+was still 2.38 mm versus 1.20 mm in the input. This is diagnostic
+evidence for conservative backtracking, not print or assembly approval.
