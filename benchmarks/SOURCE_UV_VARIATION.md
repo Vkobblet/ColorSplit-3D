@@ -1087,3 +1087,36 @@ With the preceding staged models and original slices kept locally, reproduce
 the table with `python benchmarks/audit_shallow_pocket_paths.py --staged
 STAGED --sliced ORIGINAL_SLICES --bridge-excluded-dir NEW_SLICES --orca
 APP_RUN --presets PRESETS --output shallow_pocket_path_results.csv`.
+
+### Reorienting the host instead of excluding bridge supports
+
+Same two hosts and standalone A1 OrcaSlicer 2.5.3 presets: point the
+originally slanted pocket straight up, or point the bisector of the two pocket
+normals straight up. Verify that STL vertices return to the original assembly
+frame within 0.00001 mm, retain positive closed volume, and re-register the
+sliced mesh and both pockets. For each pose and host, slice at 0.2/0.4 mm
+with supports on/off (16 new strict jobs).
+
+* **Side-up: 8/8 clean**, with no model or support centerlines in either
+  measured core. With supports enabled, 0.2 mm generated exterior supports
+  (0.1473–0.1480 g); 0.4 mm generated none. The geometric planar bed-contact
+  face area was about 424 mm² and host height rose from 8 to 32.6 mm.
+  Relative to the matching supports-on original orientation, time increased
+  by about 29 min at 0.2 mm and 14 min at 0.4 mm; estimated material increased
+  by 0.93 g and 0.21–0.22 g respectively.
+* **Bisector-up: 4/4 refused without supports**, citing an empty first
+  layer. This orientation had no planar face on the bed and a height of
+  37.8 mm. With supports enabled all four sliced without warnings, with
+  zero core hits and 0.2548–0.5313 g support. It is slower and uses more
+  material than side-up for these hosts.
+* A missing `FEATURE` marker on the first extrusion of a new Orca layer
+  is not a new role: the previous marker can remain in effect. The parser
+  now retains that state. All 16 pocket readings on the original eight
+  jobs were unchanged after the correction.
+* Zero central-cylinder hits does not exclude nearby bead contact, nor
+  establish first-layer adhesion, overhang quality, surface finish or fit.
+  This is a candidate orientation for these fixtures, not a print default.
+
+Reproduce with `python benchmarks/audit_shallow_pocket_orientation.py
+--staged STAGED --orca APP_RUN --presets PRESETS --output NEW_DIRECTORY`.
+The CSV includes refusals rather than treating them as zero-intrusion slices.

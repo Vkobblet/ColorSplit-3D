@@ -38,8 +38,7 @@ def lines_by_role(gcode):
     p = (np.nan, np.nan, np.nan)
     role = None
     for line in gcode[start:stop].splitlines():
-        if line.startswith("; CHANGE_LAYER"):
-            role = None
+        # Orca emits a new role only when it changes, even across layers.
         if tag := _ROLE.match(line):
             role = tag[1].strip().lower()
         command = line.partition(";")[0].strip().upper()

@@ -78,3 +78,41 @@ G1 X3 E-.3
         audit["lines_by_role"](gcode.replace("G1 Y3", "G3 Y3"))
     with pytest.raises(ValueError, match="unexpected"):
         audit["lines_by_role"](gcode.replace("Inner wall", "Unknown"))
+
+
+def test_reoriented_host_keeps_original_geometry_in_assembly_frame(monkeypatch):
+    orientation = load_audit(monkeypatch, "audit_shallow_pocket_orientation.py")
+    host = trimesh.creation.box(extents=[6., 4., 2.])
+    host.apply_translation([11., 6., 1.])
+    side = trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))
+    direction = orientation["print_direction"](np.eye(4), side, "side-up")
+    _, reassemble, printable, area = orientation["orient_host"](host, direction)
+    assert printable.bounds[0, 2] == pytest.approx(0)
+    assert printable.extents == pytest.approx([6, 2, 4])
+    assert area == pytest.approx(12)
+    restored = printable.apply_transform(reassemble)
+    assert restored.bounds == pytest.approx(host.bounds)
+    assert restored.volume == pytest.approx(host.volume)
+    assert orientation["print_direction"](np.eye(4), side, "bisector-up") == pytest.approx(
+        [0., -np.sqrt(.5), np.sqrt(.5)])
+    opposite = trimesh.transformations.rotation_matrix(np.pi, (1, 0, 0))
+    with pytest.raises(ValueError, match="singular"):
+        orientation["print_direction"](np.eye(4), opposite, "bisector-up")
+
+
+def test_orca_feature_annotation_persists_across_layer_change(monkeypatch):
+    audit = load_audit(monkeypatch, "audit_shallow_pocket_paths.py")
+    gcode = """G90
+M83
+; CHANGE_LAYER
+G1 X1 Y2 Z.2
+; FEATURE: Inner wall
+G1 X2 E.2
+; CHANGE_LAYER
+G1 Z.4
+G1 X3 E.2
+; filament end gcode
+; use_relative_e_distances = 1"""
+    counts = audit["lines_by_role"](gcode)
+    assert counts["model"] == [((1, 2, .2), (2, 2, .2)), ((2, 2, .4), (3, 2, .4))]
+    assert not counts["support"]
