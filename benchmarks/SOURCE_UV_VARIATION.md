@@ -897,3 +897,32 @@ This is bounded QA on planar, brightly painted fixtures. Visibility
 behind other surfaces, curved or rough patches, gradients and multiple
 minority colors may behave differently. Proposed axes were not used
 to cut or export parts in this experiment.
+
+### Proposed directions do not guarantee a safe corner fit
+
+The [edge-pair audit](blind_edge_inlay_pair_results.csv) feeds the
+blind UV proposals into the independent local-frame carver. Wide
+controls keep the islands well separated; four edge controls align
+their X ranges on the adjacent faces and shift both toward the
+shared edge. Setbacks 0, 1, 2 and 4 are texture texels (0.4 mm
+each on the top; the side distance stretches with the shear).
+
+With two shears, two rigid poses and two raster pitches, all 40 trials
+propose both directions on exact beta `7f5e0d3c`. Six of eight
+wide controls and one of 32 edge-near trials pass nominal assembly.
+Of the other edge-near trials, 25 fail the single-cut check,
+two cut both inserts but overlap at rest (0.064 and 0.170 mm³),
+and four do not overlap at rest but lose part of a pocket floor
+(0.157–3.078 mm³). Both wide failures occur
+in the tilted/spun 45° shear case, before joint fitting. The audit
+does not isolate whether in-plane raster orientation or another
+part of the carver caused that difference.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_blind_edge_inlay_pair.py \
+  --source-tree /path/to/beta --output /tmp/blind-edge-pairs
+```
+
+This in-memory QA preserves the construction guards and runs a separate
+joint check; it does not change the app or verify any exported parts
+or physical prints.

@@ -17,7 +17,9 @@ from colorsplit.io import load_model
 from colorsplit.visible_color import analyze
 
 
-def generate(path, tilt, *, shear_deg=0., spin_deg=0., paint_side=True):
+def generate(path, tilt, *, shear_deg=0., spin_deg=0., paint_side=True, edge_texels=None):
+    if edge_texels is not None and (type(edge_texels) is not int or not 0 <= edge_texels <= 5):
+        raise ValueError("use an edge setback of 0–5 texture texels")
     if not np.isfinite(shear_deg) or abs(shear_deg) > 45:
         raise ValueError("use finite shear within 45 degrees")
     box = trimesh.creation.box(extents=[48., 36., 8.])
@@ -45,6 +47,8 @@ def generate(path, tilt, *, shear_deg=0., spin_deg=0., paint_side=True):
         if name == "top" or (name == "side" and paint_side):
             x = 20 if name == "top" else 85
             y = h // 2 - 7
+            if edge_texels is not None:
+                x, y = 42, edge_texels
             im[y:y+15, x:x+15] = [24, 48, 220]
         mesh = trimesh.Trimesh(vertices, box.faces[mask], process=False)
         mesh.visual = trimesh.visual.TextureVisuals(

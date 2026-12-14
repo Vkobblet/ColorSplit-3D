@@ -1,0 +1,41 @@
+shear_deg,tilt_deg,spin_deg,edge_texels,grid_mm,sha256,proposals,cuts,insert_overlap_mm3,reason,overlap_mm3,floor_loss_mm3,sampled_mm3,bound_mm3,motions,cut_detail
+25,0,0,,0.4,c3db969194822c96c57b8de94ff7ccd45cff7caa746078fbd4f5e0b01fd15ce2,2,2,0.0,nominal_only,0.0,5.0614519544467385e-06,0.0,0.0,4,
+25,0,0,,0.25,c3db969194822c96c57b8de94ff7ccd45cff7caa746078fbd4f5e0b01fd15ce2,2,2,0.0,nominal_only,0.0,6.315229761355567e-07,0.0,0.0,4,
+25,0,0,0,0.4,d5cb9034173f0f195ba203b135cf09de0d0bdcd411e05fcade1116e96046874f,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+25,0,0,0,0.25,d5cb9034173f0f195ba203b135cf09de0d0bdcd411e05fcade1116e96046874f,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+25,0,0,1,0.4,eac70d4823b1d1bdb883bce4b60465b0c391cbbab890cead9bf4c5f1e32423c1,2,1,,single_cut_refused,,,,,,core_floor_not_continuous
+25,0,0,1,0.25,eac70d4823b1d1bdb883bce4b60465b0c391cbbab890cead9bf4c5f1e32423c1,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+25,0,0,2,0.4,aa78809a3d4dc2d8aaea31f08474a4adc9ed426deda5f8b98b9dad347b783c2b,2,2,0.17026789572718415,static_overlap,0.17026789572718415,2.10965344872875,,,,
+25,0,0,2,0.25,aa78809a3d4dc2d8aaea31f08474a4adc9ed426deda5f8b98b9dad347b783c2b,2,2,0.0640744316049189,static_overlap,0.0640744316049189,3.1976383307342324,,,,
+25,0,0,4,0.4,bf4a3a304d06e39be9e4b1c58d2255d4c442f002dbb511abe94f1f7882473688,2,2,0.0,nominal_only,0.0,4.575579996668466e-06,0.0,0.0,4,
+25,0,0,4,0.25,bf4a3a304d06e39be9e4b1c58d2255d4c442f002dbb511abe94f1f7882473688,2,2,0.0,core_floor_loss,0.0,0.15673533333080414,,,,
+25,37,29,,0.4,cdded95b6697f7e91ce1c0aa368a064f1e888fb3d8176d8bf3a6159cc6c4d2e5,2,2,0.0,nominal_only,0.0,2.287900429109868e-07,0.0,0.0,4,
+25,37,29,,0.25,cdded95b6697f7e91ce1c0aa368a064f1e888fb3d8176d8bf3a6159cc6c4d2e5,2,2,0.0,nominal_only,0.0,0.0,0.0,0.0,4,
+25,37,29,0,0.4,8574d236f5f9e582a538933b3f259b9b2b6c9efb33f98a1fc7316e6a1d8cb4f9,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+25,37,29,0,0.25,8574d236f5f9e582a538933b3f259b9b2b6c9efb33f98a1fc7316e6a1d8cb4f9,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+25,37,29,1,0.4,015a44641ad15d1e7e2214eab6e5293cb01029c480f34b6276ad31ede75d5359,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+25,37,29,1,0.25,015a44641ad15d1e7e2214eab6e5293cb01029c480f34b6276ad31ede75d5359,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+25,37,29,2,0.4,043c785a6b7b7871941b8e0ec6a5b32a098c18295056513b2c6b313d933e6888,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+25,37,29,2,0.25,043c785a6b7b7871941b8e0ec6a5b32a098c18295056513b2c6b313d933e6888,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+25,37,29,4,0.4,60748a39aa61a050b5d9822b5401cfc73ac64685a727756f841f81be1a9477fe,2,2,0.0,core_floor_loss,0.0,0.35816597060122035,,,,
+25,37,29,4,0.25,60748a39aa61a050b5d9822b5401cfc73ac64685a727756f841f81be1a9477fe,2,2,0.0,core_floor_loss,0.0,0.8297369187713599,,,,
+45,0,0,,0.4,0d41c44947112f442de10f82c485fb138d1e63ea6bb452ab591742aae0b3f6c3,2,2,0.0,nominal_only,0.0,5.645320975133927e-07,0.0,0.0,4,
+45,0,0,,0.25,0d41c44947112f442de10f82c485fb138d1e63ea6bb452ab591742aae0b3f6c3,2,2,0.0,nominal_only,0.0,1.6045954325250023e-06,0.0,0.0,4,
+45,0,0,0,0.4,11250a9b1f0af06dae323e21747a723b64e8b30ed3e1acb98bae570198b3bbc0,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+45,0,0,0,0.25,11250a9b1f0af06dae323e21747a723b64e8b30ed3e1acb98bae570198b3bbc0,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+45,0,0,1,0.4,97137e9aea3c045fd9a74d830e9fa90ad0872ed99beb1a1a6990a058b18fd43c,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,0,0,1,0.25,97137e9aea3c045fd9a74d830e9fa90ad0872ed99beb1a1a6990a058b18fd43c,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,0,0,2,0.4,cb8f257018536c184087dbbfe198a6de92b68dfef29abb4e2e814dccae1dc836,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,0,0,2,0.25,cb8f257018536c184087dbbfe198a6de92b68dfef29abb4e2e814dccae1dc836,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,0,0,4,0.4,7fbeb87fdec99afafe996b9b95459a7815716d0c614e737a4ca72f853f6322e6,2,2,0.0,core_floor_loss,0.0,3.0775314307802404,,,,
+45,0,0,4,0.25,7fbeb87fdec99afafe996b9b95459a7815716d0c614e737a4ca72f853f6322e6,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,37,29,,0.4,d379d8b760a7f090d0794bd4111eb19fde297e39b79eef3f29ac7fc89e78ba9f,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,37,29,,0.25,d379d8b760a7f090d0794bd4111eb19fde297e39b79eef3f29ac7fc89e78ba9f,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,37,29,0,0.4,591a04f07ae8e47272f9d3331e27d31ad04a457f2bd11a1d6f1666dce4c3e51e,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+45,37,29,0,0.25,591a04f07ae8e47272f9d3331e27d31ad04a457f2bd11a1d6f1666dce4c3e51e,2,0,,single_cut_refused,,,,,,fixture must expose exactly one forward patch in each frame
+45,37,29,1,0.4,8b2f633c981933534dc7e21ca6a843675e983f4460abc43cfd104933d135c0ba,2,0,,single_cut_refused,,,,,,insert_core_too_thin
+45,37,29,1,0.25,8b2f633c981933534dc7e21ca6a843675e983f4460abc43cfd104933d135c0ba,2,0,,single_cut_refused,,,,,,insert_core_too_thin
+45,37,29,2,0.4,a179d271e2545dff7dbf69953e0a2d8607a2cd5acef4f585d40c128dff1c3be9,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,37,29,2,0.25,a179d271e2545dff7dbf69953e0a2d8607a2cd5acef4f585d40c128dff1c3be9,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,37,29,4,0.4,e58bb9742fe025975ffadde6e4ad773b60209cbe7e734a7dfd5f014155b6fc59,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
+45,37,29,4,0.25,e58bb9742fe025975ffadde6e4ad773b60209cbe7e734a7dfd5f014155b6fc59,2,0,,single_cut_refused,,,,,,core_floor_not_continuous
