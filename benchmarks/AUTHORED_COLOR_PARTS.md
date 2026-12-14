@@ -115,3 +115,37 @@ After reproducing the Orca staging above, run
 `PYTHONPATH=<beta checkout>/src python benchmarks/audit_authored_color_bambu.py
 --cases <fixture directory> --staged <Orca output directory>
 --bambu <Bambu Studio CLI> --presets <A1 presets> --output <new directory>`.
+
+## Lateral margin is a separate check
+
+A follow-up used the same five SHA-pinned GLBs and the exact beta.1
+source tree. The test widens the nominal rectangular insert by the
+selected margin **on each side in X and Y** (no Z change). The resulting
+box covers all lateral displacements with independent X and Y errors
+bounded by that margin. For straight vertical translation, its whole
+sweep is again one box, from the assembled bottom past the host top.
+An analytic volume oracle using the original fixture dimensions,
+including the vent cut, matched all 40 mesh Boolean measurements to
+within 0.0001 mm³.
+
+| Host | Last tested margin with no positive-volume conflict | First tested margin with positive-volume conflict | Swept overlap there |
+| --- | ---: | ---: | ---: |
+| 0.25 mm open gap | 0.25 mm (contact boundary) | 0.30 mm | 7.872 mm³ |
+| 0.10 mm open gap | 0.10 mm (contact boundary) | 0.15 mm | 7.353 mm³ |
+| Tangent | 0 mm (contact boundary) | 0.01 mm | 1.387 mm³ |
+| Interfering | None | 0 mm | 13.494 mm³ |
+| Vented enclosed | None | 0 mm | 48.000 mm³ |
+
+A zero-volume intersection at the nominal gap does not exclude
+surface contact. With a hypothetical 0.20 mm lateral error budget,
+the 0.25 mm opening keeps 0.05 mm nominal reserve; the 0.10 mm opening
+fails that budget despite its clean slice. These are digital fixture
+results, not tolerance recommendations for PLA, estimates of nozzle
+accuracy, or certificates for rotated or nonrectangular insertions.
+Surface roughness, axial error, friction and deformation were not modeled.
+No model was printed.
+
+See `authored_color_clearance_results.csv`. After generating the
+fixtures, run
+`PYTHONPATH=<beta checkout>/src python benchmarks/audit_authored_clearance.py
+--cases <fixture directory> --output <new CSV>`.
