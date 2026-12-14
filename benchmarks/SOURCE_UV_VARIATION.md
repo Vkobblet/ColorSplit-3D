@@ -955,3 +955,34 @@ cut. At two texels from the shared edge, all 12 trials overlap
 previously refused case. This rules out a simple twist-only retry
 for these fixtures without loosening guards, not every possible
 orientation or shape. No product, slice, or physical change.
+
+### Distinguish missing stock from material lost after cutting
+
+The [floor-attribution audit](pocket_floor_attribution_results.csv)
+records the actual floor volume requested by beta's single-inlay
+carver, and measures its intersection with the intact and cut hosts.
+For pairs where both single cuts pass, it also compares each floor
+with its own cut body and with the body after both cuts.
+A separate analytic test attributes an exact 4 mm³ deficit to the
+source and another 4 mm³ to a later cut.
+
+On exact beta `7f5e0d3c`, five layouts × two raster pitches ×
+two twists give 40 individual carves. The eight floor refusals
+already lacked 0.00017–0.10428 mm³ of requested floor in the intact
+host; the single cut removed at most 0.00000014 mm³ more.
+This includes the spun wide fixture and the additional 35° shear,
+three-texel near-edge holdout. In 12 of the 24 floor measurements
+after joining otherwise valid single cuts, the opposite cut removed
+0.00066–3.19764 mm³ that had still been present after the first cut.
+These are different failure modes; volume rounding near zero is
+reported, not treated as physical accuracy. Single measurements
+use that carver's normalized coordinates; joint measurements use
+the original model coordinates.
+
+```sh
+PYTHONPATH=/path/to/beta/src python benchmarks/audit_pocket_floor_attribution.py \
+  --source-tree /path/to/beta --output /tmp/pocket-floor-attribution
+```
+
+This is diagnosis on synthetic fixtures, not a change to acceptance
+guards or a print, fit, or strength test.
