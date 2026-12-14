@@ -31,6 +31,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .import_errors import CrossFile3MFError
+
 _REFUSALS = {
     "no_source_colors": "В модели нет поддерживаемых данных о цветах.",
     "monochrome_source": "Обнаружен только один значимый цвет.",
@@ -170,6 +172,8 @@ class _Worker(QThread):
     def run(self) -> None:
         try:
             self.succeeded.emit(self.mode, self.action())
+        except CrossFile3MFError as exc:
+            self.failed.emit(self.mode, "Этот проект 3MF не поддерживается. " + exc.hint_ru)
         except Exception as exc:
             self.failed.emit(self.mode, str(exc) or exc.__class__.__name__)
 
@@ -447,7 +451,12 @@ class Window(QMainWindow):
     def on_failure(self, mode: str, reason: str) -> None:
         self.summary.setText("Не удалось выполнить операцию. Подробности ниже.")
         self.report.setPlainText(f"{mode}: {reason}")
-        if mode == "split":
+        if mode == "load" and self.model is not None:
+            self.summary.setText(
+                "Новый файл не открыт. Показана предыдущая модель. "
+                "Чтобы сохранить её детали, запустите проверку снова."
+            )
+        if mode in {"load", "split"}:
             self.result = None
             self.show_source()
 

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .import_errors import CrossFile3MFError
 
 
 def main(argv=None):
@@ -38,6 +39,9 @@ def main(argv=None):
             write_bundle(r,args.output)
         print(json.dumps(r.report,ensure_ascii=True,allow_nan=False))
         return 0 if r.report["status"]=="accepted" else 2
+    except CrossFile3MFError as e:
+        print(json.dumps({"status":"error","reason":str(e),"hint":e.hint}),file=sys.stderr)
+        return 1
     except (ValueError,OSError,RuntimeError,ImportError) as e:
         print(json.dumps({"status":"error","reason":str(e)},ensure_ascii=True),file=sys.stderr)
         return 1

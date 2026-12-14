@@ -17,6 +17,8 @@ from defusedxml.common import DefusedXmlException
 from PIL import Image, UnidentifiedImageError
 import trimesh
 
+from .import_errors import CrossFile3MFError
+
 _MAX_FILE = 128 * 1024**2
 _MAX_TOTAL = 256 * 1024**2
 _MAX_VERTS = 2_000_000
@@ -451,7 +453,8 @@ def _three(path, data):
             mesh_list.append(m);color_list.append(cols)
         elif c is not None:
             for x in c.findall(ns+"component"):
-                if any(_tag(k)=="path" for k in x.attrib): raise ValueError("Cross-file 3MF components are unsupported")
+                if any(_tag(k)=="path" for k in x.attrib):
+                    raise CrossFile3MFError()
                 add(x.attrib["objectid"],matrix@xf(x.get("transform")),active | {ident})
         else: warnings.append(f"Unsupported 3MF object ignored: {ident}.")
     for item in build.findall(ns+"item"):
