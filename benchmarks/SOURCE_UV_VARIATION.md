@@ -455,3 +455,37 @@ even though the centerline motions still pass. This brackets the
 or the physical clearance of a printed part. Zero-margin reports
 remain unchanged. A one-sided 0.25 mm box clearance is an analytic
 control: the 0.24 mm bound clears and the 0.26 mm bound overlaps.
+
+## Real-model holdout: screening is not a geometry result
+
+[24 diagnostic runs](uv_screen_real_holdout_results.csv) use the
+five SHA-pinned [object holdouts](OBJECT_HOLDOUT.md) and Khronos Fox
+from the same manifest, once each in centroid and UV textures modes
+on exact beta `7f5e0d3c` and draft importer `6a28e83e`. They use
+65 mm, five color bins, diagnostic pitch 0.4 mm, nozzle setting 0.4 mm,
+and automatic inlay trials **without** voxel repair. No model bytes
+are copied into the repository.
+
+```sh
+python benchmarks/audit_uv_screen_holdout.py --source-tree /path/to/checkout \
+  --input-root /path/to/objects --input-root /path/to/materials \
+  --output /tmp/uv-screen
+```
+
+| Source | Beta centroid → UV candidates | Draft centroid → UV candidates | Draft geometry outcome |
+| --- | ---: | ---: | --- |
+| Fox | 0 → 0 | 0 → 0 | Positive solid, no eligible patches |
+| Avocado | 6 → 6 | 6 → 6 | Refused by single-solid preparation |
+| Corset | 26 → 12 | 26 → 12 | Refused by single-solid preparation |
+| IridescenceLamp | 66 → 11 | 66 → 11 | Refused by single-solid preparation |
+| MosquitoInAmber | Not imported | 217 → 95 | Refused by single-solid preparation |
+| SheenWoodLeatherSofa | Not imported | 64 → 24 | Refused by single-solid preparation |
+
+Candidate totals count projection patches, not unique physical areas.
+UV-aware filtering can fragment a coarse patch into small ones; the
+higher count of small-area rejections does not establish that the
+regions could have been printed. The draft gets past the beta's
+texture-size and required-transform errors on two more subjects,
+but no run reaches a two-insert trial. No repair, print-file export,
+slicing, or physical fit was attempted; this holdout does not
+validate transmission, iridescence, or other rendering effects.

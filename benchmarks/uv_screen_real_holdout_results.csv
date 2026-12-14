@@ -1,0 +1,25 @@
+revision,case,source_sha256,mode,status,reason,body_method,visible_pixels,candidate_count,candidates_screened,pair_trials,digital_pair,small_area,no_inset_core,touches_silhouette,deep_surface_relief
+beta,materials-holdout__Fox.glb,d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7,centroid,diagnostic_only,no_joint_candidate_passed,weld_manifold,19309,0,0,0,False,29,2,22,4
+beta,materials-holdout__Fox.glb,d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7,uv,diagnostic_only,no_joint_candidate_passed,weld_manifold,19309,0,0,0,False,32,2,21,5
+beta,objects-holdout__Avocado.glb,ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4,centroid,diagnostic_only,single_volume_required,single_volume_required,50067,6,0,0,False,40,11,17,5
+beta,objects-holdout__Avocado.glb,ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4,uv,diagnostic_only,single_volume_required,single_volume_required,50067,6,0,0,False,162,13,11,6
+beta,objects-holdout__Corset.glb,9582c0dc0dee813be77f60e6ddf7213987c7e11497bf3cc66fd7b18957ae0d26,centroid,diagnostic_only,single_volume_required,single_volume_required,51524,26,0,0,False,453,95,30,7
+beta,objects-holdout__Corset.glb,9582c0dc0dee813be77f60e6ddf7213987c7e11497bf3cc66fd7b18957ae0d26,uv,diagnostic_only,single_volume_required,single_volume_required,51524,12,0,0,False,886,95,37,31
+beta,objects-holdout__IridescenceLamp.glb,17cfdc79ec9e38fadb28db159734c5f9592ca423977b546e5057e350ba29ff13,centroid,diagnostic_only,single_volume_required,single_volume_required,56630,66,0,0,False,255,79,44,26
+beta,objects-holdout__IridescenceLamp.glb,17cfdc79ec9e38fadb28db159734c5f9592ca423977b546e5057e350ba29ff13,uv,diagnostic_only,single_volume_required,single_volume_required,56630,11,0,0,False,3106,305,10,4
+beta,objects-holdout__MosquitoInAmber.glb,1c0b49000650e8a8c00d69bc8d64e46d33527871a47d74e4f2278887325cc35f,centroid,cli_error,Material texture exceeds the pixel limit,,,,,,,,,,
+beta,objects-holdout__MosquitoInAmber.glb,1c0b49000650e8a8c00d69bc8d64e46d33527871a47d74e4f2278887325cc35f,uv,cli_error,Material texture exceeds the pixel limit,,,,,,,,,,
+beta,objects-holdout__SheenWoodLeatherSofa.glb,5349e042ad41e695e89f1110230c4ee0c75b2bc62ef830c7016be6ecf665bfb6,centroid,cli_error,Unsupported required glTF extensions: KHR_texture_transform,,,,,,,,,,
+beta,objects-holdout__SheenWoodLeatherSofa.glb,5349e042ad41e695e89f1110230c4ee0c75b2bc62ef830c7016be6ecf665bfb6,uv,cli_error,Unsupported required glTF extensions: KHR_texture_transform,,,,,,,,,,
+uv,materials-holdout__Fox.glb,d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7,centroid,diagnostic_only,no_joint_candidate_passed,weld_manifold,19309,0,0,0,False,29,2,22,4
+uv,materials-holdout__Fox.glb,d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7,uv,diagnostic_only,no_joint_candidate_passed,weld_manifold,19309,0,0,0,False,32,2,21,5
+uv,objects-holdout__Avocado.glb,ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4,centroid,diagnostic_only,single_volume_required,single_volume_required,50067,6,0,0,False,40,11,17,5
+uv,objects-holdout__Avocado.glb,ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4,uv,diagnostic_only,single_volume_required,single_volume_required,50067,6,0,0,False,162,13,11,6
+uv,objects-holdout__Corset.glb,9582c0dc0dee813be77f60e6ddf7213987c7e11497bf3cc66fd7b18957ae0d26,centroid,diagnostic_only,single_volume_required,single_volume_required,51524,26,0,0,False,453,95,30,7
+uv,objects-holdout__Corset.glb,9582c0dc0dee813be77f60e6ddf7213987c7e11497bf3cc66fd7b18957ae0d26,uv,diagnostic_only,single_volume_required,single_volume_required,51524,12,0,0,False,886,95,37,31
+uv,objects-holdout__IridescenceLamp.glb,17cfdc79ec9e38fadb28db159734c5f9592ca423977b546e5057e350ba29ff13,centroid,diagnostic_only,single_volume_required,single_volume_required,56630,66,0,0,False,255,79,44,26
+uv,objects-holdout__IridescenceLamp.glb,17cfdc79ec9e38fadb28db159734c5f9592ca423977b546e5057e350ba29ff13,uv,diagnostic_only,single_volume_required,single_volume_required,56630,11,0,0,False,3106,305,10,4
+uv,objects-holdout__MosquitoInAmber.glb,1c0b49000650e8a8c00d69bc8d64e46d33527871a47d74e4f2278887325cc35f,centroid,diagnostic_only,single_volume_required,single_volume_required,109466,217,0,0,False,810,179,102,463
+uv,objects-holdout__MosquitoInAmber.glb,1c0b49000650e8a8c00d69bc8d64e46d33527871a47d74e4f2278887325cc35f,uv,diagnostic_only,single_volume_required,single_volume_required,109466,95,0,0,False,8880,467,71,221
+uv,objects-holdout__SheenWoodLeatherSofa.glb,5349e042ad41e695e89f1110230c4ee0c75b2bc62ef830c7016be6ecf665bfb6,centroid,diagnostic_only,single_volume_required,single_volume_required,40114,64,0,0,False,2199,187,42,14
+uv,objects-holdout__SheenWoodLeatherSofa.glb,5349e042ad41e695e89f1110230c4ee0c75b2bc62ef830c7016be6ecf665bfb6,uv,diagnostic_only,single_volume_required,single_volume_required,40114,24,0,0,False,3215,201,37,7
