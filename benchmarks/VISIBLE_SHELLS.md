@@ -1,0 +1,48 @@
+# Can existing closed shells avoid full-model repair?
+
+This is a geometry triage test, not a reconstruction or a printability check.
+It compares 20 SHA-pinned glTF samples from the materials, objects and
+structure partitions of `inputs.csv`. The loader is draft importer commit
+`6a28e83ec89e6ca75f8acf18ddcd440736495757` (tree
+`aeaa68abac021e0ffba95cae1a132fc0fb8e03d1`); raw source assets are not
+included. No app behavior changed.
+
+Normalize to a longest dimension of 65 mm. Quantize positions to a
+0.00001 mm grid to identify shared triangle edges, without changing face
+indices or the raw vertices used for visibility. For each edge-connected
+shell, check nondegenerate faces, watertightness, consistent winding and
+positive volume. Bin first-hit raw triangle IDs from six orthographic
+directions at 0.8 mm pitch with two sampling phases. This counts opaque
+geometric hits, not a percentage of true surface area or retained colors.
+In particular it deliberately ignores transparency, refracted views,
+silhouette detail below sampling resolution and internal cavities.
+
+[Results](visible_shells_results.csv):
+
+* 8/20 sources had at least 95% of sampled hits on positive closed
+  shells in both phases. Five reached 100% in both. Six had zero.
+* A global score can hide a missing side. GlamVelvetSofa had 97.34–97.41%
+  overall on its existing closed shell, but only 92.61–93.49% on the
+  worst view. For Avocado the corresponding ranges were 89.16–89.43%
+  and 79.15–79.20%. Keeping those closed shells alone would omit geometry.
+* All sampled BarramundiFish hits were on positive closed shells. Two
+  pairs overlap, up to 1.102 mm³, so keeping them as separate original
+  print parts is not a valid conclusion. Across the 20 sources, 34
+  AABB-overlapping visible positive pairs were sent to the Boolean
+  check; five sources had at least one pair with positive intersection
+  above 0.00001 mm³.
+* MosquitoInAmber had 1,235 edge-connected shells, but only the exterior
+  registered opaque first hits. Their 100% positive result is not
+  permission to discard the visible-through-amber interior. MorphStressTest
+  presented nine disjoint positive shells in the imported pose; that
+  does not establish a meaningful physical assembly.
+
+Use the output to choose a targeted repair experiment, not to drop
+unseen or open geometry automatically. The audit never checks palette
+agreement, self-intersections within every shell, assembly or slicing,
+and it emits no printable files.
+
+Reproduce with `PYTHONPATH=DRAFT/src python benchmarks/audit_visible_shells.py
+--source-tree DRAFT --manifest benchmarks/inputs.csv --root STAGED_INPUT_DIRS
+--partition materials-holdout objects-holdout structure-holdout --output
+details.json --csv visible_shells_results.csv`.
