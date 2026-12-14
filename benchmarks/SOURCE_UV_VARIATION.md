@@ -489,3 +489,38 @@ texture-size and required-transform errors on two more subjects,
 but no run reaches a two-insert trial. No repair, print-file export,
 slicing, or physical fit was attempted; this holdout does not
 validate transmission, iridescence, or other rendering effects.
+
+### What bounded host repair changes
+
+[Six opt-in repair trials](uv_screen_repair_pilot_results.csv) use the
+same SHA-pinned Avocado, Corset, and SheenWoodLeatherSofa at exact draft
+`6a28e83e`. Only the diagnostic host repair is enabled
+(`--body-pitch 0.6` or `0.85`); the strict production split is not run
+or changed.
+
+```sh
+PYTHONPATH=/path/to/checkout/src python benchmarks/audit_uv_repair_pilot.py \
+  --source-tree /path/to/checkout --input-root /path/to/objects --output /tmp/repair
+```
+
+All six return a two-insert in-memory pair and report both extraction
+orders; without host repair all three had stopped at the single-solid
+requirement. That is not equivalent to a faithful result. The separate
+shape probe compares the repaired **host before inserting** to the raw
+source at the same 65 mm normalization. It uses 2,000 surface points in
+each direction and registered opaque first-hit grids at 0.4 mm pitch.
+Missing source hits count against the depth match.
+
+| Model | Host depth within 0.5 mm (0.60 / 0.85 mm voxels) | Raw-to-host P95 (mm) |
+| --- | ---: | ---: |
+| Avocado | 44.6% / 25.7% | 1.43 / 1.78 |
+| Corset | 53.7% / 34.7% | 2.82 / 2.95 |
+| SheenWoodLeatherSofa | 66.2% / 27.5% | 5.45 / 5.62 |
+
+Finer repair improved these depth counts, but even its best result
+has about a third of source hits outside tolerance. Silhouette IoU
+of 93.4–97.2% alone would hide much of that difference. The inlay
+diagnostic's own net coarse-label gains are only 92–319 of
+40,114–51,524 source view hits; those are not measured texture
+fidelity or all-model color retention. No print files were staged,
+sliced, or physically tested here.

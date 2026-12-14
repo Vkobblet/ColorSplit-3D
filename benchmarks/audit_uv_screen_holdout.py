@@ -37,12 +37,14 @@ def summarize(report):
                 deep_surface_relief=reasons["deep_surface_relief"])
 
 
-def trial(source_tree, path, mode, timeout):
+def trial(source_tree, path, mode, timeout, *, repair_pitch=None):
     cmd = [sys.executable, "-m", "colorsplit", "color-patches", str(path.resolve()),
            "--size", "65", "--grid", ".4", "--colors", "5", "--nozzle", ".4",
            "--auto-inlays"]
     if mode == "uv":
         cmd.append("--sample-uv")
+    if repair_pitch is not None:
+        cmd.extend(["--body-pitch", str(repair_pitch)])
     with TemporaryDirectory() as work:
         env = dict(os.environ, PYTHONPATH=str(source_tree.resolve() / "src"),
                    OPENBLAS_NUM_THREADS="2", OMP_NUM_THREADS="2")
