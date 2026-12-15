@@ -59,9 +59,9 @@ def inner_peg(report, meshes):
     return cyl
 
 
-def support_sample(target,stl,pose,peg):
+def support_sample(target,stl,pose,peg, *, archive_name="A1.gcode.3mf"):
     arcs={"support":[],"model":[]}
-    paths=from_sliced(target,stl,np.linalg.inv(pose),archive_name="A1.gcode.3mf",arc_sink=arcs)
+    paths=from_sliced(target,stl,np.linalg.inv(pose),archive_name=archive_name,arc_sink=arcs)
     result={}
     for role,linear in paths.items():
         arc=arcs[role]
