@@ -1,0 +1,673 @@
+{
+  "cases": {
+    "exported": {
+      "0.001": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 3.026798438554579e-09,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 3.026798438554579e-09,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.01": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 3.0267984385545785e-08,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 3.0267984385545785e-08,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.5": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 1.5133992192772894e-06,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 1.5133992192772894e-06,
+          "wall_mm": 48.75
+        }
+      ],
+      "1e-06": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 1.0306250736778907e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 3.026798438554579e-12,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 1.2023959192908723e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 3.026798438554579e-12,
+          "wall_mm": 48.75
+        }
+      ]
+    },
+    "gap": {
+      "0.001": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0975,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0975,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 0.11375000302679844,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 0.11375000302679844,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.01": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.975,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.975,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 1.1375000302679843,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 1.1375000302679843,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.5": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 19.5,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 19.5,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 22.75000151339922,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 22.75000151339922,
+          "wall_mm": 48.75
+        }
+      ],
+      "1e-06": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 9.75e-05,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 9.75e-05,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 0.00011375000302679844,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.0,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 0.00011375000302679844,
+          "wall_mm": 48.75
+        }
+      ]
+    },
+    "overlap": {
+      "0.001": [
+        {
+          "ambiguous_overlap_mm2": 0.0975,
+          "axis": "X",
+          "off_color_label_mm2": 0.0975,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0975,
+          "axis": "X",
+          "off_color_label_mm2": 0.0975,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.11375,
+          "axis": "Z",
+          "off_color_label_mm2": 0.11375,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 3.026798438554579e-09,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.11375,
+          "axis": "Z",
+          "off_color_label_mm2": 0.11375,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 3.026798438554579e-09,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.01": [
+        {
+          "ambiguous_overlap_mm2": 0.975,
+          "axis": "X",
+          "off_color_label_mm2": 0.975,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.975,
+          "axis": "X",
+          "off_color_label_mm2": 0.975,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 1.1375,
+          "axis": "Z",
+          "off_color_label_mm2": 1.1375,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 3.0267984385545785e-08,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 1.1375,
+          "axis": "Z",
+          "off_color_label_mm2": 1.1375,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 3.0267984385545785e-08,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.5": [
+        {
+          "ambiguous_overlap_mm2": 19.5,
+          "axis": "X",
+          "off_color_label_mm2": 19.5,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 19.5,
+          "axis": "X",
+          "off_color_label_mm2": 19.5,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 22.75,
+          "axis": "Z",
+          "off_color_label_mm2": 22.75,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 1.5133992192772894e-06,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 22.75,
+          "axis": "Z",
+          "off_color_label_mm2": 22.75,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 1.5133992192772894e-06,
+          "wall_mm": 48.75
+        }
+      ],
+      "1e-06": [
+        {
+          "ambiguous_overlap_mm2": 9.75e-05,
+          "axis": "X",
+          "off_color_label_mm2": 9.75e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 9.75e-05,
+          "axis": "X",
+          "off_color_label_mm2": 9.75e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.00011375,
+          "axis": "Z",
+          "off_color_label_mm2": 0.00011375,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 3.026798438554579e-12,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.00011375,
+          "axis": "Z",
+          "off_color_label_mm2": 0.00011375,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 3.026798438554579e-12,
+          "wall_mm": 48.75
+        }
+      ]
+    },
+    "reported_exterior_edges": [
+      {
+        "axis": "X",
+        "exported_edges_mm": [
+          4.874998092651367,
+          4.874998092651367
+        ],
+        "offsets_from_source_mm": [
+          2.1141027152366988e-07,
+          2.1141027152366988e-07
+        ],
+        "wall_mm": -28.43750075669961
+      },
+      {
+        "axis": "X",
+        "exported_edges_mm": [
+          4.874998092651367,
+          4.874998092651367
+        ],
+        "offsets_from_source_mm": [
+          2.1141027152366988e-07,
+          2.1141027152366988e-07
+        ],
+        "wall_mm": 28.43750075669961
+      },
+      {
+        "axis": "Z",
+        "exported_edges_mm": [
+          4.874998092651367,
+          4.874998092651367
+        ],
+        "offsets_from_source_mm": [
+          2.1141027152366988e-07,
+          2.1141027152366988e-07
+        ],
+        "wall_mm": 0.0
+      },
+      {
+        "axis": "Z",
+        "exported_edges_mm": [
+          4.874998092651367,
+          4.874998092651367
+        ],
+        "offsets_from_source_mm": [
+          2.1141027152366988e-07,
+          2.1141027152366988e-07
+        ],
+        "wall_mm": 48.75
+      }
+    ],
+    "shift": {
+      "0.001": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.04875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.04875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.0975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.056875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 3.026798438554579e-09,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.056875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.11375000302679844,
+          "uncovered_mm2": 3.026798438554579e-09,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.01": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.4875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 0.4875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.975,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.56875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 3.0267984385545785e-08,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 0.56875,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 1.1375000302679843,
+          "uncovered_mm2": 3.0267984385545785e-08,
+          "wall_mm": 48.75
+        }
+      ],
+      "0.5": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 9.750010306250736,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 9.750010306250736,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 48.75,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 11.375012023959194,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 1.5133992192772894e-06,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 11.375012023959194,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 56.87500151339922,
+          "uncovered_mm2": 1.5133992192772894e-06,
+          "wall_mm": 48.75
+        }
+      ],
+      "1e-06": [
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 4.875e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 0.0,
+          "wall_mm": -28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "X",
+          "off_color_label_mm2": 4.875e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 9.75e-05,
+          "uncovered_mm2": 0.0,
+          "wall_mm": 28.43750075669961
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 5.6875e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 3.026798438554579e-12,
+          "wall_mm": 0.0
+        },
+        {
+          "ambiguous_overlap_mm2": 0.0,
+          "axis": "Z",
+          "off_color_label_mm2": 5.6875e-05,
+          "outside_reference_mm2": 0.0,
+          "reference_mm2": 0.00011375000302679844,
+          "uncovered_mm2": 3.026798438554579e-12,
+          "wall_mm": 48.75
+        }
+      ]
+    }
+  },
+  "report_cut_mm": 4.874997881241097,
+  "report_offset_from_source_mm": 8.881784197001252e-16,
+  "source_seam_mm": 4.874997881241096
+}
