@@ -206,3 +206,36 @@ default or physical test was involved.
 Run the same pinned command above with `audit_zero_area_shells.py` instead.
 The [numeric result](robot_zero_area.json) was byte-identical across two
 Python hash seeds; it contains no redistributable model geometry.
+
+### Static trimming does not determine how pieces go together
+
+For each of the two repaired-shell pairs, the
+[pair audit](audit_robot_pair_overlap.py) tried two Boolean differences:
+give the overlap to the repaired gray shell, or give it to the neighboring
+gold shell. This diagnostic uses just the two bodies involved in each
+collision, not the full model. Both orders retained two connected positive
+solids and gave residual measured overlap no greater than 0.00000003 mm³.
+On these pairs all original faces are uniform RGB per shell, so changes in
+first-hit mesh ownership proxy for sampled color changes.
+
+| Owner of overlap | Silhouette changes across the two 0.2 mm phases | First-hit color changes | Sampled clear withdrawals per pair |
+| --- | ---: | ---: | ---: |
+| Gray (repaired) | 0 and 0 | 0 and 0 | 14/26 and 14/26 |
+| Gold (neighbor) | 19 and 36 | 0 and 0 on common hits | 0/26 and 0/26 |
+
+Gray ownership also preserved depth within 0.00001 mm on all 14,277
+projected source hits. Gold ownership changed depth in three common hits
+in one pair. This raster and Boolean result is for the pinned engine and
+model; it is not an exact statement about continuous coverage.
+
+Moving the gray shell along each of 26 fixed directions was sampled
+approximately every 0.36 mm. With gray ownership, both pairs sampled
+clear along −Z; with gold ownership, every direction tested collided in
+both pairs. Sampling cannot rule out between-step collisions or prove that
+other directions or rotation would fail. No manufacturing clearance was
+added; full-model neighbors, continuous paths, slicing and physical fit were
+not tested. Do not export these pairs as printable parts.
+
+Use the same pinned command with `audit_robot_pair_overlap.py`.
+[Numeric report](robot_pair_overlap.json); no mesh or proprietary assets
+were added.
