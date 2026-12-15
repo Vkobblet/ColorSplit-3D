@@ -1,5 +1,8 @@
 # ColorSplit 3D roadmap
 
+- Validate the new axial texture candidates on held-out closed meshes. Extend bounded color-aware geometry repair for disconnected source shells.
+- Face-color region checks cover the axial solver. Full UV fidelity inside triangles, general part assembly and printed fit remain open.
+
 Version numbers are milestones, not dates or claims of completed work.
 
 | Milestone | Work | Evidence required before advancing |

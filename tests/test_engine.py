@@ -45,6 +45,7 @@ def test_dark_and_bright_closed_block_exports_verified(tmp_path):
     with zipfile.ZipFile(dest) as z:
         assert z.testzip() is None
         assembly_check = json.loads(z.read("report.json"))["assembly_roundtrip"]
+        assert assembly_check["source_region_witnesses"] == 2
         assert assembly_check["roundtrip"]=="verified"
         assert assembly_check["overlap_mm3"]<=.0001
         for n in ("print/01-base.stl","print/02-upper.stl","fit-coupon/01.stl","fit-coupon/02.stl"):
@@ -110,3 +111,15 @@ def test_color_seam_is_preserved_with_disconnected_vertex_indices(axis):
     assert r.axis==axis
     assert r.report["score"]==1.0 and r.report["cut_source"]=="color_boundary"
     assert r.report["trajectory"]["max_overlap_mm3"]<=.0001
+
+
+def test_seated_head_cannot_pass_through_retaining_plate():
+    from colorsplit.engine import _sphere_cylinder, _verify_insertion, _bool
+    # Head fits above the annular plate in its assembled pose, but cannot
+    # traverse the bore. Seated disjointness alone would accept this pair.
+    head = _sphere_cylinder(1.35, 1.6, 2.2, (0,0))
+    plate = _bool("difference", tr.creation.box([8,8,.5]).apply_translation([0,0,1]),
+                  _sphere_cylinder(.8, .6, 1.4, (0,0)))
+    assert _intersect(head, plate) == 0
+    assert _intersect(head, plate.copy().apply_translation([0,0,.9])) > 0
+    assert _verify_insertion(head, plate, 0, 1.35, 2.2, (0,0), .25) is None

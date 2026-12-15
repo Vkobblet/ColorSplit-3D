@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 _REFUSALS = {
+    "texture_sampling_unavailable": "Не удалось проверить цвета текстуры для этого материала. Экспорт остановлен.",
     "no_source_colors": "В модели нет поддерживаемых данных о цветах.",
     "monochrome_source": "Обнаружен только один значимый цвет.",
     "single_volume_required": "Сетка не образует один замкнутый объём.",
@@ -432,13 +433,25 @@ class Window(QMainWindow):
                 self.show_parts()
             else:
                 self.show_source()
+            lost = report.get("lost_color_region")
+            refusal = _REFUSALS.get(report.get("reason"), "Комплект не сформирован. Причина в отчёте.")
+            probe = report.get("texture_probe", {})
+            if "source_rgb" in probe:
+                color = "#{:02X}{:02X}{:02X}".format(*probe["source_rgb"])
+                refusal = f"Разрез теряет цвет текстуры {color} внутри грани {probe['face']}."
+            if lost:
+                color = "#{:02X}{:02X}{:02X}".format(*lost["rgb"])
+                refusal = f"Разрез теряет цвет {color} на участке площадью {lost['area_mm2']:.2f} мм²."
+                if lost["below_nozzle_axial_span"]:
+                    refusal += (f" Размер по {lost['axis']} {lost['axial_span_mm']:.2f} мм "
+                                f"меньше диаметра сопла {report['nozzle_mm']} мм.")
             score = report.get("score")
             score_text = f" Совпадение цветов: {score:.1%}." if isinstance(score, (int, float)) else ""
             self.summary.setText(
                 (
                     f"Деталей: {len(data.parts)}." + score_text + " Цифровая проверка не заменяет пробную печать."
                     if data.parts and not self._blocked(report)
-                    else _REFUSALS.get(report.get("reason"), "Комплект не сформирован. Причина в отчёте.")
+                    else refusal
                 )
                 + warning_text
             )

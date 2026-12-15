@@ -52,9 +52,10 @@ def source_texture_span(mesh, faces, start, pixel_limit):
     return TextureSpan(start,start+len(faces),uv,image,factor,vertex)
 
 
-def gather(model,ids,weights,pixels):
+def gather(model,ids,weights,pixels, *, spans=None):
     rgb=model.face_rgb[ids].copy()
-    for span in model.texture_spans:
+    selected_spans = model.texture_spans if spans is None else spans
+    for span in selected_spans:
         use=(ids>=span.start)&(ids<span.end)
         if not use.any():
             continue
@@ -77,3 +78,106 @@ def gather(model,ids,weights,pixels):
         linear=np.clip(linear,0,1)
         rgb[use]=np.rint(255*np.where(linear<=.0031308,12.92*linear,1.055*linear**(1/2.4)-.055)).astype(np.uint8)
     return rgb
+
+
+def _clip(polygon, values, threshold):
+    """Clip in barycentric space, including when the UV map is singular."""
+    if not len(polygon):
+        return polygon
+    d = polygon @ values - threshold
+    result = []
+    for i, end in enumerate(polygon):
+        j = i - 1
+        if (d[j] >= 0) != (d[i] >= 0):
+            result.append(polygon[j] + d[j] / (d[j] - d[i]) * (end - polygon[j]))
+        if d[i] >= 0:
+            result.append(end)
+    return np.asarray(result)
+
+
+def _has_area(polygon):
+    if len(polygon) < 3:
+        return False
+    x, y = polygon[:, :2].T
+    return abs(x @ np.roll(y, 1) - y @ np.roll(x, 1)) > 1e-14
+
+
+class TextureAuditUnavailable(ValueError):
+    pass
+
+
+def _footprints(model, source):
+    checked = 0
+    budget = 250_000
+    for span in model.texture_spans:
+        if span.vertex_at_corners is not None:
+            raise TextureAuditUnavailable("interpolated_vertex_color")
+        image = np.asarray(span.image.convert("RGB"))
+        height, width = image.shape[:2]
+        for face, uv in enumerate(span.uv_at_corners, span.start):
+            u, v = (uv * [width, height]).T
+            x0, x1 = int(np.floor(u.min())), int(np.floor(u.max()))
+            y0, y1 = int(np.floor(v.min())), int(np.floor(v.max()))
+            cells = (x1 - x0 + 1) * (y1 - y0 + 1)
+            if checked + cells > budget:
+                raise TextureAuditUnavailable("texel_budget")
+            checked += cells
+            for x in range(x0, x1 + 1):
+                strip = _clip(_clip(np.eye(3), u, x), -u, -x-1)
+                for y in range(y0, y1 + 1):
+                    footprint = _clip(_clip(strip, v, y), -v, -y-1)
+                    if not _has_area(footprint):
+                        continue
+                    rgb = image[height-1-y % height, x % width].astype(float) / 255
+                    linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055)**2.4)
+                    linear = np.clip(linear * span.factor, 0, 1)
+                    rgb = np.rint(255*np.where(linear <= .0031308, 12.92*linear,
+                                               1.055*linear**(1/2.4)-.055)).astype(int)
+                    yield face, footprint @ source.triangles[face], rgb, [x % width, y % height]
+
+
+def audit_print_texture(model, source, axis, cut, colors):
+    """Check all positive-area nearest/repeat texel footprints on both sides."""
+    checked = 0
+    try:
+        for face, polygon, rgb, texel in _footprints(model, source):
+            checked += 1
+            positions = polygon[:, axis]
+            if np.all(source.triangles[face, :, axis] == cut):
+                occupied = (source.face_normals[face, axis] > 0,
+                            source.face_normals[face, axis] < 0)
+            else:
+                occupied = (positions.min() < cut-1e-10, positions.max() > cut+1e-10)
+            for side, present in enumerate(occupied):
+                if present and np.linalg.norm(rgb-colors[side]) > 24:
+                    return {"texel_cells": checked, "face": face, "source_rgb": rgb.tolist(),
+                            "output_rgb": colors[side].tolist(), "texel": texel}
+    except TextureAuditUnavailable as error:
+        return {"unavailable": str(error), "texel_cells": checked}
+    return {"texel_cells": checked}
+
+
+def texture_boundary_planes(model, source, palette):
+    """Find axial separators between texels exclusive to either output color."""
+    if len(palette) != 2:
+        return [[], [], []]
+    low = np.full((2, 3), np.inf)
+    high = np.full((2, 3), -np.inf)
+    try:
+        for _, polygon, rgb, _ in _footprints(model, source):
+            matches = np.flatnonzero(np.linalg.norm(palette.astype(float)-rgb, axis=1) <= 24)
+            if not len(matches):
+                return [[], [], []]
+            if len(matches) == 1:
+                k = matches[0]
+                low[k] = np.minimum(low[k], polygon.min(axis=0))
+                high[k] = np.maximum(high[k], polygon.max(axis=0))
+    except TextureAuditUnavailable:
+        return [[], [], []]
+    planes = [[], [], []]
+    if np.isfinite(low).all():
+        for axis in range(3):
+            for a, b in ((0, 1), (1, 0)):
+                if high[a, axis] <= low[b, axis] + 1e-10:
+                    planes[axis].append(float((high[a, axis] + low[b, axis])/2))
+    return planes

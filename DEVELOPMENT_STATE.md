@@ -13,3 +13,19 @@
 2. Use the existing benchmark runner on untouched SHA-pinned holdout models; compare strict and opt-in results separately. Add pigment placement/sequence only after collision tests.
 3. For shallow planar color regions, prototype independent straight-in inserts with common-plane envelope proof, bounded feature thickness, and peg/cavity overlap checks. Continue reporting exactly which regions and models are unsupported.
 4. To resume, run `python -m pip install -e ".[test,gui]"`, `python -m pytest -q`, then use `benchmarks/run.py` with a separate output directory. Recover earlier results from the evidence archive, not from assumptions. Never send local G-code to hardware without separate authorization.
+
+## Connected face colors and print-file geometry, 15 December
+
+Base c98b490 and release v0.5.0-beta.1 (7f5e0d3) both wrote a two-color ZIP for the three-color stripe controls. At 65 mm, 0.4 mm nozzle, 0.25 mm gap and 4000 samples, 0.195 mm and 1.625 mm stripes were entirely missing at global scores 0.99675 and 0.98425. Commit cb0d578 refuses both, reporting #F9EB32 and affected surface areas 41.19 and 343.28 mm². The positive stack still exports with score 1.0. Reproduce with `python -m pytest -q tests/test_color_regions.py tests/test_engine.py`.
+
+Same strict settings on licensed GLBs, source beta vs candidate. Fresh Kenney deer refused at single_volume_required (0.12/0.11 s, 107/107 MiB peak process RSS); Kenney orc likewise (0.05/0.04 s, 105/105 MiB); CesiumMan refused at color_threshold (0.65/0.49 s, 135/135 MiB, sampled shape p95 rounded to 0.0 mm). These single Linux runs include import and split; no regional output fidelity or minimum wall thickness exists for the refused exports. Sources and licenses are in benchmarks/inputs.csv.
+
+A second regression moved a 3.2 mm socket 4 mm laterally while preserving bounds, volume and closure. The previous print-file verifier accepted the substitute. Print triangles are now checked after reload at the writer's precision. Reproduce with `python -m pytest -q tests/test_export_roundtrip.py -k move_socket`. Both this check and the captive-head insertion control are digital.
+
+The beta and 455e273 both exported the marked and unmarked GLB atlas twins at global score 1.0. The seven-point GLB texture guard accepts the unmarked twin and reports source_texture_color_lost on the marked twin. This samples supported nearest/repeat UVs and does not bound smaller unsampled islands. Reproduce with `python -m pytest -q tests/test_color_regions.py -k off_center`. Independent hand-painted Microsoft Avocado (CC0, Khronos asset revision 6927e3f720516e33929f0361d564a2c075f4b3d2) refused single_volume_required in both beta and 455e273.
+
+## Texel footprints
+
+Starting point be3a8d3, draft PR #42. The single-texel GLB control catches a paint island between all seven former probes. Clip the complete nearest-repeat footprint in barycentric space and reject unsupported interpolation or a footprint exceeding the work budget. A separate triangle control finds the exact axial boundary at 5 mm and rejects a 4.9 mm cut. This only proposes planar separators for the existing two-piece solver.
+
+Existing voxel repair gave sampled shape p95 of 2.1369 mm for Avocado and 3.4004 mm for the deer, exceeding the 1.5 mm limit. CesiumMan still failed the color threshold. Continue with a closed-solid export regression at a texture seam crossing face interiors.
