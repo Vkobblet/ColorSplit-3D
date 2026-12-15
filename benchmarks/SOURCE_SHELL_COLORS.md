@@ -300,3 +300,30 @@ location tests the inconclusive state.
 [Numeric report](robot_clearance_round.json), reproduced byte for byte
 with two Python hash seeds. No slicer run, printable output or physical
 test. Run the same pinned command with `--round-buffer` added.
+
+### Tilting cannot fix insufficient clearance at the same installed pose
+
+The `--pose-buffer` diagnostic tests the stationary, fully installed pose
+before searching for a direction. It uses the same 0.10 mm cube-cut hosts
+and dilates the solid with separate convex buffers around its individual
+triangles, not one hull that could fill real concavities. Positive
+intersections with inscribed buffers are geometric witnesses of a shortfall.
+Volumes are maximum single-piece witnesses, never sums.
+
+| Tested round radius | Negative-X shell | Positive-X shell |
+| --- | --- | --- |
+| 0.05 mm | No witness at pose | No witness at pose |
+| 0.06 mm | Insufficient | No witness at pose |
+| 0.07 mm | Insufficient | Insufficient |
+| 0.08 mm | Insufficient | Insufficient |
+| 0.10 mm | Insufficient | Insufficient |
+
+At 0.10 mm the lower witnesses were about 0.00335 and 0.00266 mm³,
+against the same two non-host shells. A change of approach direction
+alone cannot supply a gap that is absent in the final configuration.
+No-witness rows are not exact lower bounds on the gap and do not imply
+a clear path, given finite numerical tolerances. Next candidates are a
+local cut on the obstructing shells or a different installed pose, with
+shape comparison. No new approach directions were swept in this follow-up.
+[Numeric report](robot_clearance_pose.json), byte-identical across two
+Python hash seeds. No export or physical result.
