@@ -75,3 +75,37 @@ def test_desktop_load_split_preview_and_export(tmp_path, monkeypatch):
     finally:
         _idle(app, window)
         window.close()
+
+
+def test_desktop_exposes_base_color_filter_scope(tmp_path):
+    from test_gltf_base_color_filter import _sampler, _scene, _write
+
+    app = QApplication.instance() or QApplication([])
+    header, binary = _scene(tmp_path)
+    header["textures"][0]["sampler"] = 0
+    header["samplers"] = [_sampler(9729, 9729)]
+    linear = _write(tmp_path/"linear.glb", header, binary)
+    header["samplers"] = [_sampler(None, 9728)]
+    assumed = _write(tmp_path/"assumed.glb", header, binary)
+    window = Window()
+    window.show()
+    try:
+        window.load_path(str(linear))
+        _idle(app, window)
+        assert "nearest-only audit" in window.report.toPlainText()
+        QTest.mouseClick(window.analyze_button, Qt.MouseButton.LeftButton)
+        _idle(app, window)
+        assert not window.export_button.isEnabled()
+        assert "Совпадение цветов" not in window.summary.text()
+        assert "фильтр цвета GLB не поддерживается" in window.summary.text()
+
+        window.load_path(str(assumed))
+        _idle(app, window)
+        QTest.mouseClick(window.analyze_button, Qt.MouseButton.LeftButton)
+        _idle(app, window)
+        assert window.export_button.isEnabled(), window.report.toPlainText()
+        assert "Совпадение цветов (прибл.)" in window.summary.text()
+        assert "assumes nearest" in window.report.toPlainText()
+    finally:
+        _idle(app, window)
+        window.close()

@@ -1,5 +1,6 @@
 # Changelog
 
+- Refuse glTF export before scoring if an active base-color texture explicitly uses a non-nearest filter. Label missing filter metadata as a nearest-sampling assumption.
 - Refuse print export when a glTF base-color texture references a missing external image.
 - Check positive-area nearest-repeat GLB texel footprints and propose axial cuts at separable texture boundaries.
 - Before accepting a textured glTF split, probe seven positions per supported textured face. A witnessed color mismatch identifies the face and blocks export.

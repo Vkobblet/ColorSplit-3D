@@ -15,6 +15,54 @@ def identity_texture_info(ref):
             and transform.get("rotation",0)==0 and transform.get("scale",[1,1])==[1,1])
 
 
+def base_color_filter_scope(document):
+    """Classify filters used by triangle materials in the imported scene."""
+    scenes = document.get("scenes", [])
+    if not scenes:
+        return None
+    roots = scenes[document.get("scene", 0)].get("nodes", [])
+    nodes = document.get("nodes", [])
+    todo = list(roots)
+    seen = set()
+    mesh_ids = set()
+    while todo:
+        node_id = todo.pop()
+        if node_id in seen:
+            continue
+        seen.add(node_id)
+        node = nodes[node_id]
+        if "mesh" in node:
+            mesh_ids.add(node["mesh"])
+        todo.extend(node.get("children", []))
+    materials = document.get("materials", [])
+    meshes = document.get("meshes", [])
+    textures = document.get("textures", [])
+    samplers = document.get("samplers", [])
+    scope = None
+    for mesh_id in sorted(mesh_ids):
+        for primitive in meshes[mesh_id].get("primitives", []):
+            if primitive.get("mode", 4) not in (4, 5) or "material" not in primitive:
+                continue
+            pbr = materials[primitive["material"]].get("pbrMetallicRoughness", {})
+            ref = pbr.get("baseColorTexture")
+            if ref is None:
+                continue
+            texture = textures[ref["index"]]
+            sampler_id = texture.get("sampler")
+            if sampler_id is not None and (type(sampler_id) is not int
+                                           or not 0 <= sampler_id < len(samplers)):
+                return "unsupported"
+            sampler = {} if sampler_id is None else samplers[sampler_id]
+            filters = (sampler.get("minFilter"), sampler.get("magFilter"))
+            if any(f is not None and f != 9728 for f in filters):
+                return "unsupported"
+            if None in filters:
+                scope = "nearest_assumed"
+            elif scope is None:
+                scope = "nearest_declared"
+    return scope
+
+
 @dataclass
 class TextureSpan:
     start: int
