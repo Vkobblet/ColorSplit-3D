@@ -50,7 +50,7 @@ def validate_envelope(envelope, neighbors, unresolved):
     return dict(status=status, blocking_neighbors=blocked, unresolved_neighbors=uncertain)
 
 
-def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=False):
+def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=False, overlap_graph=False):
     mesh = engine._normalize(model.mesh.copy(include_visual=False), 65.)
     _, f, v, order, offsets = shell_labels(mesh)
     _, positives = shell_properties(f, v, order, offsets)
@@ -83,6 +83,10 @@ def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=
     top = float(np.max(mesh.vertices @ frame[:, 2]) + max(
         np.ptp(solids[m].vertices @ frame[:, 2]) for m, _ in pairs) + 1.)
     trials, scene_trials = [], []
+    if overlap_graph:
+        from robot_overlap_graph import source_properties, evaluate
+        source_data = source_properties(model, mesh, shell_ids, solids)
+        graph = dict(source_properties=source_data, before=evaluate(solids, source_data), after=[])
     for gap in ((.10, .25) if secondary_cut else (.10, .25, .40)):
         trial = dict(solids)
         cages, cutters = {}, {}
@@ -118,6 +122,8 @@ def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=
                                      source_to_primary=scene_projection(mesh, before_relief),
                                      source_to_both=scene_projection(mesh, preview),
                                      overlaps=overlap_deltas(solids, trial, altered)))
+        if overlap_graph:
+            graph["after"].append(dict(gap_mm=gap, **evaluate(trial, source_data)))
         for moving, fixed in pairs:
             insert, host = solids[moving], solids[fixed]
             neighbors = {key: part for key, part in trial.items() if key != moving}
@@ -139,6 +145,8 @@ def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=
     result = dict(positive_shells=len(solids), unresolved_shells=len(unresolved), trials=trials)
     if secondary_cut:
         result["scene_trials"] = scene_trials
+    if overlap_graph:
+        result["overlap_graph"] = graph
     return result
 
 
@@ -147,10 +155,13 @@ def main():
     parser.add_argument("--round-buffer", action="store_true")
     parser.add_argument("--pose-buffer", action="store_true")
     parser.add_argument("--secondary-cut", action="store_true")
+    parser.add_argument("--overlap-graph", action="store_true")
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("input", type=Path)
     args = parser.parse_args()
+    if args.overlap_graph and not args.secondary_cut:
+        parser.error("--overlap-graph requires --secondary-cut")
     prior = json.loads(INPUT_REPORT.read_text(encoding="utf-8"))
     checkout = args.source_tree.resolve()
     git = ["git", "-C", str(checkout)]
@@ -164,8 +175,8 @@ def main():
     if digest != prior["sha256"] or tree != prior["source_tree"]:
         parser.error("Input or source tree does not match the pinned audit")
     report = dict(source_tree=tree, input_sha256=digest, appearance_pitch_mm=.2,
-                  **audit(load_model(args.input), prior, round_buffer=args.round_buffer,
-                          pose_buffer=args.pose_buffer, secondary_cut=args.secondary_cut))
+                  **audit(load_model(args.input, capture_uv=args.overlap_graph), prior, round_buffer=args.round_buffer,
+                          pose_buffer=args.pose_buffer, secondary_cut=args.secondary_cut, overlap_graph=args.overlap_graph))
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
         file.write("\n")

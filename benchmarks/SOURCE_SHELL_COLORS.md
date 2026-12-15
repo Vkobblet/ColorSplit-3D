@@ -355,3 +355,32 @@ translations for two feet with all other geometry held fixed; it does not
 verify the complete model can be printed and assembled. No STL, 3MF,
 slicer run or physical test. Use the same pinned command with
 `--secondary-cut`. [Numeric report](robot_clearance_secondary.json).
+
+### Remaining overlaps: same-color fusions are candidates, not a complete fix
+
+The `--secondary-cut --overlap-graph` audit evaluates all pairs of the
+24 positive shells, not just pairs touching the modified hosts. It records
+the two original 0.4 mm projected first-hit counts per shell for visibility
+context. A face-color label counts as known uniform RGB only when there is
+one RGB value and no captured texture span covers any face of that shell.
+Unknown color is not a match.
+
+| Stage | Positive overlap edges | Same uniform RGB | Different uniform RGB | Color unknown |
+| --- | ---: | ---: | ---: | ---: |
+| After zero-area cleanup, before pocket cuts | 19 | 7 | 2 | 10 |
+| After both sets of cuts, 0.10 mm | 17 | 7 | 0 | 10 |
+| After both sets of cuts, 0.25 mm | 17 | 7 | 0 | 10 |
+
+No Boolean pair returned an unresolved result at the diagnostic threshold.
+Three same-color components (4, 4 and 2 shells, all RGB 202,147,56) cover
+the seven same-color edges, including the four remaining near modified
+shells. The ten edges with unknown colors require separate treatment;
+the largest remaining measurable intersection is about 98.22 mm³.
+Neither the 39 unresolved source shells nor any new union was evaluated as
+a printable solid in this audit. Fusing same-color candidates still needs
+a shape, appearance, overlap and path recheck, and it cannot resolve the
+whole figure on its own.
+
+[Numeric graph](robot_overlap_graph.json) records the source colors, the
+shell fingerprints and the positive overlap edges. Use the same pinned
+command with both flags; the graph is the `overlap_graph` member.
