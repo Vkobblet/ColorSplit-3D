@@ -55,7 +55,7 @@ def directions(raw, shell, others, unresolved, gap):
     return candidates
 
 
-def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
+def audit_shared_host(model, raw, shell_ids, parts, output_keys, groups, remaining,
                       properties, feet, unresolved, gap, *, screen_open=False):
     host, inserts = shared_top_two(remaining["edges"])
     members = {g["merged"]: g["shells"] for g in groups}
@@ -96,6 +96,10 @@ def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
                 if row["status"] == "triangle_sample_in_envelope":
                     pose_results.setdefault(key, {})[blocker] = screen_installed_pose(
                         parts[key], raw.triangles[shell_ids[blocker]], [0., -1., 0.], gap)
+    buried_surfaces = {}
+    if pose_results:
+        from robot_buried_surfaces import audit_buried
+        buried_surfaces = audit_buried(model, raw, shell_ids, parts, pose_results)
     direction_pairs = []
     for (a, ac, ab), (b, bc, bb) in product(*screen):
         if ab is None or bb is None:
@@ -112,4 +116,4 @@ def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
         direction_pairs.append(row)
     return dict(host=host, inserts=inserts, gap_mm=gap, static_trim=static_row,
                 six_axis_screen={k:[a for a,_,_ in values] for k, values in zip(inserts, screen, strict=True)},
-                direction_pairs=direction_pairs, **(dict(open_shell_screen=open_results, installed_pose=pose_results) if screen_open else {}))
+                direction_pairs=direction_pairs, **(dict(open_shell_screen=open_results, installed_pose=pose_results, buried_surfaces=buried_surfaces) if screen_open else {}))

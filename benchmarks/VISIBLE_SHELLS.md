@@ -120,3 +120,30 @@ surfaces, not the volume of those unresolved shells or permission to
 delete them. Next test whether their full triangle surfaces are buried
 and whether a constrained local repair can reassign material without
 changing exterior appearance. No printable geometry was exported.
+
+### RobotExpressive: whole open-surface containment
+
+The existing `--open-shell-screen` run additionally checks each source
+triangle with a subdivision lattice. Segmenting each edge into N equal
+pieces makes each subtriangle's diameter at most longest edge divided by
+N. Signed distance is 1-Lipschitz, so subtracting that diameter from the
+smallest sample distance gives a conservative lower bound over the
+complete triangle. Distances are numerical; certification requires a
+positive margin above 0.00001 mm. The three bounded refinements are
+N = 6, 12 and 24, only for uncertified faces. This checks open surfaces,
+not any inferred solid or a closed repair hull.
+
+To independently check appearance, omit each source shell, then both,
+in a temporary copy of the original raw rendering scene. Use six
+orthographic directions at 0.2 mm, two phases, and sample original
+face colors/UVs rather than assigning new colors. The result cannot
+establish appearance for every angle or under transparent materials.
+
+[Results](robot_buried_source_results.json): all 32 faces (16 per shell)
+met the inside bound at N = 6. The margins were at least 0.91849 mm
+and 0.88920 mm, unchanged across the two previous foot-relief gaps.
+Each independent omission and the combined omission changed zero
+silhouette, depth (>0.00001 mm), or RGB hits across 101,317 and 101,377
+hits per phase. This supports investigating ownership by the surrounding
+insert instead of rebuilding these particular shells as separate parts.
+No source was altered and no motion was re-certified.
