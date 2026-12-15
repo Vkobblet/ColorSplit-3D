@@ -50,15 +50,16 @@ def validate_envelope(envelope, neighbors, unresolved):
     return dict(status=status, blocking_neighbors=blocked, unresolved_neighbors=uncertain)
 
 
-def audit(model, prior, *, round_buffer=False, pose_buffer=False):
+def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=False):
     mesh = engine._normalize(model.mesh.copy(include_visual=False), 65.)
     _, f, v, order, offsets = shell_labels(mesh)
     _, positives = shell_properties(f, v, order, offsets)
-    solids, unresolved = {}, {}
+    solids, unresolved, shell_ids = {}, {}, {}
     wanted = {r["key"] for r in prior["repairs"]}
     for i, (a, b) in enumerate(zip(offsets[:-1], offsets[1:], strict=True)):
         ids = order[a:b]
         key = shell_key(v, f[ids])
+        shell_ids[key] = ids
         body = positives.get(i)
         if key in wanted:
             body, _ = remove_zero(mesh, f, v, ids)
@@ -81,17 +82,42 @@ def audit(model, prior, *, round_buffer=False, pose_buffer=False):
     # Extend beyond the original scene by enough to fully withdraw the movers.
     top = float(np.max(mesh.vertices @ frame[:, 2]) + max(
         np.ptp(solids[m].vertices @ frame[:, 2]) for m, _ in pairs) + 1.)
-    trials = []
-    for gap in (.10, .25, .40):
+    trials, scene_trials = [], []
+    for gap in ((.10, .25) if secondary_cut else (.10, .25, .40)):
         trial = dict(solids)
-        cages = {}
+        cages, cutters = {}, {}
         for moving, fixed in pairs:
             insert, host = solids[moving], solids[fixed]
             cutter = face_envelope(insert, frame, top, gap+.015)
+            cutters[moving] = cutter
             trial[fixed] = boolean64("difference", host, cutter)
             if not engine._one(trial[fixed]):
                 raise ValueError("Pocket disconnected or invalidated the host")
             cages[moving] = face_envelope(insert, frame, top, gap)
+        if secondary_cut:
+            from robot_secondary_relief import relief_cut, scene_replacement, scene_projection, overlap_deltas
+            first_pass = dict(trial)
+            primary = {key for _, key in pairs}
+            movers = {key for key, _ in pairs}
+            relieved = {}
+            for moving, _ in pairs:
+                blockers = validate_envelope(cages[moving],
+                                             {k: v for k, v in first_pass.items() if k != moving}, unresolved)
+                if blockers["unresolved_neighbors"] or len(blockers["blocking_neighbors"]) != 1:
+                    raise ValueError("Expected one known additional obstacle per withdrawal")
+                key = blockers["blocking_neighbors"][0]["key"]
+                if key in primary or key in movers or key in relieved:
+                    raise ValueError("Obstacles overlap the bounded scope of the secondary cuts")
+                trial[key], relieved[key] = relief_cut(first_pass[key], cutters[moving])
+            altered = primary | set(relieved)
+            preview = scene_replacement(mesh, {key: shell_ids[key] for key in altered},
+                                        {key: trial[key] for key in altered})
+            before_relief = scene_replacement(mesh, {key: shell_ids[key] for key in primary},
+                                              {key: first_pass[key] for key in primary})
+            scene_trials.append(dict(gap_mm=gap, secondary_removal=relieved,
+                                     source_to_primary=scene_projection(mesh, before_relief),
+                                     source_to_both=scene_projection(mesh, preview),
+                                     overlaps=overlap_deltas(solids, trial, altered)))
         for moving, fixed in pairs:
             insert, host = solids[moving], solids[fixed]
             neighbors = {key: part for key, part in trial.items() if key != moving}
@@ -110,13 +136,17 @@ def audit(model, prior, *, round_buffer=False, pose_buffer=False):
                 full_scene=validate_envelope(cages[moving], neighbors, unresolved),
                 appearance=appearance((insert, host), (insert, trial[fixed])), **extra,
             ))
-    return dict(positive_shells=len(solids), unresolved_shells=len(unresolved), trials=trials)
+    result = dict(positive_shells=len(solids), unresolved_shells=len(unresolved), trials=trials)
+    if secondary_cut:
+        result["scene_trials"] = scene_trials
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--round-buffer", action="store_true")
     parser.add_argument("--pose-buffer", action="store_true")
+    parser.add_argument("--secondary-cut", action="store_true")
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("input", type=Path)
@@ -135,7 +165,7 @@ def main():
         parser.error("Input or source tree does not match the pinned audit")
     report = dict(source_tree=tree, input_sha256=digest, appearance_pitch_mm=.2,
                   **audit(load_model(args.input), prior, round_buffer=args.round_buffer,
-                          pose_buffer=args.pose_buffer))
+                          pose_buffer=args.pose_buffer, secondary_cut=args.secondary_cut))
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
         file.write("\n")

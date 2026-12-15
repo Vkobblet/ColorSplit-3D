@@ -327,3 +327,31 @@ local cut on the obstructing shells or a different installed pose, with
 shape comparison. No new approach directions were swept in this follow-up.
 [Numeric report](robot_clearance_pose.json), byte-identical across two
 Python hash seeds. No export or physical result.
+
+### Small relief cuts clear both foot paths, but not the whole assembly
+
+The `--secondary-cut` trial cuts the two additional obstructing shells
+along the same −Z envelope. It refuses to modify a second shell if more
+than one known blocker is found per foot, if the blocked geometry is
+unresolved, if the shell disconnects, or if more than 5% of its volume
+would be removed. Both reliefs were made before testing either foot.
+Unchanged raw faces, including open shells, remain in the full-scene
+projection reference and preview.
+
+| Nominal clearance | Removed per secondary shell | Both foot envelopes against whole scene | Missing silhouette pixels, two phases |
+| --- | ---: | --- | --- |
+| 0.10 mm | 0.01775–0.01941 mm³ (0.026–0.029%) | Clear to the audit tolerance | 24 / 20 of about 101,000 per phase |
+| 0.25 mm | 0.33633–0.38108 mm³ (0.499–0.566%) | Clear to the audit tolerance | 60 / 54 of about 101,000 per phase |
+
+At 0.10 mm the primary cuts alone lost 21 / 20 silhouette pixels,
+so the secondary cuts account for 3 / 0 more in these projections.
+Depth changed by more than 0.10 mm at 22 / 13 common hits after both
+cuts, versus 15 / 13 after the primary cuts alone. These sample counts
+do not establish exact shape, color, wall thickness or physical fit.
+
+Four static overlaps (maximum about 1.74 mm³) still involve the changed
+shells elsewhere in the scene. The result only clears continuous
+translations for two feet with all other geometry held fixed; it does not
+verify the complete model can be printed and assembled. No STL, 3MF,
+slicer run or physical test. Use the same pinned command with
+`--secondary-cut`. [Numeric report](robot_clearance_secondary.json).
