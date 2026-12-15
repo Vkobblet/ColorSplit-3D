@@ -86,7 +86,7 @@ def pin(path, expected):
     return subprocess.check_output([*git,"rev-parse","HEAD^{tree}"],text=True).strip()
 
 
-def cli(path, work, case, label):
+def cli(path, work, case, label, *, coalesced=False):
     output = work/f"{case}-{label}.zip"
     stamp = work/f"{case}-{label}.time"
     env = {**os.environ,"PYTHONPATH":str(path/"src"),"OPENBLAS_NUM_THREADS":"2","OMP_NUM_THREADS":"2"}
@@ -94,6 +94,11 @@ def cli(path, work, case, label):
               "path=Path(sys.argv.pop(1)); atexit.register(lambda: "
               "path.write_text(str(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss))); "
               "runpy.run_module('colorsplit',run_name='__main__',alter_sys=True)")
+    if coalesced:
+        env["PYTHONPATH"] += os.pathsep + str(HERE)
+        worker = ("from colorsplit import texture_samples; "
+                  "from pr42_coalesced_footprints import coalesced; "
+                  "texture_samples._footprints=coalesced; " + worker)
     command = [sys.executable,"-c",worker,str(stamp),"split",str(work/f"{case}.glb"),"-o",str(output)]
     start = time.perf_counter()
     try:
