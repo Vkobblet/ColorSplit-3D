@@ -1,0 +1,104 @@
+{
+  "bound_without_witness": {
+    "cells": 2,
+    "dense_max_rgb": 22.02271554554524,
+    "max_rgb_upper": 31.11269837220809,
+    "patches": 1,
+    "status": "unverified_bound"
+  },
+  "interior_peak": {
+    "cells": 1,
+    "delta_lower": 308.3050437472602,
+    "face": 0,
+    "linear_rgb": [
+      178,
+      178,
+      178
+    ],
+    "patch_mm2": 0.5,
+    "patches": 1,
+    "side": 1,
+    "status": "loss_witness",
+    "uv": [
+      0.4166666666666667,
+      0.4166666666666667
+    ],
+    "witness_from_cut_mm": 1.0
+  },
+  "limited": {
+    "cells": 0,
+    "patches": 0,
+    "status": "unverified_budget"
+  },
+  "linear-edge": {
+    "cells": 1,
+    "delta_lower": 92.20086767487604,
+    "face": 0,
+    "linear_rgb": [
+      204,
+      79,
+      151
+    ],
+    "patch_mm2": 85.2916740224743,
+    "patches": 1,
+    "side": 0,
+    "status": "loss_witness",
+    "uv": [
+      0.50390625,
+      0.2578125
+    ],
+    "witness_from_cut_mm": -37.3749978812411
+  },
+  "linear-interior": {
+    "cells": 205,
+    "cli_cut_mm": 4.874997881241097,
+    "delta_lower": 241.2073796549351,
+    "exact_source_seam_mm": 4.874997881241096,
+    "face": 12,
+    "linear_rgb": [
+      62,
+      102,
+      220
+    ],
+    "patch_mm2": 8.120626558764988e-31,
+    "patches": 205,
+    "side": 0,
+    "status": "loss_witness",
+    "uv": [
+      0.4765625,
+      0.75
+    ],
+    "witness_from_cut_mm": -2.9605947323337506e-16
+  },
+  "linear-interior-exact-seam": {
+    "cells": 340,
+    "max_rgb_upper": 0.0,
+    "patches": 340,
+    "status": "bounded"
+  },
+  "linear-interior-outside-seam-band": {
+    "cells": 340,
+    "max_rgb_upper": 0.0,
+    "patches": 340,
+    "status": "bounded"
+  },
+  "repeat_and_cut": {
+    "cells": 1,
+    "delta_lower": 135.5322839769182,
+    "face": 0,
+    "linear_rgb": [
+      186,
+      85,
+      168
+    ],
+    "patch_mm2": 0.125,
+    "patches": 1,
+    "side": 0,
+    "status": "loss_witness",
+    "uv": [
+      0.0,
+      0.25
+    ],
+    "witness_from_cut_mm": -0.3333333333333333
+  }
+}
