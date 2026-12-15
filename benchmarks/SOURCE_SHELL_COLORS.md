@@ -146,3 +146,33 @@ measured due to the existing input cap.
 Use `--palette-budget 4 --pitch 0.4` with the same audit;
 the report includes budgets one through four. See
 `source_shell_color_budget_04.csv`.
+
+### RobotExpressive: removing open shells changes the silhouette
+
+The diagnostic [audit_shell_loss.py](audit_shell_loss.py) renders exactly the
+same six opaque first-hit grids before and after dropping non-positive shells
+from the pinned 65 mm RobotExpressive input, using the release engine. A lost
+first hit can have no replacement (silhouette hole), a deeper replacement, or
+a same-depth replacement within 0.00001 mm. These are counts of projected
+pixels, not surface-area, watertightness or collision measurements.
+
+| Pitch / phase | Original hits | Removed hits | Silhouette holes | Deeper replacements | Same depth |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.8 / 0 | 6,317 | 356 | 156 | 200 | 0 |
+| 0.8 / ½ | 6,330 | 329 | 121 | 208 | 0 |
+| 0.4 / 0 | 25,387 | 1,429 | 599 | 830 | 0 |
+| 0.4 / ½ | 25,293 | 1,366 | 546 | 820 | 0 |
+
+A pair of 33- and 34-triangle shells accounts for 948 and 909 removed
+hits at 0.4 mm (about two thirds of the loss in each phase). Dropping
+them is not equivalent to losing a few stray triangles: the most affected
+view loses about 12% of its original first hits, and the maximum
+per-view P95 recess is about 28.2 mm. Prefer investigating these two
+shells before a whole-model repair. Repair success, additional Boolean
+overlap and physical printability remain untested.
+
+Reproduce with `PYTHONPATH=<release-checkout>/src python benchmarks/audit_shell_loss.py --source-tree <release-checkout> --output <new.json> <models>/threejs__RobotExpressive.glb`.
+The [report](robot_shell_loss.json) includes the version, input hash and
+welded geometry fingerprints, not model geometry. Two different Python hash
+seeds generated identical reports on Linux; the internal numeric shell
+indices alone were not stable across processes.
