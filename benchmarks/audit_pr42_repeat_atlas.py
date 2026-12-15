@@ -40,7 +40,7 @@ def nearest_cell(uv, n):
     return tuple((np.floor(np.asarray(uv)*n).astype(int) % n).tolist())
 
 
-def fixture(mesh, axis, n, marked, path):
+def fixture(mesh, axis, n, marked, path, *, rgb_jitter=0):
     xyz = mesh.triangles.reshape(-1,3)
     body = trimesh.Trimesh(xyz,np.arange(len(xyz)).reshape(-1,3),process=False)
     lower = mesh.triangles_center[:,axis] < mesh.bounds[:,axis].mean()
@@ -49,6 +49,11 @@ def fixture(mesh, axis, n, marked, path):
     uv[~lower,:,0] += 1.5
     pixels = np.empty((n,n,3),dtype=np.uint8)
     pixels[:,:n//2],pixels[:,n//2:] = [62,102,220],[248,61,72]
+    if rgb_jitter:
+        # Keep high-entropy colors within the 24-byte acceptance tolerance.
+        noise = np.random.default_rng(20261215).integers(
+            -rgb_jitter,rgb_jitter+1,pixels.shape,dtype=np.int16)
+        pixels = np.clip(pixels.astype(np.int16)+noise,0,255).astype(np.uint8)
     old = [[1/3]*3]
     for w in (.5,.75):
         old.extend(np.roll([w,(1-w)/2,(1-w)/2],k) for k in range(3))
