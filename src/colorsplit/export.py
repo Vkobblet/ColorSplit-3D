@@ -109,7 +109,7 @@ def _verify_assembly(parts, payload, witnesses=None):
     return check
 
 
-def _roundtrip(source, reloaded):
+def _roundtrip(source, reloaded, *, stl=False):
     if not _one(reloaded):
         return "not_a_single_solid"
     if not _positive_face_areas(reloaded):
@@ -118,6 +118,12 @@ def _roundtrip(source, reloaded):
         return "bounds_changed"
     if abs(float(source.volume-reloaded.volume))>max(.0001,.001*source.volume):
         return "volume_changed"
+    # Both in-house writers serialize oriented triangles in source order.
+    # Vertex indices may change when STL is welded, but each face must reopen
+    # at the coordinates that its format can represent.
+    expected = source.triangles.astype(np.float32) if stl else source.triangles
+    if not np.array_equal(expected, reloaded.triangles):
+        return "surface_changed"
     return None
 
 
@@ -135,7 +141,7 @@ def verified_part_payload(part, posed=None):
         raise ValueError(f"{part.name}: source for export contains degenerate faces.")
     stl=source.export(file_type="stl")
     read_stl=tr.load_mesh(io.BytesIO(stl),file_type="stl")
-    failed=_roundtrip(source,read_stl)
+    failed=_roundtrip(source,read_stl,stl=True)
     if failed is None:
         return "stl",stl,{"format":"stl","roundtrip":"verified"}
     from .engine import Part

@@ -12,7 +12,7 @@ try {
     $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
-        $portable = Join-Path (Resolve-Path './dist') 'ColorSplit-3D-win-x64.zip'
+        $portable = Join-Path $tmp 'ColorSplit-3D-win-x64.zip'
         [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path './dist/ColorSplit-3D').Path, $portable)
         $unpacked = Join-Path $tmp 'portable'
         [System.IO.Compression.ZipFile]::ExtractToDirectory($portable, $unpacked)
@@ -38,6 +38,7 @@ try {
         }
         python -m zipfile -t $archive
         if ($LASTEXITCODE -ne 0) { throw "Invalid positive-control bundle ($LASTEXITCODE)" }
+        Copy-Item -LiteralPath $portable -Destination ./dist/ColorSplit-3D-win-x64.zip -Force
     } finally {
         Remove-Item -LiteralPath $tmp -Recurse -Force
     }

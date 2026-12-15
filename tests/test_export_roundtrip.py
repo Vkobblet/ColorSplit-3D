@@ -83,3 +83,15 @@ def test_assembled_3mf_distinguishes_clearance_contact_and_overlap(offset):
             _verify_assembly(parts,payload)
     else:
         assert _verify_assembly(parts,payload) == {"roundtrip":"verified","overlap_mm3":0.0}
+
+
+def test_print_part_cannot_move_socket_while_preserving_volume_and_bounds():
+    from colorsplit.engine import _bool, _sphere_cylinder
+    block = trimesh.creation.box([10,10,6]).apply_translation([0,0,3])
+    def socket(x):
+        return _bool("difference", block, _sphere_cylinder(1.6, -.1, 3.35, (x,0)))
+    intended, displaced = socket(-2), socket(2)
+    assert _one(displaced)
+    np.testing.assert_allclose(intended.bounds, displaced.bounds)
+    assert abs(intended.volume - displaced.volume) < 1e-5
+    assert _roundtrip(intended, displaced) == "surface_changed"
