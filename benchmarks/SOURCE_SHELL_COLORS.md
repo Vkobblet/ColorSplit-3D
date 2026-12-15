@@ -271,3 +271,32 @@ These are local projected effects, not a whole-figure fidelity score.
 The [numeric report](robot_clearance.json) was byte-identical across two
 Python hash seeds. Run the same pinned command with
 `audit_robot_clearance.py`; no print artifacts were produced.
+
+### Rounded clearance confirms the obstruction is not a cube-corner artifact
+
+The optional `--round-buffer` diagnostic leaves both gold cuts identical
+and brackets a Euclidean clearance ball with two convex polyhedra. The
+inscribed hull lies entirely inside the requested radius; the
+circumscribed hull contains the ball. The sweep of each hull is a union of
+triangle prisms expanded by that hull. A positive-volume overlap with the
+inner envelope rules out the requested clearance, while a clear outer
+envelope can certify it to the checked numerical tolerance. Outcomes in
+between are inconclusive.
+
+| Nominal clearance | Inscribed overlap, left / right | Circumscribed overlap, left / right |
+| --- | ---: | ---: |
+| 0.10 mm | 0.00370 / 0.00285 mm³ | 0.00530 / 0.00448 mm³ |
+| 0.25 mm | 0.16408 / 0.19640 mm³ | 0.20610 / 0.24396 mm³ |
+| 0.40 mm | 0.64538 / 0.72469 mm³ | 0.76660 / 0.85539 mm³ |
+
+The same two non-host shells intersected even the inner bounds in all six
+tests. Thus this −Z withdrawal does not keep a round gap of 0.10 mm or
+greater with the tested cuts. This does not show that the unexpanded part
+collides or that no other route exists. A synthetic diagonal blocker
+separately verifies that the box approximation can falsely flag a round
+gap; this occurred in the control, not on this robot. A second synthetic
+location tests the inconclusive state.
+
+[Numeric report](robot_clearance_round.json), reproduced byte for byte
+with two Python hash seeds. No slicer run, printable output or physical
+test. Run the same pinned command with `--round-buffer` added.

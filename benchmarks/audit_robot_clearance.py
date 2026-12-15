@@ -50,7 +50,7 @@ def validate_envelope(envelope, neighbors, unresolved):
     return dict(status=status, blocking_neighbors=blocked, unresolved_neighbors=uncertain)
 
 
-def audit(model, prior):
+def audit(model, prior, *, round_buffer=False):
     mesh = engine._normalize(model.mesh.copy(include_visual=False), 65.)
     _, f, v, order, offsets = shell_labels(mesh)
     _, positives = shell_properties(f, v, order, offsets)
@@ -95,18 +95,23 @@ def audit(model, prior):
         for moving, fixed in pairs:
             insert, host = solids[moving], solids[fixed]
             neighbors = {key: part for key, part in trial.items() if key != moving}
+            extra = {}
+            if round_buffer:
+                from spherical_sweep_bounds import compare_round
+                extra["round_bound"] = compare_round(insert, frame, top, gap, neighbors, unresolved)
             trials.append(dict(
                 gap_mm=gap, repaired_shell=moving, pocket_host=fixed, direction="-Z",
                 pocket_removed_mm3=round(float(host.volume-trial[fixed].volume), 8),
                 local=validate_envelope(cages[moving], {fixed: trial[fixed]}, {}),
                 full_scene=validate_envelope(cages[moving], neighbors, unresolved),
-                appearance=appearance((insert, host), (insert, trial[fixed])),
+                appearance=appearance((insert, host), (insert, trial[fixed])), **extra,
             ))
     return dict(positive_shells=len(solids), unresolved_shells=len(unresolved), trials=trials)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--round-buffer", action="store_true")
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("input", type=Path)
@@ -124,7 +129,7 @@ def main():
     if digest != prior["sha256"] or tree != prior["source_tree"]:
         parser.error("Input or source tree does not match the pinned audit")
     report = dict(source_tree=tree, input_sha256=digest, appearance_pitch_mm=.2,
-                  **audit(load_model(args.input), prior))
+                  **audit(load_model(args.input), prior, round_buffer=args.round_buffer))
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
         file.write("\n")
