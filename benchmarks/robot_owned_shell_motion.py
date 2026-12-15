@@ -50,26 +50,29 @@ def motion_envelope(mover, frame, top, radius, mode):
 
 
 def audit_owned_motion(raw, shell_ids, parts, output_keys, groups, properties, feet, unresolved,
-                       host, inserts, gap, buried, *, buffer="cube"):
+                       host, inserts, gap, buried, *, buffer="cube", frames=None, pitches=(.4,.2)):
     owners = eligible_owners(buried, inserts)
-    report = dict(owners=owners, gap_mm=gap, withdrawal="-Y", buffer=buffer, ready_for_export=False)
+    frames = frames if frames is not None else {key:_frame("-Y") for key in inserts}
+    report = dict(owners=owners, gap_mm=gap,
+                  withdrawal={key:frames[key][:,2].round(9).tolist() for key in inserts},
+                  buffer=buffer, ready_for_export=False)
     if set(owners.values()) != set(inserts) or len(owners) != len(inserts):
         return dict(report, status="containment_gate_refused")
     member = {g["merged"]: g["shells"] for g in groups}
     before = tagged_scene(raw, shell_ids, parts, output_keys, member)
-    frame = _frame("-Y")
-    axis = frame[:, 2]
-    cages, cutters = {}, {}
+    cages, tops = {}, {}
     for key in inserts:
-        top = float(np.max(raw.vertices @ axis)+np.ptp(parts[key].vertices @ axis)+1.)
-        cages[key] = motion_envelope(parts[key], frame, top, gap, buffer)
-        cutters[key] = motion_envelope(parts[key], frame, top, gap+.015, buffer)
+        frame = frames[key]
+        axis = frame[:, 2]
+        tops[key] = float(np.max(raw.vertices @ axis)+np.ptp(parts[key].vertices @ axis)+1.)
+        cages[key] = motion_envelope(parts[key], frame, tops[key], gap, buffer)
     precheck = {key:conditional_neighbors(cage, {k:b for k,b in parts.items() if k not in (key,host)},
                                           unresolved, owners, raw, shell_ids) for key,cage in cages.items()}
     report["non_host_checks"] = precheck
     if any(r["status"] != "conditionally_clear" for r in precheck.values()):
         return dict(report, status="non_host_checks_refused")
-    body, result = trim(parts[host], list(cutters.values()))
+    cutters = [motion_envelope(parts[k], frames[k], tops[k], gap+.015, buffer) for k in inserts]
+    body, result = trim(parts[host], cutters)
     report["host_cut"] = result
     if body is None:
         return dict(report, status="host_cut_refused")
@@ -81,7 +84,7 @@ def audit_owned_motion(raw, shell_ids, parts, output_keys, groups, properties, f
     report["existing_feet"] = {k:validate_envelope(c, {n:b for n,b in after.items() if n != k}, unresolved)
                                for k,c in sorted(feet.items())}
     report["appearance"] = {str(pitch):assess(raw, before, preview, removal, [host,*inserts], pitch=pitch, depth_summary=True)
-                            for pitch in (.4,.2)}
+                            for pitch in pitches}
     unchanged = not any(r[k] for phases in report["appearance"].values() for r in phases
                         for k in ("silhouette_changes", "depth_changes", "same_depth_owner_changes"))
     passed = all(r["status"] == "clear_in_model" for r in report["host_checks"].values())

@@ -193,3 +193,27 @@ the same shell assumptions; six unrelated overlaps remain.
 Both round cuts fail the external shape check. A cube-only corner can
 matter, as demonstrated by the box obstacle regression, but the
 problem here is not solved by rounding the clearance envelope.
+
+### RobotExpressive: oblique withdrawal screen
+
+At the 0.10 mm round clearance only, the same pinned report screens
+eight fixed alternatives: opposite ±10°/±20° lateral tilts, and paired
+same-sign ±10°/±20° vertical tilts from −Y. Every frame is orthonormal
+and right-handed. A direction must pass the same conditional neighbor
+screen and full continuous host check, with both inserts installed.
+No clearance, volume, connectivity, or foot constraints are relaxed.
+Valid geometry is ranked by silhouette changes, number of first-hit
+displacements greater than 0.25 mm, worst first-hit displacement and
+host loss at 0.4 mm pitch. Only the best oblique candidate is measured
+again at 0.2 mm. This is a fixed finite search, not proof about arbitrary
+paths or rotations.
+
+[Results](robot_oblique_motion_results.json): five tilt pairs passed
+the conditional path checks but failed external shape, two failed
+before the host cut, and one failed the final host clearance check.
+Opposite outward lateral 20° tilts performed best. Compared to the
+axial round cut, the host loss falls from 3.84973% to 3.79461% and
+changed 0.2 mm first-hit counts fall from 268/272 to 170/174.
+Worst displacement drops from 3.414 to 2.248 mm, still well beyond
+the clearance gap. There is no accepted geometry or export. Candidate
+angles were selected by geometric audit, not by inspecting printed parts.
