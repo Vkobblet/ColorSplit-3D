@@ -1,11 +1,11 @@
 {
-  "base_commit": "c98b490aef9e64d81b4f43bff9b45737746067ab",
-  "branch": "fix/guard-source-color-regions",
-  "scope": "Refuse axial exports losing connected face-color regions; verify one surface witness per region after assembly re-import.",
+  "base_commit": "2fa71f405bcfc213de0d4e01d859d5eb378e8852",
+  "branch": "fix/refuse-missing-gltf-texture",
+  "scope": "Block fallback-color exports when an external glTF base-color image is missing.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "111 passed on Debian 13 / Python 3.12, Qt offscreen",
+    "full": "114 passed on Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -41,7 +41,8 @@
     "assembly_reimport": "Shifted package reproduced on base; gap/contact accepted and 25 cubic mm overlap refused. CLI stacked-two remains at 4000/4000 with verified assembly.",
     "stripe_controls": "Beta and base accepted both stripes at 99.675% and 98.425% global score. Candidate refuses both; two-color control retained.",
     "print_socket": "Same-volume same-bounds 4 mm socket displacement passes prior verifier, now rejected at surface_changed.",
-    "texture_island": "Beta and 455e273 accepted a third off-centroid texture patch with score 1.0. Candidate refuses the marked control and accepts its unmarked twin."
+    "texture_island": "Beta and 455e273 accepted a third off-centroid texture patch with score 1.0. Candidate refuses the marked control and accepts its unmarked twin.",
+    "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
   "next_step": "Bound missed intra-triangle paint by clipping supported UV footprints to texels; benchmark against off-probe islands and mixed sampler modes.",

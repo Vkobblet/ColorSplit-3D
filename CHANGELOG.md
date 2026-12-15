@@ -1,5 +1,6 @@
 # Changelog
 
+- Refuse print export when a glTF base-color texture references a missing external image.
 - Check positive-area nearest-repeat GLB texel footprints and propose axial cuts at separable texture boundaries.
 - Before accepting a textured glTF split, probe seven positions per supported textured face. A witnessed color mismatch identifies the face and blocks export.
 - Re-imported print parts must retain each oriented triangle at the precision of STL or indexed 3MF.
