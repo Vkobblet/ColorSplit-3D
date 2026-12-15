@@ -79,3 +79,26 @@ python benchmarks/audit_robot_clearance.py --secondary-cut --overlap-graph \
 ```
 Only numeric evidence is committed. No exported parts, slicer results,
 physical fit, or changes to the released app.
+
+### RobotExpressive: refining unresolved shell bounds
+
+Run the previous command with the optional `--open-shell-screen` flag and
+a fresh output path; the [numeric subset](robot_open_shell_results.json)
+is recorded separately. For the 12 insert/direction/gap combinations
+where only unresolved bounds blocked certification, compare the cage
+with each unresolved shell's convex hull padded by 0.01 mm, then sample
+a triangular barycentric grid against the cage. A positive signed
+distance above 0.00001 mm is a sample from the source surface inside the
+conservative cage. It is not necessarily in the actual swept part:
+the cage includes a cube gap and extends to a withdrawal plane.
+
+Four of 32 shell/path comparisons were separate even from the padded
+hull, two at each gap. All 28 others had source-triangle point evidence.
+The strongest two shared unresolved shells, `2b6130dfcc86…` and
+`a2f5dcecb5ad…`, appeared in all three uncertain directions at both
+gaps for their respective inserts. Each companion shell on −Y was a
+bounds-only alarm, leaving one sampled surface obstacle per insert for
+that direction. No direction is cleared by this result. Next isolate
+the installed pose with no inflation and with 0.10 mm clearance, to
+distinguish a buried overlap from withdrawal-only proximity. No source
+shell was removed, no repair was assumed, and no app behavior changed.

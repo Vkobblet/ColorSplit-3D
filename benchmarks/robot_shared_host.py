@@ -43,6 +43,7 @@ def directions(raw, shell, others, unresolved, gap):
         frame = _frame(direction)
         axis = frame[:, 2]
         top = float(np.max(raw.vertices @ axis) + np.ptp(shell.vertices @ axis) + 1.)
+        cage = None
         try:
             cage = face_envelope(shell, frame, top, gap)
             evidence = validate_envelope(cage, others, unresolved)
@@ -50,12 +51,12 @@ def directions(raw, shell, others, unresolved, gap):
         except (ValueError, RuntimeError):
             evidence = dict(status="invalid_envelope")
             cutter = None
-        candidates.append((dict(direction=direction, **evidence), cage if cutter is not None else None, cutter))
+        candidates.append((dict(direction=direction, **evidence), cage, cutter))
     return candidates
 
 
 def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
-                      properties, feet, unresolved, gap):
+                      properties, feet, unresolved, gap, *, screen_open=False):
     host, inserts = shared_top_two(remaining["edges"])
     members = {g["merged"]: g["shells"] for g in groups}
     before = tagged_scene(raw, shell_ids, parts, output_keys, members)
@@ -77,6 +78,14 @@ def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
 
     screen = [directions(raw, parts[k], {n: b for n,b in parts.items() if n not in (k, host)},
                          unresolved, gap) for k in inserts]
+    open_results = {}
+    if screen_open:
+        from robot_open_shell_screen import screen_shell
+        for key, candidates in zip(inserts, screen, strict=True):
+            open_results[key] = {row["direction"]: {
+                blocker: screen_shell(cage, raw.triangles[shell_ids[blocker]])
+                for blocker in row["unresolved_neighbors"]
+            } for row, cage, _ in candidates if cage is not None and row["status"] == "unknown"}
     direction_pairs = []
     for (a, ac, ab), (b, bc, bb) in product(*screen):
         if ab is None or bb is None:
@@ -93,4 +102,4 @@ def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
         direction_pairs.append(row)
     return dict(host=host, inserts=inserts, gap_mm=gap, static_trim=static_row,
                 six_axis_screen={k:[a for a,_,_ in values] for k, values in zip(inserts, screen, strict=True)},
-                direction_pairs=direction_pairs)
+                direction_pairs=direction_pairs, **({"open_shell_screen":open_results} if screen_open else {}))

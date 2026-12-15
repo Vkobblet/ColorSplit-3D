@@ -50,7 +50,7 @@ def validate_envelope(envelope, neighbors, unresolved):
     return dict(status=status, blocking_neighbors=blocked, unresolved_neighbors=uncertain)
 
 
-def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=False, overlap_graph=False, fuse_uniform=False, residual_audit=False, shared_host=False):
+def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=False, overlap_graph=False, fuse_uniform=False, residual_audit=False, shared_host=False, open_shell_screen=False):
     mesh = engine._normalize(model.mesh.copy(include_visual=False), 65.)
     _, f, v, order, offsets = shell_labels(mesh)
     _, positives = shell_properties(f, v, order, offsets)
@@ -127,7 +127,8 @@ def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=
             if fuse_uniform:
                 from robot_same_color_fusion import audit_fusion
                 evaluated["fusion"] = audit_fusion(model, mesh, trial, source_data, evaluated, shell_ids,
-                                                  altered, movers, cages, unresolved, residual_audit=residual_audit, shared_host=shared_host)
+                                                  altered, movers, cages, unresolved, residual_audit=residual_audit, shared_host=shared_host,
+                                                  open_shell_screen=open_shell_screen)
             graph["after"].append(evaluated)
         for moving, fixed in pairs:
             insert, host = solids[moving], solids[fixed]
@@ -164,6 +165,7 @@ def main():
     parser.add_argument("--fuse-uniform", action="store_true")
     parser.add_argument("--residual-audit", action="store_true")
     parser.add_argument("--shared-host", action="store_true")
+    parser.add_argument("--open-shell-screen", action="store_true")
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("input", type=Path)
@@ -176,6 +178,8 @@ def main():
         parser.error("--residual-audit requires --fuse-uniform")
     if args.shared_host and not args.fuse_uniform:
         parser.error("--shared-host requires --fuse-uniform")
+    if args.open_shell_screen and not args.shared_host:
+        parser.error("--open-shell-screen requires --shared-host")
     prior = json.loads(INPUT_REPORT.read_text(encoding="utf-8"))
     checkout = args.source_tree.resolve()
     git = ["git", "-C", str(checkout)]
@@ -191,7 +195,8 @@ def main():
     report = dict(source_tree=tree, input_sha256=digest, appearance_pitch_mm=.2,
                   **audit(load_model(args.input, capture_uv=args.overlap_graph), prior, round_buffer=args.round_buffer,
                           pose_buffer=args.pose_buffer, secondary_cut=args.secondary_cut, overlap_graph=args.overlap_graph,
-                          fuse_uniform=args.fuse_uniform, residual_audit=args.residual_audit, shared_host=args.shared_host))
+                          fuse_uniform=args.fuse_uniform, residual_audit=args.residual_audit, shared_host=args.shared_host,
+                          open_shell_screen=args.open_shell_screen))
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
         file.write("\n")
