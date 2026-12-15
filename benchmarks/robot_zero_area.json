@@ -1,0 +1,124 @@
+{
+  "input": "threejs__RobotExpressive.glb",
+  "sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "size_mm": 65,
+  "shell_count": 63,
+  "positive_before": 22,
+  "positive_after": 24,
+  "deleted_faces": 3,
+  "repairs": [
+    {
+      "key": "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da",
+      "original_faces": 34,
+      "max_vertex_weld_shift_mm": 0.0,
+      "volume_mm3": 73.1411224
+    },
+    {
+      "key": "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542",
+      "original_faces": 33,
+      "max_vertex_weld_shift_mm": 0.0,
+      "volume_mm3": 73.1411224
+    }
+  ],
+  "overlap_checks": [
+    {
+      "pair": [
+        "05bed37eb238d2a16f7683966b14d5b56730aa3757c61e8b2c9da11ca6c10bdf",
+        "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da"
+      ],
+      "overlap_mm3": 4.10775995
+    },
+    {
+      "pair": [
+        "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da",
+        "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98"
+      ],
+      "overlap_mm3": 0.0
+    },
+    {
+      "pair": [
+        "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542",
+        "6a8a2b960dd428ef62f880e2cd6510e8cd554682586d52dab594ee96e86cd783"
+      ],
+      "overlap_mm3": 4.19912697
+    },
+    {
+      "pair": [
+        "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542",
+        "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a"
+      ],
+      "overlap_mm3": 0.0
+    }
+  ],
+  "projected_positive_coverage": [
+    {
+      "phase": [
+        0.0,
+        0.0
+      ],
+      "source_hits": 25387,
+      "positive_after": 24906,
+      "newly_positive_hits": 948
+    },
+    {
+      "phase": [
+        0.5,
+        0.5
+      ],
+      "source_hits": 25293,
+      "positive_after": 24836,
+      "newly_positive_hits": 909
+    }
+  ],
+  "raw_appearance": [
+    {
+      "pitch": 0.8,
+      "phase": [
+        0.0,
+        0.0
+      ],
+      "source_hits": 6317,
+      "mask_changes": 0,
+      "face_changes": 0,
+      "depth_changes": 0,
+      "rgb_changes": 0
+    },
+    {
+      "pitch": 0.8,
+      "phase": [
+        0.5,
+        0.5
+      ],
+      "source_hits": 6330,
+      "mask_changes": 0,
+      "face_changes": 0,
+      "depth_changes": 0,
+      "rgb_changes": 0
+    },
+    {
+      "pitch": 0.4,
+      "phase": [
+        0.0,
+        0.0
+      ],
+      "source_hits": 25387,
+      "mask_changes": 0,
+      "face_changes": 0,
+      "depth_changes": 0,
+      "rgb_changes": 0
+    },
+    {
+      "pitch": 0.4,
+      "phase": [
+        0.5,
+        0.5
+      ],
+      "source_hits": 25293,
+      "mask_changes": 0,
+      "face_changes": 0,
+      "depth_changes": 0,
+      "rgb_changes": 0
+    }
+  ]
+}

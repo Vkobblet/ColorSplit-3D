@@ -176,3 +176,33 @@ The [report](robot_shell_loss.json) includes the version, input hash and
 welded geometry fingerprints, not model geometry. Two different Python hash
 seeds generated identical reports on Linux; the internal numeric shell
 indices alone were not stable across processes.
+
+### Exact zero-area cleanup restores both RobotExpressive shells
+
+The [cleanup audit](audit_zero_area_shells.py) removed only triangles with
+exactly zero area in both the raw and position-welded mesh. It does not
+drop a nonzero raw triangle that happened to collapse in the weld. It also
+refuses cleanup unless the result is a closed, consistently wound positive
+volume. In the 65 mm RobotExpressive control the two target shells needed
+one and two such deletions, respectively. Both became watertight with 32
+triangles and about 73.14 mm³ each. Neither shell moved any vertices in
+the weld. Cat and Avocado were negative controls: no accepted deletion,
+and their closed-shell coverage did not improve.
+
+| 0.4 mm phase | Closed-shell coverage before | After |
+| --- | ---: | ---: |
+| 0 | 23,958 / 25,387 (94.37%) | 24,906 / 25,387 (98.11%) |
+| ½ | 23,927 / 25,293 (94.60%) | 24,836 / 25,293 (98.19%) |
+
+Removing the three raw faces caused no first-hit, silhouette, 0.00001 mm
+depth, or sampled RGB changes across all 63,327 projected hits in the four
+grids. RGB uses the original face mapping and color samples; this is not a
+claim that a printable palette retains all colors. Two of four candidate
+Boolean pairings involving the recovered shells still overlap (4.11 and
+4.20 mm³). Thus the repair is locally shape-preserving, but does not
+supply disjoint parts or prove assembly. No slicer run, export, production
+default or physical test was involved.
+
+Run the same pinned command above with `audit_zero_area_shells.py` instead.
+The [numeric result](robot_zero_area.json) was byte-identical across two
+Python hash seeds; it contains no redistributable model geometry.
