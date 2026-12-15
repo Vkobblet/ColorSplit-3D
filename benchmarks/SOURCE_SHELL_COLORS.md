@@ -384,3 +384,27 @@ whole figure on its own.
 [Numeric graph](robot_overlap_graph.json) records the source colors, the
 shell fingerprints and the positive overlap edges. Use the same pinned
 command with both flags; the graph is the `overlap_graph` member.
+
+### Three same-color unions reduce the remaining overlap graph
+
+The `--secondary-cut --overlap-graph --fuse-uniform` trial joined
+each of the three verified uniform-gold groups into one connected positive
+solid by double-precision Boolean union. Mixed or unknown RGB and any
+disconnected union are refused. Unchanged faces keep their original UV
+mapping in the before/after raster; rebuilt faces must have a verified
+constant color. Comparison starts from the already-relieved model, not
+from the original uncut scene.
+
+| Clearance cut | Positive shells | Positive overlap edges | First-hit appearance changes after union |
+| --- | ---: | ---: | --- |
+| 0.10 mm | 24 → 17 | 17 → 8 | No silhouette, >0.00001 mm depth or RGB changes in 202,650 hits |
+| 0.25 mm | 24 → 17 | 17 → 8 | No silhouette, >0.00001 mm depth or RGB changes in 202,580 hits |
+
+Counts use both phases of the same six 0.2 mm projections. Two of the
+ten preceding unknown-color overlap edges now share endpoints after the
+unions; all eight remaining edges still have unknown color compatibility.
+The largest overlap remains about 98.22 mm³. Both previously checked
+−Z foot envelopes remain clear in each variant. None of the 39 unresolved
+source shells was promoted to a positive solid. This is a geometric
+simplification, not a demonstration of assembly or printability.
+[Numeric report](robot_fusion_results.json); no mesh or print artifact.

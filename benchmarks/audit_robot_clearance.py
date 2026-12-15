@@ -50,7 +50,7 @@ def validate_envelope(envelope, neighbors, unresolved):
     return dict(status=status, blocking_neighbors=blocked, unresolved_neighbors=uncertain)
 
 
-def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=False, overlap_graph=False):
+def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=False, overlap_graph=False, fuse_uniform=False):
     mesh = engine._normalize(model.mesh.copy(include_visual=False), 65.)
     _, f, v, order, offsets = shell_labels(mesh)
     _, positives = shell_properties(f, v, order, offsets)
@@ -123,7 +123,12 @@ def audit(model, prior, *, round_buffer=False, pose_buffer=False, secondary_cut=
                                      source_to_both=scene_projection(mesh, preview),
                                      overlaps=overlap_deltas(solids, trial, altered)))
         if overlap_graph:
-            graph["after"].append(dict(gap_mm=gap, **evaluate(trial, source_data)))
+            evaluated = dict(gap_mm=gap, **evaluate(trial, source_data))
+            if fuse_uniform:
+                from robot_same_color_fusion import audit_fusion
+                evaluated["fusion"] = audit_fusion(model, mesh, trial, source_data, evaluated, shell_ids,
+                                                  altered, movers, cages, unresolved)
+            graph["after"].append(evaluated)
         for moving, fixed in pairs:
             insert, host = solids[moving], solids[fixed]
             neighbors = {key: part for key, part in trial.items() if key != moving}
@@ -156,12 +161,15 @@ def main():
     parser.add_argument("--pose-buffer", action="store_true")
     parser.add_argument("--secondary-cut", action="store_true")
     parser.add_argument("--overlap-graph", action="store_true")
+    parser.add_argument("--fuse-uniform", action="store_true")
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("input", type=Path)
     args = parser.parse_args()
     if args.overlap_graph and not args.secondary_cut:
         parser.error("--overlap-graph requires --secondary-cut")
+    if args.fuse_uniform and not args.overlap_graph:
+        parser.error("--fuse-uniform requires --overlap-graph")
     prior = json.loads(INPUT_REPORT.read_text(encoding="utf-8"))
     checkout = args.source_tree.resolve()
     git = ["git", "-C", str(checkout)]
@@ -176,7 +184,8 @@ def main():
         parser.error("Input or source tree does not match the pinned audit")
     report = dict(source_tree=tree, input_sha256=digest, appearance_pitch_mm=.2,
                   **audit(load_model(args.input, capture_uv=args.overlap_graph), prior, round_buffer=args.round_buffer,
-                          pose_buffer=args.pose_buffer, secondary_cut=args.secondary_cut, overlap_graph=args.overlap_graph))
+                          pose_buffer=args.pose_buffer, secondary_cut=args.secondary_cut, overlap_graph=args.overlap_graph,
+                          fuse_uniform=args.fuse_uniform))
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(report, file, indent=2, allow_nan=False)
         file.write("\n")
