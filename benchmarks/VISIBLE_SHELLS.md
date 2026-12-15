@@ -147,3 +147,27 @@ silhouette, depth (>0.00001 mm), or RGB hits across 101,317 and 101,377
 hits per phase. This supports investigating ownership by the surrounding
 insert instead of rebuilding these particular shells as separate parts.
 No source was altered and no motion was re-certified.
+
+### RobotExpressive: conditional shared-host withdrawal
+
+The `--open-shell-screen` audit can now screen both −Y paths after
+assigning each fully contained source surface to the corresponding closed
+insert. The original source is preserved. An unresolved obstacle not
+covered by an owned insert remains unknown unless the swept cage is
+disjoint from its padded hull, which only addresses geometry constrained
+to that hull. All closed neighbors other than the shared host are
+checked with both inserts installed. Only then is a union of the two
+continuous cutter envelopes subtracted from the host, with a 10% volume
+budget and a connected-solid requirement. The cutters have an extra
+0.015 mm numerical margin. The final host paths, feet, overlap graph
+and first-hit geometry are kept separate from print readiness.
+
+[Results](robot_owned_motion_results.json): both paths pass the
+conditional neighbor screens and the modified host check at 0.10 and
+0.25 mm. Host volume loss is 3.99432% and 4.66999%; both foot paths
+remain clear, and six unrelated overlap edges remain. Both cuts fail
+appearance: at 0.2 mm pitch and two phases, the first-hit depth
+changes at 329/330 samples for 0.10 mm and 643/644 for 0.25 mm. No
+silhouette cell was lost, which shows why silhouette alone is
+insufficient. RGB/UVs were not reassigned to Boolean-created faces.
+Neither case is accepted as printable and no export was produced.
