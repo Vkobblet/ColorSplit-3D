@@ -45,7 +45,7 @@ def shell_bounds(labels, rgb, positive):
     return int(counts.sum()), int(counts[positive].sum())
 
 
-def audit(model, *, size_mm=65., pitch=.8):
+def audit(model, *, size_mm=65., pitch=.8, interval=False):
     if len(model.mesh.faces) > FACE_CAP:
         return [dict(status="triangle_limit", source_faces=len(model.mesh.faces))]
     if model.face_rgb is None:
@@ -78,6 +78,17 @@ def audit(model, *, size_mm=65., pitch=.8):
         positive_hits = int(positive[by_shell].sum())
         visible = np.bincount(by_shell, minlength=len(positive)) > 0
         pairs = overlap_report(solids, visible)
+        bounds = {}
+        if interval:
+            from shell_color_interval import group_interval
+            (lower, upper), (closed_lower, closed_upper) = group_interval(by_shell, uv, positive)
+            if upper > len(ids)-total or closed_upper > positive_hits-good:
+                raise AssertionError("projected windows should subsume the channel-pair ceiling")
+            bounds = {key + "_pct": round(100 * int(value) / len(ids), 4) for key, value in (
+                ("tested_color_lower", lower), ("projection_color_upper", upper),
+                ("closed_tested_color_lower", closed_lower), ("closed_projection_color_upper", closed_upper),
+            )}
+            bounds["pitch_mm"] = pitch
         rows.append(dict(status="measured", phase="/".join(map(str, phase)), source_faces=len(mesh.faces),
                          shells=len(shells), positive_shells=len(solids),
                          sampled_hits=len(ids), uv_hits=int(textured[ids].sum()),
@@ -86,7 +97,7 @@ def audit(model, *, size_mm=65., pitch=.8):
                          face_positive_forced_mismatches=face_good,
                          one_color_per_shell_ceiling_pct=round(100*(1-total/len(ids)), 4),
                          closed_only_color_geometry_ceiling_pct=round(100*(positive_hits-good)/len(ids), 4),
-                         **pairs))
+                         **pairs, **bounds))
     return rows
 
 
@@ -95,6 +106,8 @@ def main():
     parser.add_argument("--root", type=Path, nargs="+", required=True)
     parser.add_argument("--source-tree", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--pitch", type=float, choices=(.4, .8), default=.8)
+    parser.add_argument("--interval", action="store_true")
     args = parser.parse_args()
     from colorsplit import engine
     checkout = args.source_tree.resolve()
@@ -116,7 +129,7 @@ def main():
         if digest != pinned[name]:
             raise ValueError(f"{name}: fixture does not match pinned bytes")
         try:
-            values = audit(load_model(path, capture_uv=True))
+            values = audit(load_model(path, capture_uv=True), pitch=args.pitch, interval=args.interval)
         except (ValueError, RuntimeError) as error:
             values = [dict(status="diagnostic_refused", reason=str(error))]
         rows.extend(dict(input=name, input_sha256=digest, source_tree=tree, **r) for r in values)

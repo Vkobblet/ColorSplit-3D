@@ -62,3 +62,48 @@ PYTHONPATH=<checkout>/src python benchmarks/audit_source_shell_colors.py \
 
 See `source_shell_colors_beta_results.csv` and
 `source_shell_colors_uv_results.csv`.
+
+## Tighter optimistic bound and a tested assignment
+
+The disjoint-pair ceiling can be loose when many distinct tones
+are too far apart. For any one RGB within distance 24 of a set
+of hits, projecting those hits onto any direction `d` must
+place them in an interval of width at most `48 * ||d||`. Project
+onto 13 integer axial and diagonal directions and take the
+smallest maximum window count for each shell. This is still
+optimistic: different projections may choose different hits.
+The integer width is floored exactly since projected RGB codes
+are integers. Separately evaluate a deterministic set of RGBs
+from frequent colors, populated bins, mean and median, then
+bounded coordinate refinements. The best actual hit count is a
+lower bound on the best digital assignment, not a physical
+filament specification. The exhaustive small-grid test verifies
+both inequalities against a known optimum.
+
+On the exact beta tree, the intervals below enclose the tested
+limits across two grid origins and pitches 0.8 and 0.4 mm
+(minimum tested score through maximum certified ceiling).
+They concern **all** existing shells, before checking their
+geometry or overlaps.
+
+| Asset | Tested score to optimistic ceiling |
+| --- | ---: |
+| Kenney cat | 79.35%–82.81% |
+| Kenney chest | 40.88%–42.61% |
+| RobotExpressive | 75.31%–75.78% |
+| Avocado | 40.50%–42.38% |
+| BarramundiFish | 30.52%–31.71% |
+
+Within each grid the bounds coincide for RobotExpressive. Its
+range across grids is sampling variation, not optimizer
+uncertainty. Fish has only 0.43–0.53 percentage points between
+the tested color assignment and the ceiling within each grid.
+The previous 66.62–66.76% bound was safe but too optimistic;
+cutting the colored regions matters much more here than finding
+a better single RGB for the shell. ToyCar was still not measured.
+No fixtures were printed or emitted from this audit.
+
+Rerun the same command with `--interval --pitch 0.8` or
+`--interval --pitch 0.4`, into separate output files. See
+`source_shell_color_interval_08.csv` and
+`source_shell_color_interval_04.csv`.
