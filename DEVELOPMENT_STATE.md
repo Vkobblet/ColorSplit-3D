@@ -23,3 +23,9 @@ Same strict settings on licensed GLBs, source beta vs candidate. Fresh Kenney de
 A second regression moved a 3.2 mm socket 4 mm laterally while preserving bounds, volume and closure. The previous print-file verifier accepted the substitute. Print triangles are now checked after reload at the writer's precision. Reproduce with `python -m pytest -q tests/test_export_roundtrip.py -k move_socket`. Both this check and the captive-head insertion control are digital.
 
 The beta and 455e273 both exported the marked and unmarked GLB atlas twins at global score 1.0. The seven-point GLB texture guard accepts the unmarked twin and reports source_texture_color_lost on the marked twin. This samples supported nearest/repeat UVs and does not bound smaller unsampled islands. Reproduce with `python -m pytest -q tests/test_color_regions.py -k off_center`. Independent hand-painted Microsoft Avocado (CC0, Khronos asset revision 6927e3f720516e33929f0361d564a2c075f4b3d2) refused single_volume_required in both beta and 455e273.
+
+## Texel footprints
+
+Starting point be3a8d3, draft PR #42. The single-texel GLB control catches a paint island between all seven former probes. Clip the complete nearest-repeat footprint in barycentric space and reject unsupported interpolation or a footprint exceeding the work budget. A separate triangle control finds the exact axial boundary at 5 mm and rejects a 4.9 mm cut. This only proposes planar separators for the existing two-piece solver.
+
+Existing voxel repair gave sampled shape p95 of 2.1369 mm for Avocado and 3.4004 mm for the deer, exceeding the 1.5 mm limit. CesiumMan still failed the color threshold. Continue with a closed-solid export regression at a texture seam crossing face interiors.

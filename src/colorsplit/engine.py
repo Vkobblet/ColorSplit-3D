@@ -339,7 +339,13 @@ def split(model, config: Config = Config()) -> Result:
         return finish(work,"monochrome_source")
     if len(pal)>2:
         report["warnings"].append("This strategy emits at most two colors.")
-    fit,reason = _fit(work,pts,rgb,labels,pal,c,report,_color_boundary_planes(orig,face_rgb))
+    planes = list(_color_boundary_planes(orig, face_rgb))
+    if getattr(model, "texture_spans", None):
+        from .texture_samples import texture_boundary_planes
+        texture_planes = texture_boundary_planes(model, orig, pal)
+        planes = [list(face) + tex for face, tex in zip(planes, texture_planes)]
+        report["texture_boundary_candidates"] = texture_planes
+    fit,reason = _fit(work,pts,rgb,labels,pal,c,report,planes)
     if fit is None:
         return finish(work,reason)
     parts,axis = fit
@@ -356,6 +362,8 @@ def split(model, config: Config = Config()) -> Result:
         probe = audit_print_texture(model, orig, axis, report["cut_coordinate_mm"],
                                     np.array([p.color for p in parts]))
         report["texture_probe"] = probe
+        if "unavailable" in probe:
+            return finish(work,"texture_sampling_unavailable")
         if "source_rgb" in probe:
             return finish(work,"source_texture_color_lost")
     if report["score"] < .95:
