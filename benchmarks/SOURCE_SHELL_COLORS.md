@@ -239,3 +239,35 @@ not tested. Do not export these pairs as printable parts.
 Use the same pinned command with `audit_robot_pair_overlap.py`.
 [Numeric report](robot_pair_overlap.json); no mesh or proprietary assets
 were added.
+
+### Continuous clearance: paired pockets pass, full-model certification does not
+
+The [clearance trial](audit_robot_clearance.py) uses the release's
+double-precision `face_envelope` to cover the continuous −Z withdrawal
+path with a conservative cubic clearance around each gray shell. Both gold
+hosts were cut to that path plus 0.015 mm cutting margin. A pass here means
+at most 0.00001 mm³ measured inner intersection with the tested solid; it
+does not measure manufacturing tolerances.
+
+| Nominal clearance | Removed from each gold host | Pair-only envelope | Envelope overlap with another shell, per side |
+| --- | ---: | --- | ---: |
+| 0.10 mm | 4.956–5.049 mm³ | 2/2 clear | 0.00983 and 0.00996 mm³ |
+| 0.25 mm | 6.071–6.163 mm³ | 2/2 clear | 0.28294 and 0.32356 mm³ |
+| 0.40 mm | 7.151–7.239 mm³ | 2/2 clear | 1.00519 and 1.08975 mm³ |
+
+The full-scene test included the other 23 positive shells for each mover;
+none of the 39 unresolved shell bounds reached either swept envelope.
+In every trial a third closed shell (one per side) intersected the
+clearance envelope. This blocks certification for the tested clearance
+and direction, not proof that the actual part will collide
+or that a different path cannot work. The cube is more conservative than
+a Euclidean ball near corners. No physical fit, full-model assembly order
+or slicer run was tested.
+
+Unlike the static zero-clearance trim, adding practical clearance changed
+the pair silhouette. At 0.10 mm the 0.2 mm projections had 19–20
+silhouette pixel changes per phase per pair; at 0.40 mm, 72–73.
+These are local projected effects, not a whole-figure fidelity score.
+The [numeric report](robot_clearance.json) was byte-identical across two
+Python hash seeds. Run the same pinned command with
+`audit_robot_clearance.py`; no print artifacts were produced.
