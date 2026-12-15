@@ -171,3 +171,25 @@ changes at 329/330 samples for 0.10 mm and 643/644 for 0.25 mm. No
 silhouette cell was lost, which shows why silhouette alone is
 insufficient. RGB/UVs were not reassigned to Boolean-created faces.
 Neither case is accepted as printable and no export was produced.
+
+### RobotExpressive: cube vs round withdrawal clearance
+
+Run the same pinned `--open-shell-screen` report. The alternative uses
+the circumscribed icosphere polytope to enclose the requested Euclidean
+clearance ball; it is not an inscribed approximation or smaller tolerance.
+The cutter encloses the same radius plus 0.015 mm. Closed-body, owner,
+unresolved-shell, host budget and foot checks are unchanged. Compare the
+absolute depth displacement at common first-hit pixels, with counts above
+0.10 and 0.25 mm, worst displacement and P95 among changed pixels only.
+
+[Results](robot_round_motion_results.json): at 0.10 mm, the round
+cutter reduces host loss from 3.99432% to 3.84973%; changed depth
+samples at 0.2 mm pitch fall from 329/330 to 268/272 of about 101,300
+hits per phase. It still displaces some first hits up to 3.414 mm,
+with a P95 near 2.5 mm among changed hits. At 0.25 mm, changed counts
+fall from 643/644 to 490/489, but worst displacement is still about
+4.149 mm. Known path checks and both feet remain clear conditional on
+the same shell assumptions; six unrelated overlaps remain.
+Both round cuts fail the external shape check. A cube-only corner can
+matter, as demonstrated by the box obstacle regression, but the
+problem here is not solved by rounding the clearance envelope.

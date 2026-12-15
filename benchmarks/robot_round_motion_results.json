@@ -1,0 +1,500 @@
+{
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "input_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "trials": [
+    {
+      "gap_mm": 0.1,
+      "owned_motion": {
+        "owners": {
+          "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+          "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0"
+        },
+        "gap_mm": 0.1,
+        "withdrawal": "-Y",
+        "buffer": "cube",
+        "ready_for_export": false,
+        "non_host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "conditionally_clear",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "conditionally_clear"
+        },
+        "host_cut": {
+          "status": "connected",
+          "removed_pct": 3.99432
+        },
+        "host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "clear_in_model",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "clear_in_model"
+        },
+        "existing_feet": {
+          "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+          "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+        },
+        "appearance": {
+          "0.4": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 25380,
+              "endpoint_hits": [
+                11836,
+                715,
+                786
+              ],
+              "exterior_overlap_hits": 782,
+              "silhouette_changes": 0,
+              "depth_changes": 79,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.50084028,
+                "p95_changed": 2.79209227,
+                "over_point10": 66,
+                "over_point25": 50
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 25288,
+              "endpoint_hits": [
+                11806,
+                714,
+                781
+              ],
+              "exterior_overlap_hits": 797,
+              "silhouette_changes": 0,
+              "depth_changes": 93,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.57528555,
+                "p95_changed": 2.83243432,
+                "over_point10": 77,
+                "over_point25": 53
+              }
+            }
+          ],
+          "0.2": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 101293,
+              "endpoint_hits": [
+                47223,
+                2858,
+                3135
+              ],
+              "exterior_overlap_hits": 3132,
+              "silhouette_changes": 0,
+              "depth_changes": 329,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.78576005,
+                "p95_changed": 2.6177693,
+                "over_point10": 268,
+                "over_point25": 217
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 101357,
+              "endpoint_hits": [
+                47278,
+                2860,
+                3139
+              ],
+              "exterior_overlap_hits": 3132,
+              "silhouette_changes": 0,
+              "depth_changes": 330,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.57528555,
+                "p95_changed": 2.78071317,
+                "over_point10": 277,
+                "over_point25": 208
+              }
+            }
+          ]
+        },
+        "status": "visible_change_refused",
+        "remaining_edge_count": 6
+      },
+      "round_motion": {
+        "owners": {
+          "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+          "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0"
+        },
+        "gap_mm": 0.1,
+        "withdrawal": "-Y",
+        "buffer": "round_outer",
+        "ready_for_export": false,
+        "non_host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "conditionally_clear",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "conditionally_clear"
+        },
+        "host_cut": {
+          "status": "connected",
+          "removed_pct": 3.84973
+        },
+        "host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "clear_in_model",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "clear_in_model"
+        },
+        "existing_feet": {
+          "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+          "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+        },
+        "appearance": {
+          "0.4": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 25380,
+              "endpoint_hits": [
+                11836,
+                715,
+                786
+              ],
+              "exterior_overlap_hits": 423,
+              "silhouette_changes": 0,
+              "depth_changes": 64,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.36578743,
+                "p95_changed": 2.46270094,
+                "over_point10": 52,
+                "over_point25": 42
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 25288,
+              "endpoint_hits": [
+                11806,
+                714,
+                781
+              ],
+              "exterior_overlap_hits": 433,
+              "silhouette_changes": 0,
+              "depth_changes": 79,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.20308192,
+                "p95_changed": 2.54404648,
+                "over_point10": 63,
+                "over_point25": 43
+              }
+            }
+          ],
+          "0.2": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 101293,
+              "endpoint_hits": [
+                47223,
+                2858,
+                3135
+              ],
+              "exterior_overlap_hits": 1733,
+              "silhouette_changes": 0,
+              "depth_changes": 268,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.41355643,
+                "p95_changed": 2.49459511,
+                "over_point10": 207,
+                "over_point25": 175
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 101357,
+              "endpoint_hits": [
+                47278,
+                2860,
+                3139
+              ],
+              "exterior_overlap_hits": 1711,
+              "silhouette_changes": 0,
+              "depth_changes": 272,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.36578743,
+                "p95_changed": 2.50766398,
+                "over_point10": 223,
+                "over_point25": 171
+              }
+            }
+          ]
+        },
+        "status": "visible_change_refused",
+        "remaining_edge_count": 6
+      }
+    },
+    {
+      "gap_mm": 0.25,
+      "owned_motion": {
+        "owners": {
+          "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+          "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0"
+        },
+        "gap_mm": 0.25,
+        "withdrawal": "-Y",
+        "buffer": "cube",
+        "ready_for_export": false,
+        "non_host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "conditionally_clear",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "conditionally_clear"
+        },
+        "host_cut": {
+          "status": "connected",
+          "removed_pct": 4.66999
+        },
+        "host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "clear_in_model",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "clear_in_model"
+        },
+        "existing_feet": {
+          "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+          "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+        },
+        "appearance": {
+          "0.4": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 25370,
+              "endpoint_hits": [
+                11836,
+                715,
+                786
+              ],
+              "exterior_overlap_hits": 547,
+              "silhouette_changes": 0,
+              "depth_changes": 161,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 4.14359016,
+                "p95_changed": 3.45009266,
+                "over_point10": 146,
+                "over_point25": 127
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 25281,
+              "endpoint_hits": [
+                11806,
+                714,
+                781
+              ],
+              "exterior_overlap_hits": 526,
+              "silhouette_changes": 0,
+              "depth_changes": 161,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 4.40240702,
+                "p95_changed": 3.56276054,
+                "over_point10": 142,
+                "over_point25": 116
+              }
+            }
+          ],
+          "0.2": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 101257,
+              "endpoint_hits": [
+                47223,
+                2858,
+                3135
+              ],
+              "exterior_overlap_hits": 2143,
+              "silhouette_changes": 0,
+              "depth_changes": 643,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 5.85524378,
+                "p95_changed": 3.43778324,
+                "over_point10": 575,
+                "over_point25": 515
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 101323,
+              "endpoint_hits": [
+                47278,
+                2860,
+                3139
+              ],
+              "exterior_overlap_hits": 2144,
+              "silhouette_changes": 0,
+              "depth_changes": 644,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 4.40240702,
+                "p95_changed": 3.39765617,
+                "over_point10": 584,
+                "over_point25": 507
+              }
+            }
+          ]
+        },
+        "status": "visible_change_refused",
+        "remaining_edge_count": 6
+      },
+      "round_motion": {
+        "owners": {
+          "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+          "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0"
+        },
+        "gap_mm": 0.25,
+        "withdrawal": "-Y",
+        "buffer": "round_outer",
+        "ready_for_export": false,
+        "non_host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "conditionally_clear",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "conditionally_clear"
+        },
+        "host_cut": {
+          "status": "connected",
+          "removed_pct": 4.31634
+        },
+        "host_checks": {
+          "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": "clear_in_model",
+          "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": "clear_in_model"
+        },
+        "existing_feet": {
+          "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+          "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+        },
+        "appearance": {
+          "0.4": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 25370,
+              "endpoint_hits": [
+                11836,
+                715,
+                786
+              ],
+              "exterior_overlap_hits": 477,
+              "silhouette_changes": 0,
+              "depth_changes": 119,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 3.7102198,
+                "p95_changed": 3.12764571,
+                "over_point10": 106,
+                "over_point25": 87
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 25281,
+              "endpoint_hits": [
+                11806,
+                714,
+                781
+              ],
+              "exterior_overlap_hits": 462,
+              "silhouette_changes": 0,
+              "depth_changes": 127,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 4.14855332,
+                "p95_changed": 3.1958857,
+                "over_point10": 111,
+                "over_point25": 85
+              }
+            }
+          ],
+          "0.2": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 101257,
+              "endpoint_hits": [
+                47223,
+                2858,
+                3135
+              ],
+              "exterior_overlap_hits": 1871,
+              "silhouette_changes": 0,
+              "depth_changes": 490,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 4.10113289,
+                "p95_changed": 3.11213087,
+                "over_point10": 429,
+                "over_point25": 361
+              }
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 101323,
+              "endpoint_hits": [
+                47278,
+                2860,
+                3139
+              ],
+              "exterior_overlap_hits": 1863,
+              "silhouette_changes": 0,
+              "depth_changes": 489,
+              "same_depth_owner_changes": 0,
+              "absolute_depth_mm": {
+                "max": 4.14855332,
+                "p95_changed": 3.12684032,
+                "over_point10": 438,
+                "over_point25": 352
+              }
+            }
+          ]
+        },
+        "status": "visible_change_refused",
+        "remaining_edge_count": 6
+      }
+    }
+  ]
+}

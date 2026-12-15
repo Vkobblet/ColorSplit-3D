@@ -31,7 +31,7 @@ def tagged_scene(raw, shell_ids, parts, replacements, group_members):
     return trimesh.util.concatenate(meshes), np.asarray(labels, dtype=object)
 
 
-def assess(raw, original, changed, overlap, pair, *, pitch=.4):
+def assess(raw, original, changed, overlap, pair, *, pitch=.4, depth_summary=False):
     a_mesh, a_tags = original
     b_mesh, b_tags = changed
     rows = []
@@ -39,6 +39,7 @@ def assess(raw, original, changed, overlap, pair, *, pitch=.4):
     for phase in PHASES:
         totals = dict(source_hits=0, endpoint_hits=[0] * len(pair), exterior_overlap_hits=0,
                       silhouette_changes=0, depth_changes=0, same_depth_owner_changes=0)
+        depth_delta = []
         for direction in DIRECTIONS:
             frame = _frame(direction)
             grid = _phase_grid(raw, frame, pitch, phase)
@@ -47,7 +48,10 @@ def assess(raw, original, changed, overlap, pair, *, pitch=.4):
             o, zo, _ = _raster(overlap, frame, pitch, grid=grid)
             occupied = a >= 0
             both = occupied & (b >= 0)
-            matched = np.abs(za[both]-zb[both]) <= eps
+            delta = np.abs(za[both]-zb[both])
+            matched = delta <= eps
+            if depth_summary:
+                depth_delta.append(delta[~matched])
             exposed = occupied & (o >= 0)
             totals["exterior_overlap_hits"] += int(np.count_nonzero(
                 np.abs(za[exposed]-zo[exposed]) <= eps))
@@ -58,6 +62,13 @@ def assess(raw, original, changed, overlap, pair, *, pitch=.4):
             totals["depth_changes"] += int(np.count_nonzero(~matched))
             totals["same_depth_owner_changes"] += int(np.count_nonzero(
                 matched & (a_tags[a[both]] != b_tags[b[both]])))
+        if depth_summary:
+            d = np.concatenate(depth_delta)
+            totals["absolute_depth_mm"] = dict(
+                max=round(float(d.max()),8) if len(d) else 0.,
+                p95_changed=round(float(np.percentile(d,95)),8) if len(d) else 0.,
+                over_point10=int(np.count_nonzero(d>.10)),
+                over_point25=int(np.count_nonzero(d>.25)))
         rows.append(dict(phase=phase, **totals))
     return rows
 

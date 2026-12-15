@@ -39,10 +39,20 @@ def conditional_neighbors(cage, neighbors, unresolved, owners, raw, shell_ids):
                 unresolved_neighbors=uncertain)
 
 
+def motion_envelope(mover, frame, top, radius, mode):
+    if mode == "cube":
+        return face_envelope(mover, frame, top, radius)
+    if mode == "round_outer":
+        from spherical_sweep_bounds import ball_bounds, poly_envelope
+        _, outer = ball_bounds(radius)
+        return poly_envelope(mover, frame, top, outer)
+    raise ValueError("Unsupported clearance buffer")
+
+
 def audit_owned_motion(raw, shell_ids, parts, output_keys, groups, properties, feet, unresolved,
-                       host, inserts, gap, buried):
+                       host, inserts, gap, buried, *, buffer="cube"):
     owners = eligible_owners(buried, inserts)
-    report = dict(owners=owners, gap_mm=gap, withdrawal="-Y", ready_for_export=False)
+    report = dict(owners=owners, gap_mm=gap, withdrawal="-Y", buffer=buffer, ready_for_export=False)
     if set(owners.values()) != set(inserts) or len(owners) != len(inserts):
         return dict(report, status="containment_gate_refused")
     member = {g["merged"]: g["shells"] for g in groups}
@@ -52,8 +62,8 @@ def audit_owned_motion(raw, shell_ids, parts, output_keys, groups, properties, f
     cages, cutters = {}, {}
     for key in inserts:
         top = float(np.max(raw.vertices @ axis)+np.ptp(parts[key].vertices @ axis)+1.)
-        cages[key] = face_envelope(parts[key], frame, top, gap)
-        cutters[key] = face_envelope(parts[key], frame, top, gap+.015)
+        cages[key] = motion_envelope(parts[key], frame, top, gap, buffer)
+        cutters[key] = motion_envelope(parts[key], frame, top, gap+.015, buffer)
     precheck = {key:conditional_neighbors(cage, {k:b for k,b in parts.items() if k not in (key,host)},
                                           unresolved, owners, raw, shell_ids) for key,cage in cages.items()}
     report["non_host_checks"] = precheck
@@ -70,7 +80,7 @@ def audit_owned_motion(raw, shell_ids, parts, output_keys, groups, properties, f
     report["remaining"] = evaluate(after, properties)
     report["existing_feet"] = {k:validate_envelope(c, {n:b for n,b in after.items() if n != k}, unresolved)
                                for k,c in sorted(feet.items())}
-    report["appearance"] = {str(pitch):assess(raw, before, preview, removal, [host,*inserts], pitch=pitch)
+    report["appearance"] = {str(pitch):assess(raw, before, preview, removal, [host,*inserts], pitch=pitch, depth_summary=True)
                             for pitch in (.4,.2)}
     unchanged = not any(r[k] for phases in report["appearance"].values() for r in phases
                         for k in ("silhouette_changes", "depth_changes", "same_depth_owner_changes"))

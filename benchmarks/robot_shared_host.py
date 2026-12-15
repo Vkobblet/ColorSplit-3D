@@ -101,10 +101,13 @@ def audit_shared_host(model, raw, shell_ids, parts, output_keys, groups, remaini
         from robot_buried_surfaces import audit_buried
         buried_surfaces = audit_buried(model, raw, shell_ids, parts, pose_results)
     owned_motion = None
+    round_motion = None
     if buried_surfaces:
         from robot_owned_shell_motion import audit_owned_motion
         owned_motion = audit_owned_motion(raw, shell_ids, parts, output_keys, groups, properties,
                                           feet, unresolved, host, inserts, gap, buried_surfaces)
+        round_motion = audit_owned_motion(raw, shell_ids, parts, output_keys, groups, properties,
+                                          feet, unresolved, host, inserts, gap, buried_surfaces, buffer="round_outer")
     direction_pairs = []
     for (a, ac, ab), (b, bc, bb) in product(*screen):
         if ab is None or bb is None:
@@ -121,4 +124,4 @@ def audit_shared_host(model, raw, shell_ids, parts, output_keys, groups, remaini
         direction_pairs.append(row)
     return dict(host=host, inserts=inserts, gap_mm=gap, static_trim=static_row,
                 six_axis_screen={k:[a for a,_,_ in values] for k, values in zip(inserts, screen, strict=True)},
-                direction_pairs=direction_pairs, **(dict(open_shell_screen=open_results, installed_pose=pose_results, buried_surfaces=buried_surfaces, owned_motion=owned_motion) if screen_open else {}))
+                direction_pairs=direction_pairs, **(dict(open_shell_screen=open_results, installed_pose=pose_results, buried_surfaces=buried_surfaces, owned_motion=owned_motion, round_motion=round_motion) if screen_open else {}))
