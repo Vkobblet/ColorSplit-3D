@@ -36,17 +36,30 @@ def _factor(rgb, factor):
                                 1.055*linear**(1/2.4)-.055)).astype(int)
 
 
-def coalesced(model, source):
+def coalesced_adaptive(model, source):
+    """Choose the smaller conservative work bound per face (QA only)."""
+    return coalesced(model, source, adaptive=True)
+
+
+def coalesced(model, source, *, adaptive=False):
     from colorsplit.texture_samples import TextureAuditUnavailable, _clip, _has_area
 
     if any(s.vertex_at_corners is not None for s in model.texture_spans):
         raise TextureAuditUnavailable("interpolated_vertex_color")
     budget = 250_000
     checked = 0
+    cache = {}
     for span in model.texture_spans:
-        image = np.asarray(span.image.convert("RGB"))
+        key = id(span.image)
+        if adaptive and key in cache:
+            image, rects = cache[key]
+        else:
+            image = np.asarray(span.image.convert("RGB"))
+            height, width = image.shape[:2]
+            rects = rectangles(image) if height*width <= 262_144 else None
+            if adaptive and height*width<=262_144 and len(cache)<4:
+                cache[key] = (image, rects)
         height, width = image.shape[:2]
-        rects = rectangles(image) if height*width <= 262_144 else None
         if rects is not None:
             rects = [(a, b, c, d, _factor(rgb, span.factor)) for a, b, c, d, rgb in rects]
         for face, uv in enumerate(span.uv_at_corners, span.start):
@@ -55,11 +68,13 @@ def coalesced(model, source):
             y0, y1 = int(np.floor(v.min())), int(np.floor(v.max()))
             tx0, tx1, ty0, ty1 = x0//width, x1//width, y0//height, y1//height
             cells = (x1-x0+1)*(y1-y0+1)
-            candidates = cells if rects is None else len(rects)*(tx1-tx0+1)*(ty1-ty0+1)
+            rectangle_candidates = None if rects is None else len(rects)*(tx1-tx0+1)*(ty1-ty0+1)
+            use_cells = rects is None or (adaptive and cells <= rectangle_candidates)
+            candidates = cells if use_cells else rectangle_candidates
             if checked + candidates > budget:
                 raise TextureAuditUnavailable("texel_budget")
             checked += candidates
-            if rects is None:
+            if use_cells:
                 # Match original scan and shared work budget for high-entropy atlases.
                 for x in range(x0, x1+1):
                     strip = _clip(_clip(np.eye(3), u, x), -u, -x-1)
