@@ -78,3 +78,30 @@ def test_texture_boundary_is_located_inside_triangle():
     assert cut == pytest.approx(5.)
     assert "source_rgb" in audit_print_texture(model, source, 0, 4.9, palette)
     assert "source_rgb" not in audit_print_texture(model, source, 0, cut, palette)
+
+
+@pytest.mark.parametrize("slot", ["baseColorTexture", "metallicRoughnessTexture"])
+def test_missing_external_texture_cannot_export_material_fallback(tmp_path, slot):
+    import json
+    import struct
+
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    path = tmp_path / "control__stacked-two.glb"
+    data = path.read_bytes()
+    json_size = struct.unpack_from("<I", data, 12)[0]
+    document = json.loads(data[20:20+json_size])
+    document["images"] = [{"uri": "missing.png"}]
+    document["textures"] = [{"source": 0}]
+    document["materials"][0]["pbrMetallicRoughness"][slot] = {"index": 0}
+    header = json.dumps(document).encode()
+    header += b" " * (-len(header) % 4)
+    tail = data[20+json_size:]
+    path.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 20+len(header)+len(tail),
+                                 len(header), 0x4E4F534A) + header + tail)
+    result = split(load_model(path))
+    if slot == "baseColorTexture":
+        assert result.report["reason"] == "texture_sampling_unavailable"
+        assert not result.parts
+    else:
+        assert result.report["status"] == "accepted"

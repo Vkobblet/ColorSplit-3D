@@ -29,3 +29,7 @@ The beta and 455e273 both exported the marked and unmarked GLB atlas twins at gl
 Starting point be3a8d3, draft PR #42. The single-texel GLB control catches a paint island between all seven former probes. Clip the complete nearest-repeat footprint in barycentric space and reject unsupported interpolation or a footprint exceeding the work budget. A separate triangle control finds the exact axial boundary at 5 mm and rejects a 4.9 mm cut. This only proposes planar separators for the existing two-piece solver.
 
 Existing voxel repair gave sampled shape p95 of 2.1369 mm for Avocado and 3.4004 mm for the deer, exceeding the 1.5 mm limit. CesiumMan still failed the color threshold. Continue with a closed-solid export regression at a texture seam crossing face interiors.
+
+## External glTF color images
+
+Base 2fa71f4, PR #42. A closed two-color GLB with a missing external base-color PNG was accepted using the material fallback. Import now marks that color data as unchecked and the print solver refuses. A missing metallic/roughness image still permits the same color split. Reproduce both cases with `python -m pytest -q tests/test_color_regions.py -k missing_external`.

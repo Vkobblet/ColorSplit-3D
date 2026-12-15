@@ -1,5 +1,6 @@
 # Next steps
 
+- Cover unreadable external base-color images with a separate decoder regression.
 - Next regression: export a closed solid whose off-grid texture seam crosses face interiors, then verify coverage and insertion on the reopened assembly.
 - Bound missed intra-triangle paint by clipping supported UV footprints to texels; benchmark against off-probe islands and mixed sampler modes.
 

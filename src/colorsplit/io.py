@@ -389,6 +389,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     if sum(int(b.get("byteLength",0)) for b in gl.get("buffers",[]))>_MAX_TOTAL:
         raise ValueError("glTF buffers exceed the declared total-size limit")
     refs={}; total=len(data)
+    missing_images = set()
     for record in [*gl.get("buffers",[]),*gl.get("images",[])]:
         uri=record.get("uri")
         if not uri or uri in refs: continue
@@ -400,7 +401,9 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             refs[uri]=_read(r);total+=len(refs[uri])
         elif record in gl.get("buffers",[]):
             raise ValueError(f"Missing glTF buffer: {r.name}")
-        else: warnings.append(f"Missing glTF image: {r.name}")
+        else:
+            missing_images.add(uri)
+            warnings.append(f"Missing glTF image: {r.name}")
         if total>_MAX_TOTAL:raise ValueError("glTF resources exceed the total-size limit")
     scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
                              merge_primitives=geometry_only,skip_materials=geometry_only)
@@ -412,6 +415,11 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     from .texture_samples import identity_texture_info
     for mat in gl.get("materials",[]):
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
+        if ref and missing_images and not geometry_only:
+            texture = gl["textures"][ref["index"]]
+            image_index = texture.get("source")
+            if image_index is not None and gl["images"][image_index].get("uri") in missing_images:
+                unchecked_texture = True
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and identity_texture_info(ref))
     z_up=np.array([[1.,0.,0.,0.],[0.,0.,-1.,0.],[0.,1.,0.,0.],[0.,0.,0.,1.]])
