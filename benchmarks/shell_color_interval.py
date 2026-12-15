@@ -26,10 +26,10 @@ def projection_upper(rgb, radius=24):
     return upper
 
 
-def candidate_lower(rgb, radius=24):
-    """Count matches at a selected RGB, without claiming optimality."""
+def candidate_rgb(rgb, radius=24):
+    """Select an RGB and count its matches, without claiming optimality."""
     if not len(rgb):
-        return 0
+        return None, 0
     points, counts = np.unique(rgb.astype(np.int32), axis=0, return_counts=True)
     by_freq = np.argsort(-counts, kind="stable")[:12]
     coarse, ids, c = np.unique(points // 16, axis=0, return_inverse=True, return_counts=True)
@@ -48,7 +48,11 @@ def candidate_lower(rgb, radius=24):
         shifts = np.eye(3, dtype=np.int32) * step
         best = max([best, *np.clip(best + shifts, 0, 255), *np.clip(best - shifts, 0, 255)],
                    key=score)
-    return score(best)
+    return best, score(best)
+
+
+def candidate_lower(rgb, radius=24):
+    return candidate_rgb(rgb, radius)[1]
 
 
 def group_interval(labels, rgb, positive, radius=24):

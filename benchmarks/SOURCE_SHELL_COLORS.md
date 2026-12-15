@@ -107,3 +107,42 @@ Rerun the same command with `--interval --pitch 0.8` or
 `--interval --pitch 0.4`, into separate output files. See
 `source_shell_color_interval_08.csv` and
 `source_shell_color_interval_04.csv`.
+
+## More colors per shell, before any geometric constraint
+
+At 0.4 mm raster pitch (not a nozzle or layer setting), also
+relax the problem so **every** source shell gets its own palette
+of up to four arbitrary RGBs. The upper bound replaces each
+one-dimensional window with the best union of K equal-width
+windows, found by dynamic programming on the projected
+integer histogram. The lower bound adds one actual RGB at a
+time by scoring the remaining unmatched hits. A weighted small
+comparison against all candidate interval unions verifies the
+projection calculation. This is a color-only relaxation:
+hits may use any of a shell's colors, even if they cannot be
+separated, printed or assembled as real parts. In particular,
+a budget of four per shell does not mean four spools total.
+
+| Asset | Two colors per shell | Three colors per shell | Four colors per shell |
+| --- | ---: | ---: | ---: |
+| Kenney cat | 93.93–99.93% | 99.95–100% | 99.99–100% |
+| Kenney chest | 72.61–75.63% | 97.99–98.92% | 99.76–100% |
+| RobotExpressive | 100–100% | 100–100% | 100–100% |
+| Avocado | 71.75–75.59% | 78.91–88.16% | 84.33–94.33% |
+| BarramundiFish | 55.06–59.52% | 69.47–77.10% | 82.91–91.05% |
+
+Each row brackets the digital assignments on the two grids
+(minimum tested score through maximum certified ceiling).
+Even four free colors per fish or avocado shell could not
+reach 95% of the projected hits on these samples. For
+RobotExpressive, two colors per shell already cover all
+imported hits in this metric, but only 94.37–94.60% of hits
+were on positive closed shells. The cat's closed-only
+shape-and-color ceiling was about 93.10% with two or more
+colors per shell; the chest had no closed shells. No printing,
+repair, cutting, or assembly is implied. ToyCar was not
+measured due to the existing input cap.
+
+Use `--palette-budget 4 --pitch 0.4` with the same audit;
+the report includes budgets one through four. See
+`source_shell_color_budget_04.csv`.

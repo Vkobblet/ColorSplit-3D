@@ -45,7 +45,7 @@ def shell_bounds(labels, rgb, positive):
     return int(counts.sum()), int(counts[positive].sum())
 
 
-def audit(model, *, size_mm=65., pitch=.8, interval=False):
+def audit(model, *, size_mm=65., pitch=.8, interval=False, budget=None):
     if len(model.mesh.faces) > FACE_CAP:
         return [dict(status="triangle_limit", source_faces=len(model.mesh.faces))]
     if model.face_rgb is None:
@@ -89,6 +89,14 @@ def audit(model, *, size_mm=65., pitch=.8, interval=False):
                 ("closed_tested_color_lower", closed_lower), ("closed_projection_color_upper", closed_upper),
             )}
             bounds["pitch_mm"] = pitch
+        if budget is not None:
+            from shell_color_budget import group_budget
+            every, closed = group_budget(by_shell, uv, positive, budget=budget)
+            for k, (lo, hi, clo, chi) in enumerate(zip(*every, *closed, strict=True), 1):
+                bounds.update({f"k{k}_{key}_pct": round(100 * int(value) / len(ids), 4)
+                               for key, value in (("lower", lo), ("upper", hi),
+                                                  ("closed_lower", clo), ("closed_upper", chi))})
+            bounds["pitch_mm"] = pitch
         rows.append(dict(status="measured", phase="/".join(map(str, phase)), source_faces=len(mesh.faces),
                          shells=len(shells), positive_shells=len(solids),
                          sampled_hits=len(ids), uv_hits=int(textured[ids].sum()),
@@ -108,6 +116,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pitch", type=float, choices=(.4, .8), default=.8)
     parser.add_argument("--interval", action="store_true")
+    parser.add_argument("--palette-budget", type=int, choices=(2, 3, 4))
     args = parser.parse_args()
     from colorsplit import engine
     checkout = args.source_tree.resolve()
@@ -129,7 +138,8 @@ def main():
         if digest != pinned[name]:
             raise ValueError(f"{name}: fixture does not match pinned bytes")
         try:
-            values = audit(load_model(path, capture_uv=True), pitch=args.pitch, interval=args.interval)
+            values = audit(load_model(path, capture_uv=True), pitch=args.pitch, interval=args.interval,
+                           budget=args.palette_budget)
         except (ValueError, RuntimeError) as error:
             values = [dict(status="diagnostic_refused", reason=str(error))]
         rows.extend(dict(input=name, input_sha256=digest, source_tree=tree, **r) for r in values)
