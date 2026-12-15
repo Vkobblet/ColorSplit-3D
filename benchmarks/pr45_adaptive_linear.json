@@ -1,0 +1,200 @@
+{
+  "batch": {
+    "dense_pass": 64,
+    "jobs": 64,
+    "results": [
+      {
+        "depth": 0,
+        "median_seconds": 0.02812,
+        "status_counts": {
+          "unverified_bound": 64
+        },
+        "total_nodes": 64
+      },
+      {
+        "depth": 8,
+        "median_seconds": 0.12803,
+        "status_counts": {
+          "bounded": 64
+        },
+        "total_nodes": 352
+      }
+    ]
+  },
+  "budget_probe": [
+    {
+      "deepest": 0,
+      "pending": 1,
+      "status": "unverified_budget",
+      "visited": 0
+    },
+    {
+      "deepest": 0,
+      "pending": 2,
+      "status": "unverified_budget",
+      "visited": 1
+    },
+    {
+      "deepest": 3,
+      "pending": 1,
+      "status": "unverified_budget",
+      "visited": 10
+    },
+    {
+      "deepest": 3,
+      "max_leaf_upper": 23.15167380558045,
+      "status": "bounded",
+      "visited": 11
+    }
+  ],
+  "constant_above_threshold": {
+    "coarse": {
+      "deepest": 0,
+      "status": "loss_witness",
+      "uv": [
+        0.0,
+        0.0
+      ],
+      "visited": 1,
+      "witness_lower": 25.0,
+      "witness_rgb": [
+        125,
+        100,
+        100
+      ]
+    },
+    "dense_max": 25.0,
+    "refined": {
+      "deepest": 0,
+      "status": "loss_witness",
+      "uv": [
+        0.0,
+        0.0
+      ],
+      "visited": 1,
+      "witness_lower": 25.0,
+      "witness_rgb": [
+        125,
+        100,
+        100
+      ]
+    }
+  },
+  "correlated_rank_one": {
+    "coarse": {
+      "deepest": 0,
+      "max_leaf_upper": 31.11269837220809,
+      "status": "unverified_bound",
+      "visited": 1
+    },
+    "dense_max": 22.02271554554524,
+    "refined": {
+      "deepest": 2,
+      "max_leaf_upper": 22.80350850198276,
+      "status": "bounded",
+      "visited": 7
+    }
+  },
+  "correlated_rank_two": {
+    "coarse": {
+      "deepest": 0,
+      "max_leaf_upper": 31.368774282716245,
+      "status": "unverified_bound",
+      "visited": 1
+    },
+    "dense_max": 22.090722034374522,
+    "refined": {
+      "deepest": 3,
+      "max_leaf_upper": 23.15167380558045,
+      "status": "bounded",
+      "visited": 11
+    }
+  },
+  "depth_probe": {
+    "deepest": 1,
+    "max_leaf_upper": 25.37715508089904,
+    "status": "unverified_bound",
+    "visited": 3
+  },
+  "flat_rank_zero": {
+    "coarse": {
+      "deepest": 0,
+      "max_leaf_upper": 0.0,
+      "status": "bounded",
+      "visited": 1
+    },
+    "dense_max": 0.0,
+    "refined": {
+      "deepest": 0,
+      "max_leaf_upper": 0.0,
+      "status": "bounded",
+      "visited": 1
+    }
+  },
+  "interior_peak_large": {
+    "coarse": {
+      "deepest": 0,
+      "status": "loss_witness",
+      "uv": [
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "visited": 1,
+      "witness_lower": 95.26279441628824,
+      "witness_rgb": [
+        155,
+        155,
+        155
+      ]
+    },
+    "dense_max": 103.92304845413264,
+    "refined": {
+      "deepest": 0,
+      "status": "loss_witness",
+      "uv": [
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "visited": 1,
+      "witness_lower": 95.26279441628824,
+      "witness_rgb": [
+        155,
+        155,
+        155
+      ]
+    }
+  },
+  "interior_peak_narrow": {
+    "coarse": {
+      "deepest": 0,
+      "max_leaf_upper": 48.0,
+      "status": "unverified_bound",
+      "visited": 1
+    },
+    "dense_max": 27.0,
+    "refined": {
+      "deepest": 1,
+      "status": "loss_witness",
+      "uv": [
+        0.5833333333333334,
+        0.5833333333333334
+      ],
+      "visited": 2,
+      "witness_lower": 26.0,
+      "witness_rgb": [
+        126,
+        100,
+        100
+      ]
+    }
+  },
+  "rank_two_holdout": {
+    "decisions": {
+      "bounded": 28,
+      "loss_witness": 4
+    },
+    "dense_above": 4,
+    "dense_within": 28,
+    "witness_replays": 4
+  }
+}
