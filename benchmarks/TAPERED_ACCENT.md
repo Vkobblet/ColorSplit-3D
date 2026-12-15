@@ -290,3 +290,19 @@ PYTHONPATH=src python benchmarks/audit_tapered_coupon_bambu.py \
   --bambu <Bambu Studio CLI> --presets <Bambu A1 presets> \
   --staged /tmp/fit-coupons --output /tmp/fit-coupon-bambu
 ```
+
+### Reproducible physical-trial handoff (unprinted)
+
+Package only the three nominal 0.25 mm artifacts, not the
+unverified gap variants. The packer compares source SHA-256
+against the full Bambu and Orca result matrices before writing.
+The ZIP contains both quick starts, a blank measurement sheet,
+the exact evidence CSVs and per-member hashes. It contains no
+slicer presets, executable toolpaths, or physical-fit claims.
+Use one STL per plate as tested; a combined plate is not part
+of this evidence.
+
+```sh
+python benchmarks/package_tapered_fit_trial.py \
+  --staged /tmp/fit-coupons --output /tmp/ColorSplit-3D-A1-Fit-Trial.zip
+```
