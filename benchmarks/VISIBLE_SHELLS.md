@@ -217,3 +217,18 @@ changed 0.2 mm first-hit counts fall from 268/272 to 170/174.
 Worst displacement drops from 3.414 to 2.248 mm, still well beyond
 the clearance gap. There is no accepted geometry or export. Candidate
 angles were selected by geometric audit, not by inspecting printed parts.
+
+The follow-up extends only the better outward lateral branch to
+25°, 30°, 35° and 40° from −Y. It reuses the same round gap, early
+neighbor checks, host budget and appearance ranking. Original eight
+cases remain in the scan for a matched baseline. No greater angles
+or rotations are inferred from this fixed budget.
+
+[Follow-up results](robot_outward_limit_results.json): all four new
+pairs still fail appearance. The best 40° pair reduces changed hits at
+0.2 mm from 170/174 to 145/153 versus 20°, and hits displaced over
+0.25 mm from 79/73 to 51/48. But the maximum error only falls from
+2.2475 to 2.2426 mm. Six unrelated overlaps remain and both foot
+paths retain their previous digital checks. A wider angle scan is
+not the next priority: the worst visible defect persists. No geometry
+exported, and no printed fit was tested.

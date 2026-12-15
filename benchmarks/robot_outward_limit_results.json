@@ -1,0 +1,180 @@
+{
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "input_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "gap_mm": 0.1,
+  "best": "X-40",
+  "previous_best": [
+    0,
+    36,
+    2.12108027,
+    3.79461
+  ],
+  "best_fine": [
+    {
+      "phase": [
+        0.0,
+        0.0
+      ],
+      "source_hits": 101293,
+      "endpoint_hits": [
+        47223,
+        2858,
+        3135
+      ],
+      "exterior_overlap_hits": 1944,
+      "silhouette_changes": 0,
+      "depth_changes": 145,
+      "same_depth_owner_changes": 0,
+      "absolute_depth_mm": {
+        "max": 1.78062735,
+        "p95_changed": 1.08800281,
+        "over_point10": 86,
+        "over_point25": 51
+      }
+    },
+    {
+      "phase": [
+        0.5,
+        0.5
+      ],
+      "source_hits": 101357,
+      "endpoint_hits": [
+        47278,
+        2860,
+        3139
+      ],
+      "exterior_overlap_hits": 1932,
+      "silhouette_changes": 0,
+      "depth_changes": 153,
+      "same_depth_owner_changes": 0,
+      "absolute_depth_mm": {
+        "max": 2.24256308,
+        "p95_changed": 1.33041614,
+        "over_point10": 105,
+        "over_point25": 48
+      }
+    }
+  ],
+  "outward_candidates": {
+    "X-25": {
+      "angles": [
+        -25,
+        25
+      ],
+      "rank": [
+        0,
+        30,
+        2.12067965,
+        3.78934
+      ],
+      "status": "visible_change_refused",
+      "withdrawal": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": [
+          -0.422618262,
+          -0.906307787,
+          0.0
+        ],
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": [
+          0.422618262,
+          -0.906307787,
+          0.0
+        ]
+      },
+      "foot_status": {
+        "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+        "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+      },
+      "remaining_edge_count": 6
+    },
+    "X-30": {
+      "angles": [
+        -30,
+        30
+      ],
+      "rank": [
+        0,
+        28,
+        2.11971751,
+        3.78589
+      ],
+      "status": "visible_change_refused",
+      "withdrawal": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": [
+          -0.5,
+          -0.866025404,
+          0.0
+        ],
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": [
+          0.5,
+          -0.866025404,
+          0.0
+        ]
+      },
+      "foot_status": {
+        "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+        "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+      },
+      "remaining_edge_count": 6
+    },
+    "X-35": {
+      "angles": [
+        -35,
+        35
+      ],
+      "rank": [
+        0,
+        28,
+        2.1182012,
+        3.78567
+      ],
+      "status": "visible_change_refused",
+      "withdrawal": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": [
+          -0.573576436,
+          -0.819152044,
+          0.0
+        ],
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": [
+          0.573576436,
+          -0.819152044,
+          0.0
+        ]
+      },
+      "foot_status": {
+        "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+        "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+      },
+      "remaining_edge_count": 6
+    },
+    "X-40": {
+      "angles": [
+        -40,
+        40
+      ],
+      "rank": [
+        0,
+        25,
+        2.11614224,
+        3.78614
+      ],
+      "status": "visible_change_refused",
+      "withdrawal": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": [
+          -0.64278761,
+          -0.766044443,
+          0.0
+        ],
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": [
+          0.64278761,
+          -0.766044443,
+          0.0
+        ]
+      },
+      "foot_status": {
+        "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da": "clear_in_model",
+        "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542": "clear_in_model"
+      },
+      "remaining_edge_count": 6
+    }
+  }
+}
