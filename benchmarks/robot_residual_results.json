@@ -1,0 +1,376 @@
+{
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "input_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "trials": [
+    {
+      "gap_mm": 0.1,
+      "results": [
+        {
+          "pair": [
+            "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+            "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279"
+          ],
+          "overlap_mm3": 98.2193343,
+          "relation": "unknown",
+          "original_volumes_mm3": [
+            220.56279491,
+            5693.4782962
+          ],
+          "variants": [
+            {
+              "trimmed": "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 44.53123,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25380,
+                  "endpoint_hits": [
+                    715,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25288,
+                  "endpoint_hits": [
+                    714,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            },
+            {
+              "trimmed": "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 1.72512,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25380,
+                  "endpoint_hits": [
+                    715,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25288,
+                  "endpoint_hits": [
+                    714,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "pair": [
+            "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0",
+            "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279"
+          ],
+          "overlap_mm3": 98.21932024,
+          "relation": "unknown",
+          "original_volumes_mm3": [
+            220.56279491,
+            5693.4782962
+          ],
+          "variants": [
+            {
+              "trimmed": "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 44.53123,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25380,
+                  "endpoint_hits": [
+                    786,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25288,
+                  "endpoint_hits": [
+                    781,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            },
+            {
+              "trimmed": "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 1.72512,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25380,
+                  "endpoint_hits": [
+                    786,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25288,
+                  "endpoint_hits": [
+                    781,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "gap_mm": 0.25,
+      "results": [
+        {
+          "pair": [
+            "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+            "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279"
+          ],
+          "overlap_mm3": 98.2193343,
+          "relation": "unknown",
+          "original_volumes_mm3": [
+            220.56279491,
+            5693.4782962
+          ],
+          "variants": [
+            {
+              "trimmed": "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 44.53123,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25370,
+                  "endpoint_hits": [
+                    715,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25281,
+                  "endpoint_hits": [
+                    714,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            },
+            {
+              "trimmed": "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 1.72512,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25370,
+                  "endpoint_hits": [
+                    715,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25281,
+                  "endpoint_hits": [
+                    714,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "pair": [
+            "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0",
+            "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279"
+          ],
+          "overlap_mm3": 98.21932024,
+          "relation": "unknown",
+          "original_volumes_mm3": [
+            220.56279491,
+            5693.4782962
+          ],
+          "variants": [
+            {
+              "trimmed": "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 44.53123,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25370,
+                  "endpoint_hits": [
+                    786,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25281,
+                  "endpoint_hits": [
+                    781,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            },
+            {
+              "trimmed": "dc102288b90816fea78f2121f31295aac5907ae092a38368814dd7a9804a9279",
+              "status": "diagnostic_only",
+              "residual_overlap_mm3": 0.0,
+              "removed_pct": 1.72512,
+              "appearance": [
+                {
+                  "phase": [
+                    0.0,
+                    0.0
+                  ],
+                  "source_hits": 25370,
+                  "endpoint_hits": [
+                    786,
+                    11836
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                },
+                {
+                  "phase": [
+                    0.5,
+                    0.5
+                  ],
+                  "source_hits": 25281,
+                  "endpoint_hits": [
+                    781,
+                    11806
+                  ],
+                  "exterior_overlap_hits": 0,
+                  "silhouette_changes": 0,
+                  "depth_changes": 0,
+                  "same_depth_owner_changes": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

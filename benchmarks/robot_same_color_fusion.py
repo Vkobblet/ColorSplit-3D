@@ -68,7 +68,7 @@ def compare_scenes(model, raw, before, after):
     return rows
 
 
-def audit_fusion(model, raw, trial, props, graph, shell_ids, altered, movers, envelopes, unresolved):
+def audit_fusion(model, raw, trial, props, graph, shell_ids, altered, movers, envelopes, unresolved, *, residual_audit=False):
     from audit_robot_clearance import validate_envelope
     from robot_overlap_graph import evaluate
 
@@ -102,9 +102,14 @@ def audit_fusion(model, raw, trial, props, graph, shell_ids, altered, movers, en
     base = colored_scene(raw, removed, label(trial, props, before_replacement))
     output_keys = (before_replacement & set(after)) | {g["merged"] for g in groups}
     fused = colored_scene(raw, removed, label(after, new_props, output_keys))
-    return dict(groups=groups, appearance=compare_scenes(model, raw, base, fused),
+    remaining = evaluate(after, new_props)
+    result = dict(groups=groups, appearance=compare_scenes(model, raw, base, fused),
                 shells_before=len(trial), shells_after=len(after),
                 feet={moving: validate_envelope(envelopes[moving], {k: v for k,v in after.items()
                                                                   if k != moving}, unresolved)
                       for moving in sorted(movers)},
-                remaining=evaluate(after, new_props))
+                remaining=remaining)
+    if residual_audit:
+        from robot_residual_provenance import audit_residuals
+        result["residual_audit"] = audit_residuals(raw, shell_ids, after, output_keys, groups, remaining)
+    return result

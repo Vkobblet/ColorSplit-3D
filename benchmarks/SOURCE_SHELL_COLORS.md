@@ -408,3 +408,34 @@ The largest overlap remains about 98.22 mm³. Both previously checked
 source shells was promoted to a positive solid. This is a geometric
 simplification, not a demonstration of assembly or printability.
 [Numeric report](robot_fusion_results.json); no mesh or print artifact.
+
+### The two largest remaining overlaps are buried in the sampled exterior
+
+The `--residual-audit` extension tries both Boolean ownership choices
+for each of the two largest residual overlaps after fusion. Both involve
+one 5,693.48 mm³ shell with two source RGB values and separate 220.56 mm³
+shells with uniform RGB. The three original shells have no captured
+texture spans. The two pairs were trimmed in **independent** trials, not
+both at once.
+
+| Choice in each pair | Volume removed from trimmed shell | Residual pair overlap |
+| --- | ---: | ---: |
+| Trim the smaller uniform shell | 44.53% | 0 mm³ measured |
+| Trim the larger multicolor shell | 1.73% | 0 mm³ measured |
+
+Both choices left two connected positive solids. For both clearance-cut
+baselines and both phases of the six 0.4 mm projections, the overlap
+volume never appeared at first-hit depth. All trim variants showed zero
+silhouette, depth (>0.00001 mm), or same-depth shell ownership changes.
+The endpoints themselves were visible: the larger shell received about
+11,800 first hits per phase and the smaller ones 714–786 each. Thus the
+absence of visible overlap is not simply because the whole bodies are
+hidden.
+
+Prototype priority is to try cutting the larger shell for both cavities
+together. The volume percentages do not establish wall thickness or
+strength. The audit does not assign RGB to Boolean-cut faces or verify UV
+transfer, assembly paths, clearance, or printing. Owners at tied
+projections are a diagnostic, not material provenance. Run with
+`--secondary-cut --overlap-graph --fuse-uniform --residual-audit`.
+[Numeric report](robot_residual_results.json).
