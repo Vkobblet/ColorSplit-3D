@@ -14,7 +14,7 @@ from audit_linear_cells import (
 )
 
 
-def subdivide(patch, u, v, texels, target, *, max_depth, max_nodes):
+def subdivide(patch, u, v, texels, target, *, max_depth, max_nodes, include_bary=False):
     """Bound every leaf. Uniform insufficient bounds cannot vote a patch through."""
     if not isinstance(max_depth,int) or max_depth < 0:
         raise ValueError("Nonnegative integer depth required")
@@ -55,9 +55,12 @@ def subdivide(patch, u, v, texels, target, *, max_depth, max_nodes):
             hi = np.floor(rgb+.5+EPS_RGB)
             lower = float(np.linalg.norm(np.maximum(0,np.maximum(lo-target,target-hi))))
             if lower > TOL:
-                return dict(status="loss_witness",visited=visited,deepest=deepest,
+                witness = dict(status="loss_witness",visited=visited,deepest=deepest,
                             uv=[float(x),float(y)],witness_rgb=np.rint(rgb).astype(int).tolist(),
                             witness_lower=lower)
+                if include_bary:
+                    witness["bary_exact"] = point
+                return witness
         width,height = xmax-xmin,ymax-ymin
         if depth == max_depth or not max(width,height):
             inconclusive = True

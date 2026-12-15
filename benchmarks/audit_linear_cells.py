@@ -57,8 +57,12 @@ def lerp4(a, x, y):
     return (a[0]*(1-x)+a[1]*x)*(1-y) + (a[2]*(1-x)+a[3]*x)*y
 
 
-def check(faces_uv, side_values, positions, image, palette, factor=(1, 1, 1), *, cap=6000, seam_band_mm=0.):
+def check(faces_uv, side_values, positions, image, palette, factor=(1, 1, 1), *, cap=6000, seam_band_mm=0., refine_depth=None, node_cap=0):
     """This does not predict lighting, mipmaps, or physically printed color."""
+    if refine_depth is not None:
+        from audit_adaptive_linear import subdivide
+    nodes = 0
+    open_patches = 0
     band = F(seam_band_mm)
     h, w = image.shape[:2]
     texture = decode(image) * np.asarray(factor)
@@ -84,7 +88,10 @@ def check(faces_uv, side_values, positions, image, palette, factor=(1, 1, 1), *,
             col = range(min(pu).__floor__(), max(pu).__floor__()+1)
             row = range(min(pv).__floor__(), max(pv).__floor__()+1)
             if len(col)*len(row) > cap-cells:
-                return dict(status="unverified_budget", patches=patches, cells=cells)
+                result = dict(status="unverified_budget", patches=patches, cells=cells)
+                if refine_depth is not None:
+                    result.update(nodes=nodes, budget_kind="cells")
+                return result
             for i,j in product(col,row):
                 cells += 1
                 poly = part
@@ -96,6 +103,28 @@ def check(faces_uv, side_values, positions, image, palette, factor=(1, 1, 1), *,
                 xy = [(affine(u,p)-i,affine(v,p)-j) for p in poly]
                 xs, ys = zip(*xy)
                 a = texture[[h-1-j%h]*2+[h-1-(j+1)%h]*2,[i%w,(i+1)%w]*2]
+                if refine_depth is not None:
+                    result = subdivide(poly, [x-i for x in u], [y-j for y in v], a,
+                                       palette[side].astype(float), max_depth=refine_depth,
+                                       max_nodes=node_cap-nodes, include_bary=True)
+                    nodes += result["visited"]
+                    state = result["status"]
+                    if state == "unverified_budget":
+                        return dict(status=state, budget_kind="nodes", patches=patches, cells=cells,
+                                    nodes=nodes, pending_in_patch=result["pending"],
+                                    finished_patches=patches-1-open_patches)
+                    if state == "loss_witness":
+                        x,y = result.pop("uv")
+                        bary = result.pop("bary_exact")
+                        return dict(status=state, patches=patches, cells=cells, nodes=nodes,
+                                    face=face, side=side, cell=[i,j],
+                                    patch_mm2=float(area2(poly))*float(face_mm2[face]),
+                                    witness_from_cut_mm=float(affine(signed,bary)),
+                                    uv=[(x+i+.5)/w,(y+j+.5)/h], **{
+                                        k:v for k,v in result.items() if k != "status"})
+                    open_patches += (state == "unverified_bound")
+                    worst = max(worst,result["max_leaf_upper"])
+                    continue
                 rect = np.array([encode(lerp4(a,float(x),float(y))) for x,y in
                                  product((min(xs),max(xs)),(min(ys),max(ys)))])
                 # All actual rounded bytes lie between these expanded, rounded extrema.
@@ -125,8 +154,11 @@ def check(faces_uv, side_values, positions, image, palette, factor=(1, 1, 1), *,
                                     patch_mm2=float(area2(poly))*float(face_mm2[face]),
                                     witness_from_cut_mm=float(affine(signed,bary)))
                 inconclusive = True
-    return dict(status="unverified_bound" if inconclusive or not patches else "bounded",
-                patches=patches,cells=cells,max_rgb_upper=worst)
+    result = dict(status="unverified_bound" if inconclusive or open_patches or not patches else "bounded",
+                  patches=patches,cells=cells,max_rgb_upper=worst)
+    if refine_depth is not None:
+        result.update(nodes=nodes, open_patches=open_patches)
+    return result
 
 
 def fixture_data(path, cut_axis, cut_mm, side_palette):
