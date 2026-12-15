@@ -1,0 +1,7 @@
+asset,voxel_pitch_mm,source_sha256,repaired_host_method,screen,orders,screen_patch_candidates,coarse_label_gained,coarse_label_lost,source_pixels,silhouette_iou,source_depth_within_point5,raw_to_host_p95_mm,host_to_raw_p95_mm,largest_missing_silhouette_mm2
+Avocado,0.6,ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4,voxel_close_fill,digital_only,2,6,133,22,50067,0.963031,0.446262,1.434467,0.57281,0.0
+Avocado,0.85,ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4,voxel_close_fill,digital_only,2,6,128,36,50067,0.946285,0.257435,1.782152,0.813338,0.0
+Corset,0.6,9582c0dc0dee813be77f60e6ddf7213987c7e11497bf3cc66fd7b18957ae0d26,voxel_close_fill,digital_only,2,12,292,0,51524,0.951874,0.53707,2.820848,0.576576,0.0
+Corset,0.85,9582c0dc0dee813be77f60e6ddf7213987c7e11497bf3cc66fd7b18957ae0d26,voxel_close_fill,digital_only,2,12,186,1,51524,0.934032,0.347236,2.945848,0.811354,0.0
+SheenWoodLeatherSofa,0.6,5349e042ad41e695e89f1110230c4ee0c75b2bc62ef830c7016be6ecf665bfb6,voxel_close_fill,digital_only,2,24,319,0,40114,0.971825,0.662412,5.448353,0.57999,0.0
+SheenWoodLeatherSofa,0.85,5349e042ad41e695e89f1110230c4ee0c75b2bc62ef830c7016be6ecf665bfb6,voxel_close_fill,digital_only,2,24,312,0,40114,0.93935,0.275191,5.624338,0.820738,0.0

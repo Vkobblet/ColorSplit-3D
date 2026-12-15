@@ -1,0 +1,514 @@
+{
+  "target_mm": 65.0,
+  "repair_pitch_mm": 0.6,
+  "projection_pitch_mm": 0.4,
+  "depth_limit_mm": 0.5,
+  "scope": "opaque geometry diagnostic only",
+  "print_files_exported": false,
+  "sliced": false,
+  "physically_printed": false,
+  "results": [
+    {
+      "input": "materials-holdout__BarramundiFish.glb",
+      "sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 17410,
+          "volume_mm3": 5879.5829586818245,
+          "projection": {
+            "source": 20446,
+            "common": 20446,
+            "missing": 0,
+            "extra": 1857,
+            "near": 10071,
+            "common_depth_p95_mm": 2.137999806832291,
+            "source_depth_match": 0.4925657830382471,
+            "silhouette_iou": 0.9167376586109492
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 17556,
+          "volume_mm3": 5667.985123810518,
+          "projection": {
+            "source": 20446,
+            "common": 20440,
+            "missing": 6,
+            "extra": 1479,
+            "near": 13528,
+            "common_depth_p95_mm": 1.7548373048804595,
+            "source_depth_match": 0.661645309596009,
+            "silhouette_iou": 0.9322690992018244
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 17550,
+          "volume_mm3": 5459.117520885858,
+          "projection": {
+            "source": 20446,
+            "common": 20412,
+            "missing": 34,
+            "extra": 1103,
+            "near": 15915,
+            "common_depth_p95_mm": 1.3762404601708045,
+            "source_depth_match": 0.7783918614887998,
+            "silhouette_iou": 0.9472365306974802
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 17596,
+          "volume_mm3": 5321.386233285136,
+          "projection": {
+            "source": 20446,
+            "common": 20389,
+            "missing": 57,
+            "extra": 846,
+            "near": 16747,
+            "common_depth_p95_mm": 1.2748059192157557,
+            "source_depth_match": 0.8190844174899736,
+            "silhouette_iou": 0.9575897050535412
+          }
+        }
+      ]
+    },
+    {
+      "input": "materials-holdout__BoomBox.glb",
+      "sha256": "f8b918445ebdd006768232205a62f5182d2208ca57f84c6ccc084943c0bc8f15",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 73420,
+          "volume_mm3": 121052.0152172257,
+          "projection": {
+            "source": 112219,
+            "common": 112219,
+            "missing": 0,
+            "extra": 3230,
+            "near": 41618,
+            "common_depth_p95_mm": 1.8380400994692694,
+            "source_depth_match": 0.37086411392010266,
+            "silhouette_iou": 0.9720222782354113
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 73588,
+          "volume_mm3": 119987.09467508872,
+          "projection": {
+            "source": 112219,
+            "common": 112219,
+            "missing": 0,
+            "extra": 2709,
+            "near": 59272,
+            "common_depth_p95_mm": 1.5961319423025586,
+            "source_depth_match": 0.5281815022411535,
+            "silhouette_iou": 0.9764287205902826
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 73762,
+          "volume_mm3": 118928.24955952994,
+          "projection": {
+            "source": 112219,
+            "common": 112018,
+            "missing": 201,
+            "extra": 1904,
+            "near": 76371,
+            "common_depth_p95_mm": 1.249460781286431,
+            "source_depth_match": 0.6805532040028872,
+            "silhouette_iou": 0.9815549889154684
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 73302,
+          "volume_mm3": 118225.7359274422,
+          "projection": {
+            "source": 112219,
+            "common": 111976,
+            "missing": 243,
+            "extra": 1333,
+            "near": 85870,
+            "common_depth_p95_mm": 1.0086985051047925,
+            "source_depth_match": 0.7652001889163155,
+            "silhouette_iou": 0.9861208961533042
+          }
+        }
+      ]
+    },
+    {
+      "input": "materials-holdout__Fox.glb",
+      "sha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+      "status": "single_solid_control"
+    },
+    {
+      "input": "materials-holdout__GlamVelvetSofa.glb",
+      "sha256": "67202c74a1a33377771f162dc7fad612a6c9bd51ee15124c488e9851d9ac5266",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 24324,
+          "volume_mm3": 13045.9678374871,
+          "projection": {
+            "source": 34470,
+            "common": 34470,
+            "missing": 0,
+            "extra": 2712,
+            "near": 21376,
+            "common_depth_p95_mm": 1.861132760202513,
+            "source_depth_match": 0.6201334493762692,
+            "silhouette_iou": 0.9270614813619493
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 24354,
+          "volume_mm3": 12625.452436963957,
+          "projection": {
+            "source": 34470,
+            "common": 34461,
+            "missing": 9,
+            "extra": 2128,
+            "near": 26199,
+            "common_depth_p95_mm": 1.509742795620653,
+            "source_depth_match": 0.7600522193211489,
+            "silhouette_iou": 0.9416088310836658
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 24474,
+          "volume_mm3": 12209.48307128105,
+          "projection": {
+            "source": 34470,
+            "common": 34388,
+            "missing": 82,
+            "extra": 1518,
+            "near": 28878,
+            "common_depth_p95_mm": 1.2132136660169832,
+            "source_depth_match": 0.8377719756309835,
+            "silhouette_iou": 0.9555407358008225
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 24378,
+          "volume_mm3": 11934.6886704035,
+          "projection": {
+            "source": 34470,
+            "common": 34324,
+            "missing": 146,
+            "extra": 1094,
+            "near": 29888,
+            "common_depth_p95_mm": 1.0070043350746167,
+            "source_depth_match": 0.8670728169422687,
+            "silhouette_iou": 0.9651332808457991
+          }
+        }
+      ]
+    },
+    {
+      "input": "materials-holdout__Lantern.glb",
+      "sha256": "a79458c4b02d695187a952f23a63b8bf278e7bc3d316a3c2a314f2d6974181f1",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 9734,
+          "volume_mm3": 3144.465188116723,
+          "projection": {
+            "source": 13288,
+            "common": 13287,
+            "missing": 1,
+            "extra": 2020,
+            "near": 9897,
+            "common_depth_p95_mm": 1.001095657547669,
+            "source_depth_match": 0.7448073449729079,
+            "silhouette_iou": 0.8679775280898876
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 9720,
+          "volume_mm3": 2939.062817233503,
+          "projection": {
+            "source": 13288,
+            "common": 13264,
+            "missing": 24,
+            "extra": 1619,
+            "near": 11727,
+            "common_depth_p95_mm": 0.8343276407352338,
+            "source_depth_match": 0.8825255869957856,
+            "silhouette_iou": 0.8897833232709466
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 9742,
+          "volume_mm3": 2738.1265269312403,
+          "projection": {
+            "source": 13288,
+            "common": 13181,
+            "missing": 107,
+            "extra": 1081,
+            "near": 12131,
+            "common_depth_p95_mm": 0.7015907658065621,
+            "source_depth_match": 0.9129289584587598,
+            "silhouette_iou": 0.9173220126661563
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 9688,
+          "volume_mm3": 2606.650984264998,
+          "projection": {
+            "source": 13288,
+            "common": 13003,
+            "missing": 285,
+            "extra": 861,
+            "near": 12077,
+            "common_depth_p95_mm": 0.614412580760478,
+            "source_depth_match": 0.9088651414810355,
+            "silhouette_iou": 0.9190048766697293
+          }
+        }
+      ]
+    },
+    {
+      "input": "materials-holdout__MaterialsVariantsShoe.glb",
+      "sha256": "e1d7cb190382111e5a5b37b51e9a7f007f7eb2ab1b6185e0188e8d0a0d1265a7",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 36196,
+          "volume_mm3": 12459.662942176403,
+          "projection": {
+            "source": 35957,
+            "common": 35957,
+            "missing": 0,
+            "extra": 2131,
+            "near": 17467,
+            "common_depth_p95_mm": 2.0468941840507893,
+            "source_depth_match": 0.4857746753066162,
+            "silhouette_iou": 0.9440506196177274
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 36350,
+          "volume_mm3": 11902.869368673566,
+          "projection": {
+            "source": 35957,
+            "common": 35954,
+            "missing": 3,
+            "extra": 1738,
+            "near": 23633,
+            "common_depth_p95_mm": 1.7264435986321378,
+            "source_depth_match": 0.6572572795283255,
+            "silhouette_iou": 0.9538135031171243
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 36144,
+          "volume_mm3": 11347.730066090842,
+          "projection": {
+            "source": 35957,
+            "common": 35878,
+            "missing": 79,
+            "extra": 1156,
+            "near": 27580,
+            "common_depth_p95_mm": 1.3004355762368809,
+            "source_depth_match": 0.7670272825875352,
+            "silhouette_iou": 0.9667232506129928
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 36140,
+          "volume_mm3": 10978.548765130296,
+          "projection": {
+            "source": 35957,
+            "common": 35830,
+            "missing": 127,
+            "extra": 896,
+            "near": 29189,
+            "common_depth_p95_mm": 1.1750861858144461,
+            "source_depth_match": 0.8117751759045526,
+            "silhouette_iou": 0.9722410658562397
+          }
+        }
+      ]
+    },
+    {
+      "input": "materials-holdout__SheenChair.glb",
+      "sha256": "f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 47756,
+          "volume_mm3": 29740.527307868906,
+          "projection": {
+            "source": 66359,
+            "common": 66359,
+            "missing": 0,
+            "extra": 3286,
+            "near": 36243,
+            "common_depth_p95_mm": 2.1840400318556705,
+            "source_depth_match": 0.5461655540318571,
+            "silhouette_iou": 0.9528178620145021
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 47536,
+          "volume_mm3": 28910.444898623275,
+          "projection": {
+            "source": 66359,
+            "common": 66346,
+            "missing": 13,
+            "extra": 2560,
+            "near": 47436,
+            "common_depth_p95_mm": 1.6789027931237062,
+            "source_depth_match": 0.7148389819014753,
+            "silhouette_iou": 0.9626663184317822
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 47736,
+          "volume_mm3": 28088.50636188305,
+          "projection": {
+            "source": 66359,
+            "common": 66187,
+            "missing": 172,
+            "extra": 1837,
+            "near": 53834,
+            "common_depth_p95_mm": 1.2626745451726655,
+            "source_depth_match": 0.8112539369188806,
+            "silhouette_iou": 0.9705407941814769
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 47664,
+          "volume_mm3": 27545.06412158992,
+          "projection": {
+            "source": 66359,
+            "common": 66040,
+            "missing": 319,
+            "extra": 1313,
+            "near": 55959,
+            "common_depth_p95_mm": 1.1303174027582636,
+            "source_depth_match": 0.8432767220723639,
+            "silhouette_iou": 0.975883674193167
+          }
+        }
+      ]
+    },
+    {
+      "input": "materials-holdout__WaterBottle.glb",
+      "sha256": "b337e526fd6a162013c2984aeec163f5fbb4f717252724dfc3f3458bd51df94b",
+      "status": "compared",
+      "variants": [
+        {
+          "occupancy": 0.5,
+          "status": "valid_single_solid",
+          "faces": 16972,
+          "volume_mm3": 29861.495802640155,
+          "projection": {
+            "source": 43968,
+            "common": 43968,
+            "missing": 0,
+            "extra": 2058,
+            "near": 23792,
+            "common_depth_p95_mm": 1.2713145521792537,
+            "source_depth_match": 0.5411208151382824,
+            "silhouette_iou": 0.9552861426150436
+          }
+        },
+        {
+          "occupancy": 0.65,
+          "status": "valid_single_solid",
+          "faces": 17010,
+          "volume_mm3": 29403.739242551394,
+          "projection": {
+            "source": 43968,
+            "common": 43961,
+            "missing": 7,
+            "extra": 1820,
+            "near": 31103,
+            "common_depth_p95_mm": 1.0366484753399439,
+            "source_depth_match": 0.7074008369723436,
+            "silhouette_iou": 0.960098715820739
+          }
+        },
+        {
+          "occupancy": 0.8,
+          "status": "valid_single_solid",
+          "faces": 17174,
+          "volume_mm3": 28949.013902195748,
+          "projection": {
+            "source": 43968,
+            "common": 43937,
+            "missing": 31,
+            "extra": 1289,
+            "near": 34420,
+            "common_depth_p95_mm": 0.8153871456895783,
+            "source_depth_match": 0.7828420669577875,
+            "silhouette_iou": 0.9708332412665444
+          }
+        },
+        {
+          "occupancy": 0.9,
+          "status": "valid_single_solid",
+          "faces": 17162,
+          "volume_mm3": 28647.538376808952,
+          "projection": {
+            "source": 43968,
+            "common": 43937,
+            "missing": 31,
+            "extra": 1289,
+            "near": 36931,
+            "common_depth_p95_mm": 0.7553866297061091,
+            "source_depth_match": 0.8399517831149927,
+            "silhouette_iou": 0.9708332412665444
+          }
+        }
+      ]
+    }
+  ]
+}

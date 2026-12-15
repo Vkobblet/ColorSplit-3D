@@ -1,0 +1,903 @@
+{
+  "pinned_commit": "2fa71f405bcfc213de0d4e01d859d5eb378e8852",
+  "pinned_tree": "fdf235895c75a37f311dbb6a28c9105e4746ed4f",
+  "differential": {
+    "binary_decisions_compared": 3888,
+    "alternate_valid_witnesses": 539,
+    "group_cap_checked": true,
+    "exact_cutoff_controls": 12
+  },
+  "cases": [
+    {
+      "case": "extrema-32-accept",
+      "input_sha256": "02f27528ad657a5e819d83197e45f79e85c3aa4bad6a915f63739c3e927e1f18",
+      "marked_texel": null,
+      "matched_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      },
+      "comparison": "matched",
+      "runs": [
+        {
+          "mode": "baseline",
+          "rep": 1,
+          "wall_s": 5.529,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 6080
+          },
+          "stages": {
+            "load": 0.01409,
+            "prepare_shape": 0.0196,
+            "boundary_search": 1.69177,
+            "choose_and_validate_cut": 0.16254,
+            "paint_audit": 1.69049
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 6080,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 1.69173
+            },
+            {
+              "stage": "paint_audit",
+              "state": "complete",
+              "emitted": 6080,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 1.69046
+            }
+          ],
+          "rss_kib": 94396,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "extrema",
+          "rep": 1,
+          "wall_s": 5.469,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 6080
+          },
+          "stages": {
+            "load": 0.0149,
+            "prepare_shape": 0.01994,
+            "boundary_search": 2.98898,
+            "choose_and_validate_cut": 0.31274,
+            "paint_audit": 0.00102
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 6080,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 20,
+              "seconds": 2.9888
+            },
+            {
+              "stage": "paint_audit",
+              "state": "summary",
+              "emitted": 0,
+              "replay": true,
+              "cached_groups": 20,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "seconds": 0.00099
+            }
+          ],
+          "rss_kib": 94600,
+          "cache_limit_bytes": 0,
+          "group_limit": 4096
+        }
+      ]
+    },
+    {
+      "case": "extrema-64-wrong_side",
+      "input_sha256": "058903850e2bed7cd5e144c306da0d1f58c125f9482544a28347b8f23d2467e0",
+      "marked_texel": [
+        14,
+        52
+      ],
+      "matched_payloads": null,
+      "comparison": "matched",
+      "runs": [
+        {
+          "mode": "baseline",
+          "rep": 1,
+          "wall_s": 14.41,
+          "exit": 2,
+          "status": "refused",
+          "reason": "source_texture_color_lost",
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 11366,
+            "face": 10,
+            "source_rgb": [
+              248,
+              61,
+              72
+            ],
+            "output_rgb": [
+              62,
+              102,
+              220
+            ],
+            "texel": [
+              14,
+              52
+            ]
+          },
+          "stages": {
+            "load": 0.02633,
+            "prepare_shape": 0.02566,
+            "boundary_search": 9.08404,
+            "choose_and_validate_cut": 0.24291,
+            "paint_audit": 3.21042
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 9.08386
+            },
+            {
+              "stage": "paint_audit",
+              "state": "not_exhausted",
+              "emitted": 11366,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 3.21039
+            }
+          ],
+          "rss_kib": 93392,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "extrema",
+          "rep": 1,
+          "wall_s": 8.803,
+          "exit": 2,
+          "status": "refused",
+          "reason": "source_texture_color_lost",
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 21840,
+            "face": 10,
+            "source_rgb": [
+              248,
+              61,
+              72
+            ],
+            "output_rgb": [
+              62,
+              102,
+              220
+            ],
+            "texel": [
+              14,
+              52
+            ]
+          },
+          "stages": {
+            "load": 0.02157,
+            "prepare_shape": 0.0239,
+            "boundary_search": 6.39383,
+            "choose_and_validate_cut": 0.19478,
+            "paint_audit": 0.00045
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 30,
+              "seconds": 6.3937
+            },
+            {
+              "stage": "paint_audit",
+              "state": "summary",
+              "emitted": 0,
+              "replay": true,
+              "cached_groups": 30,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "seconds": 0.00042
+            }
+          ],
+          "rss_kib": 93528,
+          "cache_limit_bytes": 0,
+          "group_limit": 4096
+        }
+      ]
+    },
+    {
+      "case": "extrema-64-third",
+      "input_sha256": "31a8a9dadc498cf585c4b313c694fabe3ebebb37f0aaeee88c6d5be8dede88f4",
+      "marked_texel": [
+        14,
+        52
+      ],
+      "matched_payloads": null,
+      "comparison": "matched",
+      "runs": [
+        {
+          "mode": "baseline",
+          "rep": 1,
+          "wall_s": 10.59,
+          "exit": 2,
+          "status": "refused",
+          "reason": "source_texture_color_lost",
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 11366,
+            "face": 10,
+            "source_rgb": [
+              249,
+              235,
+              50
+            ],
+            "output_rgb": [
+              62,
+              102,
+              220
+            ],
+            "texel": [
+              14,
+              52
+            ]
+          },
+          "stages": {
+            "load": 0.01558,
+            "prepare_shape": 0.01596,
+            "boundary_search": 4.60126,
+            "choose_and_validate_cut": 0.26046,
+            "paint_audit": 3.13147
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "not_exhausted",
+              "emitted": 11366,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 4.6006
+            },
+            {
+              "stage": "paint_audit",
+              "state": "not_exhausted",
+              "emitted": 11366,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 3.13146
+            }
+          ],
+          "rss_kib": 93240,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "extrema",
+          "rep": 1,
+          "wall_s": 10.335,
+          "exit": 2,
+          "status": "refused",
+          "reason": "source_texture_color_lost",
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 11366,
+            "face": 10,
+            "source_rgb": [
+              249,
+              235,
+              50
+            ],
+            "output_rgb": [
+              62,
+              102,
+              220
+            ],
+            "texel": [
+              14,
+              52
+            ]
+          },
+          "stages": {
+            "load": 0.01417,
+            "prepare_shape": 0.02123,
+            "boundary_search": 4.7678,
+            "choose_and_validate_cut": 0.28987,
+            "paint_audit": 3.76962
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "not_exhausted",
+              "emitted": 11366,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 4.76774
+            },
+            {
+              "stage": "paint_audit",
+              "state": "not_exhausted",
+              "emitted": 11366,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 3.76961
+            }
+          ],
+          "rss_kib": 93476,
+          "cache_limit_bytes": 0,
+          "group_limit": 4096
+        }
+      ]
+    },
+    {
+      "case": "extrema-32-overflow",
+      "input_sha256": "02f27528ad657a5e819d83197e45f79e85c3aa4bad6a915f63739c3e927e1f18",
+      "marked_texel": null,
+      "matched_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      },
+      "comparison": "matched",
+      "runs": [
+        {
+          "mode": "baseline",
+          "rep": 1,
+          "wall_s": 5.926,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 6080
+          },
+          "stages": {
+            "load": 0.00978,
+            "prepare_shape": 0.01267,
+            "boundary_search": 1.46543,
+            "choose_and_validate_cut": 0.22065,
+            "paint_audit": 1.9488
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 6080,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 1.46539
+            },
+            {
+              "stage": "paint_audit",
+              "state": "complete",
+              "emitted": 6080,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 1.94877
+            }
+          ],
+          "rss_kib": 94272,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "low-groups",
+          "rep": 1,
+          "wall_s": 4.547,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 6080
+          },
+          "stages": {
+            "load": 0.00995,
+            "prepare_shape": 0.00948,
+            "boundary_search": 1.35192,
+            "choose_and_validate_cut": 0.19504,
+            "paint_audit": 1.46386
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 6080,
+              "replay": false,
+              "buffer_overflow": true,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 1.35187
+            },
+            {
+              "stage": "paint_audit",
+              "state": "complete",
+              "emitted": 6080,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 1.46384
+            }
+          ],
+          "rss_kib": 94524,
+          "cache_limit_bytes": 0,
+          "group_limit": 4
+        }
+      ]
+    },
+    {
+      "case": "extrema-64-accept",
+      "input_sha256": "2bd7b84112bc9405d646e6e6effc567e2b1cd81a9b56fa6531bb04246b961713",
+      "marked_texel": null,
+      "matched_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      },
+      "comparison": "matched",
+      "runs": [
+        {
+          "mode": "baseline",
+          "rep": 1,
+          "wall_s": 12.497,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 21840
+          },
+          "stages": {
+            "load": 0.01382,
+            "prepare_shape": 0.01171,
+            "boundary_search": 5.59949,
+            "choose_and_validate_cut": 0.17174,
+            "paint_audit": 5.19682
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 5.59933
+            },
+            {
+              "stage": "paint_audit",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 5.1968
+            }
+          ],
+          "rss_kib": 94660,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "extrema",
+          "rep": 1,
+          "wall_s": 9.617,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 21840
+          },
+          "stages": {
+            "load": 0.02222,
+            "prepare_shape": 0.02038,
+            "boundary_search": 7.07735,
+            "choose_and_validate_cut": 0.17453,
+            "paint_audit": 0.0012
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 20,
+              "seconds": 7.07709
+            },
+            {
+              "stage": "paint_audit",
+              "state": "summary",
+              "emitted": 0,
+              "replay": true,
+              "cached_groups": 20,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "seconds": 0.00118
+            }
+          ],
+          "rss_kib": 94684,
+          "cache_limit_bytes": 0,
+          "group_limit": 4096
+        }
+      ]
+    },
+    {
+      "case": "extrema-128-accept",
+      "input_sha256": "10a875da5f035813f25a7638262bf637b0a27a10ed41afa3308a7ba0489f3357",
+      "marked_texel": null,
+      "matched_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      },
+      "comparison": "matched",
+      "runs": [
+        {
+          "mode": "baseline",
+          "rep": 1,
+          "wall_s": 48.659,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 82560
+          },
+          "stages": {
+            "load": 0.02751,
+            "prepare_shape": 0.01078,
+            "boundary_search": 20.40831,
+            "choose_and_validate_cut": 0.19591,
+            "paint_audit": 25.69904
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 82560,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 20.40816
+            },
+            {
+              "stage": "paint_audit",
+              "state": "complete",
+              "emitted": 82560,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 25.69876
+            }
+          ],
+          "rss_kib": 94280,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "extrema",
+          "rep": 1,
+          "wall_s": 28.011,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 82560
+          },
+          "stages": {
+            "load": 0.01139,
+            "prepare_shape": 0.01279,
+            "boundary_search": 26.3635,
+            "choose_and_validate_cut": 0.17182,
+            "paint_audit": 0.00077
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 82560,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 20,
+              "seconds": 26.36345
+            },
+            {
+              "stage": "paint_audit",
+              "state": "summary",
+              "emitted": 0,
+              "replay": true,
+              "cached_groups": 20,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "seconds": 0.00075
+            }
+          ],
+          "rss_kib": 94724,
+          "cache_limit_bytes": 0,
+          "group_limit": 4096
+        }
+      ]
+    },
+    {
+      "case": "injected-native-cap",
+      "input_sha256": "02f27528ad657a5e819d83197e45f79e85c3aa4bad6a915f63739c3e927e1f18",
+      "comparison": "matched",
+      "runs": [
+        {
+          "mode": "native-cap",
+          "rep": 1,
+          "wall_s": 1.955,
+          "exit": 2,
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "score": 1.0,
+          "probe": {
+            "unavailable": "texel_budget",
+            "texel_cells": 40
+          },
+          "stages": {
+            "load": 0.0198,
+            "prepare_shape": 0.02818,
+            "boundary_search": 0.01177,
+            "choose_and_validate_cut": 0.1803,
+            "paint_audit": 0.01583
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "texel_budget",
+              "emitted": 40,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 0.01168
+            },
+            {
+              "stage": "paint_audit",
+              "state": "texel_budget",
+              "emitted": 40,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 0.01581
+            }
+          ],
+          "rss_kib": 93236,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "extrema-native-cap",
+          "rep": 1,
+          "wall_s": 2.011,
+          "exit": 2,
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "score": 1.0,
+          "probe": {
+            "unavailable": "texel_budget",
+            "texel_cells": 40
+          },
+          "stages": {
+            "load": 0.01703,
+            "prepare_shape": 0.01368,
+            "boundary_search": 0.01456,
+            "choose_and_validate_cut": 0.23174,
+            "paint_audit": 0.01226
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "texel_budget",
+              "emitted": 40,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 0.01449
+            },
+            {
+              "stage": "paint_audit",
+              "state": "texel_budget",
+              "emitted": 40,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 0.01206
+            }
+          ],
+          "rss_kib": 93324,
+          "cache_limit_bytes": 0,
+          "group_limit": 4096
+        }
+      ]
+    },
+    {
+      "case": "extrema-64-entropy",
+      "input_sha256": "7f19a0cf61a602f2bc61915295f5ce983287791ca2baecda64d87534b27765b5",
+      "comparison": "matched",
+      "matched_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "bee53995279ad05e3c8d3dd90e8d9e6cf0a9b7d2ed7f4acddb2f38506606d8ae",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "80a1cfa0bdefc28c5916c58162dd02c142cd09184810dc85702f890ce911292d",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      },
+      "runs": [
+        {
+          "mode": "baseline",
+          "rep": 1,
+          "wall_s": 19.652,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 21840
+          },
+          "stages": {
+            "load": 0.03677,
+            "prepare_shape": 0.02883,
+            "boundary_search": 8.1906,
+            "choose_and_validate_cut": 0.24238,
+            "paint_audit": 7.5543
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 8.19051
+            },
+            {
+              "stage": "paint_audit",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 7.55428
+            }
+          ],
+          "rss_kib": 94448,
+          "cache_limit_bytes": 0,
+          "group_limit": 0
+        },
+        {
+          "mode": "extrema",
+          "rep": 1,
+          "wall_s": 13.651,
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 21840
+          },
+          "stages": {
+            "load": 0.01344,
+            "prepare_shape": 0.01435,
+            "boundary_search": 5.41427,
+            "choose_and_validate_cut": 0.18643,
+            "paint_audit": 6.23037
+          },
+          "scans": [
+            {
+              "stage": "boundary_search",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": true,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 5.41415
+            },
+            {
+              "stage": "paint_audit",
+              "state": "complete",
+              "emitted": 21840,
+              "replay": false,
+              "buffer_overflow": false,
+              "cached_bytes": 0,
+              "cached_groups": 0,
+              "seconds": 6.23035
+            }
+          ],
+          "rss_kib": 96468,
+          "cache_limit_bytes": 0,
+          "group_limit": 4096
+        }
+      ]
+    }
+  ]
+}

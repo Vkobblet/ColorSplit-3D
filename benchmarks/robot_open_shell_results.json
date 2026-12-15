@@ -1,0 +1,308 @@
+{
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "input_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "unresolved_shells": 39,
+  "hull_pad_mm": 0.01,
+  "barycentric_subdivisions": 6,
+  "witness_mm": 1e-05,
+  "trials": [
+    {
+      "gap_mm": 0.1,
+      "open_shell_screen": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": {
+          "-X": {
+            "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450387,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.99070412
+            },
+            "e7f8f3da1b39a10e4be43c5118ccee4b88d9bf34f7bb642e0be7e42c1bed76fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 14,
+              "padded_hull_overlap_mm3": 0.00981981,
+              "witness_points": 31,
+              "deepest_signed_distance_mm": 0.13320321
+            }
+          },
+          "+Y": {
+            "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450387,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.99070412
+            },
+            "2f2a8147af3be1e8dad440e5b9f30860476c8fb3294c93e44b1b5e5c91b873a8": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27460067,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 3.4518631
+            },
+            "427b768571a79a4eccb6c79fcf1824387c0407ac3a31c2e467df0c4acdc7d823": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.26021689,
+              "witness_points": 262,
+              "deepest_signed_distance_mm": 0.79401913
+            },
+            "e7f8f3da1b39a10e4be43c5118ccee4b88d9bf34f7bb642e0be7e42c1bed76fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27191887,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.36644715
+            }
+          },
+          "-Y": {
+            "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450387,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.17581569
+            },
+            "e7f8f3da1b39a10e4be43c5118ccee4b88d9bf34f7bb642e0be7e42c1bed76fe": {
+              "status": "separate_from_padded_hull",
+              "triangles": 16,
+              "candidate_triangles": 14,
+              "padded_hull_overlap_mm3": 0.0,
+              "witness_points": 0,
+              "deepest_signed_distance_mm": -0.75005456
+            }
+          }
+        },
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": {
+          "+X": {
+            "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27204251,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.01210532
+            },
+            "ad1baa3225e334619e173c4950e3daeadd24fb7acf21fc66b3fea88105f053fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27460052,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.06233826
+            }
+          },
+          "+Y": {
+            "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27204251,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.01210532
+            },
+            "ad1baa3225e334619e173c4950e3daeadd24fb7acf21fc66b3fea88105f053fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.04819209,
+              "witness_points": 55,
+              "deepest_signed_distance_mm": 0.30700013
+            },
+            "b0f4540c399fdebcb9f922520ccca671a2e86f58cdc138038431838e04576ac5": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450419,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.60905003
+            },
+            "d15a2b99c14d3b6a910c0911a87990f6a1d58115ca95ae797bafd9ffc9167e94": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27052471,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.57805715
+            }
+          },
+          "-Y": {
+            "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27204251,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.0994988
+            },
+            "ad1baa3225e334619e173c4950e3daeadd24fb7acf21fc66b3fea88105f053fe": {
+              "status": "separate_from_padded_hull",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.0,
+              "witness_points": 0,
+              "deepest_signed_distance_mm": -0.73796858
+            }
+          }
+        }
+      }
+    },
+    {
+      "gap_mm": 0.25,
+      "open_shell_screen": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": {
+          "-X": {
+            "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450387,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.20531115
+            },
+            "e7f8f3da1b39a10e4be43c5118ccee4b88d9bf34f7bb642e0be7e42c1bed76fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 14,
+              "padded_hull_overlap_mm3": 0.06724419,
+              "witness_points": 112,
+              "deepest_signed_distance_mm": 0.30283831
+            }
+          },
+          "+Y": {
+            "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450387,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.20531115
+            },
+            "2f2a8147af3be1e8dad440e5b9f30860476c8fb3294c93e44b1b5e5c91b873a8": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27460067,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 3.64242947
+            },
+            "427b768571a79a4eccb6c79fcf1824387c0407ac3a31c2e467df0c4acdc7d823": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27051627,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 0.97406504
+            },
+            "e7f8f3da1b39a10e4be43c5118ccee4b88d9bf34f7bb642e0be7e42c1bed76fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27191887,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.56742088
+            }
+          },
+          "-Y": {
+            "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450387,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.36271434
+            },
+            "e7f8f3da1b39a10e4be43c5118ccee4b88d9bf34f7bb642e0be7e42c1bed76fe": {
+              "status": "separate_from_padded_hull",
+              "triangles": 16,
+              "candidate_triangles": 14,
+              "padded_hull_overlap_mm3": 0.0,
+              "witness_points": 0,
+              "deepest_signed_distance_mm": -0.51728959
+            }
+          }
+        },
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": {
+          "+X": {
+            "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27204251,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.23327966
+            },
+            "ad1baa3225e334619e173c4950e3daeadd24fb7acf21fc66b3fea88105f053fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27460052,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.27446984
+            }
+          },
+          "+Y": {
+            "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27204251,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.23327966
+            },
+            "ad1baa3225e334619e173c4950e3daeadd24fb7acf21fc66b3fea88105f053fe": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.13174248,
+              "witness_points": 121,
+              "deepest_signed_distance_mm": 0.49275933
+            },
+            "b0f4540c399fdebcb9f922520ccca671a2e86f58cdc138038431838e04576ac5": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27450419,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.79480923
+            },
+            "d15a2b99c14d3b6a910c0911a87990f6a1d58115ca95ae797bafd9ffc9167e94": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27052471,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 1.76235144
+            }
+          },
+          "-Y": {
+            "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+              "status": "triangle_sample_in_envelope",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.27204251,
+              "witness_points": 307,
+              "deepest_signed_distance_mm": 2.30264143
+            },
+            "ad1baa3225e334619e173c4950e3daeadd24fb7acf21fc66b3fea88105f053fe": {
+              "status": "separate_from_padded_hull",
+              "triangles": 16,
+              "candidate_triangles": 16,
+              "padded_hull_overlap_mm3": 0.0,
+              "witness_points": 0,
+              "deepest_signed_distance_mm": -0.48957137
+            }
+          }
+        }
+      }
+    }
+  ]
+}

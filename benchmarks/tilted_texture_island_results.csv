@@ -1,0 +1,17 @@
+tilt_deg,sha256,host,volume_mm3,faces,grid,reason,candidates,relief_refusals,extraction_orders,digital_pair
+0,6ff0013d4ca2a121b1a211bdc0a474b04db32c28e5cf3265349465a69da5947a,weld_manifold,13824.0,12,0.4,digital_only,2,0,2,True
+0,6ff0013d4ca2a121b1a211bdc0a474b04db32c28e5cf3265349465a69da5947a,weld_manifold,13824.0,12,0.25,digital_only,2,0,2,True
+5,b32e4d67b548b5dc64e206f110d2ec796faad5297816d701f75df021479e4e80,weld_manifold,13824.000679836652,12,0.4,digital_only,2,0,2,True
+5,b32e4d67b548b5dc64e206f110d2ec796faad5297816d701f75df021479e4e80,weld_manifold,13824.000679836652,12,0.25,digital_only,2,0,2,True
+10,dd7f917a286e86cf19a529fa5df8fd989f4c3c9cdc4238802b6be977cacb692c,weld_manifold,13824.000293163437,12,0.4,digital_only,2,0,2,True
+10,dd7f917a286e86cf19a529fa5df8fd989f4c3c9cdc4238802b6be977cacb692c,weld_manifold,13824.000293163437,12,0.25,digital_only,2,0,2,True
+15,ae15707727f791cfe7d464d7625edd307c604a94de9d7fea0ddba8be945a2b79,weld_manifold,13824.000051758558,12,0.4,no_joint_candidate_passed,0,4,0,False
+15,ae15707727f791cfe7d464d7625edd307c604a94de9d7fea0ddba8be945a2b79,weld_manifold,13824.000051758558,12,0.25,digital_only,2,2,2,True
+25,baa1fd4a5fc149de27193a089d9c41288b7517900133b5313cb6d819d85c017d,weld_manifold,13823.999589368075,12,0.4,no_joint_candidate_passed,0,4,0,False
+25,baa1fd4a5fc149de27193a089d9c41288b7517900133b5313cb6d819d85c017d,weld_manifold,13823.999589368075,12,0.25,no_joint_candidate_passed,0,4,0,False
+45,a81403a357bfa39f6fccfa428b19d55ef423cdc065e5f1ec899f6daaa9712795,weld_manifold,13824.00111289486,12,0.4,no_joint_candidate_passed,0,4,0,False
+45,a81403a357bfa39f6fccfa428b19d55ef423cdc065e5f1ec899f6daaa9712795,weld_manifold,13824.00111289486,12,0.25,no_joint_candidate_passed,0,4,0,False
+70,29d8ca18672fbb61fd0ce309eaf1555b01e9e5706258d87afb5af95d68a4820c,weld_manifold,13824.000054638935,12,0.4,no_joint_candidate_passed,0,4,0,False
+70,29d8ca18672fbb61fd0ce309eaf1555b01e9e5706258d87afb5af95d68a4820c,weld_manifold,13824.000054638935,12,0.25,no_joint_candidate_passed,0,4,0,False
+90,39a59f0126eec36da4db07197411c58a82f8d8e8130dd61ebeb26a8ed59f656f,weld_manifold,13824.0,12,0.4,digital_only,2,0,2,True
+90,39a59f0126eec36da4db07197411c58a82f8d8e8130dd61ebeb26a8ed59f656f,weld_manifold,13824.0,12,0.25,digital_only,2,0,2,True

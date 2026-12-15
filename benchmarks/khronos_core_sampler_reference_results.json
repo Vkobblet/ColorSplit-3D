@@ -1,0 +1,410 @@
+{
+  "7f5e0d3c3dcfc8162bcc8700baa0dea28499110f": {
+    "source_sha256": "44013a0602cbbdcaf703905ed47cc6b6fb49f067d7de0e1a0a568a5bbfa9d769",
+    "rows": [
+      {
+        "mesh": "TextureClampMeshS",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 2,
+        "exact_away_from_grid": 0
+      },
+      {
+        "mesh": "TextureClampMeshS",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureClampMeshS",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureRepeatMeshS",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshS",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureRepeatMeshS",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureClampMeshT",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 2
+      },
+      {
+        "mesh": "TextureClampMeshT",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureClampMeshT",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureRepeatMeshT",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshT",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureRepeatMeshT",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureMirrorMeshS",
+        "wrap": [
+          33648,
+          10497
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 2
+      },
+      {
+        "mesh": "TextureMirrorMeshS",
+        "wrap": [
+          33648,
+          10497
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureMirrorMeshS",
+        "wrap": [
+          33648,
+          10497
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureMirrorMeshT",
+        "wrap": [
+          10497,
+          33648
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 2
+      },
+      {
+        "mesh": "TextureMirrorMeshT",
+        "wrap": [
+          10497,
+          33648
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      },
+      {
+        "mesh": "TextureMirrorMeshT",
+        "wrap": [
+          10497,
+          33648
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": null
+      }
+    ],
+    "scope": "Nearest base-color samples, excluding texel grid ties; not GPU rendering."
+  },
+  "6a28e83ec89e6ca75f8acf18ddcd440736495757": {
+    "source_sha256": "44013a0602cbbdcaf703905ed47cc6b6fb49f067d7de0e1a0a568a5bbfa9d769",
+    "rows": [
+      {
+        "mesh": "TextureClampMeshS",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 2,
+        "exact_away_from_grid": 2
+      },
+      {
+        "mesh": "TextureClampMeshS",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureClampMeshS",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshS",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshS",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshS",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureClampMeshT",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureClampMeshT",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureClampMeshT",
+        "wrap": [
+          10497,
+          33071
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshT",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshT",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureRepeatMeshT",
+        "wrap": [
+          33071,
+          10497
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureMirrorMeshS",
+        "wrap": [
+          33648,
+          10497
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureMirrorMeshS",
+        "wrap": [
+          33648,
+          10497
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureMirrorMeshS",
+        "wrap": [
+          33648,
+          10497
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureMirrorMeshT",
+        "wrap": [
+          10497,
+          33648
+        ],
+        "probe": "centroid",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureMirrorMeshT",
+        "wrap": [
+          10497,
+          33648
+        ],
+        "probe": "off-center-1",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      },
+      {
+        "mesh": "TextureMirrorMeshT",
+        "wrap": [
+          10497,
+          33648
+        ],
+        "probe": "off-center-2",
+        "samples": 4,
+        "near_grid": 0,
+        "exact_away_from_grid": 4
+      }
+    ],
+    "scope": "Nearest base-color samples, excluding texel grid ties; not GPU rendering."
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "clean": {
+    "caps": [
+      {
+        "budget_kind": "nodes",
+        "cells": 1,
+        "finished_patches": 0,
+        "nodes": 0,
+        "patches": 1,
+        "pending_in_patch": 1,
+        "status": "unverified_budget"
+      },
+      {
+        "budget_kind": "nodes",
+        "cells": 2,
+        "finished_patches": 1,
+        "nodes": 1,
+        "patches": 2,
+        "pending_in_patch": 1,
+        "status": "unverified_budget"
+      },
+      {
+        "budget_kind": "nodes",
+        "cells": 340,
+        "finished_patches": 339,
+        "nodes": 1279,
+        "patches": 340,
+        "pending_in_patch": 1,
+        "status": "unverified_budget"
+      },
+      {
+        "cells": 340,
+        "max_rgb_upper": 22.80350850198276,
+        "nodes": 1280,
+        "open_patches": 0,
+        "patches": 340,
+        "status": "bounded"
+      }
+    ],
+    "coarse": {
+      "cells": 340,
+      "max_rgb_upper": 30.4138126514911,
+      "patches": 340,
+      "status": "unverified_bound"
+    },
+    "cut_axis": 1,
+    "independent_blue_65537_samples_max": 22.02271554554524,
+    "outer_cell_cap": {
+      "budget_kind": "cells",
+      "cells": 0,
+      "nodes": 0,
+      "patches": 0,
+      "status": "unverified_budget"
+    },
+    "refined": {
+      "cells": 340,
+      "max_rgb_upper": 22.80350850198276,
+      "nodes": 1280,
+      "open_patches": 0,
+      "patches": 340,
+      "status": "bounded"
+    },
+    "reported_cut_mm": 4.874997881241097,
+    "same_binary_nearest_and_linear": true,
+    "source_binary_sha256": "c4410203eac759899c5464a1ecce76d3c1c0a678e1b62c8e65402b7fead7367f",
+    "stl_and_3mf_payload_hashes": {
+      "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+      "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+      "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+      "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7",
+      "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+      "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+      "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+      "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+      "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d"
+    },
+    "with_exact_reported_cut": {
+      "cell": [
+        14,
+        23
+      ],
+      "cells": 205,
+      "deepest": 0,
+      "face": 12,
+      "nodes": 393,
+      "patch_mm2": 8.120626558764988e-31,
+      "patches": 205,
+      "side": 0,
+      "status": "loss_witness",
+      "uv": [
+        0.47265625,
+        0.75
+      ],
+      "visited": 1,
+      "witness_from_cut_mm": -2.9605947323337506e-16,
+      "witness_lower": 234.27334462119245,
+      "witness_rgb": [
+        74,
+        113,
+        220
+      ]
+    }
+  },
+  "marked": {
+    "coarse": {
+      "cells": 179,
+      "delta_lower": 73.49149610669251,
+      "face": 10,
+      "linear_rgb": [
+        133,
+        96,
+        202
+      ],
+      "patch_mm2": 86.64551011806913,
+      "patches": 179,
+      "side": 1,
+      "status": "loss_witness",
+      "uv": [
+        0.47265625,
+        0.5
+      ],
+      "witness_from_cut_mm": 27.625002118758903
+    },
+    "cut_axis": 1,
+    "refined": {
+      "cell": [
+        14,
+        15
+      ],
+      "cells": 179,
+      "deepest": 0,
+      "face": 10,
+      "nodes": 223,
+      "patch_mm2": 86.64551011806913,
+      "patches": 179,
+      "side": 1,
+      "status": "loss_witness",
+      "uv": [
+        0.47265625,
+        0.5
+      ],
+      "visited": 1,
+      "witness_from_cut_mm": 27.625002118758903,
+      "witness_lower": 73.49149610669251,
+      "witness_rgb": [
+        133,
+        96,
+        202
+      ]
+    },
+    "reported_cut_mm": 4.874997881241097,
+    "same_binary_nearest_and_linear": true,
+    "source_binary_sha256": "3ecbfa9addf6ca5de205935908392611f1bb3dc7d03cb6fa013d856cef0e68e9",
+    "stl_and_3mf_payload_hashes": {
+      "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+      "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+      "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+      "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7",
+      "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+      "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+      "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+      "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+      "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d"
+    },
+    "with_exact_reported_cut": {
+      "cell": [
+        14,
+        15
+      ],
+      "cells": 179,
+      "deepest": 0,
+      "face": 10,
+      "nodes": 223,
+      "patch_mm2": 86.64551011806913,
+      "patches": 179,
+      "side": 1,
+      "status": "loss_witness",
+      "uv": [
+        0.47265625,
+        0.5
+      ],
+      "visited": 1,
+      "witness_from_cut_mm": 27.625002118758903,
+      "witness_lower": 73.49149610669251,
+      "witness_rgb": [
+        133,
+        96,
+        202
+      ]
+    }
+  }
+}

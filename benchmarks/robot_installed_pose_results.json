@@ -1,0 +1,264 @@
+{
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "input_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "trials": [
+    {
+      "gap_mm": 0.1,
+      "pairs": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": {
+          "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+            "sample_count": 307,
+            "gap_mm": 0.1,
+            "direction": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "stations": [
+              {
+                "displacement_mm": 0.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.84532165
+              },
+              {
+                "displacement_mm": 0.1,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.86398696
+              },
+              {
+                "displacement_mm": 0.25,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.89821284
+              },
+              {
+                "displacement_mm": 0.5,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.97700867
+              },
+              {
+                "displacement_mm": 1.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 2.03608625
+              },
+              {
+                "displacement_mm": 2.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.88075531
+              },
+              {
+                "displacement_mm": 4.0,
+                "penetrations": 205,
+                "contact_band": 0,
+                "outside_within_gap": 40,
+                "max_signed_distance_mm": 0.55320478
+              }
+            ]
+          }
+        },
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": {
+          "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+            "sample_count": 307,
+            "gap_mm": 0.1,
+            "direction": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "stations": [
+              {
+                "displacement_mm": 0.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.85013401
+              },
+              {
+                "displacement_mm": 0.1,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.84999587
+              },
+              {
+                "displacement_mm": 0.25,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.87236982
+              },
+              {
+                "displacement_mm": 0.5,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.89500268
+              },
+              {
+                "displacement_mm": 1.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.87427506
+              },
+              {
+                "displacement_mm": 2.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.66572584
+              },
+              {
+                "displacement_mm": 4.0,
+                "penetrations": 84,
+                "contact_band": 0,
+                "outside_within_gap": 45,
+                "max_signed_distance_mm": 0.26577975
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "gap_mm": 0.25,
+      "pairs": {
+        "1880ec7bf1990f63f2e3d00732d3a88e0d476c73cd476c3ac26f80783f0b42b8": {
+          "2b6130dfcc861844304b97980db33f8eaa6210223fb4d08ea1cd236e564a8032": {
+            "sample_count": 307,
+            "gap_mm": 0.25,
+            "direction": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "stations": [
+              {
+                "displacement_mm": 0.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.84532165
+              },
+              {
+                "displacement_mm": 0.1,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.86398696
+              },
+              {
+                "displacement_mm": 0.25,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.89821284
+              },
+              {
+                "displacement_mm": 0.5,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.97700867
+              },
+              {
+                "displacement_mm": 1.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 2.03608625
+              },
+              {
+                "displacement_mm": 2.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.88075531
+              },
+              {
+                "displacement_mm": 4.0,
+                "penetrations": 205,
+                "contact_band": 0,
+                "outside_within_gap": 79,
+                "max_signed_distance_mm": 0.55320478
+              }
+            ]
+          }
+        },
+        "6713547f6f90441206a81f4084eb8bf2296fbd75e54060c5dcc2e26a1031def0": {
+          "a2f5dcecb5adcb7bd38b61b889f4565c088effdd5b69b9c794aa0533b40c8cc0": {
+            "sample_count": 307,
+            "gap_mm": 0.25,
+            "direction": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "stations": [
+              {
+                "displacement_mm": 0.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.85013401
+              },
+              {
+                "displacement_mm": 0.1,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.84999587
+              },
+              {
+                "displacement_mm": 0.25,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.87236982
+              },
+              {
+                "displacement_mm": 0.5,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.89500268
+              },
+              {
+                "displacement_mm": 1.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.87427506
+              },
+              {
+                "displacement_mm": 2.0,
+                "penetrations": 307,
+                "contact_band": 0,
+                "outside_within_gap": 0,
+                "max_signed_distance_mm": 1.66572584
+              },
+              {
+                "displacement_mm": 4.0,
+                "penetrations": 84,
+                "contact_band": 0,
+                "outside_within_gap": 101,
+                "max_signed_distance_mm": 0.26577975
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

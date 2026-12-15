@@ -1,0 +1,467 @@
+{
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "input_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "appearance_pitch_mm": 0.2,
+  "positive_shells": 24,
+  "unresolved_shells": 39,
+  "trials": [
+    {
+      "gap_mm": 0.1,
+      "repaired_shell": "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da",
+      "pocket_host": "05bed37eb238d2a16f7683966b14d5b56730aa3757c61e8b2c9da11ca6c10bdf",
+      "direction": "-Z",
+      "pocket_removed_mm3": 4.95566412,
+      "local": {
+        "status": "clear_in_model",
+        "blocking_neighbors": [],
+        "unresolved_neighbors": []
+      },
+      "full_scene": {
+        "status": "blocked",
+        "blocking_neighbors": [
+          {
+            "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+            "volume_mm3": 0.00982502
+          }
+        ],
+        "unresolved_neighbors": []
+      },
+      "appearance": [
+        {
+          "phase": [
+            0.0,
+            0.0
+          ],
+          "source_hits": 3607,
+          "silhouette_changes": 19,
+          "depth_changes": 9,
+          "owner_changes": 9
+        },
+        {
+          "phase": [
+            0.5,
+            0.5
+          ],
+          "source_hits": 3534,
+          "silhouette_changes": 20,
+          "depth_changes": 11,
+          "owner_changes": 11
+        }
+      ],
+      "start_pose_bound": [
+        {
+          "radius_mm": 0.05,
+          "inscribed": {
+            "blockers": [],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [],
+            "unresolved": []
+          },
+          "verdict": "no_witness_at_pose"
+        },
+        {
+          "radius_mm": 0.06,
+          "inscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 2.281e-05
+              }
+            ],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 8.058e-05
+              }
+            ],
+            "unresolved": []
+          },
+          "verdict": "insufficient_clearance"
+        },
+        {
+          "radius_mm": 0.07,
+          "inscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 0.00024777
+              }
+            ],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 0.00048424
+              }
+            ],
+            "unresolved": []
+          },
+          "verdict": "insufficient_clearance"
+        },
+        {
+          "radius_mm": 0.08,
+          "inscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 0.00082717
+              }
+            ],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 0.00133936
+              }
+            ],
+            "unresolved": []
+          },
+          "verdict": "insufficient_clearance"
+        },
+        {
+          "radius_mm": 0.1,
+          "inscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 0.00335323
+              }
+            ],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [
+              {
+                "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+                "maximum_piece_mm3": 0.00476277
+              }
+            ],
+            "unresolved": []
+          },
+          "verdict": "insufficient_clearance"
+        }
+      ]
+    },
+    {
+      "gap_mm": 0.1,
+      "repaired_shell": "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542",
+      "pocket_host": "6a8a2b960dd428ef62f880e2cd6510e8cd554682586d52dab594ee96e86cd783",
+      "direction": "-Z",
+      "pocket_removed_mm3": 5.04915771,
+      "local": {
+        "status": "clear_in_model",
+        "blocking_neighbors": [],
+        "unresolved_neighbors": []
+      },
+      "full_scene": {
+        "status": "blocked",
+        "blocking_neighbors": [
+          {
+            "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+            "volume_mm3": 0.00996071
+          }
+        ],
+        "unresolved_neighbors": []
+      },
+      "appearance": [
+        {
+          "phase": [
+            0.0,
+            0.0
+          ],
+          "source_hits": 3604,
+          "silhouette_changes": 20,
+          "depth_changes": 11,
+          "owner_changes": 11
+        },
+        {
+          "phase": [
+            0.5,
+            0.5
+          ],
+          "source_hits": 3532,
+          "silhouette_changes": 20,
+          "depth_changes": 11,
+          "owner_changes": 11
+        }
+      ],
+      "start_pose_bound": [
+        {
+          "radius_mm": 0.05,
+          "inscribed": {
+            "blockers": [],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [],
+            "unresolved": []
+          },
+          "verdict": "no_witness_at_pose"
+        },
+        {
+          "radius_mm": 0.06,
+          "inscribed": {
+            "blockers": [],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [],
+            "unresolved": []
+          },
+          "verdict": "no_witness_at_pose"
+        },
+        {
+          "radius_mm": 0.07,
+          "inscribed": {
+            "blockers": [
+              {
+                "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+                "maximum_piece_mm3": 2.064e-05
+              }
+            ],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [
+              {
+                "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+                "maximum_piece_mm3": 0.00011346
+              }
+            ],
+            "unresolved": []
+          },
+          "verdict": "insufficient_clearance"
+        },
+        {
+          "radius_mm": 0.08,
+          "inscribed": {
+            "blockers": [
+              {
+                "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+                "maximum_piece_mm3": 0.0003275
+              }
+            ],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [
+              {
+                "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+                "maximum_piece_mm3": 0.00072893
+              }
+            ],
+            "unresolved": []
+          },
+          "verdict": "insufficient_clearance"
+        },
+        {
+          "radius_mm": 0.1,
+          "inscribed": {
+            "blockers": [
+              {
+                "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+                "maximum_piece_mm3": 0.00266029
+              }
+            ],
+            "unresolved": []
+          },
+          "circumscribed": {
+            "blockers": [
+              {
+                "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+                "maximum_piece_mm3": 0.00415794
+              }
+            ],
+            "unresolved": []
+          },
+          "verdict": "insufficient_clearance"
+        }
+      ]
+    },
+    {
+      "gap_mm": 0.25,
+      "repaired_shell": "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da",
+      "pocket_host": "05bed37eb238d2a16f7683966b14d5b56730aa3757c61e8b2c9da11ca6c10bdf",
+      "direction": "-Z",
+      "pocket_removed_mm3": 6.07080158,
+      "local": {
+        "status": "clear_in_model",
+        "blocking_neighbors": [],
+        "unresolved_neighbors": []
+      },
+      "full_scene": {
+        "status": "blocked",
+        "blocking_neighbors": [
+          {
+            "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+            "volume_mm3": 0.28293527
+          }
+        ],
+        "unresolved_neighbors": []
+      },
+      "appearance": [
+        {
+          "phase": [
+            0.0,
+            0.0
+          ],
+          "source_hits": 3607,
+          "silhouette_changes": 46,
+          "depth_changes": 32,
+          "owner_changes": 24
+        },
+        {
+          "phase": [
+            0.5,
+            0.5
+          ],
+          "source_hits": 3534,
+          "silhouette_changes": 46,
+          "depth_changes": 30,
+          "owner_changes": 30
+        }
+      ]
+    },
+    {
+      "gap_mm": 0.25,
+      "repaired_shell": "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542",
+      "pocket_host": "6a8a2b960dd428ef62f880e2cd6510e8cd554682586d52dab594ee96e86cd783",
+      "direction": "-Z",
+      "pocket_removed_mm3": 6.16330252,
+      "local": {
+        "status": "clear_in_model",
+        "blocking_neighbors": [],
+        "unresolved_neighbors": []
+      },
+      "full_scene": {
+        "status": "blocked",
+        "blocking_neighbors": [
+          {
+            "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+            "volume_mm3": 0.32355865
+          }
+        ],
+        "unresolved_neighbors": []
+      },
+      "appearance": [
+        {
+          "phase": [
+            0.0,
+            0.0
+          ],
+          "source_hits": 3604,
+          "silhouette_changes": 47,
+          "depth_changes": 38,
+          "owner_changes": 29
+        },
+        {
+          "phase": [
+            0.5,
+            0.5
+          ],
+          "source_hits": 3532,
+          "silhouette_changes": 46,
+          "depth_changes": 30,
+          "owner_changes": 30
+        }
+      ]
+    },
+    {
+      "gap_mm": 0.4,
+      "repaired_shell": "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da",
+      "pocket_host": "05bed37eb238d2a16f7683966b14d5b56730aa3757c61e8b2c9da11ca6c10bdf",
+      "direction": "-Z",
+      "pocket_removed_mm3": 7.15064312,
+      "local": {
+        "status": "clear_in_model",
+        "blocking_neighbors": [],
+        "unresolved_neighbors": []
+      },
+      "full_scene": {
+        "status": "blocked",
+        "blocking_neighbors": [
+          {
+            "key": "a365acec2a04782787a3d3b9dab24ba2634679fa0b23e5d5d3df2fb077156f98",
+            "volume_mm3": 1.00519369
+          }
+        ],
+        "unresolved_neighbors": []
+      },
+      "appearance": [
+        {
+          "phase": [
+            0.0,
+            0.0
+          ],
+          "source_hits": 3607,
+          "silhouette_changes": 72,
+          "depth_changes": 71,
+          "owner_changes": 52
+        },
+        {
+          "phase": [
+            0.5,
+            0.5
+          ],
+          "source_hits": 3534,
+          "silhouette_changes": 72,
+          "depth_changes": 61,
+          "owner_changes": 51
+        }
+      ]
+    },
+    {
+      "gap_mm": 0.4,
+      "repaired_shell": "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542",
+      "pocket_host": "6a8a2b960dd428ef62f880e2cd6510e8cd554682586d52dab594ee96e86cd783",
+      "direction": "-Z",
+      "pocket_removed_mm3": 7.23862184,
+      "local": {
+        "status": "clear_in_model",
+        "blocking_neighbors": [],
+        "unresolved_neighbors": []
+      },
+      "full_scene": {
+        "status": "blocked",
+        "blocking_neighbors": [
+          {
+            "key": "ca467b2e15cfa36c7ea148cb0205d374feb0e168d1d203367e70c20014e9325a",
+            "volume_mm3": 1.08975368
+          }
+        ],
+        "unresolved_neighbors": []
+      },
+      "appearance": [
+        {
+          "phase": [
+            0.0,
+            0.0
+          ],
+          "source_hits": 3604,
+          "silhouette_changes": 73,
+          "depth_changes": 68,
+          "owner_changes": 50
+        },
+        {
+          "phase": [
+            0.5,
+            0.5
+          ],
+          "source_hits": 3532,
+          "silhouette_changes": 72,
+          "depth_changes": 64,
+          "owner_changes": 53
+        }
+      ]
+    }
+  ]
+}

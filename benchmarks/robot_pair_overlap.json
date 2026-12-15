@@ -1,0 +1,1129 @@
+{
+  "source_tree": "1229b7605653e2ba61ec97bb41d6e5993b22c08f",
+  "input_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "appearance_pitch_mm": 0.2,
+  "rows": [
+    {
+      "shells": [
+        "205a0f8db75e78ae70756bb6900a7be00eb9c8bce4649d5bc92b69630b0c41da",
+        "05bed37eb238d2a16f7683966b14d5b56730aa3757c61e8b2c9da11ca6c10bdf"
+      ],
+      "rgb": [
+        [
+          164,
+          164,
+          156
+        ],
+        [
+          202,
+          147,
+          56
+        ]
+      ],
+      "original_overlap_mm3": 4.10775995,
+      "variants": [
+        {
+          "owner": 0,
+          "overlap_after_mm3": 3e-08,
+          "volumes_mm3": [
+            73.1411224,
+            6.45943783
+          ],
+          "union_volume_error_mm3": 3.7e-07,
+          "appearance": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 3607,
+              "silhouette_changes": 0,
+              "depth_changes": 0,
+              "owner_changes": 0
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 3534,
+              "silhouette_changes": 0,
+              "depth_changes": 0,
+              "owner_changes": 0
+            }
+          ],
+          "repaired_shell_withdrawal": {
+            "sample_step_mm": 0.360622,
+            "paths": [
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              }
+            ]
+          }
+        },
+        {
+          "owner": 1,
+          "overlap_after_mm3": 1e-08,
+          "volumes_mm3": [
+            69.03336162,
+            10.56719741
+          ],
+          "union_volume_error_mm3": 8.4e-07,
+          "appearance": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 3607,
+              "silhouette_changes": 0,
+              "depth_changes": 1,
+              "owner_changes": 0
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 3534,
+              "silhouette_changes": 19,
+              "depth_changes": 2,
+              "owner_changes": 0
+            }
+          ],
+          "repaired_shell_withdrawal": {
+            "sample_step_mm": 0.360622,
+            "paths": [
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360622,
+                "status": "collision"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "shells": [
+        "5da4c640b4b4dfb022f027c17d26d91266c95196030e1bc2375e4e262524a542",
+        "6a8a2b960dd428ef62f880e2cd6510e8cd554682586d52dab594ee96e86cd783"
+      ],
+      "rgb": [
+        [
+          164,
+          164,
+          156
+        ],
+        [
+          202,
+          147,
+          56
+        ]
+      ],
+      "original_overlap_mm3": 4.19912697,
+      "variants": [
+        {
+          "owner": 0,
+          "overlap_after_mm3": 3e-08,
+          "volumes_mm3": [
+            73.1411224,
+            6.36827451
+          ],
+          "union_volume_error_mm3": 0.0,
+          "appearance": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 3604,
+              "silhouette_changes": 0,
+              "depth_changes": 0,
+              "owner_changes": 0
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 3532,
+              "silhouette_changes": 0,
+              "depth_changes": 0,
+              "owner_changes": 0
+            }
+          ],
+          "repaired_shell_withdrawal": {
+            "sample_step_mm": 0.360614,
+            "paths": [
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": null,
+                "status": "sampled_clear"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              }
+            ]
+          }
+        },
+        {
+          "owner": 1,
+          "overlap_after_mm3": 2e-08,
+          "volumes_mm3": [
+            68.94199834,
+            10.56740149
+          ],
+          "union_volume_error_mm3": 2.91e-06,
+          "appearance": [
+            {
+              "phase": [
+                0.0,
+                0.0
+              ],
+              "source_hits": 3604,
+              "silhouette_changes": 0,
+              "depth_changes": 0,
+              "owner_changes": 0
+            },
+            {
+              "phase": [
+                0.5,
+                0.5
+              ],
+              "source_hits": 3532,
+              "silhouette_changes": 36,
+              "depth_changes": 0,
+              "owner_changes": 0
+            }
+          ],
+          "repaired_shell_withdrawal": {
+            "sample_step_mm": 0.360614,
+            "paths": [
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  -1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  0,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  -1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  0,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  -1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  0
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              },
+              {
+                "direction": [
+                  1,
+                  1,
+                  1
+                ],
+                "first_collision_mm": 0.360614,
+                "status": "collision"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

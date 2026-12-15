@@ -1,0 +1,881 @@
+{
+  "trees": {
+    "pr42_footprints": "fdf235895c75a37f311dbb6a28c9105e4746ed4f",
+    "pr42_seven_probe": "7107ab49e8db80289536912c390182dff931756b",
+    "released_beta_source": "1229b7605653e2ba61ec97bb41d6e5993b22c08f"
+  },
+  "commits": {
+    "pr42_footprints": "2fa71f405bcfc213de0d4e01d859d5eb378e8852",
+    "pr42_seven_probe": "be3a8d3147ad0cbaab908be66316fae0c4547b90",
+    "released_beta_source": "7f5e0d3c3dcfc8162bcc8700baa0dea28499110f"
+  },
+  "cases": [
+    {
+      "case": "nearest-edge",
+      "input_sha256": "1896d6dd92c4b97791310925bf3fc490e94cfab9fbc467d6f8b6562c587940f4",
+      "oracle": {
+        "binary_chunk_sha256": "fe482a088f0e2270566ec7dcba8b86ca0b6c7b681c5fd7fbf80cf65caacf330d",
+        "sampler": {
+          "wrapS": 10497,
+          "wrapT": 10497,
+          "minFilter": 9728,
+          "magFilter": 9728
+        },
+        "texture_pixels": [
+          32,
+          32
+        ],
+        "samples": [
+          {
+            "u": 0.49609375,
+            "nearest_rgb": [
+              62,
+              102,
+              220
+            ],
+            "linear_light_rgb": [
+              166,
+              89,
+              183
+            ],
+            "byte_lerp_rgb": [
+              132,
+              87,
+              164
+            ],
+            "linear_delta_to_nearest": 111.14854924829204,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 111.14854924829204
+          },
+          {
+            "u": 0.50390625,
+            "nearest_rgb": [
+              248,
+              61,
+              72
+            ],
+            "linear_light_rgb": [
+              204,
+              79,
+              151
+            ],
+            "byte_lerp_rgb": [
+              178,
+              76,
+              128
+            ],
+            "linear_delta_to_nearest": 92.20086767487604,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 92.20086767487604
+          }
+        ]
+      },
+      "runs": {
+        "pr42_footprints": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_seven_probe": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "released_beta_source": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": null,
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_scope_guard_qa": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        }
+      }
+    },
+    {
+      "case": "linear-edge",
+      "input_sha256": "8818ec3b10c42b02642dc7df562ebed9f2f59b0b12ea818096c641f8987792b9",
+      "oracle": {
+        "binary_chunk_sha256": "fe482a088f0e2270566ec7dcba8b86ca0b6c7b681c5fd7fbf80cf65caacf330d",
+        "sampler": {
+          "wrapS": 10497,
+          "wrapT": 10497,
+          "minFilter": 9729,
+          "magFilter": 9729
+        },
+        "texture_pixels": [
+          32,
+          32
+        ],
+        "samples": [
+          {
+            "u": 0.49609375,
+            "nearest_rgb": [
+              62,
+              102,
+              220
+            ],
+            "linear_light_rgb": [
+              166,
+              89,
+              183
+            ],
+            "byte_lerp_rgb": [
+              132,
+              87,
+              164
+            ],
+            "linear_delta_to_nearest": 111.14854924829204,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 111.14854924829204
+          },
+          {
+            "u": 0.50390625,
+            "nearest_rgb": [
+              248,
+              61,
+              72
+            ],
+            "linear_light_rgb": [
+              204,
+              79,
+              151
+            ],
+            "byte_lerp_rgb": [
+              178,
+              76,
+              128
+            ],
+            "linear_delta_to_nearest": 92.20086767487604,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 92.20086767487604
+          }
+        ]
+      },
+      "runs": {
+        "pr42_footprints": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_seven_probe": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "released_beta_source": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": null,
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_scope_guard_qa": {
+          "exit": 2,
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "QA policy: explicit non-nearest base-color filter cannot be verified."
+          ],
+          "texture_probe": null,
+          "zip_exists": false
+        }
+      }
+    },
+    {
+      "case": "mipmapped-edge",
+      "input_sha256": "e555b4882688a67b60a2401e27619fa4d321279364c159158de1ffab6fc8f0f5",
+      "oracle": {
+        "binary_chunk_sha256": "fe482a088f0e2270566ec7dcba8b86ca0b6c7b681c5fd7fbf80cf65caacf330d",
+        "sampler": {
+          "wrapS": 10497,
+          "wrapT": 10497,
+          "minFilter": 9987,
+          "magFilter": 9729
+        },
+        "texture_pixels": [
+          32,
+          32
+        ],
+        "samples": [
+          {
+            "u": 0.49609375,
+            "nearest_rgb": [
+              62,
+              102,
+              220
+            ],
+            "linear_light_rgb": [
+              166,
+              89,
+              183
+            ],
+            "byte_lerp_rgb": [
+              132,
+              87,
+              164
+            ],
+            "linear_delta_to_nearest": 111.14854924829204,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 111.14854924829204
+          },
+          {
+            "u": 0.50390625,
+            "nearest_rgb": [
+              248,
+              61,
+              72
+            ],
+            "linear_light_rgb": [
+              204,
+              79,
+              151
+            ],
+            "byte_lerp_rgb": [
+              178,
+              76,
+              128
+            ],
+            "linear_delta_to_nearest": 92.20086767487604,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 92.20086767487604
+          }
+        ]
+      },
+      "runs": {
+        "pr42_footprints": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_scope_guard_qa": {
+          "exit": 2,
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "QA policy: explicit non-nearest base-color filter cannot be verified."
+          ],
+          "texture_probe": null,
+          "zip_exists": false
+        }
+      }
+    },
+    {
+      "case": "omitted-edge",
+      "input_sha256": "a717ff15ed536c0d32105b0af8b823a9178bbfcf45f630923a76e4052e36df4b",
+      "oracle": {
+        "binary_chunk_sha256": "fe482a088f0e2270566ec7dcba8b86ca0b6c7b681c5fd7fbf80cf65caacf330d",
+        "sampler": null,
+        "texture_pixels": [
+          32,
+          32
+        ],
+        "samples": [
+          {
+            "u": 0.49609375,
+            "nearest_rgb": [
+              62,
+              102,
+              220
+            ],
+            "linear_light_rgb": [
+              166,
+              89,
+              183
+            ],
+            "byte_lerp_rgb": [
+              132,
+              87,
+              164
+            ],
+            "linear_delta_to_nearest": 111.14854924829204,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 111.14854924829204
+          },
+          {
+            "u": 0.50390625,
+            "nearest_rgb": [
+              248,
+              61,
+              72
+            ],
+            "linear_light_rgb": [
+              204,
+              79,
+              151
+            ],
+            "byte_lerp_rgb": [
+              178,
+              76,
+              128
+            ],
+            "linear_delta_to_nearest": 92.20086767487604,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 92.20086767487604
+          }
+        ]
+      },
+      "runs": {
+        "pr42_footprints": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_scope_guard_qa": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "QA policy: missing base-color filter metadata; result assumes nearest.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "QA policy: missing base-color filter metadata; result assumes nearest.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        }
+      }
+    },
+    {
+      "case": "linear-interior",
+      "input_sha256": "a4dd278ba5fb2cbb24c78015d9028cc390304bcd72540d1dc40dd7ab741bb64a",
+      "oracle": {
+        "binary_chunk_sha256": "736d16c0712cdca1a6b5ffae03bb345300fc3509e2a865ff2d7db6256249ce20",
+        "sampler": {
+          "wrapS": 10497,
+          "wrapT": 10497,
+          "minFilter": 9729,
+          "magFilter": 9729
+        },
+        "texture_pixels": [
+          32,
+          32
+        ],
+        "samples": [
+          {
+            "u": 0.4765625,
+            "nearest_rgb": [
+              62,
+              102,
+              220
+            ],
+            "linear_light_rgb": [
+              62,
+              102,
+              220
+            ],
+            "byte_lerp_rgb": [
+              62,
+              102,
+              220
+            ],
+            "linear_delta_to_nearest": 0.0,
+            "byte_lerp_delta": 0.0,
+            "linear_min_delta_to_output": 0.0
+          },
+          {
+            "u": 0.5234375,
+            "nearest_rgb": [
+              248,
+              61,
+              72
+            ],
+            "linear_light_rgb": [
+              248,
+              61,
+              72
+            ],
+            "byte_lerp_rgb": [
+              248,
+              61,
+              72
+            ],
+            "linear_delta_to_nearest": 0.0,
+            "byte_lerp_delta": 0.0,
+            "linear_min_delta_to_output": 0.0
+          }
+        ]
+      },
+      "runs": {
+        "pr42_footprints": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_scope_guard_qa": {
+          "exit": 2,
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "QA policy: explicit non-nearest base-color filter cannot be verified."
+          ],
+          "texture_probe": null,
+          "zip_exists": false
+        }
+      }
+    },
+    {
+      "case": "nearest-extra-linear-edge",
+      "input_sha256": "a6dbad62d9adea2287f5d0e4e5cc95396b751c3c3442c4854ea56d1477812358",
+      "oracle": {
+        "binary_chunk_sha256": "fe482a088f0e2270566ec7dcba8b86ca0b6c7b681c5fd7fbf80cf65caacf330d",
+        "sampler": {
+          "wrapS": 10497,
+          "wrapT": 10497,
+          "minFilter": 9728,
+          "magFilter": 9728
+        },
+        "texture_pixels": [
+          32,
+          32
+        ],
+        "samples": [
+          {
+            "u": 0.49609375,
+            "nearest_rgb": [
+              62,
+              102,
+              220
+            ],
+            "linear_light_rgb": [
+              166,
+              89,
+              183
+            ],
+            "byte_lerp_rgb": [
+              132,
+              87,
+              164
+            ],
+            "linear_delta_to_nearest": 111.14854924829204,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 111.14854924829204
+          },
+          {
+            "u": 0.50390625,
+            "nearest_rgb": [
+              248,
+              61,
+              72
+            ],
+            "linear_light_rgb": [
+              204,
+              79,
+              151
+            ],
+            "byte_lerp_rgb": [
+              178,
+              76,
+              128
+            ],
+            "linear_delta_to_nearest": 92.20086767487604,
+            "byte_lerp_delta": 90.89004345911603,
+            "linear_min_delta_to_output": 92.20086767487604
+          }
+        ]
+      },
+      "runs": {
+        "pr42_footprints": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        },
+        "pr42_scope_guard_qa": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "texture_probe": {
+            "texel_cells": 320
+          },
+          "zip_exists": true,
+          "output_material_rgb": [
+            "#3E66DC",
+            "#F83D48"
+          ],
+          "bundle_warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "payloads": {
+            "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+            "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+            "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+            "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+            "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+            "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+            "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+            "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+            "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+          }
+        }
+      }
+    }
+  ]
+}

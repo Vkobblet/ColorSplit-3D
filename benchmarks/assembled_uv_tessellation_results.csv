@@ -1,0 +1,17 @@
+stripe_mm,subdivision,faces,status,app_score,reason,uv_hits,missing_output,outside_depth,compared,uv_matches,centroid_matches,false_centroid_matches
+0,0,48,accepted,1.0,,31541,31,0,31510,31480,31480,0
+0,1,192,accepted,1.0,,31449,9,0,31440,31436,31436,0
+0,2,768,accepted,1.0,,31444,4,0,31440,31436,31436,0
+0,3,3072,accepted,1.0,,31502,26,0,31476,31460,31460,0
+2,0,48,accepted,1.0,,31541,31,0,31510,30293,31480,1187
+2,1,192,accepted,1.0,,31449,9,0,31440,30207,31436,1229
+2,2,768,accepted,1.0,,31444,4,0,31440,30259,31436,1177
+2,3,3072,accepted,0.971,,31502,26,0,31476,30192,30546,722
+4,0,48,accepted,1.0,,31541,31,0,31510,29080,31480,2400
+4,1,192,accepted,1.0,,31449,9,0,31440,29036,31436,2400
+4,2,768,refused,0.9395,color_threshold,,,,,,,
+4,3,3072,refused,0.9095,color_threshold,,,,,,,
+6,0,48,accepted,1.0,,31541,31,0,31510,27869,31480,3611
+6,1,192,accepted,1.0,,31449,9,0,31440,27773,31436,3663
+6,2,768,refused,0.876,color_threshold,,,,,,,
+6,3,3072,refused,0.8785,color_threshold,,,,,,,
