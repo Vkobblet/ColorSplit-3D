@@ -36,6 +36,7 @@ class Model:
     units: str = "mm"
     texture_spans: list = field(default_factory=list)
     unchecked_texture: bool = False
+    base_color_filter: str | None = None
 
 
 def _read(path: Path, limit=_MAX_FILE) -> bytes:
@@ -412,7 +413,14 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     repeat_only=all(s.get("wrapS",10497)==10497 and s.get("wrapT",10497)==10497
                     for s in gl.get("samplers",[]))
     uv_compatible=repeat_only
-    from .texture_samples import identity_texture_info
+    from .texture_samples import base_color_filter_scope, identity_texture_info
+    base_color_filter = None if geometry_only else base_color_filter_scope(gl)
+    if base_color_filter == "unsupported":
+        warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")
+        uv_compatible = False
+        unchecked_texture = True
+    elif base_color_filter == "nearest_assumed":
+        warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
     for mat in gl.get("materials",[]):
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
         if ref and missing_images and not geometry_only:
@@ -459,6 +467,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     result=_assemble(meshes,colors,warnings)
     result.texture_spans=spans
     result.unchecked_texture=unchecked_texture
+    result.base_color_filter=base_color_filter
     return result
 
 

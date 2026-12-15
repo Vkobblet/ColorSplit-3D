@@ -435,6 +435,8 @@ class Window(QMainWindow):
                 self.show_source()
             lost = report.get("lost_color_region")
             refusal = _REFUSALS.get(report.get("reason"), "Комплект не сформирован. Причина в отчёте.")
+            if report.get("base_color_filter") == "unsupported":
+                refusal = "Экспорт остановлен: фильтр цвета GLB не поддерживается."
             probe = report.get("texture_probe", {})
             if "source_rgb" in probe:
                 color = "#{:02X}{:02X}{:02X}".format(*probe["source_rgb"])
@@ -446,7 +448,9 @@ class Window(QMainWindow):
                     refusal += (f" Размер по {lost['axis']} {lost['axial_span_mm']:.2f} мм "
                                 f"меньше диаметра сопла {report['nozzle_mm']} мм.")
             score = report.get("score")
-            score_text = f" Совпадение цветов: {score:.1%}." if isinstance(score, (int, float)) else ""
+            score_label = ("Совпадение цветов (прибл.)" if report.get("base_color_filter") == "nearest_assumed"
+                           else "Совпадение цветов")
+            score_text = f" {score_label}: {score:.1%}." if isinstance(score, (int, float)) else ""
             self.summary.setText(
                 (
                     f"Деталей: {len(data.parts)}." + score_text + " Цифровая проверка не заменяет пробную печать."

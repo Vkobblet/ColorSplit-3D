@@ -1,0 +1,124 @@
+"""GLB sampler-scope regressions for a two-color, assembly-ready solid."""
+
+from io import BytesIO
+import json
+from pathlib import Path
+import runpy
+import struct
+import xml.etree.ElementTree as ET
+import zipfile
+
+import numpy as np
+from PIL import Image
+import pytest
+import trimesh
+from trimesh.visual.material import PBRMaterial
+from trimesh.visual.texture import TextureVisuals
+
+from colorsplit.cli import main
+from colorsplit.io import load_model
+
+
+def _scene(tmp_path):
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    source = load_model(tmp_path/"control__stacked-two.glb").mesh
+    vertices = source.triangles.reshape(-1, 3)
+    mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
+    axis = int(np.argmax(source.extents))
+    lower = source.triangles_center[:, axis] < source.bounds[:, axis].mean()
+    u = np.repeat(.5 + np.where(lower, -.125/32, .125/32), 3)
+    uv = np.column_stack((u, np.tile([.25, .25, .75], len(lower))))
+    rgb = np.empty((32, 32, 3), dtype=np.uint8)
+    rgb[:, :16], rgb[:, 16:] = [62, 102, 220], [248, 61, 72]
+    mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=Image.fromarray(rgb)))
+    raw = trimesh.Scene(mesh).export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    return json.loads(raw[20:20+size]), raw[20+size:]
+
+
+def _write(path, header, binary):
+    js = json.dumps(header, separators=(",", ":")).encode()
+    js += b" " * (-len(js) % 4)
+    path.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, 20+len(js)+len(binary), len(js), b"JSON")
+                     + js + binary)
+    return path
+
+
+def _sampler(min_filter=9728, mag_filter=9728):
+    result = {"wrapS": 10497, "wrapT": 10497}
+    for key, value in (("minFilter", min_filter), ("magFilter", mag_filter)):
+        if value is not None:
+            result[key] = value
+    return result
+
+
+def _material_colors(bundle):
+    with zipfile.ZipFile(bundle) as out:
+        assert out.testzip() is None
+        with zipfile.ZipFile(BytesIO(out.read("assembly.3mf"))) as assembly:
+            root = ET.fromstring(assembly.read("3D/3dmodel.model"))
+            return {e.get("displaycolor") for e in root.findall(".//{*}base")}
+
+
+@pytest.mark.parametrize("min_filter,mag_filter,metadata", [
+    (9728, 9728, "nearest_declared"),
+    (9729, 9729, "unsupported"),
+    (9987, 9728, "unsupported"),
+    (None, 9729, "unsupported"),
+    (None, 9728, "nearest_assumed"),
+    (None, None, "nearest_assumed"),
+])
+def test_glb_base_color_filter_is_reported_at_export(tmp_path, capsys, min_filter, mag_filter, metadata):
+    header, binary = _scene(tmp_path)
+    if min_filter is None and mag_filter is None:
+        header.pop("samplers", None)
+        header["textures"][0].pop("sampler", None)
+    else:
+        header["samplers"] = [_sampler(min_filter, mag_filter)]
+        header["textures"][0]["sampler"] = 0
+    asset = _write(tmp_path/"base-color.glb", header, binary)
+    output = tmp_path/"print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    captured = capsys.readouterr()
+    report = json.loads(captured.out or captured.err)
+    assert report["base_color_filter"] == metadata
+    if metadata == "unsupported":
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"
+        assert not {"palette", "score", "texture_probe"}.intersection(report)
+        assert any("nearest-only audit" in w for w in report["warnings"])
+        assert not load_model(asset).texture_spans
+    else:
+        assert code == 0 and output.exists()
+        assert report["status"] == "accepted"
+        assert _material_colors(output) == {"#3E66DC", "#F83D48"}
+        assert any("assumes nearest" in w for w in report["warnings"]) == (metadata == "nearest_assumed")
+
+
+def test_same_image_other_sampler_and_inactive_scene_do_not_block(tmp_path, capsys):
+    header, binary = _scene(tmp_path)
+    header["samplers"] = [_sampler(), _sampler(9729, 9729)]
+    header["textures"][0]["sampler"] = 0
+    header["textures"].append({**header["textures"][0], "sampler": 1})
+    base = header["materials"][0]["pbrMetallicRoughness"]
+    base["metallicRoughnessTexture"] = {"index": 1}
+    header["materials"].append({"pbrMetallicRoughness": {**base, "baseColorTexture": {"index": 1}}})
+    header["meshes"].append({"primitives": [{**header["meshes"][0]["primitives"][0], "material": 1}]})
+    header["nodes"].append({"mesh": 1})
+    header["scenes"].append({"nodes": [len(header["nodes"])-1]})
+    asset = _write(tmp_path/"independent-sampler.glb", header, binary)
+
+    output = tmp_path/"print.zip"
+    assert main(["split", str(asset), "-o", str(output)]) == 0
+    assert _material_colors(output) == {"#3E66DC", "#F83D48"}
+    captured = capsys.readouterr()
+    assert json.loads(captured.out or captured.err)["base_color_filter"] == "nearest_declared"
+
+    header["scene"] = len(header["scenes"])-1
+    other = _write(tmp_path/"other-active-scene.glb", header, binary)
+    refused = tmp_path/"refused.zip"
+    assert main(["split", str(other), "-o", str(refused)]) == 2
+    assert not refused.exists()
+    captured = capsys.readouterr()
+    assert json.loads(captured.out or captured.err)["base_color_filter"] == "unsupported"

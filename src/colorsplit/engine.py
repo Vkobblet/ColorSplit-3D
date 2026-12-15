@@ -310,6 +310,11 @@ def split(model, config: Config = Config()) -> Result:
         report.update(status="refused" if reason else "accepted",reason=reason,
                       seconds_compute=round(time.perf_counter()-t,4),parts=len(parts or []))
         return Result(report,source,parts or [],axis)
+    base_color_filter = getattr(model, "base_color_filter", None)
+    if base_color_filter is not None:
+        report["base_color_filter"] = base_color_filter
+    if base_color_filter == "unsupported":
+        return finish(orig,"texture_sampling_unavailable")
     if model.face_rgb is None:
         return finish(orig,"no_source_colors")
     face_rgb = np.asarray(model.face_rgb,dtype=np.uint8)
