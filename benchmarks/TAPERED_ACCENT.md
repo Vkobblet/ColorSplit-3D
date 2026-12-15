@@ -251,3 +251,42 @@ PYTHONPATH=src python benchmarks/audit_tapered_coupon_slices.py \
 
 See `tapered_fit_coupon_geometry_results.csv` and
 `tapered_fit_coupon_slice_results.csv`.
+
+### Matched coupon check in Bambu Studio
+
+Bambu Studio 02.09.02.65 processed the same 10 SHA-matched A1
+jobs, all single-spool and clean. It agreed that the flat roof
+with normal automatic supports (30°) adds material in the peg
+core while the cone does not add supports. Registration used
+the actual arranged STL copy in each 3MF.
+
+| Socket, supports on | Nozzle | Support lines in peg core | Possible support arcs in core |
+| --- | ---: | ---: | ---: |
+| Flat | 0.2 mm | 49 | 68 |
+| Flat | 0.4 mm | 28 | 35 |
+| Cone | 0.2 mm | 0 | 0 |
+| Cone | 0.4 mm | 0 | 0 |
+
+All sockets with supports off had zero observed support paths.
+No model centerline was detected inside either inset core;
+the arc probe used the same conservative expansion as above.
+The cone reduced Bambu's bridge-tagged linear moves from 185
+to 141 (0.2 mm) and 109 to 78 (0.4 mm). Both sockets still had
+two Bambu bridge-tagged layers; the common pin alone had one.
+These role counts are whole-plate counts, not a local roof
+span or direct comparison of the two slicers' role semantics.
+
+At 0.4 mm and supports off, Bambu estimated about 22.8 minutes
+and 1.39 g or 1.41 g for pin plus flat or conical socket,
+respectively, summed from separate jobs. This makes the
+0.25 mm coupon a small candidate for a real fit test; it does
+not validate the physical clearance or other gap settings.
+
+See `tapered_fit_coupon_bambu_results.csv`. Reproduce the
+cross-check after generating the same STL stage:
+
+```sh
+PYTHONPATH=src python benchmarks/audit_tapered_coupon_bambu.py \
+  --bambu <Bambu Studio CLI> --presets <Bambu A1 presets> \
+  --staged /tmp/fit-coupons --output /tmp/fit-coupon-bambu
+```
