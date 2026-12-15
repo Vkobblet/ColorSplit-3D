@@ -102,3 +102,21 @@ that direction. No direction is cleared by this result. Next isolate
 the installed pose with no inflation and with 0.10 mm clearance, to
 distinguish a buried overlap from withdrawal-only proximity. No source
 shell was removed, no repair was assumed, and no app behavior changed.
+
+### RobotExpressive: the two unresolved surfaces already overlap at rest
+
+The same `--open-shell-screen` run now records a separate
+[installed-pose audit](robot_installed_pose_results.json). It samples each
+of the two −Y surface witnesses and measures signed Euclidean distance
+against the **unexpanded** closed insert. At zero displacement all
+307/307 samples per shell are inside their respective insert, reaching
+1.845 and 1.850 mm inward. At +4 mm travel along −Y there are still 205
+and 84 penetrating samples. The 0.10 and 0.25 mm rows use the same
+geometry and differ only in which outside points violate the gap.
+
+Changing the withdrawal direction alone cannot eliminate the overlap
+at the same installed pose. This is evidence about sampled source
+surfaces, not the volume of those unresolved shells or permission to
+delete them. Next test whether their full triangle surfaces are buried
+and whether a constrained local repair can reassign material without
+changing exterior appearance. No printable geometry was exported.

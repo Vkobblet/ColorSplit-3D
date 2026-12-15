@@ -49,3 +49,38 @@ def screen_shell(cage, triangles):
               "unresolved_hull_overlap")
     return dict(status=status, triangles=len(tri), candidate_triangles=len(candidates),
                 padded_hull_overlap_mm3=round(overlap,8), witness_points=n, deepest_signed_distance_mm=deepest)
+
+
+def screen_installed_pose(mover, triangles, direction, gap):
+    """Check original surface samples against the unexpanded mover.
+
+    Positive distance witnesses overlap already at a pose. Negative distance
+    within the gap witnesses insufficient separation at that sample. No
+    counts can prove an unsampled open surface or a continuous path clear.
+    """
+    if not mover.is_volume or gap <= WITNESS_MM:
+        raise ValueError("Expected a positive closed mover and nonzero gap")
+    axis = np.asarray(direction, dtype=float)
+    if axis.shape != (3,) or not np.isclose(np.linalg.norm(axis), 1.):
+        raise ValueError("Expected a unit withdrawal direction")
+    points = np.unique(np.einsum("pi,tij->tpj", UV, triangles).reshape(-1,3), axis=0)
+    if not len(points) or len(points) > 40000 or not np.isfinite(points).all():
+        raise ValueError("Invalid or oversized source sample set")
+
+    def traits(position):
+        local = points - position * axis
+        distances = np.concatenate([
+            signed_distance(mover, local[i:i+2000]) for i in range(0,len(local),2000)
+        ])
+        if not np.isfinite(distances).all():
+            raise ValueError("Nonfinite point distance")
+        return dict(displacement_mm=position,
+                    penetrations=int(np.count_nonzero(distances > WITNESS_MM)),
+                    contact_band=int(np.count_nonzero(np.abs(distances) <= WITNESS_MM)),
+                    outside_within_gap=int(np.count_nonzero(
+                        (distances < -WITNESS_MM) & (distances > -gap+WITNESS_MM))),
+                    max_signed_distance_mm=round(float(distances.max()), 8))
+
+    # These stations are diagnostic, not a continuous clearance certificate.
+    stations = [traits(d) for d in (0., .1, .25, .5, 1., 2., 4.)]
+    return dict(sample_count=len(points), gap_mm=gap, direction=list(axis), stations=stations)

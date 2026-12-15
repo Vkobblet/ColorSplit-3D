@@ -86,6 +86,16 @@ def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
                 blocker: screen_shell(cage, raw.triangles[shell_ids[blocker]])
                 for blocker in row["unresolved_neighbors"]
             } for row, cage, _ in candidates if cage is not None and row["status"] == "unknown"}
+    pose_results = {}
+    if screen_open:
+        from robot_open_shell_screen import screen_installed_pose
+        for key in inserts:
+            # -Y had the smallest confirmed open-shell obstacle set for both
+            # inserts in the pinned input. Keep all other path states intact.
+            for blocker, row in open_results[key].get("-Y", {}).items():
+                if row["status"] == "triangle_sample_in_envelope":
+                    pose_results.setdefault(key, {})[blocker] = screen_installed_pose(
+                        parts[key], raw.triangles[shell_ids[blocker]], [0., -1., 0.], gap)
     direction_pairs = []
     for (a, ac, ab), (b, bc, bb) in product(*screen):
         if ab is None or bb is None:
@@ -102,4 +112,4 @@ def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
         direction_pairs.append(row)
     return dict(host=host, inserts=inserts, gap_mm=gap, static_trim=static_row,
                 six_axis_screen={k:[a for a,_,_ in values] for k, values in zip(inserts, screen, strict=True)},
-                direction_pairs=direction_pairs, **({"open_shell_screen":open_results} if screen_open else {}))
+                direction_pairs=direction_pairs, **(dict(open_shell_screen=open_results, installed_pose=pose_results) if screen_open else {}))

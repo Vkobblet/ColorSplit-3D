@@ -28,3 +28,18 @@ def test_surface_witness_is_distinct_from_hull_only_overlap(monkeypatch):
     r = _screen(monkeypatch, pair)
     assert r["status"] == "unresolved_hull_overlap"
     assert r["witness_points"] == 0 and r["padded_hull_overlap_mm3"] > 0
+
+
+def test_installed_pose_separates_gap_failure_and_path_penetration(monkeypatch):
+    bench = Path(__file__).resolve().parents[1] / "benchmarks"
+    monkeypatch.syspath_prepend(str(bench))
+    mod = runpy.run_path(str(bench / "robot_open_shell_screen.py"))
+    mover = trimesh.creation.box()
+    tri = np.asarray([[[.55,-.1,-.1], [.55,.1,-.1], [.55,0,.1]]])
+    result = mod["screen_installed_pose"](mover, tri, [1.,0.,0.], .1)
+    first, second = result["stations"][:2]
+    assert first["penetrations"] == 0
+    assert first["outside_within_gap"] == result["sample_count"]
+    assert first["max_signed_distance_mm"] == -.05
+    assert second["penetrations"] == result["sample_count"]
+    assert second["max_signed_distance_mm"] == .05
