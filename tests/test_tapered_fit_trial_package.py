@@ -12,10 +12,31 @@ BENCH = Path(__file__).resolve().parents[1] / "benchmarks"
 
 def test_fit_trial_is_reproducible_has_only_reviewed_stls_and_rejects_mismatches(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(BENCH))
-    fixture = runpy.run_path(str(BENCH / "audit_tapered_fit_coupons.py"))["generate"]
-    pack = runpy.run_path(str(BENCH / "package_tapered_fit_trial.py"))["package"]
+    module = runpy.run_path(str(BENCH / "package_tapered_fit_trial.py"))
+    pack = module["package"]
     staged = tmp_path / "coupons"
-    fixture(staged)
+    staged.mkdir()
+    # Test the byte-verification contract independently of platform-specific
+    # convex hull triangulation. Real evidence stays pinned in production.
+    synthetic = tmp_path / "fixture-repo" / "benchmarks"
+    guides = synthetic / "fit-trial"
+    guides.mkdir(parents=True)
+    (synthetic.parent / "LICENSE").write_bytes((BENCH.parent / "LICENSE").read_bytes())
+    for name in ("START-EN.md", "START-RU.md"):
+        (guides / name).write_bytes((BENCH / "fit-trial" / name).read_bytes())
+    digests = {}
+    for part in module["PARTS"]:
+        data = ("test-only payload: " + part).encode("ascii")
+        (staged / (part + ".stl")).write_bytes(data)
+        digests[part] = sha256(data).hexdigest()
+    for name in module["RECORDS"]:
+        with (synthetic / name).open("w", newline="", encoding="utf-8") as file:
+            fields = ("part", "nozzle_mm", "supports", "status", "supplied_input_sha256")
+            writer = csv.writer(file)
+            writer.writerow(fields)
+            for part, nozzle, support in sorted(module["JOBS"]):
+                writer.writerow((part, nozzle, support, "sliced_clean", digests[part]))
+    monkeypatch.setitem(pack.__globals__, "ROOT", synthetic)
     first, second = tmp_path / "first.zip", tmp_path / "second.zip"
     pack(staged, first)
     pack(staged, second)

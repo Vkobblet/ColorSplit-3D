@@ -306,3 +306,11 @@ of this evidence.
 python benchmarks/package_tapered_fit_trial.py \
   --staged /tmp/fit-coupons --output /tmp/ColorSplit-3D-A1-Fit-Trial.zip
 ```
+
+Use the already verified STL bytes for the handoff. A fresh
+generation on another platform can produce different STL bytes
+even when the nominal geometry checks pass. Windows CI found
+a different cone hash. The packer deliberately refuses that
+unverified hash instead of substituting it. The ZIP contract
+test uses deterministic test data; the geometry test separately
+verifies the regenerated solid.
