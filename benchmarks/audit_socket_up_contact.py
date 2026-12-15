@@ -1,6 +1,5 @@
 """Negative controls for a global socket-up recommendation; never prints."""
 import argparse
-from io import BytesIO
 import json
 from pathlib import Path
 import zipfile
@@ -10,7 +9,7 @@ from scipy.spatial import ConvexHull
 import trimesh
 
 from audit_beveled_a1_slices import (
-    NAMES, digest, inner_peg, mesh_of, orient_host, print_transform, read_output,
+    NAMES, digest, inner_peg, mesh_of, orient_host, read_output,
     support_sample,
 )
 from audit_beveled_exterior_seam import RING
@@ -20,6 +19,7 @@ from audit_shallow_pocket_bambu import slice_host
 from audit_shallow_inlay_slices import slice_part
 from audit_whole_linear_glb import make_fixtures
 from colorsplit.a1_evidence import inspect_slice
+from verify_print_stl_pose import read_print_stl, register_pose, verify_axial_print_stl
 
 CASES={"broad_cap":(.9,0.),"narrow_offset_cap":(.1,.009),"pointed_tip":(0.,.007)}
 
@@ -93,9 +93,11 @@ def run(args):
         peg=inner_peg(report,meshes)
         with zipfile.ZipFile(bundle) as z:
             payload=z.read("print/02-upper.stl")
-        baseline=trimesh.load(BytesIO(payload),file_type="stl",force="mesh")
-        base_pose,err=print_transform(meshes[1],baseline)
+        baseline=read_print_stl(payload)
+        base_pose,err=verify_axial_print_stl(meshes[1],payload,report["insert_axis"])
         alternative,restore,posed,contact=orient_host(baseline,[0,0,-1])
+        verified_flip,_=register_pose(baseline,read_print_stl(alternative),np.diag([1.,-1.,-1.]))
+        assert np.allclose(verified_flip,np.linalg.inv(restore),rtol=0.,atol=1e-5)
         ref,alt=map(plate_evidence,(baseline,posed))
         assert np.isclose(alt["planar_contact_mm2"],contact)
         assert ref["solid_mass_projection_hull_margin_mm"]>0
