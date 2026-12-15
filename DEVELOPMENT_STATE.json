@@ -1,11 +1,11 @@
 {
-  "base_commit": "2b35d039fb65ff94d6f0b164e97a4811c2757943",
-  "branch": "fix/verify-assembled-3mf",
-  "scope": "Re-import assembled 3MF before creating the ZIP and validate relative placement, colors and overlap.",
+  "base_commit": "c98b490aef9e64d81b4f43bff9b45737746067ab",
+  "branch": "fix/guard-source-color-regions",
+  "scope": "Refuse axial exports losing connected face-color regions; verify one surface witness per region after assembly re-import.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "105 passed with Qt offscreen on Debian 13 / Python 3.12.14",
+    "full": "108 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -38,7 +38,8 @@
       "after": "4000/4000 matching samples; cut at source boundary 4.875 mm; two STL round trips; zero overlap across 26 poses"
     },
     "export_faces": "Closed indexed shell with one collinear triangle failed the regression on the base. It is refused after the patch. Narrow-channel 3MF fallback and stacked-two CLI export passed.",
-    "assembly_reimport": "Shifted package reproduced on base; gap/contact accepted and 25 cubic mm overlap refused. CLI stacked-two remains at 4000/4000 with verified assembly."
+    "assembly_reimport": "Shifted package reproduced on base; gap/contact accepted and 25 cubic mm overlap refused. CLI stacked-two remains at 4000/4000 with verified assembly.",
+    "stripe_controls": "Beta and base accepted both stripes at 99.675% and 98.425% global score. Candidate refuses both; two-color control retained."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
   "next_step": "Compare assembly import in Bambu Studio and OrcaSlicer on a licensed or synthetic control; record positions separately from physical fit.",

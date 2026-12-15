@@ -432,13 +432,21 @@ class Window(QMainWindow):
                 self.show_parts()
             else:
                 self.show_source()
+            lost = report.get("lost_color_region")
+            refusal = _REFUSALS.get(report.get("reason"), "Комплект не сформирован. Причина в отчёте.")
+            if lost:
+                color = "#{:02X}{:02X}{:02X}".format(*lost["rgb"])
+                refusal = f"Разрез теряет цвет {color} на участке площадью {lost['area_mm2']:.2f} мм²."
+                if lost["below_nozzle_axial_span"]:
+                    refusal += (f" Размер по {lost['axis']} {lost['axial_span_mm']:.2f} мм "
+                                f"меньше диаметра сопла {report['nozzle_mm']} мм.")
             score = report.get("score")
             score_text = f" Совпадение цветов: {score:.1%}." if isinstance(score, (int, float)) else ""
             self.summary.setText(
                 (
                     f"Деталей: {len(data.parts)}." + score_text + " Цифровая проверка не заменяет пробную печать."
                     if data.parts and not self._blocked(report)
-                    else _REFUSALS.get(report.get("reason"), "Комплект не сформирован. Причина в отчёте.")
+                    else refusal
                 )
                 + warning_text
             )

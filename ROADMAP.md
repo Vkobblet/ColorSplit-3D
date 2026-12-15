@@ -1,5 +1,7 @@
 # ColorSplit 3D roadmap
 
+- Face-color region checks cover the axial solver. Full UV fidelity inside triangles, general part assembly and printed fit remain open.
+
 Version numbers are milestones, not dates or claims of completed work.
 
 | Milestone | Work | Evidence required before advancing |

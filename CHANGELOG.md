@@ -1,5 +1,7 @@
 # Changelog
 
+- Axial export now refuses a split when a connected face-color region loses its required area coverage. The assembled 3MF is independently probed at one surface point per region.
+
 ## Unreleased
 
 - Re-import the assembled 3MF to verify part coordinates, colors, solid geometry and overlap before saving the print bundle.

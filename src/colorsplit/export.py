@@ -67,7 +67,7 @@ def _pose(p,axis):
     return q.apply_translation([-center[0],-center[1],-q.bounds[0,2]])
 
 
-def _verify_assembly(parts, payload):
+def _verify_assembly(parts, payload, witnesses=None):
     from .io import _three
 
     loaded = _three(Path("assembly.3mf"), payload)
@@ -97,7 +97,16 @@ def _verify_assembly(parts, payload):
     overlap = _intersect(*solids)
     if not np.isfinite(overlap) or overlap > OVERLAP_TOL_MM3:
         raise ValueError("Assembly 3MF parts overlap beyond the allowed tolerance.")
-    return {"roundtrip":"verified", "overlap_mm3":overlap}
+    check = {"roundtrip":"verified", "overlap_mm3":overlap}
+    if witnesses is not None:
+        from .engine import _closest
+        points, expected = witnesses
+        distances, faces = _closest(loaded.mesh, points + [0, 0, dz])
+        error = np.linalg.norm(loaded.face_rgb[faces].astype(float) - expected, axis=1)
+        if np.any(error > 24):
+            raise ValueError("Assembly 3MF lost a source region color at its surface witness.")
+        check.update(source_region_witnesses=len(points), max_witness_distance_mm=float(distances.max()))
+    return check
 
 
 def _roundtrip(source, reloaded):
@@ -193,7 +202,7 @@ def write_bundle(result,path):
         payloads.append((f"print/{p.name}.{ext}",data))
         checks[p.name]=check
     assembly = assembly_3mf(result.parts)
-    assembly_check = _verify_assembly(result.parts, assembly)
+    assembly_check = _verify_assembly(result.parts, assembly, result.region_witnesses)
     report=json.dumps(dict(result.report,export_roundtrip=checks,assembly_roundtrip=assembly_check),
                       ensure_ascii=False,indent=2,allow_nan=False)
     tmp=None

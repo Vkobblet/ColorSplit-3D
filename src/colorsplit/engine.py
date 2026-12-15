@@ -13,6 +13,8 @@ import numpy as np
 from scipy import ndimage
 import trimesh as tr
 
+from .color_regions import audit_regions
+
 ENGINE = "manifold"
 OVERLAP_TOL_MM3 = 1e-4
 
@@ -45,6 +47,7 @@ class Result:
     source: tr.Trimesh
     parts: list[Part] = field(default_factory=list)
     axis: int | None = None
+    region_witnesses: tuple[np.ndarray, np.ndarray] | None = None
 
 
 def _validate(c: Config) -> None:
@@ -283,7 +286,7 @@ def _fit(work, pts, rgb, labels, pal, c, report, boundary_planes):
                 parts = [Part(t.copy().apply_transform(mat.T),tuple(int(x) for x in pal[col]),name)
                          for t,col,name in zip((base,lid),colors,("01-base","02-upper"))]
                 report.update(agreement=round(agreement,5), rgb_within24=round(rgb_close,5), score=round(score,5),
-                              insert_axis="XYZ"[axis], cut_mm=round(z,4), cut_source="color_boundary" if on_source_seam else "grid",
+                              insert_axis="XYZ"[axis], cut_mm=round(z,4), cut_coordinate_mm=z, cut_source="color_boundary" if on_source_seam else "grid",
                               seam="one visible planar seam; not a measured physical rating",
                               joints={"diameter_mm":2*radius,"length_mm":length,"xy_in_local_cut_frame_mm":[float(x) for x in xy],
                                       "gap_mm_each_side":c.gap_mm,"gap_mm_axial":c.gap_mm,"wall_target_mm":2*c.nozzle_mm},
@@ -340,7 +343,15 @@ def split(model, config: Config = Config()) -> Result:
     if fit is None:
         return finish(work,reason)
     parts,axis = fit
+    regions, witnesses = audit_regions(orig, face_rgb, axis, report["cut_coordinate_mm"],
+                            [p.color for p in parts], c)
+    report["source_region_coverage"] = regions
+    if "lost" in regions:
+        report["lost_color_region"] = regions["lost"]
+        return finish(work,"source_region_color_lost")
     if report["score"] < .95:
         report["warnings"].append("Lossy output explicitly allowed; compare the source and preview before printing.")
     report["warnings"].append("Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon.")
-    return finish(work,parts=parts,axis=axis)
+    result = finish(work,parts=parts,axis=axis)
+    result.region_witnesses = witnesses
+    return result
