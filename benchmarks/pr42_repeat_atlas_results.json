@@ -1,0 +1,369 @@
+{
+  "old": "be3a8d3147ad0cbaab908be66316fae0c4547b90",
+  "new": "2fa71f405bcfc213de0d4e01d859d5eb378e8852",
+  "trees": {
+    "old": "7107ab49e8db80289536912c390182dff931756b",
+    "new": "fdf235895c75a37f311dbb6a28c9105e4746ed4f"
+  },
+  "cases": [
+    {
+      "case": "repeat-32-clean",
+      "input_sha256": "02f27528ad657a5e819d83197e45f79e85c3aa4bad6a915f63739c3e927e1f18",
+      "marked_texel_uv_row": null,
+      "dimension": 32,
+      "runs": {
+        "old": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "wall_s": 4.552,
+          "peak_RSS_KiB": 93116,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        },
+        "new": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 6080
+          },
+          "wall_s": 8.608,
+          "peak_RSS_KiB": 93328,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        }
+      },
+      "expected_bounding_cells": 13720
+    },
+    {
+      "case": "repeat-64-clean",
+      "input_sha256": "2bd7b84112bc9405d646e6e6effc567e2b1cd81a9b56fa6531bb04246b961713",
+      "marked_texel_uv_row": null,
+      "dimension": 64,
+      "runs": {
+        "old": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "wall_s": 3.923,
+          "peak_RSS_KiB": 92992,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        },
+        "new": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 21840
+          },
+          "wall_s": 26.205,
+          "peak_RSS_KiB": 93312,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        }
+      },
+      "expected_bounding_cells": 52920
+    },
+    {
+      "case": "repeat-96-clean",
+      "input_sha256": "3dc9907809d04b05c26ef2ed8459152ea52803a14867ed843fff44605febf1ac",
+      "marked_texel_uv_row": null,
+      "dimension": 96,
+      "runs": {
+        "old": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "wall_s": 2.153,
+          "peak_RSS_KiB": 93084,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        },
+        "new": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 47240
+          },
+          "wall_s": 39.166,
+          "peak_RSS_KiB": 93216,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        }
+      },
+      "expected_bounding_cells": 117600
+    },
+    {
+      "case": "repeat-128-clean",
+      "input_sha256": "10a875da5f035813f25a7638262bf637b0a27a10ed41afa3308a7ba0489f3357",
+      "marked_texel_uv_row": null,
+      "dimension": 128,
+      "runs": {
+        "old": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "wall_s": 2.316,
+          "peak_RSS_KiB": 93064,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        },
+        "new": {
+          "status": "timeout",
+          "zip_exists": false
+        }
+      },
+      "expected_bounding_cells": 203840
+    },
+    {
+      "case": "repeat-256-clean",
+      "input_sha256": "316e02928756f9b173673e88e17b9ccdbcba1d2d866d4553b049f7ed6227057e",
+      "marked_texel_uv_row": null,
+      "dimension": 256,
+      "runs": {
+        "old": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "wall_s": 2.077,
+          "peak_RSS_KiB": 93584,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        },
+        "new": {
+          "status": "timeout",
+          "zip_exists": false
+        }
+      },
+      "expected_bounding_cells": 805460
+    },
+    {
+      "case": "repeat-64-marked",
+      "input_sha256": "31a8a9dadc498cf585c4b313c694fabe3ebebb37f0aaeee88c6d5be8dede88f4",
+      "marked_texel_uv_row": [
+        14,
+        52
+      ],
+      "dimension": 64,
+      "runs": {
+        "old": {
+          "exit": 0,
+          "status": "accepted",
+          "reason": null,
+          "score": 1.0,
+          "probe": {
+            "probes": 140,
+            "points_per_face": 7
+          },
+          "wall_s": 3.113,
+          "peak_RSS_KiB": 93032,
+          "zip_exists": true,
+          "zip_entries": [
+            "PRINT-ME.txt",
+            "assembly.3mf",
+            "assembly.svg",
+            "fit-coupon/01.stl",
+            "fit-coupon/02.stl",
+            "print/01-base.stl",
+            "print/02-upper.stl",
+            "report.json"
+          ]
+        },
+        "new": {
+          "exit": 2,
+          "status": "refused",
+          "reason": "source_texture_color_lost",
+          "score": 1.0,
+          "probe": {
+            "texel_cells": 11366,
+            "face": 10,
+            "source_rgb": [
+              249,
+              235,
+              50
+            ],
+            "output_rgb": [
+              62,
+              102,
+              220
+            ],
+            "texel": [
+              14,
+              52
+            ]
+          },
+          "wall_s": 11.434,
+          "peak_RSS_KiB": 92424,
+          "zip_exists": false,
+          "zip_entries": []
+        }
+      },
+      "expected_bounding_cells": 52920
+    }
+  ],
+  "marked_replay": {
+    "case": "repeat-64-marked",
+    "input_sha256": "31a8a9dadc498cf585c4b313c694fabe3ebebb37f0aaeee88c6d5be8dede88f4",
+    "marked_texel_uv_row": [
+      14,
+      52
+    ],
+    "dimension": 64,
+    "runs": {
+      "old": {
+        "exit": 0,
+        "status": "accepted",
+        "reason": null,
+        "score": 1.0,
+        "probe": {
+          "probes": 140,
+          "points_per_face": 7
+        },
+        "wall_s": 3.406,
+        "peak_RSS_KiB": 93064,
+        "zip_exists": true,
+        "zip_entries": [
+          "PRINT-ME.txt",
+          "assembly.3mf",
+          "assembly.svg",
+          "fit-coupon/01.stl",
+          "fit-coupon/02.stl",
+          "print/01-base.stl",
+          "print/02-upper.stl",
+          "report.json"
+        ]
+      },
+      "new": {
+        "exit": 2,
+        "status": "refused",
+        "reason": "source_texture_color_lost",
+        "score": 1.0,
+        "probe": {
+          "texel_cells": 11366,
+          "face": 10,
+          "source_rgb": [
+            249,
+            235,
+            50
+          ],
+          "output_rgb": [
+            62,
+            102,
+            220
+          ],
+          "texel": [
+            14,
+            52
+          ]
+        },
+        "wall_s": 16.486,
+        "peak_RSS_KiB": 92276,
+        "zip_exists": false,
+        "zip_entries": []
+      }
+    }
+  }
+}
