@@ -1,0 +1,749 @@
+{
+  "commits": {
+    "base": "63455db023b6141e12e7cc16efa9ad286c50b49c",
+    "guard": "2cd0783fd215400e8fcd8a3c0140e3af6f39bf4b"
+  },
+  "trees": [
+    "fb865b16c3981c890f10122ecce0295786dea96b",
+    "ddfd2112592c2c0179d2f3446aef28ce0b4c2481"
+  ],
+  "cases": [
+    {
+      "input": "control__stacked-two.glb",
+      "sha256": "d9c19ef9b0541260072209af485b416af192376298ae1d986a2df7b8d067417f",
+      "source_kind": "generated",
+      "mode": "default",
+      "comparison": "same_payloads",
+      "runs": {
+        "base": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": false,
+          "wall_s": 2.6
+        },
+        "guard": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": false,
+          "wall_s": 2.603
+        }
+      },
+      "matching_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "1d0d4972134c9981bf04f1fedec9edf0b7b7aa5331b2d95ea16fd20a4a7082a0",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "3e9aeab8350a66b62520e72f03e8b28df02bbab996388a86ffa7e1cd3c6bd64c",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      }
+    },
+    {
+      "input": "nearest-edge.glb",
+      "sha256": "1896d6dd92c4b97791310925bf3fc490e94cfab9fbc467d6f8b6562c587940f4",
+      "source_kind": "generated",
+      "mode": "default",
+      "comparison": "same_payloads",
+      "runs": {
+        "base": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": true,
+          "wall_s": 2.278
+        },
+        "guard": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": "nearest_declared",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": true,
+          "wall_s": 1.99
+        }
+      },
+      "matching_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      }
+    },
+    {
+      "input": "linear-edge.glb",
+      "sha256": "8818ec3b10c42b02642dc7df562ebed9f2f59b0b12ea818096c641f8987792b9",
+      "source_kind": "generated",
+      "mode": "default",
+      "comparison": "changed_export",
+      "runs": {
+        "base": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": true,
+          "wall_s": 4.091
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.541
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "omitted-edge.glb",
+      "sha256": "a717ff15ed536c0d32105b0af8b823a9178bbfcf45f630923a76e4052e36df4b",
+      "source_kind": "generated",
+      "mode": "default",
+      "comparison": "same_payloads",
+      "runs": {
+        "base": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": true,
+          "wall_s": 1.869
+        },
+        "guard": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": "nearest_assumed",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": true,
+          "wall_s": 2.814
+        }
+      },
+      "matching_payloads": {
+        "PRINT-ME.txt": "fd3dbcd3ceb0cbb4e2eaabc49d42b093b334a16ee39eba4f164ed4fa4a658ccf",
+        "assembly.svg": "30b4736d2be86f1f153f984ce72fc65a08770fcf4ed6267a3b3f6cd014ac6324",
+        "fit-coupon/01.stl": "77e44531ecc8f804a35f66d5c33cf39db0fd68ebb28a3ff2ae75b7c1d776e79e",
+        "fit-coupon/02.stl": "232556045df9fba04ac8c5c10abea3c153500173c0963647301b4b9c61f47548",
+        "print/01-base.stl": "07a47fa49a1ebfa42d609c4dcce1200eec15c139ef726340d5fead74e2f73efb",
+        "print/02-upper.stl": "3dd7083ba43ee5d45cc6825259d388ce7747f5dd66d78a2a121274a554c6226d",
+        "assembly.3mf/3D/3dmodel.model": "007f28231f449ea2fbf45aa34bec9b247280e1ee547b6300400ab0cc69cf334d",
+        "assembly.3mf/[Content_Types].xml": "5e0114a2fc79a5fdaa8ba7d3c48e1510e2c415784d38555eda070b1a0757be95",
+        "assembly.3mf/_rels/.rels": "54b6d668a0cf0575cf59bde2723279b7facf518d3f67460227896b13a29004a7"
+      }
+    },
+    {
+      "input": "linear-embedded.gltf",
+      "sha256": "d9d8022bc9414a2b7cbf64b32ba35b5e7e64d0ba1a015fca911aadbde81a8747",
+      "source_kind": "generated",
+      "mode": "default",
+      "comparison": "changed_export",
+      "runs": {
+        "base": {
+          "status": "accepted",
+          "reason": null,
+          "exit": 0,
+          "zip_exists": true,
+          "score": 1.0,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.",
+            "Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": true,
+          "wall_s": 2.338
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.564
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "cube-pets__animal-cat.glb",
+      "sha256": "b28028c370f9a9d1d6c0478522d149d9a1676dd18c1ea6be9fbadb2d0540b734",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "changed_refusal",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_texture_transform",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.31
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_texture_transform",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.591
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "mini-dungeon__chest.glb",
+      "sha256": "d9f8ab93513dead3b85bc42fa24fb52eba80d4bc87bf39b8db007592dfd4783f",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "changed_refusal",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_texture_transform",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.328
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_texture_transform",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.677
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "threejs__RobotExpressive.glb",
+      "sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "same_outcome",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "glTF morph targets are not applied."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.667
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "glTF morph targets are not applied."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.23
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "structure-holdout__BoxTextured.glb",
+      "sha256": "b510eca2e2ef33f62f9ed57d6e7ce2d10ebb2bdebc4a8e59d347719ba81abdf4",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "changed_refusal",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "color_threshold",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": false,
+          "wall_s": 2.081
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.777
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "structure-holdout__AntiqueCamera.glb",
+      "sha256": "ae89695479ad997f09ebea8060a5ad01312ad8fe7ffb92f73b4e895109feecd2",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "same_outcome",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 5.001
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "nearest_assumed",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 4.95
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "structure-holdout__MultiUVTest.glb",
+      "sha256": "f5352cced402b595ab7f1e4971852fbf33cef8d22351e45caafb072e31d5008a",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "same_outcome",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "color_threshold",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": false,
+          "wall_s": 1.681
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "color_threshold",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "nearest_assumed",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": false,
+          "wall_s": 1.866
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "structure-holdout__TextureCoordinateTest.glb",
+      "sha256": "fe75a63a0423c9a682bf46c3045b6328ae9c55abefc9a50adf3ec1d6dc6ea3b9",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "same_outcome",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.982
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "nearest_assumed",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.314
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "structure-holdout__NormalTangentTest.glb",
+      "sha256": "5ac0932355ae1ea05a7485eeddcc3f1fbe56c678e00b519075feced80e9e9d6a",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "changed_refusal",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.659
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 2.278
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "structure-holdout__MaterialsVariantsShoe.glb",
+      "sha256": "e1d7cb190382111e5a5b37b51e9a7f007f7eb2ab1b6185e0188e8d0a0d1265a7",
+      "source_kind": "public",
+      "mode": "default",
+      "comparison": "changed_refusal",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "single_volume_required",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_materials_variants",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "single_volume_required",
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.74
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_materials_variants",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.793
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "cube-pets__animal-cat.glb",
+      "sha256": "b28028c370f9a9d1d6c0478522d149d9a1676dd18c1ea6be9fbadb2d0540b734",
+      "source_kind": "public",
+      "mode": "repair",
+      "comparison": "changed_refusal",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "shape_error_threshold",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_texture_transform",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "voxel_close_fill",
+          "shape_p95_mm": 3.9735,
+          "texture_probed": false,
+          "wall_s": 4.421
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Optional glTF extensions may not be reproduced: KHR_texture_transform",
+            "glTF skinning/animations are not evaluated; imported static mesh and node transforms only.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.855
+        }
+      },
+      "matching_payloads": null
+    },
+    {
+      "input": "structure-holdout__BoxTextured.glb",
+      "sha256": "b510eca2e2ef33f62f9ed57d6e7ce2d10ebb2bdebc4a8e59d347719ba81abdf4",
+      "source_kind": "public",
+      "mode": "repair",
+      "comparison": "changed_refusal",
+      "runs": {
+        "base": {
+          "status": "refused",
+          "reason": "color_threshold",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": null,
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": "weld_manifold",
+          "shape_p95_mm": 0.0,
+          "texture_probed": false,
+          "wall_s": 1.819
+        },
+        "guard": {
+          "status": "refused",
+          "reason": "texture_sampling_unavailable",
+          "exit": 2,
+          "zip_exists": false,
+          "score": null,
+          "filter_scope": "unsupported",
+          "warnings": [
+            "glTF scene coordinates converted from meters/Y-up to millimeters/Z-up.",
+            "glTF base-color filter is not supported by the nearest-only audit. Export stopped.",
+            "Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost."
+          ],
+          "normalization": null,
+          "shape_p95_mm": null,
+          "texture_probed": false,
+          "wall_s": 1.554
+        }
+      },
+      "matching_payloads": null
+    }
+  ]
+}
