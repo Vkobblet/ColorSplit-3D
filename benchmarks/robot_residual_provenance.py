@@ -37,7 +37,7 @@ def assess(raw, original, changed, overlap, pair, *, pitch=.4):
     rows = []
     eps = 1e-5
     for phase in PHASES:
-        totals = dict(source_hits=0, endpoint_hits=[0, 0], exterior_overlap_hits=0,
+        totals = dict(source_hits=0, endpoint_hits=[0] * len(pair), exterior_overlap_hits=0,
                       silhouette_changes=0, depth_changes=0, same_depth_owner_changes=0)
         for direction in DIRECTIONS:
             frame = _frame(direction)

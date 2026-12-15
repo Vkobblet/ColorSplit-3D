@@ -68,7 +68,7 @@ def compare_scenes(model, raw, before, after):
     return rows
 
 
-def audit_fusion(model, raw, trial, props, graph, shell_ids, altered, movers, envelopes, unresolved, *, residual_audit=False):
+def audit_fusion(model, raw, trial, props, graph, shell_ids, altered, movers, envelopes, unresolved, *, residual_audit=False, shared_host=False):
     from audit_robot_clearance import validate_envelope
     from robot_overlap_graph import evaluate
 
@@ -112,4 +112,8 @@ def audit_fusion(model, raw, trial, props, graph, shell_ids, altered, movers, en
     if residual_audit:
         from robot_residual_provenance import audit_residuals
         result["residual_audit"] = audit_residuals(raw, shell_ids, after, output_keys, groups, remaining)
+    if shared_host:
+        from robot_shared_host import audit_shared_host
+        result["shared_host"] = audit_shared_host(raw, shell_ids, after, output_keys, groups,
+                                                  remaining, new_props, envelopes, unresolved, graph["gap_mm"])
     return result

@@ -46,3 +46,36 @@ Reproduce with `PYTHONPATH=DRAFT/src python benchmarks/audit_visible_shells.py
 --source-tree DRAFT --manifest benchmarks/inputs.csv --root STAGED_INPUT_DIRS
 --partition materials-holdout objects-holdout structure-holdout --output
 details.json --csv visible_shells_results.csv`.
+
+### RobotExpressive: two cuts in the same host
+
+[Numeric report](robot_shared_host_results.json), exact public beta source
+tree, 65 mm normalization, CC0 asset pinned in `inputs.csv`. After the
+earlier same-color fusion, the two largest positive intersections
+(98.21933 and 98.21932 mm³) share one host. Subtracting both installed
+inserts together removes 3.45024% of host volume and leaves one
+connected host, reducing the overlap graph from eight edges to six.
+Both previous foot trajectories still pass at both tested gaps. Across
+four phases/configurations with 25,281–25,380 first hits each, the
+six-view check at 0.4 mm pitch found no silhouette, depth (>0.00001 mm)
+or same-depth part-ownership changes. It does not transfer RGB or UVs to
+Boolean-created faces.
+
+This is static mesh correction, not proof of assembly. For each insert
+and gap (0.10 and 0.25 mm), six continuous axis-aligned withdrawal
+envelopes were screened against all neighbors except the host. With the
+other insert kept in its installed position, three directions per run
+meet a known positive-volume blocker in the conservative cube envelope.
+The other three encounter bounding boxes of unresolved shells.
+No directions were certified, so no additional trajectory-dependent
+host cuts were attempted. A box hit is inconclusive; next compare
+unresolved triangles with the swept volume before considering new cuts.
+
+From the benchmark checkout, run with `PYTHONPATH=BETA/src`:
+```sh
+python benchmarks/audit_robot_clearance.py --secondary-cut --overlap-graph \
+  --fuse-uniform --shared-host --source-tree BETA --output robot-host.json \
+  PATH_TO_PINNED_ROBOT_GLB
+```
+Only numeric evidence is committed. No exported parts, slicer results,
+physical fit, or changes to the released app.

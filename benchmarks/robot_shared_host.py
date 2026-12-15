@@ -1,0 +1,96 @@
+"""QA-only shared-host trim and conservative directional clearance screen."""
+
+from itertools import product
+
+import numpy as np
+
+from audit_robot_clearance import validate_envelope
+from colorsplit import engine
+from colorsplit.clearance_pocket import DIRECTIONS, _frame
+from colorsplit.face_sweep import boolean64, face_envelope
+from robot_overlap_graph import evaluate
+from robot_residual_provenance import assess, tagged_scene
+
+LOSS_LIMIT_PCT = 10.
+
+
+def shared_top_two(edges):
+    first, second = sorted(edges, key=lambda e: (-e["overlap_mm3"], e["pair"]))[:2]
+    common = set(first["pair"]) & set(second["pair"])
+    if len(common) != 1:
+        raise ValueError("Largest two distinct overlap edges do not share one host")
+    host = common.pop()
+    return host, sorted((set(first["pair"]) | set(second["pair"])) - {host})
+
+
+def trim(host, cutters):
+    # Assemble the union before subtracting so overlapping cutter volume is counted once.
+    common = boolean64("union", *cutters)
+    kept = boolean64("difference", host, common)
+    if not engine._one(kept):
+        return None, dict(status="invalid_or_disconnected")
+    loss = 100. * (host.volume - kept.volume) / host.volume
+    if not np.isfinite(loss) or loss < -1e-5:
+        raise ValueError("Invalid host material loss for a subtraction")
+    row = dict(status="over_loss_limit" if loss > LOSS_LIMIT_PCT else "connected",
+               removed_pct=round(float(loss), 5))
+    return (kept if row["status"] == "connected" else None), row
+
+
+def directions(raw, shell, others, unresolved, gap):
+    candidates = []
+    for direction in DIRECTIONS:
+        frame = _frame(direction)
+        axis = frame[:, 2]
+        top = float(np.max(raw.vertices @ axis) + np.ptp(shell.vertices @ axis) + 1.)
+        try:
+            cage = face_envelope(shell, frame, top, gap)
+            evidence = validate_envelope(cage, others, unresolved)
+            cutter = face_envelope(shell, frame, top, gap+.015) if evidence["status"] == "clear_in_model" else None
+        except (ValueError, RuntimeError):
+            evidence = dict(status="invalid_envelope")
+            cutter = None
+        candidates.append((dict(direction=direction, **evidence), cage if cutter is not None else None, cutter))
+    return candidates
+
+
+def audit_shared_host(raw, shell_ids, parts, output_keys, groups, remaining,
+                      properties, feet, unresolved, gap):
+    host, inserts = shared_top_two(remaining["edges"])
+    members = {g["merged"]: g["shells"] for g in groups}
+    before = tagged_scene(raw, shell_ids, parts, output_keys, members)
+    removed_original = boolean64("intersection", parts[host],
+                                 boolean64("union", *(parts[k] for k in inserts)))
+
+    def compare(body, removal):
+        after = dict(parts)
+        after[host] = body
+        preview = tagged_scene(raw, shell_ids, after, output_keys | {host}, members)
+        return dict(appearance=assess(raw, before, preview, removal, [host, *inserts]),
+                    remaining=evaluate(after, properties),
+                    feet={key:validate_envelope(cage, {k:v for k,v in after.items() if k != key}, unresolved)
+                          for key,cage in sorted(feet.items())})
+
+    stationary, static_row = trim(parts[host], [parts[k] for k in inserts])
+    if stationary is not None:
+        static_row.update(compare(stationary, removed_original))
+
+    screen = [directions(raw, parts[k], {n: b for n,b in parts.items() if n not in (k, host)},
+                         unresolved, gap) for k in inserts]
+    direction_pairs = []
+    for (a, ac, ab), (b, bc, bb) in product(*screen):
+        if ab is None or bb is None:
+            continue
+        detail, row = trim(parts[host], [ab, bb])
+        row["directions"] = [a["direction"], b["direction"]]
+        if detail is not None:
+            # Each independent path must clear the shared host with both cuts
+            # while the other insert and all remaining shells are installed.
+            row["host_checks"] = [validate_envelope(c, {host:detail}, {}) for c in (ac,bc)]
+            if all(check["status"] == "clear_in_model" for check in row["host_checks"]):
+                removal = boolean64("difference", parts[host], detail)
+                row.update(compare(detail, removal))
+        direction_pairs.append(row)
+    return dict(host=host, inserts=inserts, gap_mm=gap, static_trim=static_row,
+                six_axis_screen={k:[a for a,_,_ in values] for k, values in zip(inserts, screen, strict=True)},
+                direction_pairs=direction_pairs)
