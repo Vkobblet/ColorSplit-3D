@@ -349,6 +349,15 @@ def split(model, config: Config = Config()) -> Result:
     if "lost" in regions:
         report["lost_color_region"] = regions["lost"]
         return finish(work,"source_region_color_lost")
+    if getattr(model, "unchecked_texture", False):
+        return finish(work,"texture_sampling_unavailable")
+    if getattr(model, "texture_spans", None):
+        from .texture_samples import audit_print_texture
+        probe = audit_print_texture(model, orig, axis, report["cut_coordinate_mm"],
+                                    np.array([p.color for p in parts]))
+        report["texture_probe"] = probe
+        if "source_rgb" in probe:
+            return finish(work,"source_texture_color_lost")
     if report["score"] < .95:
         report["warnings"].append("Lossy output explicitly allowed; compare the source and preview before printing.")
     report["warnings"].append("Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon.")

@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 _REFUSALS = {
+    "texture_sampling_unavailable": "Не удалось проверить цвета текстуры для этого материала. Экспорт остановлен.",
     "no_source_colors": "В модели нет поддерживаемых данных о цветах.",
     "monochrome_source": "Обнаружен только один значимый цвет.",
     "single_volume_required": "Сетка не образует один замкнутый объём.",
@@ -434,6 +435,10 @@ class Window(QMainWindow):
                 self.show_source()
             lost = report.get("lost_color_region")
             refusal = _REFUSALS.get(report.get("reason"), "Комплект не сформирован. Причина в отчёте.")
+            probe = report.get("texture_probe", {})
+            if "source_rgb" in probe:
+                color = "#{:02X}{:02X}{:02X}".format(*probe["source_rgb"])
+                refusal = f"Разрез теряет цвет текстуры {color} внутри грани {probe['face']}."
             if lost:
                 color = "#{:02X}{:02X}{:02X}".format(*lost["rgb"])
                 refusal = f"Разрез теряет цвет {color} на участке площадью {lost['area_mm2']:.2f} мм²."

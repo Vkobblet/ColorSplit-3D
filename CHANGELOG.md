@@ -1,5 +1,6 @@
 # Changelog
 
+- Before accepting a textured glTF split, probe seven positions per supported textured face. A witnessed color mismatch identifies the face and blocks export.
 - Re-imported print parts must retain each oriented triangle at the precision of STL or indexed 3MF.
 - Axial export now refuses a split when a connected face-color region loses its required area coverage. The assembled 3MF is independently probed at one surface point per region.
 

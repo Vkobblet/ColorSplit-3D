@@ -30,7 +30,7 @@ def fixture(tmp_path, solid=False):
 
 def test_inside_one_glb_triangle_resolves_three_color_bins(tmp_path):
     p=fixture(tmp_path)
-    ordinary=load_model(p)
+    ordinary=load_model(p,capture_uv=False)
     rich=load_model(p,capture_uv=True)
     assert not ordinary.texture_spans and len(rich.texture_spans)==1
     assert len(np.unique(ordinary.face_rgb,axis=0))==1

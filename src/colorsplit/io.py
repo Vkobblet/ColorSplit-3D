@@ -35,6 +35,7 @@ class Model:
     warnings: list[str] = field(default_factory=list)
     units: str = "mm"
     texture_spans: list = field(default_factory=list)
+    unchecked_texture: bool = False
 
 
 def _read(path: Path, limit=_MAX_FILE) -> bytes:
@@ -404,6 +405,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
                              merge_primitives=geometry_only,skip_materials=geometry_only)
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
+    unchecked_texture = False
     repeat_only=all(s.get("wrapS",10497)==10497 and s.get("wrapT",10497)==10497
                     for s in gl.get("samplers",[]))
     uv_compatible=repeat_only
@@ -423,13 +425,21 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         if not geometry_only:
             colors.append(_visual(g,warnings))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
-        if capture_uv and fcnt>100_000:
+        if capture_uv is True and fcnt>100_000:
             raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
-        if capture_uv and not geometry_only and uv_compatible:
+        material = getattr(g.visual, "material", None)
+        textured = (getattr(material, "baseColorTexture", None) is not None or
+                    getattr(material, "image", None) is not None)
+        if not geometry_only and textured:
+            if capture_uv is False or not uv_compatible or fcnt > 100_000:
+                unchecked_texture = True
+                continue
             from .texture_samples import source_texture_span
             span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS)
             if span is not None:
                 spans.append(span)
+            else:
+                unchecked_texture = True
     if geometry_only:
         # Keep transforms and real instance boundaries; never infer groups from
         # material name or loader-generated primitive identifiers.
@@ -440,6 +450,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         return meshes, joined.warnings
     result=_assemble(meshes,colors,warnings)
     result.texture_spans=spans
+    result.unchecked_texture=unchecked_texture
     return result
 
 
@@ -581,7 +592,7 @@ def _three(path, data):
     return _assemble(mesh_list,color_list,warnings)
 
 
-def load_model(path, *, capture_uv=False) -> Model:
+def load_model(path, *, capture_uv=None) -> Model:
     """Load STL, OBJ, GLB/glTF, PLY, or core 3MF, returning millimeters and face RGB."""
     p=Path(path).expanduser().resolve()
     ext=p.suffix.lower().lstrip(".")

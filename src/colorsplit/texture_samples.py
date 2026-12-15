@@ -52,9 +52,10 @@ def source_texture_span(mesh, faces, start, pixel_limit):
     return TextureSpan(start,start+len(faces),uv,image,factor,vertex)
 
 
-def gather(model,ids,weights,pixels):
+def gather(model,ids,weights,pixels, *, spans=None):
     rgb=model.face_rgb[ids].copy()
-    for span in model.texture_spans:
+    selected_spans = model.texture_spans if spans is None else spans
+    for span in selected_spans:
         use=(ids>=span.start)&(ids<span.end)
         if not use.any():
             continue
@@ -77,3 +78,31 @@ def gather(model,ids,weights,pixels):
         linear=np.clip(linear,0,1)
         rgb[use]=np.rint(255*np.where(linear<=.0031308,12.92*linear,1.055*linear**(1/2.4)-.055)).astype(np.uint8)
     return rgb
+
+
+def audit_print_texture(model, source, axis, cut, colors):
+    """Probe seven interior points per textured face using the nearest-texel sampler."""
+    probes = [[1/3]*3]
+    for w in (.5, .75):
+        probes.extend(np.roll([w, (1-w)/2, (1-w)/2], i) for i in range(3))
+    checked = 0
+    for span in model.texture_spans:
+        pixels = {}
+        for start in range(span.start, span.end, 2048):
+            ids = np.arange(start, min(start+2048, span.end))
+            coords = source.triangles[ids,:,axis]
+            for bary in probes:
+                weights = np.broadcast_to(bary, (len(ids),3))
+                rgb = gather(model, ids, weights, pixels, spans=(span,))
+                side = coords @ bary >= cut
+                flat = np.all(coords == cut, axis=1)
+                side[flat] = source.face_normals[ids[flat],axis] < 0
+                expected = colors[side.astype(int)]
+                error = np.linalg.norm(rgb.astype(float)-expected, axis=1)
+                bad = np.flatnonzero(error > 24)
+                checked += len(ids)
+                if len(bad):
+                    i = bad[0]
+                    return {"probes": checked, "face": int(ids[i]), "source_rgb": rgb[i].tolist(),
+                            "output_rgb": expected[i].tolist(), "barycentric": list(bary)}
+    return {"probes": checked, "points_per_face": len(probes)}
