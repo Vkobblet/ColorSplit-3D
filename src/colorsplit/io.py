@@ -421,12 +421,24 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         unchecked_texture = True
     elif base_color_filter == "nearest_assumed":
         warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
+    checked_external_images = set()
     for mat in gl.get("materials",[]):
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
-        if ref and missing_images and not geometry_only:
+        if ref and (refs or missing_images) and not geometry_only:
             texture = gl["textures"][ref["index"]]
             image_index = texture.get("source")
-            if image_index is not None and gl["images"][image_index].get("uri") in missing_images:
+            uri = gl["images"][image_index].get("uri") if image_index is not None else None
+            if uri in refs and uri not in checked_external_images:
+                checked_external_images.add(uri)
+                try:
+                    with Image.open(io.BytesIO(refs[uri])) as image:
+                        if image.width * image.height > _MAX_PIXELS:
+                            raise ValueError("Material texture exceeds the pixel limit")
+                        image.load()
+                except OSError:
+                    unchecked_texture = True
+                    warnings.append("Could not decode an external glTF base-color image.")
+            if uri in missing_images:
                 unchecked_texture = True
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and identity_texture_info(ref))

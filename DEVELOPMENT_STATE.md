@@ -33,3 +33,7 @@ Existing voxel repair gave sampled shape p95 of 2.1369 mm for Avocado and 3.4004
 ## External glTF color images
 
 Base 2fa71f4, PR #42. A closed two-color GLB with a missing external base-color PNG was accepted using the material fallback. Import now marks that color data as unchecked and the print solver refuses. A missing metallic/roughness image still permits the same color split. Reproduce both cases with `python -m pytest -q tests/test_color_regions.py -k missing_external`.
+
+## Corrupt external GLB base-color image
+
+Base 2cd0783 (#45) accepted the synthetic closed two-color model when its external PNG contained invalid bytes. After checking the declared base-color image with Pillow, the print solver returns texture_sampling_unavailable. The metallic/roughness-only control still exports parts. Run `python -m pytest -q tests/test_color_regions.py -k missing_external`.

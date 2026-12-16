@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- External base-color image decoding is checked before accepting a glTF print split.
 - Color validation now detects missing external glTF base-color images.
 - Validate the new axial texture candidates on held-out closed meshes. Extend bounded color-aware geometry repair for disconnected source shells.
 - Face-color region checks cover the axial solver. Full UV fidelity inside triangles, general part assembly and printed fit remain open.
