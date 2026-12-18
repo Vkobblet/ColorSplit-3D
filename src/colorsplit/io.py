@@ -446,15 +446,20 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 except (ValueError, binascii.Error):
                     unchecked_texture = True
                     warnings.append("Invalid base64 in a glTF base-color image.")
-            if bin_header is not None and "bufferView" in image_ref:
+            if "bufferView" in image_ref:
                 view = gl["bufferViews"][image_ref["bufferView"]]
-                if view["buffer"] == 0 and not gl["buffers"][0].get("uri"):
+                buffer = gl["buffers"][view["buffer"]]
+                start = view.get("byteOffset", 0)
+                end = start + view["byteLength"]
+                if (external := refs.get(buffer.get("uri"))) is not None:
+                    if not 0 <= start < end <= min(len(external), buffer["byteLength"]):
+                        raise ValueError("Invalid external glTF base-color image buffer view")
+                    payload = external[start:end]
+                elif bin_header is not None and view["buffer"] == 0 and not buffer.get("uri"):
                     length, chunk_type = struct.unpack_from("<I4s", data, bin_header)
-                    start = view.get("byteOffset", 0)
-                    end = start + view["byteLength"]
                     if (chunk_type != b"BIN\0" or not 0 <= start < end <= length
                             or bin_header + 8 + length > len(data)
-                            or end > gl["buffers"][0]["byteLength"]):
+                            or end > buffer["byteLength"]):
                         raise ValueError("Invalid embedded GLB base-color image buffer view")
                     payload = data[bin_header+8+start:bin_header+8+end]
             if payload is not None:

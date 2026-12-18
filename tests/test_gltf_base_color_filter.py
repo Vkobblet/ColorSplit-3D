@@ -154,3 +154,14 @@ def test_valid_base_color_data_uri_retains_print_colors(tmp_path):
     output = tmp_path/"print.zip"
     assert main(["split", str(asset), "-o", str(output)]) == 0
     assert _material_colors(output) == {"#3E66DC", "#F83D48"}
+
+
+def test_valid_external_image_buffer_view_retains_print_colors(tmp_path):
+    header, binary = _scene(tmp_path)
+    header["buffers"][0]["uri"] = "model.bin"
+    (tmp_path / "model.bin").write_bytes(binary[8:])
+    asset = tmp_path / "external-buffer.gltf"
+    asset.write_text(json.dumps(header), encoding="utf-8")
+    output = tmp_path / "print.zip"
+    assert main(["split", str(asset), "-o", str(output)]) == 0
+    assert _material_colors(output) == {"#3E66DC", "#F83D48"}

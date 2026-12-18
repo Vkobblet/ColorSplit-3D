@@ -1,6 +1,5 @@
 # Next steps
 
-- Verify image buffer views backed by external glTF buffers with valid and corrupt base-color fixtures.
 - Test independently transformed color primitives on one shell with an off-grid seam and verify reopened assembly placement.
 - Bound missed intra-triangle paint by clipping supported UV footprints to texels; benchmark against off-probe islands and mixed sampler modes.
 
