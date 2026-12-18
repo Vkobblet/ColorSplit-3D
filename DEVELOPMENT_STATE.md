@@ -53,3 +53,7 @@ On 09b0e74, corrupt PNG bytes referenced through an embedded GLB buffer view cou
 ## Base-color data URI and session handoff
 
 The synthetic GLB on 02a6b9c accepted material fallback when its base-color data URI contained invalid PNG bytes. The fixed build checks the decoded payload. A valid PNG data URI retains both expected print colors in the reopened 3MF. Run `python -m pytest -q tests/test_color_regions.py -k corrupt_data_uri` and `python -m pytest -q tests/test_gltf_base_color_filter.py -k data_uri`.
+
+## External glTF image buffer views
+
+Base 1352092 (#50) accepted a closed two-color glTF when its base-color image view in model.bin contained undecodable bytes. Check the view against the declared buffer length and actual file bytes before attempting to decode. The valid external-buffer fixture exports and retains both expected colors in the reopened 3MF. The damaged metallic/roughness control still splits. Run `python -m pytest -q tests/test_color_regions.py -k corrupt_external_buffer` and `python -m pytest -q tests/test_gltf_base_color_filter.py -k external_image_buffer_view`.

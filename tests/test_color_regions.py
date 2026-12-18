@@ -81,7 +81,7 @@ def test_texture_boundary_is_located_inside_triangle():
 
 
 @pytest.mark.parametrize("slot", ["baseColorTexture", "metallicRoughnessTexture"])
-@pytest.mark.parametrize("source", ["missing", "corrupt_external", "corrupt_embedded", "corrupt_data_uri"])
+@pytest.mark.parametrize("source", ["missing", "corrupt_external", "corrupt_embedded", "corrupt_data_uri", "corrupt_external_buffer"])
 def test_unreadable_texture_cannot_export_material_fallback(tmp_path, slot, source):
     import json
     import struct
@@ -93,7 +93,7 @@ def test_unreadable_texture_cannot_export_material_fallback(tmp_path, slot, sour
     json_size = struct.unpack_from("<I", data, 12)[0]
     document = json.loads(data[20:20+json_size])
     tail = data[20+json_size:]
-    if source == "corrupt_embedded":
+    if source in ("corrupt_embedded", "corrupt_external_buffer"):
         document["images"] = [{"bufferView": 0, "mimeType": "image/png"}]
     elif source == "corrupt_data_uri":
         document["images"] = [{"uri": "data:image/png;base64,aW52YWxpZCBQTkc="}]
@@ -107,6 +107,11 @@ def test_unreadable_texture_cannot_export_material_fallback(tmp_path, slot, sour
     header += b" " * (-len(header) % 4)
     path.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 20+len(header)+len(tail),
                                  len(header), 0x4E4F534A) + header + tail)
+    if source == "corrupt_external_buffer":
+        (tmp_path / "model.bin").write_bytes(tail[8:])
+        document["buffers"][0]["uri"] = "model.bin"
+        path = tmp_path / "model.gltf"
+        path.write_text(json.dumps(document), encoding="utf-8")
     result = split(load_model(path))
     if slot == "baseColorTexture":
         assert result.report["reason"] == "texture_sampling_unavailable"

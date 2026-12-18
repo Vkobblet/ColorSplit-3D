@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Verify external buffer view color checks on an independently sourced GLTF fixture.
 - Data URI color images now have valid export and corrupt-image refusal controls.
 - Embedded GLB base-color images in the binary chunk are checked before accepting print export.
 - Mixed flat-material and textured primitives now have a closed-shell export control.
