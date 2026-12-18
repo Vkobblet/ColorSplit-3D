@@ -49,3 +49,7 @@ On 7dbb5c9 a clamp sampler used only by metallic/roughness prevented a valid CLI
 ## Embedded GLB color data
 
 On 09b0e74, corrupt PNG bytes referenced through an embedded GLB buffer view could leave material fallback colors exportable. Check and decode the image bytes used by active base-color materials. The new negative control expects texture_sampling_unavailable. The same corrupt bytes in a metallic/roughness slot still permit the color split. Run `python -m pytest -q tests/test_color_regions.py -k corrupt_embedded`.
+
+## Base-color data URI and session handoff
+
+The synthetic GLB on 02a6b9c accepted material fallback when its base-color data URI contained invalid PNG bytes. The fixed build checks the decoded payload. A valid PNG data URI retains both expected print colors in the reopened 3MF. Run `python -m pytest -q tests/test_color_regions.py -k corrupt_data_uri` and `python -m pytest -q tests/test_gltf_base_color_filter.py -k data_uri`.

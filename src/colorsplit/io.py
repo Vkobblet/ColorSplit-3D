@@ -1,6 +1,8 @@
 """Read local triangle-mesh sources and material colors without network access."""
 from __future__ import annotations
 
+import base64
+import binascii
 import io
 import json
 import shlex
@@ -438,6 +440,12 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             payload = refs.get(uri)
             if uri in missing_images:
                 unchecked_texture = True
+            if uri and uri.startswith("data:"):
+                try:
+                    payload = base64.b64decode(unquote(uri.partition(",")[2]), validate=True)
+                except (ValueError, binascii.Error):
+                    unchecked_texture = True
+                    warnings.append("Invalid base64 in a glTF base-color image.")
             if bin_header is not None and "bufferView" in image_ref:
                 view = gl["bufferViews"][image_ref["bufferView"]]
                 if view["buffer"] == 0 and not gl["buffers"][0].get("uri"):

@@ -81,7 +81,7 @@ def test_texture_boundary_is_located_inside_triangle():
 
 
 @pytest.mark.parametrize("slot", ["baseColorTexture", "metallicRoughnessTexture"])
-@pytest.mark.parametrize("source", ["missing", "corrupt_external", "corrupt_embedded"])
+@pytest.mark.parametrize("source", ["missing", "corrupt_external", "corrupt_embedded", "corrupt_data_uri"])
 def test_unreadable_texture_cannot_export_material_fallback(tmp_path, slot, source):
     import json
     import struct
@@ -95,6 +95,8 @@ def test_unreadable_texture_cannot_export_material_fallback(tmp_path, slot, sour
     tail = data[20+json_size:]
     if source == "corrupt_embedded":
         document["images"] = [{"bufferView": 0, "mimeType": "image/png"}]
+    elif source == "corrupt_data_uri":
+        document["images"] = [{"uri": "data:image/png;base64,aW52YWxpZCBQTkc="}]
     else:
         if source == "corrupt_external":
             (tmp_path / "missing.png").write_bytes(b"invalid PNG")
