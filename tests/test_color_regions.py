@@ -81,8 +81,8 @@ def test_texture_boundary_is_located_inside_triangle():
 
 
 @pytest.mark.parametrize("slot", ["baseColorTexture", "metallicRoughnessTexture"])
-@pytest.mark.parametrize("corrupt", [False, True])
-def test_missing_external_texture_cannot_export_material_fallback(tmp_path, slot, corrupt):
+@pytest.mark.parametrize("source", ["missing", "corrupt_external", "corrupt_embedded"])
+def test_unreadable_texture_cannot_export_material_fallback(tmp_path, slot, source):
     import json
     import struct
 
@@ -92,14 +92,17 @@ def test_missing_external_texture_cannot_export_material_fallback(tmp_path, slot
     data = path.read_bytes()
     json_size = struct.unpack_from("<I", data, 12)[0]
     document = json.loads(data[20:20+json_size])
-    if corrupt:
-        (tmp_path / "missing.png").write_bytes(b"invalid PNG")
-    document["images"] = [{"uri": "missing.png"}]
+    tail = data[20+json_size:]
+    if source == "corrupt_embedded":
+        document["images"] = [{"bufferView": 0, "mimeType": "image/png"}]
+    else:
+        if source == "corrupt_external":
+            (tmp_path / "missing.png").write_bytes(b"invalid PNG")
+        document["images"] = [{"uri": "missing.png"}]
     document["textures"] = [{"source": 0}]
     document["materials"][0]["pbrMetallicRoughness"][slot] = {"index": 0}
     header = json.dumps(document).encode()
     header += b" " * (-len(header) % 4)
-    tail = data[20+json_size:]
     path.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 20+len(header)+len(tail),
                                  len(header), 0x4E4F534A) + header + tail)
     result = split(load_model(path))
