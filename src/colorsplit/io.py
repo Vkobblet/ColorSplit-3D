@@ -234,7 +234,7 @@ def _visual(mesh, warnings, *, uv_override=None, linear_factor=None):
             if not np.isfinite(uv).all():
                 raise ValueError("Non-finite texture coordinates")
             h,w = pix.shape[:2]
-            j,i = (uv * [w,h]).astype(int).T
+            j,i = np.minimum((uv * [w,h]).astype(int), [w-1,h-1]).T
             row = h-1-i if uv_override is None else i
             srgb = pix[row,j].astype(float)/255.
             c = np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)
@@ -414,7 +414,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
     unchecked_texture = False
     uv_compatible = True
-    from .gltf_uv import EXT, adapt_base_uv, transformed_uv
+    from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, transformed_uv
     from .texture_samples import active_triangle_materials, base_color_filter_scope
     materials = [] if geometry_only else active_triangle_materials(gl)
     base_color_filter = base_color_filter_scope(gl, materials)
@@ -476,7 +476,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and not set(ref.get("extensions", {})) - {EXT})
     plans = adapt_base_uv(gl, materials) if uv_compatible else {}
-    if plans:
+    uv_attribute = preserve_base_uv(gl, materials) if uv_compatible else None
+    if plans or uv_attribute:
         header = json.dumps(gl, separators=(",", ":")).encode("utf-8")
         if bin_header is None:
             data = header
@@ -497,12 +498,16 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         if not np.isfinite(tf).all(): raise ValueError("Non-finite glTF node transform")
         material = getattr(g.visual, "material", None)
         plan = plans.get(getattr(material, "name", None))
+        authored = g.vertex_attributes.get(uv_attribute)
         uv = None
         if plan is not None:
             if getattr(g.visual, "uv", None) is None or getattr(material, "baseColorTexture", None) is None:
                 unchecked_texture = True
             else:
-                uv = transformed_uv(g.visual.uv, plan)
+                uv = transformed_uv(g.visual.uv if authored is None else authored, plan,
+                                    top_left=authored is not None)
+        elif authored is not None:
+            uv = np.asarray(authored, dtype=np.float64)
         elif getattr(g.visual, "uv", None) is not None:
             # Restore glTF row-down coordinates before rounding to a texel.
             uv = np.array(g.visual.uv, dtype=np.float64, copy=True)

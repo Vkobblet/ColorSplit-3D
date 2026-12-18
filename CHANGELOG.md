@@ -1,5 +1,6 @@
 # Changelog
 
+- Preserve authored float glTF UVs across repeat seams and protect nearest sampling from wrap rounding at the last texel.
 - Use the glTF row convention on both sides of nearest-repeat boundaries, including materials with identity UV transforms.
 - Preserve the glTF top-left row convention across transformed texture previews, fitting and texel coverage.
 - Apply per-material KHR_texture_transform to GLB color sampling and the full nearest-repeat texel audit.

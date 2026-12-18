@@ -1,11 +1,11 @@
 {
-  "base_commit": "11b9418846117202056f9890e4ef4a6d28875090",
-  "branch": "fix/gltf-repeat-boundary-parity",
-  "scope": "Align ordinary glTF and transformed nearest-repeat row selection.",
+  "base_commit": "16a17f80ad39b97ab7e2b13477259af6aed49387",
+  "branch": "fix/gltf-repeat-seam-precision",
+  "scope": "Preserve original UV precision across repeat seams.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "140 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "142 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -45,7 +45,7 @@
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Export a closed GLB with a repeat seam crossing a face interior.",
+  "next_step": "Verify exact texel coverage catches a narrow paint island at a repeat seam.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -53,9 +53,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 53,
-    "commit": "11b9418846117202056f9890e4ef4a6d28875090",
-    "pr_ci": 50356976502,
-    "windows_artifact": 17252844251
+    "pull_request": 54,
+    "commit": "16a17f80ad39b97ab7e2b13477259af6aed49387",
+    "pr_ci": 50368010828,
+    "windows_artifact": 17257808781
   }
 }

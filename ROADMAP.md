@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Closed GLB repeat seams now have CLI and reopened assembly coverage at both ordinary and near-zero UV precision.
 - Repeat boundary coverage compares plain and identity-transformed GLB UVs at exact texel edges and on both sides of a repeat seam.
 - CLI print coverage includes a rotated alternate UV set on a closed two-color shell.
 - Closed shells with independent glTF UV transforms have print-export coverage for nearest-repeat sampling.

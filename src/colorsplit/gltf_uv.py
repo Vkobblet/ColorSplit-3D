@@ -112,10 +112,35 @@ def adapt_base_uv(gl, selected_materials):
     return plans
 
 
-def transformed_uv(uv, plan):
+def preserve_base_uv(gl, selected_materials):
+    """Expose authored UVs as a custom attribute before Trimesh flips V."""
+    selected = {id(material) for material in selected_materials
+                if material.get("pbrMetallicRoughness", {}).get("baseColorTexture")}
+    materials = gl.get("materials", [])
+    primitives = [primitive for mesh in gl.get("meshes", [])
+                  for primitive in mesh.get("primitives", [])]
+    name = "_COLORSPLIT_BASE_UV"
+    occupied = {key for primitive in primitives for key in primitive.get("attributes", {})}
+    while name in occupied:
+        name += "_"
+    used = False
+    for primitive in primitives:
+        material = primitive.get("material")
+        attrs = primitive.get("attributes", {})
+        if (material is not None and id(materials[material]) in selected
+                and primitive.get("mode", 4) in (4, 5) and "TEXCOORD_0" in attrs):
+            accessor = gl["accessors"][attrs["TEXCOORD_0"]]
+            if accessor.get("componentType") == 5126 and accessor.get("type") == "VEC2":
+                attrs[name] = attrs["TEXCOORD_0"]
+                used = True
+    return name if used else None
+
+
+def transformed_uv(uv, plan, *, top_left=False):
     uv = np.array(uv, dtype=np.float64, copy=True)
     # Trimesh provides V-up; restore glTF top-left coordinates first.
-    uv[:, 1] = 1 - uv[:, 1]
+    if not top_left:
+        uv[:, 1] = 1 - uv[:, 1]
     uv *= plan.scale
     c, s = math.cos(plan.angle), math.sin(plan.angle)
     return uv @ np.array([[c, s], [-s, c]]) + plan.offset
