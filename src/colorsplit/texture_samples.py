@@ -76,6 +76,7 @@ class TextureSpan:
     image: object
     factor: np.ndarray
     vertex_at_corners: np.ndarray | None
+    top_left: bool = False
 
 
 def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, linear_factor=None):
@@ -105,7 +106,7 @@ def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, li
         vertex=colors[faces,:3].astype(float)
         if not np.issubdtype(colors.dtype,np.floating) or vertex.max(initial=0)>1:
             vertex/=255.
-    return TextureSpan(start,start+len(faces),uv,image,factor,vertex)
+    return TextureSpan(start, start+len(faces), uv, image, factor, vertex, top_left=uv_override is not None)
 
 
 def gather(model,ids,weights,pixels, *, spans=None):
@@ -116,9 +117,11 @@ def gather(model,ids,weights,pixels, *, spans=None):
         if not use.any():
             continue
         uv=span.uv_at_corners[ids[use]-span.start]
-        texcoords=np.einsum("ni,nij->nj",weights[use],uv)
-        # Trimesh UVs use V-up; image memory uses row-down. This deliberately
-        # uses repeat/nearest, not a reconstruction of a glTF GPU sampler.
+        # Anchor interpolation at a corner to preserve constant rows exactly.
+        origin = uv[:, 0]
+        texcoords = origin + np.einsum("ni,nij->nj", weights[use, 1:], uv[:, 1:] - origin[:, None])
+        # Transformed glTF UVs start at the top left. Untransformed Trimesh
+        # UVs use V-up. Both paths use nearest sampling with repeat wrapping.
         uv_repeat=np.mod(texcoords,1.)
         key=id(span.image)
         if key not in pixels:
@@ -126,7 +129,9 @@ def gather(model,ids,weights,pixels, *, spans=None):
         im=pixels[key]
         h,w=im.shape[:2]
         col,row=(uv_repeat*[w,h]).astype(int).T
-        u=im[h-1-row,col].astype(float)/255.
+        if not span.top_left:
+            row = h-1-row
+        u=im[row,col].astype(float)/255.
         linear=np.where(u<=.04045,u/12.92,((u+.055)/1.055)**2.4)*span.factor
         if span.vertex_at_corners is not None:
             v=span.vertex_at_corners[ids[use]-span.start]
@@ -184,7 +189,8 @@ def _footprints(model, source):
                     footprint = _clip(_clip(strip, v, y), -v, -y-1)
                     if not _has_area(footprint):
                         continue
-                    rgb = image[height-1-y % height, x % width].astype(float) / 255
+                    row = y % height if span.top_left else height-1-y % height
+                    rgb = image[row, x % width].astype(float) / 255
                     linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055)**2.4)
                     linear = np.clip(linear * span.factor, 0, 1)
                     rgb = np.rint(255*np.where(linear <= .0031308, 12.92*linear,

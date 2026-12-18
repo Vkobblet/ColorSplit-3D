@@ -61,3 +61,7 @@ Base 1352092 (#50) accepted a closed two-color glTF when its base-color image vi
 ## Per-material GLB UV transforms
 
 On b093a89 (#51) the synthetic shell with separately transformed cap and side materials refused at color_threshold. Reuse the material-tag and UV accessor adapter from #35 at 6a28e83. Feed the transformed repeat UVs to face colors, sampled cut fitting and full texel coverage. The GLB now exports at 1.625 mm with red and blue in the reopened 3MF and zero measured assembly overlap. Changing just the cap offset produces a refusal. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k independent_uv`.
+
+## Rotated alternate UV set
+
+Base c5b119f (#52) refused a 90-degree TEXCOORD_1 shell at color_threshold when transformed V sat on a texel row boundary. The V-up conversion selected green instead of the intended red and blue row. Keep transformed UVs in glTF top-left space in preview, candidate sampling and the full footprint audit. The fixture now exports at 1.625 mm with both intended colors in 3MF and zero measured overlap. An incompatible cap offset still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k independent_uv`.
