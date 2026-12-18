@@ -1,5 +1,6 @@
 # Changelog
 
+- Resolve ambiguous texel contacts with exact arithmetic while retaining real tiny color footprints.
 - Retain tiny positive-area texel footprints when checking GLB repeat seams for lost colors.
 - Preserve authored float glTF UVs across repeat seams and protect nearest sampling from wrap rounding at the last texel.
 - Use the glTF row convention on both sides of nearest-repeat boundaries, including materials with identity UV transforms.

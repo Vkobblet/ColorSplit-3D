@@ -77,3 +77,7 @@ Base 16a17f8 (#54) refused a closed GLB as monochrome because the importer's V-a
 ## Tiny repeat-seam paint island
 
 Base 5652dea (#55) exported a closed synthetic model at a sampled score of 1.0 while missing a green patch immediately across V=0. The clipped footprint was lost to an absolute barycentric area threshold. Use local fan determinants to distinguish nonzero footprints from degenerate polygons. The CLI now refuses with source_texture_color_lost and identifies the green color. The matching control keeps both expected colors in the reopened 3MF. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k tiny_island`.
+
+## Oblique texel contact
+
+On 4f5a43b (#56), clipping a triangle that was exactly tangent to a green texel corner produced a small nonzero floating-point area. For small nonzero numerical footprints, confirm the area with rational clipping of the original coordinates. The tangent fixture contributes no green and a paired offset of 2^-40 still reports green. The full CLI tiny-island control remains in the suite. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'oblique_texel or tiny_island'`.
