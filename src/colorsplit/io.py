@@ -206,7 +206,7 @@ def _obj(path, data):
     return _assemble([trimesh.Trimesh(vv,np.asarray(ff).reshape(-1,3),process=False)] if ff else [],[np.array(colors)] if colors else None,warnings)
 
 
-def _visual(mesh, warnings):
+def _visual(mesh, warnings, *, uv_override=None, linear_factor=None):
     v = mesh.visual
     if v.kind == "face" and v.defined:
         return np.asarray(v.face_colors[:, :3], dtype=np.uint8)
@@ -229,7 +229,8 @@ def _visual(mesh, warnings):
             if im.width * im.height > _MAX_PIXELS:
                 raise ValueError("Material texture exceeds the pixel limit")
             pix = np.asarray(im.convert("RGB"))
-            uv = np.mod(v.uv[mesh.faces].mean(axis=1),1)
+            coords = v.uv if uv_override is None else uv_override
+            uv = np.mod(coords[mesh.faces].mean(axis=1),1)
             if not np.isfinite(uv).all():
                 raise ValueError("Non-finite texture coordinates")
             h,w = pix.shape[:2]
@@ -242,7 +243,8 @@ def _visual(mesh, warnings):
             if im is not None: warnings.append("Material image has no supported texture coordinates.")
         else:
             return np.full((len(mesh.faces),3),-1,dtype=np.int16)
-        if factor is not None: c = c*np.asarray(factor[:3],dtype=float)/255.
+        if linear_factor is not None: c = c * np.asarray(linear_factor)
+        elif factor is not None: c = c*np.asarray(factor[:3],dtype=float)/255.
         if vc is not None: c = c*vc
         c = np.clip(c,0,1)
         return np.rint(255*np.where(c<=.0031308,12.92*c,1.055*c**(1/2.4)-.055)).astype(np.uint8)
@@ -342,7 +344,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         raise ValueError("Only glTF 2.x is supported")
     warnings = ["glTF scene coordinates converted from meters/Y-up to millimeters/Z-up."]
     used = list(gl.get("extensionsUsed",[]))
-    supported={"KHR_materials_unlit","EXT_texture_webp"}
+    supported={"KHR_materials_unlit","EXT_texture_webp","KHR_texture_transform"}
     if "EXT_texture_webp" in used or "EXT_texture_webp" in gl.get("extensionsRequired",[]):
         other_required=set(gl.get("extensionsRequired",[]))-supported
         if not other_required:
@@ -408,12 +410,11 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             missing_images.add(uri)
             warnings.append(f"Missing glTF image: {r.name}")
         if total>_MAX_TOTAL:raise ValueError("glTF resources exceed the total-size limit")
-    scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
-                             merge_primitives=geometry_only,skip_materials=geometry_only)
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
     unchecked_texture = False
     uv_compatible = True
-    from .texture_samples import active_triangle_materials, base_color_filter_scope, identity_texture_info
+    from .gltf_uv import EXT, adapt_base_uv, transformed_uv
+    from .texture_samples import active_triangle_materials, base_color_filter_scope
     materials = [] if geometry_only else active_triangle_materials(gl)
     base_color_filter = base_color_filter_scope(gl, materials)
     if base_color_filter == "unsupported":
@@ -472,7 +473,19 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                     unchecked_texture = True
                     warnings.append("Could not decode a glTF base-color image.")
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
-                       and identity_texture_info(ref))
+                       and not set(ref.get("extensions", {})) - {EXT})
+    plans = adapt_base_uv(gl, materials) if uv_compatible else {}
+    if plans:
+        header = json.dumps(gl, separators=(",", ":")).encode("utf-8")
+        if bin_header is None:
+            data = header
+        else:
+            header += b" " * (-len(header) % 4)
+            tail = data[bin_header:]
+            data = struct.pack("<4sIIII", b"glTF", 2, 20+len(header)+len(tail),
+                               len(header), 0x4E4F534A) + header + tail
+    scene=trimesh.load_scene(io.BytesIO(data),file_type=suffix,resolver=refs,process=False,
+                             merge_primitives=geometry_only,skip_materials=geometry_only)
     z_up=np.array([[1.,0.,0.,0.],[0.,0.,-1.,0.],[0.,1.,0.,0.],[0.,0.,0.,1.]])
     for name in sorted(scene.graph.nodes_geometry):
         tf, key=scene.graph[name]
@@ -481,12 +494,21 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         vcnt+=len(g.vertices); fcnt+=len(g.faces)
         if vcnt>_MAX_VERTS or fcnt>_MAX_FACES: raise ValueError("Instanced glTF scene exceeds the mesh-complexity limit")
         if not np.isfinite(tf).all(): raise ValueError("Non-finite glTF node transform")
+        material = getattr(g.visual, "material", None)
+        plan = plans.get(getattr(material, "name", None))
+        uv = None
+        if plan is not None:
+            if getattr(g.visual, "uv", None) is None or getattr(material, "baseColorTexture", None) is None:
+                unchecked_texture = True
+            else:
+                uv = transformed_uv(g.visual.uv, plan)
+                uv[:, 1] = 1 - uv[:, 1]  # The shared repeat sampler expects V-up.
+        factor = plan.linear_rgb if uv is not None else None
         if not geometry_only:
-            colors.append(_visual(g,warnings))
+            colors.append(_visual(g, warnings, uv_override=uv, linear_factor=factor))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
         if capture_uv is True and fcnt>100_000:
             raise ValueError("Per-hit UV projection is bounded to 100,000 triangles.")
-        material = getattr(g.visual, "material", None)
         textured = (getattr(material, "baseColorTexture", None) is not None or
                     getattr(material, "image", None) is not None)
         if not geometry_only and textured:
@@ -494,7 +516,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 unchecked_texture = True
                 continue
             from .texture_samples import source_texture_span
-            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS)
+            span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS, uv_override=uv, linear_factor=factor)
             if span is not None:
                 spans.append(span)
             else:

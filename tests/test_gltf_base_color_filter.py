@@ -165,3 +165,41 @@ def test_valid_external_image_buffer_view_retains_print_colors(tmp_path):
     output = tmp_path / "print.zip"
     assert main(["split", str(asset), "-o", str(output)]) == 0
     assert _material_colors(output) == {"#3E66DC", "#F83D48"}
+
+
+def test_independent_uv_transforms_on_closed_shell(tmp_path, capsys):
+    box = trimesh.creation.box(extents=[2., 2., 4.])
+    image = Image.fromarray(np.array([[[255, 0, 0], [0, 0, 255]]], dtype=np.uint8))
+    scene = trimesh.Scene()
+    bottom = box.face_normals[:, 2] < -.99
+    for name, mask in (("cap", bottom), ("shell", ~bottom)):
+        piece = box.submesh([mask], append=True)
+        uv = np.column_stack((.8 * (piece.vertices[:, 2]+2)/4, np.full(len(piece.vertices), .5)))
+        piece.visual = TextureVisuals(uv=uv, material=PBRMaterial(name=name, baseColorTexture=image))
+        scene.add_geometry(piece)
+    raw = scene.export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    header["extensionsUsed"] = ["KHR_texture_transform"]
+    for material in header["materials"]:
+        texture = material["pbrMetallicRoughness"]["baseColorTexture"]
+        texture["extensions"] = {"KHR_texture_transform": {
+            "offset": [.25 if material["name"] == "cap" else .12, 0.]}}
+    asset = _write(tmp_path/"transformed.glb", header, raw[20+size:])
+    output = tmp_path/"print.zip"
+    assert main(["split", str(asset), "-o", str(output)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["cut_coordinate_mm"] == pytest.approx(1.625, abs=1e-5)
+    assert report["trajectory"]["max_overlap_mm3"] == 0
+    assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    with zipfile.ZipFile(output) as archive:
+        verified = json.loads(archive.read("report.json"))
+    assert verified["assembly_roundtrip"]["overlap_mm3"] == 0
+
+    cap = next(material for material in header["materials"] if material["name"] == "cap")
+    color = cap["pbrMetallicRoughness"]["baseColorTexture"]
+    color["extensions"]["KHR_texture_transform"]["offset"][0] = .75
+    mismatched = _write(tmp_path/"mismatched-cap.glb", header, raw[20+size:])
+    rejected = tmp_path/"rejected.zip"
+    assert main(["split", str(mismatched), "-o", str(rejected)]) == 2
+    assert not rejected.exists()

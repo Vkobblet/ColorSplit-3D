@@ -78,7 +78,7 @@ class TextureSpan:
     vertex_at_corners: np.ndarray | None
 
 
-def source_texture_span(mesh, faces, start, pixel_limit):
+def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, linear_factor=None):
     visual=mesh.visual
     if visual.kind!="texture" or visual.uv is None:
         return None
@@ -90,11 +90,14 @@ def source_texture_span(mesh, faces, start, pixel_limit):
         return None
     if image.width*image.height>pixel_limit:
         raise ValueError("Material texture exceeds the pixel limit.")
-    uv=np.asarray(visual.uv[faces],dtype=np.float64)
+    coords = visual.uv if uv_override is None else uv_override
+    uv=np.asarray(coords[faces],dtype=np.float64)
     if not np.isfinite(uv).all():
         raise ValueError("Non-finite texture coordinates.")
     factor=getattr(mat,"baseColorFactor",None)
     factor=np.ones(3) if factor is None else np.asarray(factor[:3],dtype=float)/255.
+    if linear_factor is not None:
+        factor = np.asarray(linear_factor)
     colors=getattr(visual,"vertex_attributes",{}).get("color")
     vertex=None
     if colors is not None:

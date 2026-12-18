@@ -1,11 +1,11 @@
 {
-  "base_commit": "13520924341e9761de51d22669eeb474385882a9",
-  "branch": "fix/validate-external-color-buffer",
-  "scope": "Validate base-color image buffer views backed by external glTF files.",
+  "base_commit": "b093a8957b38785acb15755c90e81f460ead0475",
+  "branch": "fix/transformed-uv-print",
+  "scope": "Reuse the PR #35 UV adapter in the nearest-repeat print path.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "136 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "137 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -45,7 +45,7 @@
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Test independently transformed color primitives on one shell with an off-grid seam.",
+  "next_step": "Exercise rotation and alternate UV accessors in a closed GLB through the CLI.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -53,9 +53,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 50,
-    "commit": "13520924341e9761de51d22669eeb474385882a9",
-    "pr_ci": 50316666393,
-    "windows_artifact": 17234209104
+    "pull_request": 51,
+    "commit": "b093a8957b38785acb15755c90e81f460ead0475",
+    "pr_ci": 50334104473,
+    "windows_artifact": 17244023413
   }
 }

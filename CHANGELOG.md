@@ -1,5 +1,6 @@
 # Changelog
 
+- Apply per-material KHR_texture_transform to GLB color sampling and the full nearest-repeat texel audit.
 - Validate base-color image bytes referenced by buffer views in external glTF buffers.
 - Validate the decoded image bytes in glTF base-color data URIs before accepting an export.
 - Refuse a GLB print export when the embedded base-color image in the binary chunk cannot be decoded.
