@@ -73,3 +73,7 @@ Base 11b9418 (#53) selected the wrong row for plain glTF UVs at V=0.5 and V=0 wh
 ## Repeat seam precision
 
 Base 16a17f8 (#54) refused a closed GLB as monochrome because the importer's V-axis flip rounded distinct float UVs near zero to the same value. Preserve the authored float accessor through a temporary custom attribute during import. Both small signed UV fixtures now export at Y=-1.625 mm with red and blue in the reopened 3MF and zero measured assembly overlap. The smaller fixture also exercises rounding of modulo to 1. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k repeat_seam_inside`.
+
+## Tiny repeat-seam paint island
+
+Base 5652dea (#55) exported a closed synthetic model at a sampled score of 1.0 while missing a green patch immediately across V=0. The clipped footprint was lost to an absolute barycentric area threshold. Use local fan determinants to distinguish nonzero footprints from degenerate polygons. The CLI now refuses with source_texture_color_lost and identifies the green color. The matching control keeps both expected colors in the reopened 3MF. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k tiny_island`.

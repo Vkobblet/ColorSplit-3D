@@ -160,8 +160,10 @@ def _clip(polygon, values, threshold):
 def _has_area(polygon):
     if len(polygon) < 3:
         return False
-    x, y = polygon[:, :2].T
-    return abs(x @ np.roll(y, 1) - y @ np.roll(x, 1)) > 1e-14
+    # Use local differences so a small corner footprint keeps its area.
+    # Clipping yields a convex polygon, so any noncollinear fan triangle suffices.
+    x, y = (polygon[1:, :2] - polygon[0, :2]).T
+    return bool(np.any(x[:-1]*y[1:] != y[:-1]*x[1:]))
 
 
 class TextureAuditUnavailable(ValueError):

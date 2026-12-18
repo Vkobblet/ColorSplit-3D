@@ -276,3 +276,39 @@ def test_print_split_across_repeat_seam_inside_triangles(tmp_path, capsys, expon
     with zipfile.ZipFile(output) as archive:
         verified = json.loads(archive.read("report.json"))
     assert verified["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("paint_island", [False, True])
+def test_print_audit_catches_tiny_island_across_repeat_seam(tmp_path, capsys, paint_island):
+    box = trimesh.creation.box(extents=[2., 2., 4.])
+    uv = np.column_stack((.12 + .8 * (box.vertices[:, 2]+2)/4, np.full(len(box.vertices), .25)))
+    if paint_island:
+        uv[0, 1] = -2.**-30
+    pixels = [[[255, 0, 0], [0, 0, 255]], [[0, 255, 0], [0, 255, 0]]]
+    box.visual = TextureVisuals(uv=uv, material=PBRMaterial(
+        baseColorTexture=Image.fromarray(np.array(pixels, dtype=np.uint8))))
+    raw = trimesh.Scene(box).export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    binary = raw[20+size:]
+    # Write native glTF coordinates so the fixture keeps the signed corner.
+    primitive = header["meshes"][0]["primitives"][0]
+    accessor = header["accessors"][primitive["attributes"]["TEXCOORD_0"]]
+    view = header["bufferViews"][accessor["bufferView"]]
+    start = 8 + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+    authored = uv.astype("<f4").tobytes()
+    binary = binary[:start] + authored + binary[start + len(authored):]
+    asset = _write(tmp_path/"island.glb", header, binary)
+    output = tmp_path/"print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    assert report["score"] >= .999
+    assert {tuple(rgb) for rgb in report["palette"]} == {(255, 0, 0), (0, 0, 255)}
+    if paint_island:
+        assert code == 2
+        assert report["reason"] == "source_texture_color_lost"
+        assert report["texture_probe"]["source_rgb"] == [0, 255, 0]
+        assert not output.exists()
+    else:
+        assert code == 0
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
