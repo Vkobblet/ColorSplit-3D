@@ -329,3 +329,43 @@ def test_oblique_texel_corner_contact_has_no_paint_area(height_adjustment, cover
     source = SimpleNamespace(triangles=np.array([[[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]]]))
     green = any(rgb.tolist() == [0, 255, 0] for _, _, rgb, _ in _footprints(model, source))
     assert green is covered
+
+
+@pytest.mark.parametrize("green_overlap", [False, True])
+def test_print_export_with_oblique_texel_contact(tmp_path, capsys, green_overlap):
+    box = trimesh.creation.box(extents=[2., 2., 4.])
+    bottom = box.face_normals[:, 2] < -.99
+    surface = box.submesh([~bottom], append=True)
+    uv = np.column_stack((.12 + .8 * (surface.vertices[:, 2]+2)/4,
+                          np.full(len(surface.vertices), .25)))
+    walls = Image.fromarray(np.array([[[255, 0, 0], [0, 0, 255]]], dtype=np.uint8))
+    surface.visual = TextureVisuals(uv=uv, material=PBRMaterial(name="walls", baseColorTexture=walls))
+
+    vertices = box.triangles[bottom].reshape(-1, 3)
+    cap = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
+    u = np.array([.2161865234375, .80303955078125, .58697509765625])
+    # Raise the diagonal UV edge just enough to enter the lower-right texel.
+    delta = 2.**-20 if green_overlap else 0.
+    v = 1 - u + [delta, delta, -.00274658203125]
+    cap_uv = np.tile(np.column_stack((u, 1-v)), (len(cap.faces), 1))
+    cap_pixels = np.full((2, 2, 3), [255, 0, 0], dtype=np.uint8)
+    cap_pixels[1, 1] = [0, 255, 0]
+    cap.visual = TextureVisuals(uv=cap_uv, material=PBRMaterial(
+        name="cap", baseColorTexture=Image.fromarray(cap_pixels)))
+    asset = tmp_path / "oblique-contact.glb"
+    asset.write_bytes(trimesh.Scene([surface, cap]).export(file_type="glb"))
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if green_overlap:
+        assert code == 2
+        assert report["reason"] == "source_texture_color_lost"
+        assert report["texture_probe"]["source_rgb"] == [0, 255, 0]
+        assert not output.exists()
+    else:
+        assert code == 0, report
+        assert report["cut_coordinate_mm"] == pytest.approx(1.625, abs=1e-5)
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        with zipfile.ZipFile(output) as archive:
+            verified = json.loads(archive.read("report.json"))
+        assert verified["assembly_roundtrip"]["overlap_mm3"] == 0

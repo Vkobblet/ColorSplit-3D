@@ -81,3 +81,7 @@ Base 5652dea (#55) exported a closed synthetic model at a sampled score of 1.0 w
 ## Oblique texel contact
 
 On 4f5a43b (#56), clipping a triangle that was exactly tangent to a green texel corner produced a small nonzero floating-point area. For small nonzero numerical footprints, confirm the area with rational clipping of the original coordinates. The tangent fixture contributes no green and a paired offset of 2^-40 still reports green. The full CLI tiny-island control remains in the suite. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'oblique_texel or tiny_island'`.
+
+## Closed oblique-contact shell
+
+Base fc73fa7 (#57) exports the tangent GLB, but replacing the tangent with a tiny green overlap causes the solver to drop the exact red/blue separator and report blue as lost. Preserve texture-derived separators for represented colors so the full footprint audit diagnoses the actual green loss. The tangent exports at 1.625 mm and the reopened 3MF retains red and blue with zero measured overlap. The overlap control identifies green and creates no ZIP. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k print_export_with_oblique`.
