@@ -1,11 +1,11 @@
 {
-  "base_commit": "d9f146ba411c22fb2f028fab238a026aed7c1f74",
-  "branch": "fix/export-texture-seam",
-  "scope": "Export a closed two-color solid with a texture seam inside faces.",
+  "base_commit": "7dbb5c9765bccfab88891ff51e893bf7c9a4a7c2",
+  "branch": "fix/scope-active-color-materials",
+  "scope": "Select the active GLB base-color material sampler when checking texture wrap modes.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "125 passed, 73 warnings in 39.35s",
+    "full": "128 passed, Debian 13 Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -45,7 +45,7 @@
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Exercise mixed textured and flat-colored primitives on one shell.",
+  "next_step": "Verify independently transformed color primitives on a closed shell.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

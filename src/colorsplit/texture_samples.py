@@ -15,11 +15,11 @@ def identity_texture_info(ref):
             and transform.get("rotation",0)==0 and transform.get("scale",[1,1])==[1,1])
 
 
-def base_color_filter_scope(document):
-    """Classify filters used by triangle materials in the imported scene."""
+def active_triangle_materials(document):
+    """Collect materials referenced by triangle primitives in the selected scene."""
     scenes = document.get("scenes", [])
     if not scenes:
-        return None
+        return document.get("materials", [])
     roots = scenes[document.get("scene", 0)].get("nodes", [])
     nodes = document.get("nodes", [])
     todo = list(roots)
@@ -36,30 +36,35 @@ def base_color_filter_scope(document):
         todo.extend(node.get("children", []))
     materials = document.get("materials", [])
     meshes = document.get("meshes", [])
+    indices = {primitive["material"] for mesh_id in mesh_ids
+               for primitive in meshes[mesh_id].get("primitives", [])
+               if primitive.get("mode", 4) in (4, 5) and "material" in primitive}
+    return [materials[index] for index in sorted(indices)]
+
+
+def base_color_filter_scope(document, materials):
+    """Classify filters for the selected triangle materials."""
     textures = document.get("textures", [])
     samplers = document.get("samplers", [])
     scope = None
-    for mesh_id in sorted(mesh_ids):
-        for primitive in meshes[mesh_id].get("primitives", []):
-            if primitive.get("mode", 4) not in (4, 5) or "material" not in primitive:
-                continue
-            pbr = materials[primitive["material"]].get("pbrMetallicRoughness", {})
-            ref = pbr.get("baseColorTexture")
-            if ref is None:
-                continue
-            texture = textures[ref["index"]]
-            sampler_id = texture.get("sampler")
-            if sampler_id is not None and (type(sampler_id) is not int
-                                           or not 0 <= sampler_id < len(samplers)):
-                return "unsupported"
-            sampler = {} if sampler_id is None else samplers[sampler_id]
-            filters = (sampler.get("minFilter"), sampler.get("magFilter"))
-            if any(f is not None and f != 9728 for f in filters):
-                return "unsupported"
-            if None in filters:
-                scope = "nearest_assumed"
-            elif scope is None:
-                scope = "nearest_declared"
+    for material in materials:
+        pbr = material.get("pbrMetallicRoughness", {})
+        ref = pbr.get("baseColorTexture")
+        if ref is None:
+            continue
+        texture = textures[ref["index"]]
+        sampler_id = texture.get("sampler")
+        if sampler_id is not None and (type(sampler_id) is not int
+                                       or not 0 <= sampler_id < len(samplers)):
+            return "unsupported"
+        sampler = {} if sampler_id is None else samplers[sampler_id]
+        filters = (sampler.get("minFilter"), sampler.get("magFilter"))
+        if any(f is not None and f != 9728 for f in filters):
+            return "unsupported"
+        if None in filters:
+            scope = "nearest_assumed"
+        elif scope is None:
+            scope = "nearest_declared"
     return scope
 
 

@@ -110,7 +110,8 @@ def test_missing_external_texture_cannot_export_material_fallback(tmp_path, slot
         assert result.report["status"] == "accepted"
 
 
-def test_closed_box_with_texture_seam_inside_faces_exports(tmp_path):
+@pytest.mark.parametrize("flat_cap", [False, True])
+def test_closed_box_with_texture_seam_inside_faces_exports(tmp_path, flat_cap):
     import json
     import zipfile
     import numpy as np
@@ -125,7 +126,15 @@ def test_closed_box_with_texture_seam_inside_faces_exports(tmp_path):
     image = Image.fromarray(np.array([[[255,0,0],[0,0,255]]], dtype=np.uint8))
     box.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
     path = tmp_path / "seam.glb"
-    path.write_bytes(trimesh.Scene(box).export(file_type="glb"))
+    scene = trimesh.Scene()
+    if flat_cap:
+        bottom = box.face_normals[:, 2] < -.99
+        cap = box.submesh([bottom], append=True)
+        cap.visual = TextureVisuals(material=PBRMaterial(baseColorFactor=[255, 0, 0, 255]))
+        scene.add_geometry(cap)
+        box = box.submesh([~bottom], append=True)
+    scene.add_geometry(box)
+    path.write_bytes(scene.export(file_type="glb"))
     result = split(load_model(path))
     assert result.report["status"] == "accepted", result.report["reason"]
     assert result.report["score"] == 1

@@ -41,3 +41,7 @@ Base 2cd0783 (#45) accepted the synthetic closed two-color model when its extern
 ## Closed solid with a texture seam crossing face interiors
 
 Base d9f146b refused the GLB with color_threshold. Interpolate source UV at the sampled surface points used to rank cuts, then require the full texel-footprint check for textured faces and the connected-region area check for flat-colored faces. A default CLI run exported two verified STLs at Y=1.625 mm, sampled score 1.0, two reopened assembly witnesses, and 0 mm³ measured overlap in the assembled pose and across 26 insertion poses. Reproduce with `python -m pytest -q tests/test_color_regions.py -k closed_box_with`. No physical fit claim.
+
+## Active material sampler selection
+
+On 7dbb5c9 a clamp sampler used only by metallic/roughness prevented a valid CLI export. The candidate checks wrapping on the selected triangle materials' base-color textures. The same GLB exports with colors #3E66DC and #F83D48 when only roughness is clamped and refuses when base color is clamped. A mixed flat-cap/textured-shell control exports at the off-grid 1.625 mm cut and verifies assembly overlap. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k clamp` and `python -m pytest -q tests/test_color_regions.py -k closed_box_with`.

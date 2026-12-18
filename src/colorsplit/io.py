@@ -410,11 +410,10 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                              merge_primitives=geometry_only,skip_materials=geometry_only)
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
     unchecked_texture = False
-    repeat_only=all(s.get("wrapS",10497)==10497 and s.get("wrapT",10497)==10497
-                    for s in gl.get("samplers",[]))
-    uv_compatible=repeat_only
-    from .texture_samples import base_color_filter_scope, identity_texture_info
-    base_color_filter = None if geometry_only else base_color_filter_scope(gl)
+    uv_compatible = True
+    from .texture_samples import active_triangle_materials, base_color_filter_scope, identity_texture_info
+    materials = [] if geometry_only else active_triangle_materials(gl)
+    base_color_filter = base_color_filter_scope(gl, materials)
     if base_color_filter == "unsupported":
         warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")
         uv_compatible = False
@@ -422,10 +421,16 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     elif base_color_filter == "nearest_assumed":
         warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
     checked_external_images = set()
-    for mat in gl.get("materials",[]):
+    for mat in materials:
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
-        if ref and (refs or missing_images) and not geometry_only:
+        if ref:
             texture = gl["textures"][ref["index"]]
+            if uv_compatible and "sampler" in texture:
+                sampler = gl["samplers"][texture["sampler"]]
+                if any(sampler.get(key, 10497) != 10497 for key in ("wrapS", "wrapT")):
+                    uv_compatible = False
+                    warnings.append("Base-color texture uses an unsupported wrap mode.")
+        if ref and (refs or missing_images):
             image_index = texture.get("source")
             uri = gl["images"][image_index].get("uri") if image_index is not None else None
             if uri in refs and uri not in checked_external_images:

@@ -122,3 +122,20 @@ def test_same_image_other_sampler_and_inactive_scene_do_not_block(tmp_path, caps
     assert not refused.exists()
     captured = capsys.readouterr()
     assert json.loads(captured.out or captured.err)["base_color_filter"] == "unsupported"
+
+
+@pytest.mark.parametrize("active_clamp", [False, True])
+def test_clamp_sampler_only_blocks_active_base_color(tmp_path, active_clamp):
+    header, binary = _scene(tmp_path)
+    header["samplers"] = [_sampler(), {**_sampler(), "wrapT": 33071}]
+    header["textures"][0]["sampler"] = int(active_clamp)
+    header["textures"].append({**header["textures"][0], "sampler": 1})
+    header["materials"][0]["pbrMetallicRoughness"]["metallicRoughnessTexture"] = {"index": 1}
+    asset = _write(tmp_path/"wrap.glb", header, binary)
+    output = tmp_path/"print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    if active_clamp:
+        assert code == 2 and not output.exists()
+    else:
+        assert code == 0
+        assert _material_colors(output) == {"#3E66DC", "#F83D48"}
