@@ -1,5 +1,6 @@
 """Experimental glTF base color sampling at projected surface points."""
 from dataclasses import dataclass
+from fractions import Fraction
 
 import numpy as np
 
@@ -157,13 +158,23 @@ def _clip(polygon, values, threshold):
     return np.asarray(result)
 
 
-def _has_area(polygon):
+def _fan_determinants(polygon):
     if len(polygon) < 3:
-        return False
+        return np.empty(0)
     # Use local differences so a small corner footprint keeps its area.
     # Clipping yields a convex polygon, so any noncollinear fan triangle suffices.
     x, y = (polygon[1:, :2] - polygon[0, :2]).T
-    return bool(np.any(x[:-1]*y[1:] != y[:-1]*x[1:]))
+    return x[:-1]*y[1:] - y[:-1]*x[1:]
+
+
+def _exact_cell_has_area(u, v, x, y):
+    """Resolve a borderline floating-point footprint from the original UVs."""
+    corners = np.array([[Fraction(int(i == j)) for j in range(3)] for i in range(3)])
+    exact_u = np.array([Fraction(value) for value in u])
+    exact_v = np.array([Fraction(value) for value in v])
+    strip = _clip(_clip(corners, exact_u, x), -exact_u, -x-1)
+    footprint = _clip(_clip(strip, exact_v, y), -exact_v, -y-1)
+    return bool(np.any(_fan_determinants(footprint)))
 
 
 class TextureAuditUnavailable(ValueError):
@@ -190,7 +201,12 @@ def _footprints(model, source):
                 strip = _clip(_clip(np.eye(3), u, x), -u, -x-1)
                 for y in range(y0, y1 + 1):
                     footprint = _clip(_clip(strip, v, y), -v, -y-1)
-                    if not _has_area(footprint):
+                    area = np.max(np.abs(_fan_determinants(footprint)), initial=0.)
+                    if not area:
+                        continue
+                    # Below this scale, confirm area using exact input floats.
+                    # A real small patch still counts toward color coverage.
+                    if area <= 1e-14 and not _exact_cell_has_area(u, v, x, y):
                         continue
                     row = y % height if span.top_left else height-1-y % height
                     rgb = image[row, x % width].astype(float) / 255

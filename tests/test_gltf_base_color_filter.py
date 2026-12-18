@@ -312,3 +312,20 @@ def test_print_audit_catches_tiny_island_across_repeat_seam(tmp_path, capsys, pa
     else:
         assert code == 0
         assert _material_colors(output) == {"#FF0000", "#0000FF"}
+
+
+@pytest.mark.parametrize("height_adjustment,covered", [(0., False), (2.**-40, True)])
+def test_oblique_texel_corner_contact_has_no_paint_area(height_adjustment, covered):
+    from types import SimpleNamespace
+    from colorsplit.texture_samples import TextureSpan, _footprints
+
+    u = np.array([.2161865234375, .80303955078125, .58697509765625])
+    v = 1 - u + [height_adjustment, height_adjustment, -.00274658203125]
+    uv = np.column_stack((u, v))
+    pixels = np.zeros((2, 2, 3), dtype=np.uint8)
+    pixels[1, 1] = [0, 255, 0]
+    span = TextureSpan(0, 1, uv[None], Image.fromarray(pixels), np.ones(3), None, top_left=True)
+    model = SimpleNamespace(texture_spans=[span])
+    source = SimpleNamespace(triangles=np.array([[[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]]]))
+    green = any(rgb.tolist() == [0, 255, 0] for _, _, rgb, _ in _footprints(model, source))
+    assert green is covered
