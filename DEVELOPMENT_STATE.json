@@ -1,11 +1,11 @@
 {
-  "base_commit": "4f5a43b195ce27d3abb8e08ef1fb0f6154d0d5e1",
-  "branch": "fix/reject-zero-area-texel-contacts",
-  "scope": "Distinguish glTF texel corner contact from positive area.",
+  "base_commit": "fc73fa70ee70d6bd5505f3a5b995e64ca89c18d6",
+  "branch": "fix/oblique-contact-diagnostic",
+  "scope": "Verify oblique contact in CLI assembly export and diagnose real third color.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "146 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "148 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -45,7 +45,7 @@
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the oblique contact in a closed shell and verify CLI assembly export.",
+  "next_step": "Measure texel audit cost on a dense licensed nearest-repeat GLB.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -53,9 +53,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 56,
-    "commit": "4f5a43b195ce27d3abb8e08ef1fb0f6154d0d5e1",
-    "pr_ci": 50388882939,
-    "windows_artifact": 17267878073
+    "pull_request": 57,
+    "commit": "fc73fa70ee70d6bd5505f3a5b995e64ca89c18d6",
+    "pr_ci": 50398425660,
+    "windows_artifact": 17270649156
   }
 }

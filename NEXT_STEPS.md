@@ -1,6 +1,6 @@
 # Next steps
 
-- Build a closed two-color GLB whose oblique UV edge touches a third-color texel only at one point. Verify the reopened assembly through the CLI.
+- Benchmark texel audit cost on a dense licensed nearest-repeat GLB and quantify the effect of exact clipping on runtime.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
 - Compare how Bambu Studio and OrcaSlicer place the same verified assembly. Record slicer placement and physical fit separately.

@@ -1,5 +1,6 @@
 # Changelog
 
+- Preserve texture-derived cut candidates for known colors when the coverage audit must report an additional color.
 - Resolve ambiguous texel contacts with exact arithmetic while retaining real tiny color footprints.
 - Retain tiny positive-area texel footprints when checking GLB repeat seams for lost colors.
 - Preserve authored float glTF UVs across repeat seams and protect nearest sampling from wrap rounding at the last texel.

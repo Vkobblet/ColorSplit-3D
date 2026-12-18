@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Closed-shell CLI coverage verifies oblique texel contact and reports a real third color with the paired fixture.
 - The texel audit distinguishes marginal oblique corner contacts from tiny positive-area patches.
 - CLI coverage includes a tiny third-color patch across a GLB repeat seam that the fitting samples miss.
 - Closed GLB repeat seams now have CLI and reopened assembly coverage at both ordinary and near-zero UV precision.

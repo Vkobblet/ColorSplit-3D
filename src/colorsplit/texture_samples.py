@@ -247,8 +247,8 @@ def texture_boundary_planes(model, source, palette):
     try:
         for _, polygon, rgb, _ in _footprints(model, source):
             matches = np.flatnonzero(np.linalg.norm(palette.astype(float)-rgb, axis=1) <= 24)
-            if not len(matches):
-                return [[], [], []]
+            # Keep separators for known colors even if a later full audit
+            # must reject a footprint outside the two-color palette.
             if len(matches) == 1:
                 k = matches[0]
                 low[k] = np.minimum(low[k], polygon.min(axis=0))
