@@ -1,6 +1,6 @@
 # Next steps
 
-- Next regression: export a closed solid whose off-grid texture seam crosses face interiors, then verify coverage and insertion on the reopened assembly.
+- Test mixed textured and face-colored primitives sharing the same closed shell and verify all regions after export.
 - Bound missed intra-triangle paint by clipping supported UV footprints to texels; benchmark against off-probe islands and mixed sampler modes.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

@@ -3,12 +3,13 @@ import numpy as np
 import trimesh as tr
 
 
-def audit_regions(mesh, rgb, axis, cut, colors, config):
+def audit_regions(mesh, rgb, axis, cut, colors, config, texture_faces):
     # Weld positions for adjacency only: GLB material primitives often duplicate vertices.
     vertices, index = np.unique(mesh.vertices, axis=0, return_inverse=True)
     indexed = tr.Trimesh(vertices, index[mesh.faces], process=False)
     adj = indexed.face_adjacency
-    same = adj[np.all(rgb[adj[:, 0]] == rgb[adj[:, 1]], axis=1)]
+    same_color = np.all(rgb[adj[:, 0]] == rgb[adj[:, 1]], axis=1)
+    same = adj[same_color & (texture_faces[adj[:, 0]] == texture_faces[adj[:, 1]])]
     labels = tr.graph.connected_component_labels(same, node_count=len(rgb))
 
     # Area fraction on each side from similar triangles. Horizontal faces lie
@@ -25,7 +26,10 @@ def audit_regions(mesh, rgb, axis, cut, colors, config):
     matches = [np.linalg.norm(rgb.astype(float)-col, axis=1) <= 24 for col in colors]
     area = mesh.area_faces
     total = np.bincount(labels, weights=area)
-    kept = np.bincount(labels, weights=area*(lower*matches[0]+(1-lower)*matches[1]))
+    fraction = lower*matches[0] + (1-lower)*matches[1]
+    # The caller already checked every textured footprint on both sides.
+    fraction[texture_faces] = 1.
+    kept = np.bincount(labels, weights=area*fraction)
     coverage = np.divide(kept, total, out=np.ones_like(total), where=total > 0)
     worst = int(coverage.argmin())
     stats = {"regions": int((total > 0).sum()), "minimum_area_fraction": float(coverage[worst])}

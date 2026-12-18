@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The axial solver exports the closed two-color UV seam fixture. Nonplanar and multi-color texture separation remain open.
 - External base-color image decoding is checked before accepting a glTF print split.
 - Color validation now detects missing external glTF base-color images.
 - Validate the new axial texture candidates on held-out closed meshes. Extend bounded color-aware geometry repair for disconnected source shells.

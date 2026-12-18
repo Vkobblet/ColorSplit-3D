@@ -108,3 +108,31 @@ def test_missing_external_texture_cannot_export_material_fallback(tmp_path, slot
         assert not result.parts
     else:
         assert result.report["status"] == "accepted"
+
+
+def test_closed_box_with_texture_seam_inside_faces_exports(tmp_path):
+    import json
+    import zipfile
+    import numpy as np
+    import trimesh
+    from PIL import Image
+    from trimesh.visual.texture import TextureVisuals
+    from trimesh.visual.material import PBRMaterial
+    from colorsplit.export import write_bundle
+
+    box = trimesh.creation.box(extents=[2., 2., 4.])
+    uv = np.column_stack((.12 + .8 * (box.vertices[:, 2]+2)/4, np.full(len(box.vertices), .5)))
+    image = Image.fromarray(np.array([[[255,0,0],[0,0,255]]], dtype=np.uint8))
+    box.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
+    path = tmp_path / "seam.glb"
+    path.write_bytes(trimesh.Scene(box).export(file_type="glb"))
+    result = split(load_model(path))
+    assert result.report["status"] == "accepted", result.report["reason"]
+    assert result.report["score"] == 1
+    assert result.axis == 1
+    assert result.report["cut_coordinate_mm"] == pytest.approx(1.625, abs=1e-5)
+    bundle = write_bundle(result, tmp_path/"parts.zip")
+    with zipfile.ZipFile(bundle) as archive:
+        report = json.loads(archive.read("report.json"))
+    assert report["assembly_roundtrip"]["overlap_mm3"] == 0
+    assert report["trajectory"]["max_overlap_mm3"] == 0

@@ -37,3 +37,7 @@ Base 2fa71f4, PR #42. A closed two-color GLB with a missing external base-color 
 ## Corrupt external GLB base-color image
 
 Base 2cd0783 (#45) accepted the synthetic closed two-color model when its external PNG contained invalid bytes. After checking the declared base-color image with Pillow, the print solver returns texture_sampling_unavailable. The metallic/roughness-only control still exports parts. Run `python -m pytest -q tests/test_color_regions.py -k missing_external`.
+
+## Closed solid with a texture seam crossing face interiors
+
+Base d9f146b refused the GLB with color_threshold. Interpolate source UV at the sampled surface points used to rank cuts, then require the full texel-footprint check for textured faces and the connected-region area check for flat-colored faces. A default CLI run exported two verified STLs at Y=1.625 mm, sampled score 1.0, two reopened assembly witnesses, and 0 mm³ measured overlap in the assembled pose and across 26 insertion poses. Reproduce with `python -m pytest -q tests/test_color_regions.py -k closed_box_with`. No physical fit claim.
