@@ -69,3 +69,7 @@ Base c5b119f (#52) refused a 90-degree TEXCOORD_1 shell at color_threshold when 
 ## Repeat boundary parity
 
 Base 11b9418 (#53) selected the wrong row for plain glTF UVs at V=0.5 and V=0 while the identity-transform path selected the expected row. Restore top-left GLB coordinates before nearest quantization in the plain path. The synthetic control checks V=0.5, -1/256, 0 and +1/256 in face colors, fitting samples and complete texel footprints. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k repeat_rows`.
+
+## Repeat seam precision
+
+Base 16a17f8 (#54) refused a closed GLB as monochrome because the importer's V-axis flip rounded distinct float UVs near zero to the same value. Preserve the authored float accessor through a temporary custom attribute during import. Both small signed UV fixtures now export at Y=-1.625 mm with red and blue in the reopened 3MF and zero measured assembly overlap. The smaller fixture also exercises rounding of modulo to 1. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k repeat_seam_inside`.

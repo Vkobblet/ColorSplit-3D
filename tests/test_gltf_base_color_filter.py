@@ -247,3 +247,32 @@ def test_gltf_repeat_rows_match_with_identity_transform(tmp_path, identity_trans
     assert model.face_rgb.tolist() == expected
     assert gather(model, np.arange(4), np.full((4, 3), 1/3), {}).tolist() == expected
     assert [(face, rgb.tolist()) for face, _, rgb, _ in _footprints(model, model.mesh)] == list(enumerate(expected))
+
+
+@pytest.mark.parametrize("exponent", [-30, -60])
+def test_print_split_across_repeat_seam_inside_triangles(tmp_path, capsys, exponent):
+    box = trimesh.creation.box(extents=[2., 2., 4.])
+    # Keep both colors within one repeat boundary at V=0.
+    v = (box.vertices[:, 2] - .1) * 2.**exponent
+    uv = np.column_stack((np.full(len(v), .25), 1 - v))
+    image = Image.fromarray(np.array([[[255, 0, 0]], [[0, 0, 255]]], dtype=np.uint8))
+    box.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
+    raw = trimesh.Scene(box).export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    binary = raw[20+size:]
+    # Write exact authored glTF values, including negatives the loader must preserve.
+    attr = header["meshes"][0]["primitives"][0]["attributes"]
+    view = header["bufferViews"][header["accessors"][attr["TEXCOORD_0"]]["bufferView"]]
+    start = 8 + view.get("byteOffset", 0)
+    authored = np.column_stack((uv[:, 0], v)).astype("<f4").tobytes()
+    binary = binary[:start] + authored + binary[start + len(authored):]
+    asset = _write(tmp_path/"repeat-seam.glb", header, binary)
+    output = tmp_path/"print.zip"
+    assert main(["split", str(asset), "-o", str(output)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["cut_coordinate_mm"] == pytest.approx(-1.625, abs=1e-5)
+    assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    with zipfile.ZipFile(output) as archive:
+        verified = json.loads(archive.read("report.json"))
+    assert verified["assembly_roundtrip"]["overlap_mm3"] == 0

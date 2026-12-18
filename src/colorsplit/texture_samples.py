@@ -128,7 +128,8 @@ def gather(model,ids,weights,pixels, *, spans=None):
             pixels[key]=np.asarray(span.image.convert("RGB"))
         im=pixels[key]
         h,w=im.shape[:2]
-        col,row=(uv_repeat*[w,h]).astype(int).T
+        # Floating-point modulo can round tiny negative inputs to exactly 1.
+        col, row = np.minimum((uv_repeat*[w,h]).astype(int), [w-1,h-1]).T
         if not span.top_left:
             row = h-1-row
         u=im[row,col].astype(float)/255.
