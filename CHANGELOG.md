@@ -1,5 +1,6 @@
 # Changelog
 
+- Preserve the glTF top-left row convention across transformed texture previews, fitting and texel coverage.
 - Apply per-material KHR_texture_transform to GLB color sampling and the full nearest-repeat texel audit.
 - Validate base-color image bytes referenced by buffer views in external glTF buffers.
 - Validate the decoded image bytes in glTF base-color data URIs before accepting an export.

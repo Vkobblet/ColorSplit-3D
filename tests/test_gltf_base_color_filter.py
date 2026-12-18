@@ -167,14 +167,22 @@ def test_valid_external_image_buffer_view_retains_print_colors(tmp_path):
     assert _material_colors(output) == {"#3E66DC", "#F83D48"}
 
 
-def test_independent_uv_transforms_on_closed_shell(tmp_path, capsys):
+@pytest.mark.parametrize("rotation", [False, True])
+def test_independent_uv_transforms_on_closed_shell(tmp_path, capsys, rotation):
+    import math
+
     box = trimesh.creation.box(extents=[2., 2., 4.])
-    image = Image.fromarray(np.array([[[255, 0, 0], [0, 0, 255]]], dtype=np.uint8))
+    rows = [[[255, 0, 0], [0, 0, 255]]]
+    if rotation:
+        rows.insert(0, [[0, 255, 0], [0, 255, 0]])
+    image = Image.fromarray(np.array(rows, dtype=np.uint8))
     scene = trimesh.Scene()
     bottom = box.face_normals[:, 2] < -.99
     for name, mask in (("cap", bottom), ("shell", ~bottom)):
         piece = box.submesh([mask], append=True)
         uv = np.column_stack((.8 * (piece.vertices[:, 2]+2)/4, np.full(len(piece.vertices), .5)))
+        if rotation:
+            uv = np.column_stack((np.full(len(uv), .5), .2 + uv[:, 0]))
         piece.visual = TextureVisuals(uv=uv, material=PBRMaterial(name=name, baseColorTexture=image))
         scene.add_geometry(piece)
     raw = scene.export(file_type="glb")
@@ -185,6 +193,15 @@ def test_independent_uv_transforms_on_closed_shell(tmp_path, capsys):
         texture = material["pbrMetallicRoughness"]["baseColorTexture"]
         texture["extensions"] = {"KHR_texture_transform": {
             "offset": [.25 if material["name"] == "cap" else .12, 0.]}}
+    if rotation:
+        for mesh in header["meshes"]:
+            for primitive in mesh["primitives"]:
+                attrs = primitive["attributes"]
+                attrs["TEXCOORD_1"] = attrs.pop("TEXCOORD_0")
+        for material in header["materials"]:
+            transform = material["pbrMetallicRoughness"]["baseColorTexture"]["extensions"]["KHR_texture_transform"]
+            transform.update(texCoord=1, rotation=math.pi/2)
+            transform["offset"][0] += .8
     asset = _write(tmp_path/"transformed.glb", header, raw[20+size:])
     output = tmp_path/"print.zip"
     assert main(["split", str(asset), "-o", str(output)]) == 0
@@ -198,7 +215,7 @@ def test_independent_uv_transforms_on_closed_shell(tmp_path, capsys):
 
     cap = next(material for material in header["materials"] if material["name"] == "cap")
     color = cap["pbrMetallicRoughness"]["baseColorTexture"]
-    color["extensions"]["KHR_texture_transform"]["offset"][0] = .75
+    color["extensions"]["KHR_texture_transform"]["offset"][0] = 1.55 if rotation else .75
     mismatched = _write(tmp_path/"mismatched-cap.glb", header, raw[20+size:])
     rejected = tmp_path/"rejected.zip"
     assert main(["split", str(mismatched), "-o", str(rejected)]) == 2

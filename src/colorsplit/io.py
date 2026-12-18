@@ -235,7 +235,8 @@ def _visual(mesh, warnings, *, uv_override=None, linear_factor=None):
                 raise ValueError("Non-finite texture coordinates")
             h,w = pix.shape[:2]
             j,i = (uv * [w,h]).astype(int).T
-            srgb = pix[h-1-i,j].astype(float)/255.
+            row = h-1-i if uv_override is None else i
+            srgb = pix[row,j].astype(float)/255.
             c = np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)
             warnings.append("Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.")
         elif factor is not None or vc is not None:
@@ -502,7 +503,6 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 unchecked_texture = True
             else:
                 uv = transformed_uv(g.visual.uv, plan)
-                uv[:, 1] = 1 - uv[:, 1]  # The shared repeat sampler expects V-up.
         factor = plan.linear_rgb if uv is not None else None
         if not geometry_only:
             colors.append(_visual(g, warnings, uv_override=uv, linear_factor=factor))
