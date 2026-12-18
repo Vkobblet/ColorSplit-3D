@@ -1,11 +1,11 @@
 {
-  "base_commit": "16a17f80ad39b97ab7e2b13477259af6aed49387",
-  "branch": "fix/gltf-repeat-seam-precision",
-  "scope": "Preserve original UV precision across repeat seams.",
+  "base_commit": "5652dea05f53a9c6899318b26f50c24ad47506b0",
+  "branch": "fix/audit-tiny-repeat-islands",
+  "scope": "Reject omitted tiny texture footprints across a repeat seam.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "142 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "144 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -45,7 +45,7 @@
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Verify exact texel coverage catches a narrow paint island at a repeat seam.",
+  "next_step": "Verify that point or edge contact with an adjacent texel does not cause refusal.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -53,9 +53,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 54,
-    "commit": "16a17f80ad39b97ab7e2b13477259af6aed49387",
-    "pr_ci": 50368010828,
-    "windows_artifact": 17257808781
+    "pull_request": 55,
+    "commit": "5652dea05f53a9c6899318b26f50c24ad47506b0",
+    "pr_ci": 50379369793,
+    "windows_artifact": 17263733576
   }
 }

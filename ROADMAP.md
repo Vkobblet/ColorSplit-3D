@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- CLI coverage includes a tiny third-color patch across a GLB repeat seam that the fitting samples miss.
 - Closed GLB repeat seams now have CLI and reopened assembly coverage at both ordinary and near-zero UV precision.
 - Repeat boundary coverage compares plain and identity-transformed GLB UVs at exact texel edges and on both sides of a repeat seam.
 - CLI print coverage includes a rotated alternate UV set on a closed two-color shell.
