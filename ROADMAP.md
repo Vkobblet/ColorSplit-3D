@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Closed shells with independent glTF UV transforms have print-export coverage for nearest-repeat sampling.
 - Verify external buffer view color checks on an independently sourced GLTF fixture.
 - Data URI color images now have valid export and corrupt-image refusal controls.
 - Embedded GLB base-color images in the binary chunk are checked before accepting print export.

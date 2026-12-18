@@ -57,3 +57,7 @@ The synthetic GLB on 02a6b9c accepted material fallback when its base-color data
 ## External glTF image buffer views
 
 Base 1352092 (#50) accepted a closed two-color glTF when its base-color image view in model.bin contained undecodable bytes. Check the view against the declared buffer length and actual file bytes before attempting to decode. The valid external-buffer fixture exports and retains both expected colors in the reopened 3MF. The damaged metallic/roughness control still splits. Run `python -m pytest -q tests/test_color_regions.py -k corrupt_external_buffer` and `python -m pytest -q tests/test_gltf_base_color_filter.py -k external_image_buffer_view`.
+
+## Per-material GLB UV transforms
+
+On b093a89 (#51) the synthetic shell with separately transformed cap and side materials refused at color_threshold. Reuse the material-tag and UV accessor adapter from #35 at 6a28e83. Feed the transformed repeat UVs to face colors, sampled cut fitting and full texel coverage. The GLB now exports at 1.625 mm with red and blue in the reopened 3MF and zero measured assembly overlap. Changing just the cap offset produces a refusal. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k independent_uv`.

@@ -1,6 +1,6 @@
 # Next steps
 
-- Test independently transformed color primitives on one shell with an off-grid seam and verify reopened assembly placement.
+- Verify a rotated UV transform and alternate TEXCOORD set through CLI export on a closed shell.
 - Bound missed intra-triangle paint by clipping supported UV footprints to texels; benchmark against off-probe islands and mixed sampler modes.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
