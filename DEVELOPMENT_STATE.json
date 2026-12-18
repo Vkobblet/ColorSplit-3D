@@ -1,11 +1,11 @@
 {
-  "base_commit": "09b0e74ae1281068d8dca627cad00da209648605",
-  "branch": "fix/reject-corrupt-embedded-color",
-  "scope": "Detect corrupt GLB base-color images stored in the binary chunk.",
+  "base_commit": "02a6b9ccb2a43f7e36ec5930d0316a69c5f847a4",
+  "branch": "fix/validate-color-data-uri",
+  "scope": "Validate glTF base-color images carried by data URIs.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "130 passed, 78 warnings in 38.50s",
+    "full": "133 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -45,7 +45,7 @@
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Exercise valid and corrupt base-color data URIs.",
+  "next_step": "Exercise valid and corrupt base-color buffer views backed by external glTF buffers.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -53,8 +53,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 36,
-    "commit": "2b35d039fb65ff94d6f0b164e97a4811c2757943",
-    "pr_ci": 49087021276
+    "pull_request": 49,
+    "commit": "02a6b9ccb2a43f7e36ec5930d0316a69c5f847a4",
+    "pr_ci": 50313054700,
+    "windows_artifact": 17233816844
   }
 }

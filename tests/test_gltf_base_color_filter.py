@@ -139,3 +139,18 @@ def test_clamp_sampler_only_blocks_active_base_color(tmp_path, active_clamp):
     else:
         assert code == 0
         assert _material_colors(output) == {"#3E66DC", "#F83D48"}
+
+
+def test_valid_base_color_data_uri_retains_print_colors(tmp_path):
+    import base64
+
+    header, binary = _scene(tmp_path)
+    image = header["images"][0]
+    view = header["bufferViews"][image.pop("bufferView")]
+    start = 8 + view.get("byteOffset", 0)
+    payload = binary[start:start + view["byteLength"]]
+    image["uri"] = "data:" + image["mimeType"] + ";base64," + base64.b64encode(payload).decode("ascii")
+    asset = _write(tmp_path/"data-texture.glb", header, binary)
+    output = tmp_path/"print.zip"
+    assert main(["split", str(asset), "-o", str(output)]) == 0
+    assert _material_colors(output) == {"#3E66DC", "#F83D48"}
