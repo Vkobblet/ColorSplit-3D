@@ -65,3 +65,7 @@ On b093a89 (#51) the synthetic shell with separately transformed cap and side ma
 ## Rotated alternate UV set
 
 Base c5b119f (#52) refused a 90-degree TEXCOORD_1 shell at color_threshold when transformed V sat on a texel row boundary. The V-up conversion selected green instead of the intended red and blue row. Keep transformed UVs in glTF top-left space in preview, candidate sampling and the full footprint audit. The fixture now exports at 1.625 mm with both intended colors in 3MF and zero measured overlap. An incompatible cap offset still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k independent_uv`.
+
+## Repeat boundary parity
+
+Base 11b9418 (#53) selected the wrong row for plain glTF UVs at V=0.5 and V=0 while the identity-transform path selected the expected row. Restore top-left GLB coordinates before nearest quantization in the plain path. The synthetic control checks V=0.5, -1/256, 0 and +1/256 in face colors, fitting samples and complete texel footprints. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k repeat_rows`.

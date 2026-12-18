@@ -220,3 +220,30 @@ def test_independent_uv_transforms_on_closed_shell(tmp_path, capsys, rotation):
     rejected = tmp_path/"rejected.zip"
     assert main(["split", str(mismatched), "-o", str(rejected)]) == 2
     assert not rejected.exists()
+
+
+@pytest.mark.parametrize("identity_transform", [False, True])
+def test_gltf_repeat_rows_match_with_identity_transform(tmp_path, identity_transform):
+    from colorsplit.texture_samples import _footprints, gather
+
+    triangle = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]])
+    rows = np.array([.5, -1/256, 0., 1/256])
+    vertices = (triangle + np.arange(len(rows))[:, None, None] * [2., 0., 0.]).reshape(-1, 3)
+    faces = np.arange(len(vertices)).reshape(-1, 3)
+    mesh = trimesh.Trimesh(vertices, faces, process=False)
+    uv = np.column_stack((np.full(len(vertices), .25), np.repeat(1 - rows, 3)))
+    image = Image.fromarray(np.array([[[255, 0, 0]], [[0, 0, 255]]], dtype=np.uint8))
+    mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
+    raw = trimesh.Scene(mesh).export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    if identity_transform:
+        header["extensionsUsed"] = ["KHR_texture_transform"]
+        color = header["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]
+        color["extensions"] = {"KHR_texture_transform": {}}
+    path = _write(tmp_path/"repeat.glb", header, raw[20+size:])
+    model = load_model(path)
+    expected = [[0, 0, 255], [0, 0, 255], [255, 0, 0], [255, 0, 0]]
+    assert model.face_rgb.tolist() == expected
+    assert gather(model, np.arange(4), np.full((4, 3), 1/3), {}).tolist() == expected
+    assert [(face, rgb.tolist()) for face, _, rgb, _ in _footprints(model, model.mesh)] == list(enumerate(expected))
