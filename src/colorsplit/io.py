@@ -420,7 +420,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         unchecked_texture = True
     elif base_color_filter == "nearest_assumed":
         warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
-    checked_external_images = set()
+    checked_images = set()
+    bin_header = 20 + struct.unpack_from("<I", data, 12)[0] if suffix == "glb" else None
     for mat in materials:
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
         if ref:
@@ -430,21 +431,33 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 if any(sampler.get(key, 10497) != 10497 for key in ("wrapS", "wrapT")):
                     uv_compatible = False
                     warnings.append("Base-color texture uses an unsupported wrap mode.")
-        if ref and (refs or missing_images):
-            image_index = texture.get("source")
-            uri = gl["images"][image_index].get("uri") if image_index is not None else None
-            if uri in refs and uri not in checked_external_images:
-                checked_external_images.add(uri)
+        if ref and (image_index := texture.get("source")) is not None and image_index not in checked_images:
+            checked_images.add(image_index)
+            image_ref = gl["images"][image_index]
+            uri = image_ref.get("uri")
+            payload = refs.get(uri)
+            if uri in missing_images:
+                unchecked_texture = True
+            if bin_header is not None and "bufferView" in image_ref:
+                view = gl["bufferViews"][image_ref["bufferView"]]
+                if view["buffer"] == 0 and not gl["buffers"][0].get("uri"):
+                    length, chunk_type = struct.unpack_from("<I4s", data, bin_header)
+                    start = view.get("byteOffset", 0)
+                    end = start + view["byteLength"]
+                    if (chunk_type != b"BIN\0" or not 0 <= start < end <= length
+                            or bin_header + 8 + length > len(data)
+                            or end > gl["buffers"][0]["byteLength"]):
+                        raise ValueError("Invalid embedded GLB base-color image buffer view")
+                    payload = data[bin_header+8+start:bin_header+8+end]
+            if payload is not None:
                 try:
-                    with Image.open(io.BytesIO(refs[uri])) as image:
+                    with Image.open(io.BytesIO(payload)) as image:
                         if image.width * image.height > _MAX_PIXELS:
                             raise ValueError("Material texture exceeds the pixel limit")
                         image.load()
                 except OSError:
                     unchecked_texture = True
-                    warnings.append("Could not decode an external glTF base-color image.")
-            if uri in missing_images:
-                unchecked_texture = True
+                    warnings.append("Could not decode a glTF base-color image.")
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and identity_texture_info(ref))
     z_up=np.array([[1.,0.,0.,0.],[0.,0.,-1.,0.],[0.,1.,0.,0.],[0.,0.,0.,1.]])

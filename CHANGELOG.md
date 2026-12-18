@@ -1,5 +1,6 @@
 # Changelog
 
+- Refuse a GLB print export when the embedded base-color image in the binary chunk cannot be decoded.
 - Resolve glTF base-color sampling checks from the active triangle materials. A clamped roughness map can now accompany a supported repeat color map.
 - Fit axial cuts using surface UV colors on textured glTF faces, allowing two-color seams to cross triangle interiors.
 - Refuse fallback-color print exports when an external glTF base-color image fails to decode.

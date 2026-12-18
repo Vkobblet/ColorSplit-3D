@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Embedded GLB base-color images in the binary chunk are checked before accepting print export.
 - Mixed flat-material and textured primitives now have a closed-shell export control.
 - The axial solver exports the closed two-color UV seam fixture. Nonplanar and multi-color texture separation remain open.
 - External base-color image decoding is checked before accepting a glTF print split.
