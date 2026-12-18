@@ -1,5 +1,6 @@
 # Changelog
 
+- Resolve glTF base-color sampling checks from the active triangle materials. A clamped roughness map can now accompany a supported repeat color map.
 - Fit axial cuts using surface UV colors on textured glTF faces, allowing two-color seams to cross triangle interiors.
 - Refuse fallback-color print exports when an external glTF base-color image fails to decode.
 - Refuse glTF export before scoring if an active base-color texture explicitly uses a non-nearest filter. Label missing filter metadata as a nearest-sampling assumption.
