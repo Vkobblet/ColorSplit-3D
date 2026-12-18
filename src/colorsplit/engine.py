@@ -336,6 +336,13 @@ def split(model, config: Config = Config()) -> Result:
     if method=="voxel_close_fill":
         report["warnings"].append("Voxel repair may stair-step the surface and change small features. Check the preview.")
     rgb = face_rgb[ix]
+    spans = getattr(model, "texture_spans", ())
+    if spans:
+        from .texture_samples import gather
+        triangles = orig.triangles[ix]
+        projected = tr.triangles.closest_point(triangles, pts)
+        barycentric = tr.triangles.points_to_barycentric(triangles, projected)
+        rgb = gather(model, ix, barycentric, {})
     pal,labels = _cluster(rgb,c.max_colors)
     report.update(palette=pal.tolist(),color_samples=len(labels),one_color_baseline=round(float(np.bincount(labels).max()/len(labels)),5),
                   color_metric="min(cluster area agreement, sampled RGB distance <=24); only two output colors",
@@ -354,12 +361,6 @@ def split(model, config: Config = Config()) -> Result:
     if fit is None:
         return finish(work,reason)
     parts,axis = fit
-    regions, witnesses = audit_regions(orig, face_rgb, axis, report["cut_coordinate_mm"],
-                            [p.color for p in parts], c)
-    report["source_region_coverage"] = regions
-    if "lost" in regions:
-        report["lost_color_region"] = regions["lost"]
-        return finish(work,"source_region_color_lost")
     if getattr(model, "unchecked_texture", False):
         return finish(work,"texture_sampling_unavailable")
     if getattr(model, "texture_spans", None):
@@ -371,6 +372,15 @@ def split(model, config: Config = Config()) -> Result:
             return finish(work,"texture_sampling_unavailable")
         if "source_rgb" in probe:
             return finish(work,"source_texture_color_lost")
+    texture_faces = np.zeros(len(orig.faces), dtype=bool)
+    for span in spans:
+        texture_faces[span.start:span.end] = True
+    regions, witnesses = audit_regions(orig, face_rgb, axis, report["cut_coordinate_mm"],
+                            [p.color for p in parts], c, texture_faces)
+    report["source_region_coverage"] = regions
+    if "lost" in regions:
+        report["lost_color_region"] = regions["lost"]
+        return finish(work,"source_region_color_lost")
     if report["score"] < .95:
         report["warnings"].append("Lossy output explicitly allowed; compare the source and preview before printing.")
     report["warnings"].append("Part printability is geometric only. Inspect slice and supports; test physical fit with the coupon.")
