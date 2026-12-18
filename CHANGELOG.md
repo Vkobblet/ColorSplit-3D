@@ -1,5 +1,6 @@
 # Changelog
 
+- Use the glTF row convention on both sides of nearest-repeat boundaries, including materials with identity UV transforms.
 - Preserve the glTF top-left row convention across transformed texture previews, fitting and texel coverage.
 - Apply per-material KHR_texture_transform to GLB color sampling and the full nearest-repeat texel audit.
 - Validate base-color image bytes referenced by buffer views in external glTF buffers.

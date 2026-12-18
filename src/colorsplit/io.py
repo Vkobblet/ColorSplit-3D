@@ -503,7 +503,11 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 unchecked_texture = True
             else:
                 uv = transformed_uv(g.visual.uv, plan)
-        factor = plan.linear_rgb if uv is not None else None
+        elif getattr(g.visual, "uv", None) is not None:
+            # Restore glTF row-down coordinates before rounding to a texel.
+            uv = np.array(g.visual.uv, dtype=np.float64, copy=True)
+            uv[:, 1] = 1 - uv[:, 1]
+        factor = plan.linear_rgb if plan is not None and uv is not None else None
         if not geometry_only:
             colors.append(_visual(g, warnings, uv_override=uv, linear_factor=factor))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)

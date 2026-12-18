@@ -1,6 +1,6 @@
 # Next steps
 
-- Compare untransformed glTF nearest-repeat texel boundaries with transformed identity UVs, including both sides of a repeat seam.
+- Compare the exported 3MF colors for a closed shell with UVs crossing a repeat seam in the interior of a face.
 - Bound missed intra-triangle paint by clipping supported UV footprints to texels; benchmark against off-probe islands and mixed sampler modes.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

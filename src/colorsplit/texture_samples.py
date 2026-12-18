@@ -120,8 +120,8 @@ def gather(model,ids,weights,pixels, *, spans=None):
         # Anchor interpolation at a corner to preserve constant rows exactly.
         origin = uv[:, 0]
         texcoords = origin + np.einsum("ni,nij->nj", weights[use, 1:], uv[:, 1:] - origin[:, None])
-        # Transformed glTF UVs start at the top left. Untransformed Trimesh
-        # UVs use V-up. Both paths use nearest sampling with repeat wrapping.
+        # Imported glTF spans use top-left UVs. Other spans may use V-up.
+        # Both paths use nearest sampling with repeat wrapping.
         uv_repeat=np.mod(texcoords,1.)
         key=id(span.image)
         if key not in pixels:
