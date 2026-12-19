@@ -420,15 +420,17 @@ def test_diagonal_uv_strip_skips_outside_rows(monkeypatch):
     assert calls < 16 * size
 
 
-@pytest.mark.parametrize("filter_value,wrap_mode,width,wide_uv,varying,expected_code", [
-    (9729, 10497, 1, False, False, 0), (12345, 10497, 1, False, False, 2),
-    (9729, 33071, 1, False, False, 0), (9729, 33648, 1, False, False, 0), (9729, 12345, 1, False, False, 2),
-    (9729, 10497, 1, True, False, 0), (9729, 33648, 1, True, False, 0),
-    (9728, 10497, 2, True, True, 2),
-    (9729, 33071, 4, True, False, 0), (9729, 33071, 4, True, True, 2),
+@pytest.mark.parametrize("filter_value,wrap_mode,width,wide_uv,varying,green_factor,expected_code", [
+    (9729, 10497, 1, False, False, 1, 0), (12345, 10497, 1, False, False, 1, 2),
+    (9729, 33071, 1, False, False, 1, 0), (9729, 33648, 1, False, False, 1, 0),
+    (9729, 12345, 1, False, False, 1, 2), (9729, 10497, 1, True, False, 1, 0),
+    (9729, 33648, 1, True, False, 1, 0), (9728, 10497, 2, True, True, 1, 2),
+    (9729, 33071, 4, True, False, 1, 0), (9729, 33071, 4, True, True, 1, 2),
+    (9987, 33071, 4, True, True, 0, 0), (9987, 10497, 4, True, True, 0, 0),
+    (9987, 33071, 4, True, True, 0.00001, 2), (9987, 33071, 4, True, True, 1, 2),
 ])
 def test_constant_texture_sampling(
-        tmp_path, capsys, filter_value, wrap_mode, width, wide_uv, varying, expected_code):
+        tmp_path, capsys, filter_value, wrap_mode, width, wide_uv, varying, green_factor, expected_code):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path/"control__stacked-two.glb").mesh
@@ -448,6 +450,8 @@ def test_constant_texture_sampling(
     header["samplers"] = [{**_sampler(filter_value, 9728 if filter_value == 9728 else 9729), "wrapS": wrap_mode, "wrapT": wrap_mode}]
     for tex in header["textures"]:
         tex["sampler"] = 0
+    for material in header["materials"]:
+        material["pbrMetallicRoughness"]["baseColorFactor"] = [1, green_factor, 1, 1]
     asset = _write(tmp_path/"solid-texture.glb", header, raw[20+size:])
     output = tmp_path/"print.zip"
     assert main(["split", str(asset), "-o", str(output)]) == expected_code

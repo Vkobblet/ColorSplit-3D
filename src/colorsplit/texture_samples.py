@@ -43,26 +43,38 @@ def active_triangle_materials(document):
     return [materials[index] for index in sorted(indices)]
 
 
-def constant_image_scope(image):
-    """Recognize a single frame with exactly constant RGBA within a small pixel budget."""
-    if getattr(image, "n_frames", 1) != 1:
+def small_image_extrema(image):
+    """Measure each channel separately so different materials can share this evidence."""
+    if getattr(image, "n_frames", 1) != 1 or image.width * image.height > 4096:
         return None
-    if image.size == (1, 1):
+    return image.size, image.convert("RGBA").getextrema()
+
+
+def constant_image_scope(stats, rgb_factor):
+    if stats is None:
+        return None
+    size, extrema = stats
+    if size == (1, 1):
         return "single_texel"
-    if image.width * image.height <= 4096:
-        if all(lo == hi for lo, hi in image.convert("RGBA").getextrema()):
-            return "uniform_color"
+    # Filtering and mipmap selection can change a varying channel, but an
+    # authored factor of exactly zero removes it from the final material color.
+    if all(lo == hi or factor == 0 for (lo, hi), factor in zip(extrema, (*rgb_factor, 1))):
+        return "uniform_color"
     return None
 
 
-def constant_texture_scope(texture, constant_images):
+def constant_texture_scope(texture, image_stats, pbr):
     """Use verified constant color only when no extension can replace the image."""
-    if not texture.get("extensions"):
-        return constant_images.get(texture.get("source"))
-    return None
+    if texture.get("extensions"):
+        return None
+    factor = pbr.get("baseColorFactor", [1, 1, 1, 1])
+    if (not isinstance(factor, list) or len(factor) != 4
+            or any(type(value) not in (int, float) or not 0 <= value <= 1 for value in factor)):
+        return None
+    return constant_image_scope(image_stats.get(texture.get("source")), factor[:3])
 
 
-def base_color_filter_scope(document, materials, constant_images):
+def base_color_filter_scope(document, materials, image_stats):
     """Classify filters for the selected triangle materials."""
     textures = document.get("textures", [])
     samplers = document.get("samplers", [])
@@ -79,7 +91,7 @@ def base_color_filter_scope(document, materials, constant_images):
             return "unsupported"
         sampler = {} if sampler_id is None else samplers[sampler_id]
         filters = (sampler.get("minFilter"), sampler.get("magFilter"))
-        constant_scope = constant_texture_scope(texture, constant_images)
+        constant_scope = constant_texture_scope(texture, image_stats, pbr)
         if (constant_scope is not None
                 and filters[0] in (None, 9728, 9729, 9984, 9985, 9986, 9987)
                 and filters[1] in (None, 9728, 9729)):
@@ -228,7 +240,7 @@ def _footprints(model, source):
         image = np.asarray(span.image.convert("RGB"))
         height, width = image.shape[:2]
         color_table = _texel_color_table(span.factor)
-        constant_color = constant_image_scope(span.image) is not None
+        constant_color = constant_image_scope(small_image_extrema(span.image), span.factor) is not None
         for face, uv in enumerate(span.uv_at_corners, span.start):
             if constant_color:
                 # The entire face samples the same color.

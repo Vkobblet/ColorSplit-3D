@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## glTF filtering with masked color channels
+
+Base `ac27cd88828c6fb115508097c2ae0644e73e7246` ([PR #71](https://github.com/Vkobblet/ColorSplit-3D/pull/71), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50503365712)). A closed test solid used 4×4 swatches with variation only in green and a mipmapped sampler. The base refused even when the authored green factor was zero. The candidate can verify that the resulting material color is constant. It exports with clamp and repeat, and still refuses nonzero green factors of 0.00001 and 1. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k constant_texture_sampling`.
+
+A locally repainted CC BY BoxTextured with mirror wrap and wide UVs reopened as red and blue, with 20 checked footprints and zero assembly overlap. The unchanged CC0 crab still refuses at `texture_sampling_unavailable`. Its nearest-only diagnostic copy still has a separate open-geometry failure.
+
 ## Independent audit of indexed print parts
 
 Base `8fb5194970f6182823eb0fdac29088b30fc08610` ([PR #70](https://github.com/Vkobblet/ColorSplit-3D/pull/70), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50497395390)). The independent audit previously refused valid mixed and all-indexed print bundles with its two-STL check. The candidate reopens each indexed part and pairs it to the named assembly object. Automated controls cover STL, mixed and all-indexed inputs, an open indexed part and overlapping assembled parts. Reproduce with `python -m pytest -q tests/test_export_roundtrip.py -k independent`.

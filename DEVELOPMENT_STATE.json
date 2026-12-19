@@ -1,11 +1,12 @@
 {
-  "base_commit": "8fb5194970f6182823eb0fdac29088b30fc08610",
-  "branch": "fix/audit-indexed-print-parts",
-  "scope": "Independently reopen indexed 3MF print parts and match them to their assembly objects.",
+  "base_commit": "ac27cd88828c6fb115508097c2ae0644e73e7246",
+  "branch": "fix/gltf-filter-masked-color-channels",
+  "scope": "Verify constant material color for mipmapped glTF textures with exact-zero RGB masks.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "182 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "186 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "masked_texture_filter": "Closed controls export at exact zero and still refuse nonzero green factors 0.00001 and 1. Repainted BoxTextured with mirror wrap reopens both colors and zero overlap. Unchanged CC0 crab still refuses the varying mipmapped atlas.",
     "indexed_roundtrip_audit": "Verified all-STL and mixed BoxTextured bundles, with both assembly colors, zero overlap and print/assembly volume differences below 0.007 mm³. Synthetic checks also cover all-indexed packages, an open indexed part and overlapping assembly objects.",
     "indexed_print_jobs": "Base counted mixed STL/3MF as one part and classified all-indexed as an error. Candidate counted and submitted both formats with native extensions. Mixed BoxTextured and the numerical indexed fallback sliced in Bambu Studio.",
     "orca_comparison": "OrcaSlicer 2.5.4 matched Bambu Studio's six layer counts. OrcaSlicer added upper STL supports at both nozzles. Both generated arranged-reference supports at 0.2 mm. OrcaSlicer logged a noncritical collision calculation error for that reference.",
@@ -57,7 +58,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Run the SHA-pinned CC0 crab in strict mode and audit any exported bundle. If refused, reproduce the earliest actionable failing stage.",
+  "next_step": "Isolate a conservative proof for genuinely varying mipmapped textures on closed synthetic geometry. Diagnose the crab mesh separately with its nearest-only copy.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -65,9 +66,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 70,
-    "commit": "8fb5194970f6182823eb0fdac29088b30fc08610",
-    "pr_ci": 50497395390,
-    "windows_artifact": 17313199693
+    "pull_request": 71,
+    "commit": "ac27cd88828c6fb115508097c2ae0644e73e7246",
+    "pr_ci": 50503365712,
+    "windows_artifact": 17316305932
   }
 }
