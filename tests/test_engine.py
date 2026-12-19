@@ -123,3 +123,34 @@ def test_seated_head_cannot_pass_through_retaining_plate():
     assert _intersect(head, plate) == 0
     assert _intersect(head, plate.copy().apply_translation([0,0,.9])) > 0
     assert _verify_insertion(head, plate, 0, 1.35, 2.2, (0,0), .25) is None
+
+
+def test_shape_refusal_reports_which_direction_exceeded_limit(monkeypatch):
+    from colorsplit import engine
+
+    model = color_block()
+    mesh = model.mesh
+    # Simulate a repaired shell that fills a large hole in the source.
+    keep = mesh.face_normals[:, 2] < 0.99
+    model.mesh = tr.Trimesh(mesh.vertices.copy(), mesh.faces[keep], process=False)
+    model.face_rgb = model.face_rgb[keep]
+    config = Config(samples=2048, repair=True)
+    prepared = engine._normalize(mesh, config.target_mm)
+    monkeypatch.setattr(engine, "_prepared", lambda source, config: (prepared, "voxel_close_fill"))
+
+    result = split(model, config)
+    report = result.report
+    assert report["reason"] == "shape_error_threshold"
+    assert not result.parts
+    assert report["shape_limit_mm"] == config.max_shape_error_mm
+    directions = report["shape_directions"]
+    assert directions["source_to_prepared"] == {
+        "sample_count": 1024, "p95_mm": 0.0, "max_mm": 0.0, "samples_above_limit": 0,
+    }
+    added = directions["prepared_to_source"]
+    assert added["sample_count"] == 2048
+    assert added["samples_above_limit"] > 0
+    assert added["p95_mm"] > config.max_shape_error_mm
+    assert report["shape_p95_mm"] == added["p95_mm"]
+    assert report["shape_sample_max_mm"] == added["max_mm"]
+    assert report["shape_sample_count"] == 3072

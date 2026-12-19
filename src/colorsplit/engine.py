@@ -328,9 +328,21 @@ def split(model, config: Config = Config()) -> Result:
     dist,ix = _closest(orig,pts)
     reverse,_ = _sample(orig,max(1024,c.samples//2),289)
     back,_ = _closest(work,reverse)
-    shape_p95 = float(max(np.percentile(dist,95),np.percentile(back,95)))
+    shape_directions = {}
+    shape_p95 = 0.0
+    for direction, distances in (("prepared_to_source", dist), ("source_to_prepared", back)):
+        p95 = float(np.percentile(distances, 95))
+        shape_p95 = max(shape_p95, p95)
+        shape_directions[direction] = {
+            "sample_count": len(distances),
+            "p95_mm": round(p95, 4),
+            "max_mm": round(float(distances.max()), 4),
+            "samples_above_limit": int(np.count_nonzero(distances > c.max_shape_error_mm)),
+        }
     report.update(shape_p95_mm=round(shape_p95,4),shape_sample_max_mm=round(float(max(dist.max(),back.max())),4),
-                  shape_sample_count=len(dist)+len(back),volume_check="positive watertight oriented volume; not exhaustive self-intersection enumeration")
+                  shape_sample_count=len(dist)+len(back),shape_limit_mm=c.max_shape_error_mm,
+                  shape_directions=shape_directions,
+                  volume_check="positive watertight oriented volume; not exhaustive self-intersection enumeration")
     if shape_p95 > c.max_shape_error_mm:
         return finish(work,"shape_error_threshold")
     if method=="voxel_close_fill":

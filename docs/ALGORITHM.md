@@ -10,6 +10,8 @@
 
 An authored glTF texture transform with both UV scale components zero fixes the sample point across a primitive. The audit accepts a valid minification filter in this case when the magnification filter explicitly selects nearest and the sampler otherwise passes validation.
 
+Reports include `shape_directions` with the sample count, p95, maximum and count above `shape_limit_mm` for each direction. When source-to-prepared distances dominate, some original surface samples are far from the resulting boundary. Those samples still need a visibility check to distinguish exterior features from internal surfaces.
+
 ## Experimental branch `experiment/adaptive-color-seams`
 
 Proposes additional cut planes from near-axis shared edges between differently colored faces, prioritized by edge length. Keeps the same guarded booleans and no-loss behavior. A specific test uses a coarse 3 mm candidate grid and verifies recovery of the true 32.5 mm seam at a 99.9% threshold. Useful for broad planar seams; not arbitrary local patches or curves. This branch is separate until the fixed public corpus is rerun. Does not change the main benchmark.
