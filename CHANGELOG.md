@@ -1,5 +1,6 @@
 # Changelog
 
+- With repair enabled, join two closed shells directly when their interiors overlap and each contributes material outside the other.
 - With repair enabled, weld complete opposite boundary pairs across components when their vertices match uniquely within 0.01 mm.
 - With repair enabled, join open attachments before voxelization when every closure triangle lies strictly inside an existing convex solid.
 - With repair enabled, close small coplanar triangular or quadrilateral gaps before trying voxel repair.
