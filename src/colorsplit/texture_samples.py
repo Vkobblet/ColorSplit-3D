@@ -43,7 +43,7 @@ def active_triangle_materials(document):
     return [materials[index] for index in sorted(indices)]
 
 
-def base_color_filter_scope(document, materials):
+def base_color_filter_scope(document, materials, single_texel_images):
     """Classify filters for the selected triangle materials."""
     textures = document.get("textures", [])
     samplers = document.get("samplers", [])
@@ -60,11 +60,17 @@ def base_color_filter_scope(document, materials):
             return "unsupported"
         sampler = {} if sampler_id is None else samplers[sampler_id]
         filters = (sampler.get("minFilter"), sampler.get("magFilter"))
+        if (texture.get("source") in single_texel_images and not texture.get("extensions")
+                and filters[0] in (None, 9728, 9729, 9984, 9985, 9986, 9987)
+                and filters[1] in (None, 9728, 9729)):
+            if scope is None:
+                scope = "single_texel"
+            continue
         if any(f is not None and f != 9728 for f in filters):
             return "unsupported"
         if None in filters:
             scope = "nearest_assumed"
-        elif scope is None:
+        elif scope in (None, "single_texel"):
             scope = "nearest_declared"
     return scope
 
