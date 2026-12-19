@@ -1,5 +1,6 @@
 # Changelog
 
+- Verify GLB base-color images in data URI buffers so valid mixed samplers can export.
 - Verify small exactly uniform base-color images before using filter and wrap invariance.
 - Audit one footprint per face for single-texel images even when UVs span many repeats.
 - Accept clamp and mirrored repeat on verified single-texel base-color images.

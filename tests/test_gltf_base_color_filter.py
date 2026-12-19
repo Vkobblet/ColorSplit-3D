@@ -461,3 +461,51 @@ def test_constant_texture_sampling(
             assert report["texture_probe"]["unavailable"] == "texel_budget"
         assert report["reason"] == "texture_sampling_unavailable"
         assert not output.exists()
+
+
+@pytest.mark.parametrize("varying_filter", [9728, 9729])
+def test_mixed_samplers_with_uniform_image_in_data_buffer(tmp_path, capsys, varying_filter):
+    import base64
+
+    box = trimesh.creation.box(extents=[2., 2., 4.])
+    bottom = box.face_normals[:, 2] < -.99
+    scene = trimesh.Scene()
+    for is_cap, mask in ((True, bottom), (False, ~bottom)):
+        piece = box.submesh([mask], append=True)
+        uv = np.column_stack((.12 + .8 * (piece.vertices[:, 2]+2)/4, np.full(len(piece.vertices), .25)))
+        pixels = [[[255, 0, 0], [255, 0, 0] if is_cap else [0, 0, 255]]]
+        image = Image.fromarray(np.array(pixels, dtype=np.uint8))
+        piece.visual = TextureVisuals(uv=uv, material=PBRMaterial(
+            name="cap" if is_cap else "walls", baseColorTexture=image))
+        scene.add_geometry(piece)
+    raw = scene.export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header, binary = json.loads(raw[20:20+size]), raw[20+size:]
+    header["samplers"] = [{**_sampler(9729, 9729), "wrapT": 33071},
+                          _sampler(varying_filter, varying_filter)]
+    for material in header["materials"]:
+        tex = header["textures"][material["pbrMetallicRoughness"]["baseColorTexture"]["index"]]
+        tex["sampler"] = 0 if material["name"] == "cap" else 1
+        if material["name"] == "cap":
+            image = header["images"][tex["source"]]
+            view = header["bufferViews"][image["bufferView"]]
+            start = 8 + view.get("byteOffset", 0)
+            payload = binary[start:start + view["byteLength"]]
+            header["buffers"].append({"byteLength": len(payload), "uri":
+                "data:application/octet-stream;base64," + base64.b64encode(payload).decode("ascii")})
+            view.update(buffer=len(header["buffers"])-1, byteOffset=0)
+
+    asset = _write(tmp_path/"mixed-data-buffer.glb", header, binary)
+    output = tmp_path/"print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if varying_filter == 9728:
+        assert code == 0, report
+        assert report["base_color_filter"] == "nearest_declared"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        with zipfile.ZipFile(output) as archive:
+            verified = json.loads(archive.read("report.json"))
+        assert verified["assembly_roundtrip"]["overlap_mm3"] == 0
+    else:
+        assert code == 2 and not output.exists()
+        assert report["base_color_filter"] == "unsupported"
