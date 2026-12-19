@@ -181,14 +181,27 @@ class TextureAuditUnavailable(ValueError):
     pass
 
 
+def _texel_color_table(factor):
+    """Map the 256 byte values in each color channel through the material factor."""
+    srgb = np.arange(256, dtype=float)[:, None] / 255
+    linear = np.where(srgb <= .04045, srgb / 12.92, ((srgb + .055) / 1.055)**2.4)
+    linear = np.clip(linear * factor, 0, 1)
+    return np.rint(255*np.where(linear <= .0031308, 12.92*linear,
+                                1.055*linear**(1/2.4)-.055)).astype(int)
+
+
 def _footprints(model, source):
     checked = 0
     budget = 250_000
+    triangles = source.triangles
+    corners = np.eye(3)
+    channels = np.arange(3)
     for span in model.texture_spans:
         if span.vertex_at_corners is not None:
             raise TextureAuditUnavailable("interpolated_vertex_color")
         image = np.asarray(span.image.convert("RGB"))
         height, width = image.shape[:2]
+        color_table = _texel_color_table(span.factor)
         for face, uv in enumerate(span.uv_at_corners, span.start):
             u, v = (uv * [width, height]).T
             x0, x1 = int(np.floor(u.min())), int(np.floor(u.max()))
@@ -198,7 +211,7 @@ def _footprints(model, source):
                 raise TextureAuditUnavailable("texel_budget")
             checked += cells
             for x in range(x0, x1 + 1):
-                strip = _clip(_clip(np.eye(3), u, x), -u, -x-1)
+                strip = _clip(_clip(corners, u, x), -u, -x-1)
                 for y in range(y0, y1 + 1):
                     footprint = _clip(_clip(strip, v, y), -v, -y-1)
                     area = np.max(np.abs(_fan_determinants(footprint)), initial=0.)
@@ -209,12 +222,9 @@ def _footprints(model, source):
                     if area <= 1e-14 and not _exact_cell_has_area(u, v, x, y):
                         continue
                     row = y % height if span.top_left else height-1-y % height
-                    rgb = image[row, x % width].astype(float) / 255
-                    linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055)**2.4)
-                    linear = np.clip(linear * span.factor, 0, 1)
-                    rgb = np.rint(255*np.where(linear <= .0031308, 12.92*linear,
-                                               1.055*linear**(1/2.4)-.055)).astype(int)
-                    yield face, footprint @ source.triangles[face], rgb, [x % width, y % height]
+                    column = x % width
+                    rgb = color_table[image[row, column], channels]
+                    yield face, footprint @ triangles[face], rgb, [column, y % height]
 
 
 def audit_print_texture(model, source, axis, cut, colors):

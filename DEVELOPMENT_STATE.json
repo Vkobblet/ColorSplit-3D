@@ -1,7 +1,7 @@
 {
-  "base_commit": "fc73fa70ee70d6bd5505f3a5b995e64ca89c18d6",
-  "branch": "fix/oblique-contact-diagnostic",
-  "scope": "Verify oblique contact in CLI assembly export and diagnose real third color.",
+  "base_commit": "b149f9824b19c6db8f8a61995583fe046d7807a8",
+  "branch": "perf/cache-texel-color-conversion",
+  "scope": "Reuse color conversion and source triangles during bounded texel auditing.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
@@ -42,10 +42,11 @@
     "stripe_controls": "Beta and base accepted both stripes at 99.675% and 98.425% global score. Candidate refuses both; two-color control retained.",
     "print_socket": "Same-volume same-bounds 4 mm socket displacement passes prior verifier, now rejected at surface_changed.",
     "texture_island": "Beta and 455e273 accepted a third off-centroid texture patch with score 1.0. Candidate refuses the marked control and accepts its unmarked twin.",
-    "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance."
+    "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance.",
+    "avocado_audit": "115300 matching footprints before texel_budget. Two pairs 14.31/8.11 and 14.14/9.85 seconds base/candidate."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure texel audit cost on a dense licensed nearest-repeat GLB.",
+  "next_step": "Profile fast rejection of cells outside UV footprints with byte-identical benchmark output.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -53,9 +54,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 57,
-    "commit": "fc73fa70ee70d6bd5505f3a5b995e64ca89c18d6",
-    "pr_ci": 50398425660,
-    "windows_artifact": 17270649156
+    "pull_request": 58,
+    "commit": "b149f9824b19c6db8f8a61995583fe046d7807a8",
+    "pr_ci": 50407725021,
+    "windows_artifact": 17275881819
   }
 }

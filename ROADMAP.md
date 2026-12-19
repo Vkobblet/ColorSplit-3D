@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The bounded texel audit has a repeatable nearest-repeat benchmark and reuses each material’s color conversion table.
 - Closed-shell CLI coverage verifies oblique texel contact and reports a real third color with the paired fixture.
 - The texel audit distinguishes marginal oblique corner contacts from tiny positive-area patches.
 - CLI coverage includes a tiny third-color patch across a GLB repeat seam that the fitting samples miss.
