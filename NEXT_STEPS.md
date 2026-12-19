@@ -1,6 +1,6 @@
 # Next steps
 
-- Diagnose the nearest-only crab's remaining open interfaces. Load `$(cat /tmp/colorsplit-crab-last-run)/crab-nearest-diagnostic.glb`, normalize to 65 mm, weld and split with `only_watertight=False, repair=False`. Start with the two 32-face pieces: compare each four-edge boundary's distance to the other closed pieces and its maximum deviation from its best-fit plane. This distinguishes a candidate attachment interface from a missing planar patch before considering a repair. The existing local cap and 1.5 mm shape limit remain the controls.
+- Compare the three larger planar loops of the nearest-only crab against faces of other open components. Load `$(cat /tmp/colorsplit-crab-last-run)/crab-nearest-diagnostic.glb`, normalize to 65 mm, weld and split with `only_watertight=False, repair=False`. After the two 32-face pieces, inspect the loops with 15, 15 and 16 edges. None of their vertices lie inside a closed component, so test for matching edges and opposite normals before proposing any closure. Keep the open-recess, exposed-cap and 1.5 mm shape controls.
 - Keep genuinely varying mipmapped UVs opaque to the nearest audit until a filter-aware proof covers them. The SHA-pinned original crab can be reproduced with `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

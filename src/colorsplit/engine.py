@@ -139,6 +139,57 @@ def _local_planar_cap(work, max_span):
     return None
 
 
+def _buried_interface_union(work):
+    """Close and join open components whose new faces are inside existing solids."""
+    if work.is_watertight or len(work.faces) > 50_000:
+        return None
+    components = work.split(only_watertight=False, repair=False)
+    closed = [part for part in components if part.is_watertight]
+    opened = [part for part in components if not part.is_watertight]
+    if not opened or not closed or len(components) > 16 or not all(_positive(part) for part in closed):
+        return None
+
+    containers = []
+    for part in closed:
+        if part.is_convex:
+            normals = part.face_normals
+            offsets = np.einsum("ij,ij->i", part.triangles[:, 0], normals)
+            containers.append((part.bounds, normals, offsets))
+    if not containers:
+        return None
+
+    remaining_edges = 64
+    for part in opened:
+        incidence = np.bincount(part.edges_unique_inverse)
+        boundary = part.edges_unique[incidence == 1]
+        remaining_edges -= len(boundary)
+        if (not len(boundary) or remaining_edges < 0 or np.any(incidence > 2)
+                or np.any(np.unique(boundary, return_counts=True)[1] != 2)):
+            return None
+        face_count = len(part.faces)
+        if not tr.repair.fill_holes(part):
+            return None
+        for cap in part.triangles[face_count:]:
+            # A triangle lies strictly inside the convex solid if every vertex
+            # lies inside all its supporting planes. Use the same solid for
+            # all three vertices so a cap cannot bridge space between solids.
+            if not any(
+                np.all(cap > bounds[0]) and np.all(cap < bounds[1])
+                and np.all(cap @ normals.T < offsets - 1e-5)
+                for bounds, normals, offsets in containers
+            ):
+                return None
+        part.fix_normals()
+        if not _positive(part):
+            return None
+
+    try:
+        joined = _bool("union", *components)
+    except (ValueError, RuntimeError):
+        return None
+    return joined if _one(joined) else None
+
+
 def _prepared(source, c):
     work = source.copy()
     work.merge_vertices(merge_tex=True, merge_norm=True)
@@ -164,6 +215,9 @@ def _prepared(source, c):
                 return validated, "local_planar_cap"
         except (ValueError, RuntimeError):
             pass
+    joined = _buried_interface_union(work)
+    if joined is not None:
+        return joined, "buried_interface_union"
     if int(np.prod(np.ceil(work.extents/pitch)+7)) > 1_600_000:
         return None, "repair_grid_limit"
     grid = work.voxelized(pitch=pitch)

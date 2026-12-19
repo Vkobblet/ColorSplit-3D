@@ -12,7 +12,9 @@ An authored glTF texture transform with both UV scale components zero fixes the 
 
 Reports include `shape_directions` with the sample count, p95, maximum and count above `shape_limit_mm` for each direction. When source-to-prepared distances dominate, some original surface samples are far from the resulting boundary. Those samples still need a visibility check to distinguish exterior features from internal surfaces.
 
-With repair enabled, the solver first tries a local cap for convex three- or four-edge boundary loops. Each loop must fit within twice the repair pitch in diameter. Adjacent faces must lie on the same plane and outside the loop. A cap must still produce one positive watertight Manifold solid and pass the existing shape and color checks. Other inputs follow the existing voxel repair path.
+With repair enabled, the solver first tries a local cap for convex three- or four-edge boundary loops. Each loop must fit within twice the repair pitch in diameter. Adjacent faces must lie on the same plane and outside the loop. A cap must still produce one positive watertight Manifold solid and pass the existing shape and color checks.
+
+For small groups of components, repair can also join an open attachment to closed bodies. It closes triangular or quadrilateral loops and checks every new triangle against one existing convex body's supporting planes. Every vertex must lie strictly within that same body. The solver then unions the complete components and applies the normal shape, color and assembly checks before export.
 
 ## Experimental branch `experiment/adaptive-color-seams`
 

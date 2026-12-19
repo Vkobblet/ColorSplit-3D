@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Repair of buried attachment interfaces
+
+Base `212be204ce5df28ea04f309bf21d961b47c991f4` ([PR #75](https://github.com/Vkobblet/ColorSplit-3D/pull/75), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50528878077)). Opt-in repair can now join a bounded number of components when each added closure triangle lies strictly inside one existing convex solid. Candidate repair keeps the normal Manifold and shape, color and assembly gates. Run `python -m pytest -q tests/test_engine.py -k buried_interface` for the positive buried attachment and negative gap, touching and partial-coverage controls.
+
+The synthetic two-color open attachment went from 20,496 prepared faces via voxelization to 36 via local closure and union. Its command-line export and independent re-import passed with sampled p95 0.0000 mm, both colors and zero overlap. The nearest-only CC0 crab still refuses at p95 5.9861 mm. The four small loops on two pieces have their vertices inside closed bodies. None of the vertices of the remaining 15-, 15- and 16-edge loops lie inside any closed body. That observation establishes a limit of the current repair path and motivates checking for matching open interfaces.
+
 ## Local cap for small planar gaps
 
 Base `add450ebc00385cbaea532073459eea9a66ace46` ([PR #74](https://github.com/Vkobblet/ColorSplit-3D/pull/74), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50522527985)). Opt-in repair now tests a local cap before voxelization. It considers up to 64 boundary edges and requires simple, convex triangles or quads with a diameter of at most twice the repair pitch and coplanar exterior neighbors. Manifold and the existing shape, color and assembly checks still gate export. Run `python -m pytest -q tests/test_engine.py -k 'small_planar or local_cap'`.
