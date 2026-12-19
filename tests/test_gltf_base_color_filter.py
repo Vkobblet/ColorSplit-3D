@@ -418,11 +418,13 @@ def test_diagonal_uv_strip_skips_outside_rows(monkeypatch):
     assert calls < 16 * size
 
 
-@pytest.mark.parametrize("filter_value,wrap_mode,expected_code", [
-    (9729, 10497, 0), (12345, 10497, 2),
-    (9729, 33071, 0), (9729, 33648, 0), (9729, 12345, 2),
+@pytest.mark.parametrize("filter_value,wrap_mode,width,wide_uv,expected_code", [
+    (9729, 10497, 1, False, 0), (12345, 10497, 1, False, 2),
+    (9729, 33071, 1, False, 0), (9729, 33648, 1, False, 0), (9729, 12345, 1, False, 2),
+    (9729, 10497, 1, True, 0), (9729, 33648, 1, True, 0), (9728, 10497, 2, True, 2),
 ])
-def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_value, wrap_mode, expected_code):
+def test_single_texel_base_colors_with_linear_filter(
+        tmp_path, capsys, filter_value, wrap_mode, width, wide_uv, expected_code):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path/"control__stacked-two.glb").mesh
@@ -430,13 +432,16 @@ def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_va
     scene = trimesh.Scene()
     for mask, rgb in ((lower, (255, 0, 0)), (~lower, (0, 0, 255))):
         mesh = source.submesh([mask], append=True)
-        mesh.visual = TextureVisuals(uv=np.tile([-1.25, 2.25], (len(mesh.vertices), 1)),
-                                    material=PBRMaterial(baseColorTexture=Image.new("RGB", (1, 1), rgb)))
+        uv = mesh.vertices[:, [0, 2]] * 64 if wide_uv else np.tile([-1.25, 2.25], (len(mesh.vertices), 1))
+        image = Image.new("RGB", (width, 1), rgb)
+        if width > 1:
+            image.putpixel((1, 0), (rgb[0], 8, rgb[2]))
+        mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
         scene.add_geometry(mesh)
     raw = scene.export(file_type="glb")
     size = struct.unpack_from("<I", raw, 12)[0]
     header = json.loads(raw[20:20+size])
-    header["samplers"] = [{**_sampler(filter_value, 9729), "wrapS": wrap_mode, "wrapT": wrap_mode}]
+    header["samplers"] = [{**_sampler(filter_value, 9728 if width > 1 else 9729), "wrapS": wrap_mode, "wrapT": wrap_mode}]
     for tex in header["textures"]:
         tex["sampler"] = 0
     asset = _write(tmp_path/"solid-texture.glb", header, raw[20+size:])
@@ -446,7 +451,9 @@ def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_va
     if expected_code == 0:
         assert report["base_color_filter"] == "single_texel"
         assert _material_colors(output) == {"#FF0000", "#0000FF"}
-        assert report["texture_probe"]["texel_cells"] > 0
+        assert report["texture_probe"]["texel_cells"] == report["input_faces"]
     else:
+        if wide_uv:
+            assert report["texture_probe"]["unavailable"] == "texel_budget"
         assert report["reason"] == "texture_sampling_unavailable"
         assert not output.exists()

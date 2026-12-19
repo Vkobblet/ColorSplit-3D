@@ -1,6 +1,6 @@
 # Next steps
 
-- Check whether large UV ranges on verified single-texel images trigger unnecessary texel-budget refusals.
+- Check whether small multi-texel images with a uniform RGB value can be verified safely under linear or clamp sampling.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
 - Compare how Bambu Studio and OrcaSlicer place the same verified assembly. Record slicer placement and physical fit separately.
