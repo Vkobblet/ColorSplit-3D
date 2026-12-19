@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The licensed swatch control covers wide UVs on verified uniform 4×4 textures.
 - The BoxTextured swatch benchmark covers thousands of UV repeats per axis without repeating constant coverage work.
 - The licensed swatch control now covers clamp and mirrored repeat at out-of-range UVs.
 - The acceptance benchmark includes a repainted CC BY 4.0 BoxTextured shell with single-texel linear materials.

@@ -125,3 +125,7 @@ Base 5bf5a16 (#63) refused clamp and mirrored repeat even for verified single-te
 ## Single-texel coverage on wide UVs
 
 On base 442ef57 (#64), the wide-UV BoxTextured repaint with repeat or mirror refused at texel_budget after 8,192 footprints. A single-frame 1×1 image has constant texel coverage across the whole face. Count one record per face against the existing budget. Neither vertex color interpolation nor the budget for varying images is bypassed. Both repaint variants now export at -2.600 mm, audit 20 records and reopen with red and blue and zero measured overlap. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k single_texel` or the licensed benchmark generator with `--wide-uv`.
+
+## Uniform multi-texel GLB swatches
+
+Base 009de85 (#65) refused a BoxTextured repaint with 4×4 uniform images, linear filters, clamp and wide UVs. The decoder now verifies exact RGBA equality in single-frame images up to 4,096 pixels and reuses one footprint per face. A varying texel still blocks unsupported sampling. The licensed repaint exports at -2.600 mm, audits 20 records and reopens with red and blue and zero measured overlap. Reproduce with the BoxTextured generator flags `--uniform-atlas --wrap clamp --wide-uv` and `python -m pytest -q tests/test_gltf_base_color_filter.py -k constant_texture_sampling`.
