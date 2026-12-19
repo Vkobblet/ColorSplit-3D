@@ -213,7 +213,15 @@ def _footprints(model, source):
         image = np.asarray(span.image.convert("RGB"))
         height, width = image.shape[:2]
         color_table = _texel_color_table(span.factor)
+        single_texel = (width, height) == (1, 1) and getattr(span.image, "n_frames", 1) == 1
         for face, uv in enumerate(span.uv_at_corners, span.start):
+            if single_texel:
+                # Repetition covers the entire face with the same texel.
+                if checked == budget:
+                    raise TextureAuditUnavailable("texel_budget")
+                checked += 1
+                yield face, triangles[face], color_table[image[0, 0], channels], [0, 0]
+                continue
             u, v = (uv * [width, height]).T
             x0, x1 = int(np.floor(u.min())), int(np.floor(u.max()))
             y0, y1 = int(np.floor(v.min())), int(np.floor(v.max()))

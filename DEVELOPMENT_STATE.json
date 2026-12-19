@@ -1,11 +1,11 @@
 {
-  "base_commit": "5bf5a16503f1e4d4e57e45bf1a6bf85452d5d71b",
-  "branch": "fix/glb-single-texel-wrap",
-  "scope": "Accept known wrap modes on verified single-texel base-color images.",
+  "base_commit": "442ef57dde08682f670947bbf37d2c87e3c982db",
+  "branch": "fix/single-texel-coverage-range",
+  "scope": "Audit one footprint per face for single-frame 1×1 textures.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "158 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "161 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -48,7 +48,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce unnecessary texel-budget refusals on large UV ranges with a constant image.",
+  "next_step": "Verify whether uniform multi-texel images can safely use the same optimization.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -56,9 +56,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 63,
-    "commit": "5bf5a16503f1e4d4e57e45bf1a6bf85452d5d71b",
-    "pr_ci": 50442365937,
-    "windows_artifact": 17291310636
+    "pull_request": 64,
+    "commit": "442ef57dde08682f670947bbf37d2c87e3c982db",
+    "pr_ci": 50447739911,
+    "windows_artifact": 17293407336
   }
 }
