@@ -1,7 +1,7 @@
 {
-  "base_commit": "d81277bcbf9122279e0f5e8b37a969026f964faf",
-  "branch": "perf/reuse-bounded-texture-footprints",
-  "scope": "Reuse completed small texel scans within a print split.",
+  "base_commit": "fb880c2052d11882d8d807c4b1e76931af592849",
+  "branch": "perf/stream-final-audit-without-cache",
+  "scope": "Stream uncached final audits without buffering footprints.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
@@ -43,10 +43,11 @@
     "print_socket": "Same-volume same-bounds 4 mm socket displacement passes prior verifier, now rejected at surface_changed.",
     "texture_island": "Beta and 455e273 accepted a third off-centroid texture patch with score 1.0. Candidate refuses the marked control and accepts its unmarked twin.",
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance.",
-    "avocado_audit": "115300 matching footprints before texel_budget. Two pairs 8.72/6.68 and 8.17/6.17 seconds base/candidate."
+    "avocado_audit": "115300 matching footprints before texel_budget. Two pairs 8.72/6.68 and 8.17/6.17 seconds base/candidate.",
+    "large_final_audit": "11082 records, peak traced allocation 1992773 -> 66977 bytes, no full-CLI RSS improvement observed."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure full CLI latency and RSS on a licensed closed textured mesh.",
+  "next_step": "Run a licensed closed two-color GLB through final verification and record export parity.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -54,9 +55,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 60,
-    "commit": "d81277bcbf9122279e0f5e8b37a969026f964faf",
-    "pr_ci": 50423117026,
-    "windows_artifact": 17283051292
+    "pull_request": 61,
+    "commit": "fb880c2052d11882d8d807c4b1e76931af592849",
+    "pr_ci": 50430464991,
+    "windows_artifact": 17285842229
   }
 }

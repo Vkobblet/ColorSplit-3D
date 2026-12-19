@@ -332,8 +332,10 @@ def test_oblique_texel_corner_contact_has_no_paint_area(height_adjustment, cover
 
 
 @pytest.mark.parametrize("green_overlap", [False, True])
-@pytest.mark.parametrize("cache_limit,expected_passes", [(4096, 1), (2, 2)])
+@pytest.mark.parametrize("cache_limit,expected_passes", [(4096, 1), (8, 2)])
 def test_print_export_with_oblique_texel_contact(tmp_path, capsys, monkeypatch, green_overlap, cache_limit, expected_passes):
+    from weakref import ref
+
     from colorsplit import texture_samples
 
     footprint_passes = 0
@@ -342,7 +344,12 @@ def test_print_export_with_oblique_texel_contact(tmp_path, capsys, monkeypatch, 
     def count_scan(*args):
         nonlocal footprint_passes
         footprint_passes += 1
-        yield from scan(*args)
+        for index, record in enumerate(scan(*args)):
+            if index == 0:
+                first_polygon = ref(record[1])
+            if index == 4 and footprint_passes == 2:
+                assert first_polygon() is None, "The final scan retained an obsolete polygon"
+            yield record
 
     monkeypatch.setattr(texture_samples, "_footprints", count_scan)
     monkeypatch.setattr(texture_samples, "_FOOTPRINT_CACHE_LIMIT", cache_limit)
