@@ -133,3 +133,7 @@ Base 009de85 (#65) refused a BoxTextured repaint with 4×4 uniform images, linea
 ## Mixed sampler data buffers
 
 Base 1a1f73e (#66) refused a closed two-color shell with a uniform linear/clamp cap in a data URI buffer and nearest/repeat walls in the binary chunk. The texture verifier lacked the cap image's decoded buffer bytes. Validate the image view against the decoded and declared lengths, then classify the actual image. The fixture exports and reopens with red and blue and zero measured overlap. Changing the walls to linear still refuses. The CC BY BoxTextured swatch benchmark also reopens with the expected two regions. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k mixed_samplers`.
+
+## glTF image view ranges and indices
+
+Base 78cca67 (#67) accepted negative image view and buffer indices as Python reverse indexing and created print ZIPs. Range faults based on the declared or decoded length already refused. Explicitly validate nonnegative integer view and buffer indices and integer byte ranges before resolving image bytes. The paired closed GLB exports and reopens with red and blue and zero measured overlap. The licensed BoxTextured swatch control also passes. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k mixed_samplers`.
