@@ -415,3 +415,34 @@ def test_diagonal_uv_strip_skips_outside_rows(monkeypatch):
     covered = [texel for _, _, _, texel in texture_samples._footprints(model, source)]
     assert covered == [[row, row] for row in range(size)]
     assert calls < 16 * size
+
+
+@pytest.mark.parametrize("filter_value,expected_code", [(9729, 0), (12345, 2)])
+def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_value, expected_code):
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    source = load_model(tmp_path/"control__stacked-two.glb").mesh
+    lower = source.triangles_center[:, 1] < -17
+    scene = trimesh.Scene()
+    for mask, rgb in ((lower, (255, 0, 0)), (~lower, (0, 0, 255))):
+        mesh = source.submesh([mask], append=True)
+        mesh.visual = TextureVisuals(uv=np.full((len(mesh.vertices), 2), .25),
+                                    material=PBRMaterial(baseColorTexture=Image.new("RGB", (1, 1), rgb)))
+        scene.add_geometry(mesh)
+    raw = scene.export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    header["samplers"] = [_sampler(filter_value, 9729)]
+    for tex in header["textures"]:
+        tex["sampler"] = 0
+    asset = _write(tmp_path/"solid-texture.glb", header, raw[20+size:])
+    output = tmp_path/"print.zip"
+    assert main(["split", str(asset), "-o", str(output)]) == expected_code
+    report = json.loads(capsys.readouterr().out)
+    if expected_code == 0:
+        assert report["base_color_filter"] == "single_texel"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        assert report["texture_probe"]["texel_cells"] > 0
+    else:
+        assert report["base_color_filter"] == "unsupported"
+        assert not output.exists()

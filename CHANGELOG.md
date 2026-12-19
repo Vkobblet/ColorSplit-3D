@@ -1,5 +1,6 @@
 # Changelog
 
+- Accept valid linear or mipmapped filters for verified single-texel base-color images.
 - Stream the final texture audit without rebuilding the temporary cache when the fitting scan exceeds its limit.
 - Reuse small completed GLB footprint scans between cut fitting and color verification.
 - Skip rows outside each clipped UV column while retaining the original coverage budget and contact checks.

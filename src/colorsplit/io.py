@@ -417,24 +417,13 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, transformed_uv
     from .texture_samples import active_triangle_materials, base_color_filter_scope
     materials = [] if geometry_only else active_triangle_materials(gl)
-    base_color_filter = base_color_filter_scope(gl, materials)
-    if base_color_filter == "unsupported":
-        warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")
-        uv_compatible = False
-        unchecked_texture = True
-    elif base_color_filter == "nearest_assumed":
-        warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
     checked_images = set()
+    single_texel_images = set()
     bin_header = 20 + struct.unpack_from("<I", data, 12)[0] if suffix == "glb" else None
     for mat in materials:
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
         if ref:
             texture = gl["textures"][ref["index"]]
-            if uv_compatible and "sampler" in texture:
-                sampler = gl["samplers"][texture["sampler"]]
-                if any(sampler.get(key, 10497) != 10497 for key in ("wrapS", "wrapT")):
-                    uv_compatible = False
-                    warnings.append("Base-color texture uses an unsupported wrap mode.")
         if ref and (image_index := texture.get("source")) is not None and image_index not in checked_images:
             checked_images.add(image_index)
             image_ref = gl["images"][image_index]
@@ -470,11 +459,32 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                         if image.width * image.height > _MAX_PIXELS:
                             raise ValueError("Material texture exceeds the pixel limit")
                         image.load()
+                        if image.size == (1, 1) and getattr(image, "n_frames", 1) == 1:
+                            single_texel_images.add(image_index)
                 except OSError:
                     unchecked_texture = True
                     warnings.append("Could not decode a glTF base-color image.")
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and not set(ref.get("extensions", {})) - {EXT})
+    base_color_filter = base_color_filter_scope(gl, materials, single_texel_images)
+    if base_color_filter == "unsupported":
+        warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")
+        uv_compatible = False
+        unchecked_texture = True
+    elif base_color_filter == "nearest_assumed":
+        warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
+    if uv_compatible:
+        for material in materials:
+            ref = material.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+            if not ref:
+                continue
+            texture = gl["textures"][ref["index"]]
+            if "sampler" in texture:
+                sampler = gl["samplers"][texture["sampler"]]
+                if any(sampler.get(key, 10497) != 10497 for key in ("wrapS", "wrapT")):
+                    uv_compatible = False
+                    warnings.append("Base-color texture uses an unsupported wrap mode.")
+                    break
     plans = adapt_base_uv(gl, materials) if uv_compatible else {}
     uv_attribute = preserve_base_uv(gl, materials) if uv_compatible else None
     if plans or uv_attribute:

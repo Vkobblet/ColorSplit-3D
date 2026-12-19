@@ -43,3 +43,14 @@ Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Lin
 ```sh
 python benchmarks/make_report.py /tmp/colorsplit-benchmark/results.json /tmp/benchmark-ru.pdf
 ```
+
+### Repainted BoxTextured acceptance control
+
+Source geometry is © 2017 Cesium under CC BY 4.0. Download [BoxTextured.glb at the pinned Khronos revision](https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/BoxTextured/glTF-Binary/BoxTextured.glb). See the [source and attribution](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/BoxTextured) and [license](https://creativecommons.org/licenses/by/4.0/).
+
+```sh
+python benchmarks/boxtextured_control.py BoxTextured.glb /tmp/boxtextured-repainted.glb
+python -m colorsplit split /tmp/boxtextured-repainted.glb -o /tmp/boxtextured-print.zip
+```
+
+The generator checks the source hash, divides the exterior triangles at a planar material seam, removes temporary cut caps and replaces the original texture with two single-texel swatches using explicit linear filters. Check the reopened assembly for red and blue and zero overlap. The native logo asset remains a separate refusal control. Keep both GLBs out of Git.
