@@ -1,5 +1,6 @@
 # Changelog
 
+- Count and slice individual indexed 3MF fallback parts in the benchmark, including mixed STL/3MF bundles.
 - Require a successful report, a completed plate and a nonempty toolpath before marking a Bambu Studio benchmark slice successful.
 - Reject invalid or negative image buffer-view indices before accepting glTF texture colors.
 - Verify GLB base-color images in data URI buffers so valid mixed samplers can export.

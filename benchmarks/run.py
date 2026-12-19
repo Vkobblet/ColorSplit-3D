@@ -4,7 +4,7 @@ import argparse, csv, hashlib, json, os, re, shutil, signal, struct, subprocess,
 import time, threading, urllib.request, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from controls import generate, CONTROLS
 
 HERE=Path(__file__).resolve().parent
@@ -97,6 +97,14 @@ def process(args,timeout,env=None):
         if watcher:watcher.join()
     return p.returncode,stdout,stderr,round(time.monotonic()-begin,3),timed,max(rss_kib,default=None)
 
+def print_part_names(entries):
+    return [
+        name for name in entries
+        if PurePosixPath(name).parent == PurePosixPath("print")
+        and PurePosixPath(name).suffix.lower() in {".stl", ".3mf"}
+    ]
+
+
 def run_case(our_args,entry,path,mode):
     dest=our_args.output/'runs'/mode/Path(entry['filename']).stem
     dest.mkdir(parents=True,exist_ok=True)
@@ -140,21 +148,21 @@ def run_case(our_args,entry,path,mode):
         matches=re.findall(r'^([0-9]+)$',rss.read_text(errors='replace'),re.M)
         if matches:
             approximate_rss=round(int(matches[-1])/1024,2)
-    stls=[f for f in geometry if f.lower().endswith('.stl') and Path(f).parts[0]=='print']
+    print_parts = print_part_names(geometry)
     reasons=report.get('reason') or report.get('reasons') or report.get('blocking_reasons') or report.get('error')
     if not reasons: reasons='; '.join(errors)
     if timed: status='timeout'; reasons=f'Exceeded {our_args.timeout}s'
-    elif rc==0 and has_zip and stls and not errors: status='exported'
+    elif rc==0 and has_zip and print_parts and not errors: status='exported'
     elif report.get('status')=='refused' or rc==2:status='refused'
     else:
         status='error'
-        reasons=reasons or ('CLI succeeded without a valid STL bundle' if rc==0 else err.decode(errors='replace').strip()[-400:])
+        reasons=reasons or ('CLI succeeded without a valid print bundle' if rc==0 else err.decode(errors='replace').strip()[-400:])
     return {'filename':entry['filename'],'partition':entry['partition'],'mode':mode,
             'source_sha256':entry['sha256'],'status':status,'exit_code':rc,
             'reason':reasons,'seconds':elapsed,'peak_rss_mib':approximate_rss,
             'color_score':metric(report,('color_agreement','colour_agreement','agreement','color_score','score','color_agreement_pct','overall_agreement')),
             'best_raw_score':metric(report,('best_raw_score',)), 'input_format_used':path.suffix,
-            'triangles':glb_triangles(path), 'part_count':len(stls), 'geometry_files':geometry,
+            'triangles':glb_triangles(path), 'part_count':len(print_parts), 'geometry_files':geometry,
             'bundle':str(bundle.relative_to(our_args.output)) if has_zip else None,'report':report}
 
 def bambu_plate(result_file, gcode):
@@ -193,10 +201,11 @@ def bambu_sample(args,rows):
     for case in chosen[:args.bambu_limit]:
         key=Path(case['filename']).stem
         with zipfile.ZipFile(args.output/case['bundle']) as z:
-            names=[n for n in case['geometry_files'] if n.lower().endswith('.stl') and Path(n).parts[0]=='print']
-            for j,name in enumerate(names,1):
+            for j,name in enumerate(print_part_names(case['geometry_files']),1):
                 dest=root/key/f'{j:02}';dest.mkdir(parents=True,exist_ok=True)
-                payload=dest/'part.stl';payload.write_bytes(z.read(name))
+                suffix = PurePosixPath(name).suffix.lower()
+                payload = dest / f"part{suffix}"
+                payload.write_bytes(z.read(name))
                 home=dest/'home';home.mkdir(exist_ok=True)
                 process_settings=json.loads((presets/'process.json').read_text())
                 process_settings['enable_support']='1'
@@ -221,7 +230,8 @@ def bambu_sample(args,rows):
                 filaments = plate.get('filaments')
                 if not isinstance(filaments, list):
                     filaments = []
-                results.append({'filename':case['filename'],'mode':case['mode'],'stl':name,
+                results.append({'filename':case['filename'],'mode':case['mode'],'part_file':name,
+                                'stl':name if suffix == '.stl' else None,
                                 'nozzle_mm':.4,'support_enabled':True,'result':'sliced' if ok else 'failed',
                                 'wall_seconds':secs,'estimate_seconds':plate.get('total_predication'),
                                 'estimated_grams':sum(f['total_used_g'] for f in filaments

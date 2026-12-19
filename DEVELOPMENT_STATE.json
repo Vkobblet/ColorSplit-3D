@@ -1,11 +1,13 @@
 {
-  "base_commit": "b8400a848dc1a1cbcd7fa5d9bf5159e970dde7d5",
-  "branch": "fix/require-bambu-slice-evidence",
-  "scope": "Require slice evidence in the Bambu Studio benchmark and record licensed BoxTextured A1 acceptance.",
+  "base_commit": "9f57e751e373b07f3828426bb678c96e8c3419fc",
+  "branch": "fix/benchmark-indexed-print-parts",
+  "scope": "Count indexed 3MF print parts in the benchmark and verify the same BoxTextured control in two slicers.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "174 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "177 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "indexed_print_jobs": "Base counted mixed STL/3MF as one part and classified all-indexed as an error. Candidate counted and submitted both formats with native extensions. Mixed BoxTextured and the numerical indexed fallback sliced in Bambu Studio.",
+    "orca_comparison": "OrcaSlicer 2.5.4 matched Bambu Studio's six layer counts. OrcaSlicer added upper STL supports at both nozzles. Both generated arranged-reference supports at 0.2 mm. OrcaSlicer logged a noncritical collision calculation error for that reference.",
     "boxtextured_a1": {
       "version": "Bambu Studio 02.09.02.65",
       "result": "Both print STLs passed individually at 0.2 and 0.4 mm with Generic PLA and no generated supports. Assembled reference imported two objects; auto arrangement generated support at 0.2 mm.",
@@ -54,7 +56,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Compare the same licensed BoxTextured assembly in OrcaSlicer using the Bambu A1 baseline in benchmarks/README.md.",
+  "next_step": "Reproduce and fix the independent verify_exports.py audit refusal for a valid mixed STL/indexed 3MF print bundle. Keep the negative geometry control.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -62,9 +64,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 68,
-    "commit": "b8400a848dc1a1cbcd7fa5d9bf5159e970dde7d5",
-    "pr_ci": 50474975172,
-    "windows_artifact": 17304258520
+    "pull_request": 69,
+    "commit": "9f57e751e373b07f3828426bb678c96e8c3419fc",
+    "pr_ci": 50492063735,
+    "windows_artifact": 17311402027
   }
 }
