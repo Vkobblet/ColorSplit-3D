@@ -154,3 +154,63 @@ def test_shape_refusal_reports_which_direction_exceeded_limit(monkeypatch):
     assert report["shape_p95_mm"] == added["p95_mm"]
     assert report["shape_sample_max_mm"] == added["max_mm"]
     assert report["shape_sample_count"] == 3072
+
+
+def _block_with_open_patch(depth=0.0, half_width=0.30):
+    model = color_block()
+    mesh = model.mesh
+    vertices = mesh.vertices.tolist()
+    keep = mesh.face_normals[:, 2] < 0.99
+    faces = mesh.faces[keep].tolist()
+    outer = [
+        int(np.flatnonzero(np.all(mesh.vertices == [x, y, 18], axis=1))[0])
+        for x, y in [(-12, -12), (12, -12), (12, 12), (-12, 12)]
+    ]
+    inner = list(range(len(vertices), len(vertices) + 4))
+    vertices.extend([
+        [x, y, 18] for x, y in [
+            (-half_width, -half_width), (half_width, -half_width),
+            (half_width, half_width), (-half_width, half_width),
+        ]
+    ])
+
+    def ring(first, second):
+        for i, j in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            faces.extend([(first[i], first[j], second[j]), (first[i], second[j], second[i])])
+
+    ring(outer, inner)
+    if depth:
+        bottom = list(range(len(vertices), len(vertices) + 4))
+        vertices.extend([[x, y, z - depth] for x, y, z in (vertices[i] for i in inner)])
+        ring(inner, bottom)
+    mesh = tr.Trimesh(vertices, faces, process=False)
+    mesh.fix_normals()
+    model.mesh = mesh
+    model.face_rgb = np.where(mesh.triangles_center[:, 2, None] > 0, [248, 61, 72], [62, 102, 220]).astype("uint8")
+    return model
+
+
+def test_opt_in_closes_small_planar_patch_before_voxel_repair(tmp_path):
+    model = _block_with_open_patch()
+    assert not model.mesh.is_watertight
+    strict = split(model, Config(samples=1024))
+    assert strict.report["reason"] == "single_volume_required"
+
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "local_planar_cap"
+    assert result.report["shape_p95_mm"] < 1e-4
+    assert all(_one(part.mesh) for part in result.parts)
+    destination = tmp_path / "planar-patch.zip"
+    write_bundle(result, destination)
+    with zipfile.ZipFile(destination) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("depth,half_width", [(6, 0.30), (0, 1.5)])
+def test_local_cap_skips_recess_and_large_loop(depth, half_width):
+    from colorsplit.engine import _local_planar_cap, _normalize
+
+    model = _block_with_open_patch(depth, half_width)
+    work = _normalize(model.mesh, 65)
+    assert _local_planar_cap(work, 1.7) is None

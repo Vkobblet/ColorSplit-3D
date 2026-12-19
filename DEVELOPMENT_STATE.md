@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Local cap for small planar gaps
+
+Base `add450ebc00385cbaea532073459eea9a66ace46` ([PR #74](https://github.com/Vkobblet/ColorSplit-3D/pull/74), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50522527985)). Opt-in repair now tests a local cap before voxelization. It considers up to 64 boundary edges and requires simple, convex triangles or quads with a diameter of at most twice the repair pitch and coplanar exterior neighbors. Manifold and the existing shape, color and assembly checks still gate export. Run `python -m pytest -q tests/test_engine.py -k 'small_planar or local_cap'`.
+
+The synthetic two-color GLB with an open planar patch went from a 49,176-face voxel repair to a 24-face local cap at geometry preparation. Candidate p95 was 0.0000 mm, both colors reopened and assembled overlap was zero. The local cap skips the small noncoplanar recess and large flat loop controls. The nearest-only CC0 crab still refused at the shape threshold after voxelization with p95 5.9861 mm.
+
 ## Directional error in voxel repair
 
 Base `26e099c295ecd62bfd25665824f8f9e57a84dbbd` ([PR #73](https://github.com/Vkobblet/ColorSplit-3D/pull/73), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50515723225)). The shape refusal formerly reported only the larger sampled p95 and the combined maximum. The report now includes separate metrics and counts above the shape limit for each direction. The 1.5 mm gate still uses the larger unrounded p95. Reproduce the missing direction control with `python -m pytest -q tests/test_engine.py -k shape_refusal`.
