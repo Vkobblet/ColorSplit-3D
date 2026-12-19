@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Small texture scans can be reused between cut fitting and verification with an explicit footprint limit.
 - The nearest-repeat audit skips rows outside each UV column and verifies identical footprint records on the dense fixture.
 - The bounded texel audit has a repeatable nearest-repeat benchmark and reuses each material’s color conversion table.
 - Closed-shell CLI coverage verifies oblique texel contact and reports a real third color with the paired fixture.

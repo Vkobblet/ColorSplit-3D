@@ -99,3 +99,9 @@ Base 8c9bd5e (#59) clipped every row in the face's bounding rectangle for every 
 Two alternating Microsoft Avocado nearest-repeat benchmark pairs took 8.72/6.68 and 8.17/6.17 seconds (base/candidate). Both produced 115,300 identical footprint records before texel_budget. SHA-256 of the ordered records was 518613e90cf3d89ed47e825fcc5c3b07dcd7330bd3fcc46fd28af0ec407eba8b. Reproduce with `python benchmarks/texel_audit.py /path/to/Avocado.glb`. The global rectangle-based work budget and exact contact check remain in use.
 
 The paired profile count fell from 506,944 to 250,390 clipping calls.
+
+## Bounded footprint reuse
+
+Base d81277b (#60) scanned the same closed GLB twice for cut candidates and the final color audit. Share up to 4,096 completed records for one split. If the scan is bigger or incomplete, final verification streams as before. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k print_export_with_oblique` to verify one scan for the normal case and two for a forced two-record limit, for both tangent acceptance and third-color refusal.
+
+An isolated synthetic 40 × 25 × 65 mm box with UVs covering 0.1–0.9 across Z and X and a 32 × 32 red/blue atlas produced 1,612 identical audit records and the same cut at Z=0. Two alternating groups of three measurements gave 0.238–0.258 s before and 0.129–0.155 s after for the two texture passes. Python allocation peak measured by tracemalloc rose from 67,325 to 724,221 bytes. These numbers exclude mesh fitting, export and process RSS.

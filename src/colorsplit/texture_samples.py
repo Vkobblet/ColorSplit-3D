@@ -237,11 +237,39 @@ def _footprints(model, source):
                     yield face, footprint @ triangles[face], rgb, [column, y % height]
 
 
-def audit_print_texture(model, source, axis, cut, colors):
+_FOOTPRINT_CACHE_LIMIT = 4096
+
+
+class TextureFootprints:
+    """Reuse a complete small scan within one split, or stream large scans."""
+    def __init__(self, model, source):
+        self._model = model
+        self._source = source
+        self._cached = None
+
+    def __iter__(self):
+        if self._cached is not None:
+            yield from self._cached
+            return
+        records = []
+        for record in _footprints(self._model, self._source):
+            if records is not None:
+                if len(records) == _FOOTPRINT_CACHE_LIMIT:
+                    records = None
+                else:
+                    records.append(record)
+            yield record
+        # Reaching here certifies the scan completed without a budget error.
+        self._cached = records
+
+
+def audit_print_texture(model, source, axis, cut, colors, *, footprints=None):
     """Check all positive-area nearest/repeat texel footprints on both sides."""
     checked = 0
+    if footprints is None:
+        footprints = _footprints(model, source)
     try:
-        for face, polygon, rgb, texel in _footprints(model, source):
+        for face, polygon, rgb, texel in footprints:
             checked += 1
             positions = polygon[:, axis]
             if np.all(source.triangles[face, :, axis] == cut):
@@ -258,14 +286,16 @@ def audit_print_texture(model, source, axis, cut, colors):
     return {"texel_cells": checked}
 
 
-def texture_boundary_planes(model, source, palette):
+def texture_boundary_planes(model, source, palette, *, footprints=None):
     """Find axial separators between texels exclusive to either output color."""
     if len(palette) != 2:
         return [[], [], []]
     low = np.full((2, 3), np.inf)
     high = np.full((2, 3), -np.inf)
+    if footprints is None:
+        footprints = _footprints(model, source)
     try:
-        for _, polygon, rgb, _ in _footprints(model, source):
+        for _, polygon, rgb, _ in footprints:
             matches = np.flatnonzero(np.linalg.norm(palette.astype(float)-rgb, axis=1) <= 24)
             # Keep separators for known colors even if a later full audit
             # must reject a footprint outside the two-color palette.

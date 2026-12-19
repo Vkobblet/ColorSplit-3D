@@ -1,11 +1,11 @@
 {
-  "base_commit": "8c9bd5ed51ca662f28ee39cc36b2f0b96786d39c",
-  "branch": "perf/skip-outside-texel-rows",
-  "scope": "Skip texels outside each UV column before exact clipping.",
+  "base_commit": "d81277bcbf9122279e0f5e8b37a969026f964faf",
+  "branch": "perf/reuse-bounded-texture-footprints",
+  "scope": "Reuse completed small texel scans within a print split.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "149 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "151 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -46,7 +46,7 @@
     "avocado_audit": "115300 matching footprints before texel_budget. Two pairs 8.72/6.68 and 8.17/6.17 seconds base/candidate."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure duplicate coverage passes for cut fitting and audit with a bounded memory comparison.",
+  "next_step": "Measure full CLI latency and RSS on a licensed closed textured mesh.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -54,9 +54,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 59,
-    "commit": "8c9bd5ed51ca662f28ee39cc36b2f0b96786d39c",
-    "pr_ci": 50416807700,
-    "windows_artifact": 17279133231
+    "pull_request": 60,
+    "commit": "d81277bcbf9122279e0f5e8b37a969026f964faf",
+    "pr_ci": 50423117026,
+    "windows_artifact": 17283051292
   }
 }

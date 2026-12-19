@@ -332,7 +332,20 @@ def test_oblique_texel_corner_contact_has_no_paint_area(height_adjustment, cover
 
 
 @pytest.mark.parametrize("green_overlap", [False, True])
-def test_print_export_with_oblique_texel_contact(tmp_path, capsys, green_overlap):
+@pytest.mark.parametrize("cache_limit,expected_passes", [(4096, 1), (2, 2)])
+def test_print_export_with_oblique_texel_contact(tmp_path, capsys, monkeypatch, green_overlap, cache_limit, expected_passes):
+    from colorsplit import texture_samples
+
+    footprint_passes = 0
+    scan = texture_samples._footprints
+
+    def count_scan(*args):
+        nonlocal footprint_passes
+        footprint_passes += 1
+        yield from scan(*args)
+
+    monkeypatch.setattr(texture_samples, "_footprints", count_scan)
+    monkeypatch.setattr(texture_samples, "_FOOTPRINT_CACHE_LIMIT", cache_limit)
     box = trimesh.creation.box(extents=[2., 2., 4.])
     bottom = box.face_normals[:, 2] < -.99
     surface = box.submesh([~bottom], append=True)
@@ -357,6 +370,7 @@ def test_print_export_with_oblique_texel_contact(tmp_path, capsys, green_overlap
     output = tmp_path / "print.zip"
     code = main(["split", str(asset), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
+    assert footprint_passes == expected_passes
     if green_overlap:
         assert code == 2
         assert report["reason"] == "source_texture_color_lost"

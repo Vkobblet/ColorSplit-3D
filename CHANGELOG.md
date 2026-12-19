@@ -1,5 +1,6 @@
 # Changelog
 
+- Reuse small completed GLB footprint scans between cut fitting and color verification.
 - Skip rows outside each clipped UV column while retaining the original coverage budget and contact checks.
 - Reuse per-material texel color conversion and source triangles during GLB coverage checks.
 - Preserve texture-derived cut candidates for known colors when the coverage audit must report an additional color.
