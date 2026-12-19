@@ -1,5 +1,13 @@
 # Development checkpoint — 12 December 2026
 
+## Directional error in voxel repair
+
+Base `26e099c295ecd62bfd25665824f8f9e57a84dbbd` ([PR #73](https://github.com/Vkobblet/ColorSplit-3D/pull/73), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50515723225)). The shape refusal formerly reported only the larger sampled p95 and the combined maximum. The report now includes separate metrics and counts above the shape limit for each direction. The 1.5 mm gate still uses the larger unrounded p95. Reproduce the missing direction control with `python -m pytest -q tests/test_engine.py -k shape_refusal`.
+
+On the nearest-only CC0 crab at 0.85 mm voxel pitch, prepared-to-source p95 was 0.8516 mm with 0/4000 above threshold. Source-to-prepared p95 was 5.9861 mm with 631/2000 above threshold. All 631 were inside the repaired solid. Of these, 32 points on 18 faces were observable on the source with first-hit rays from its exterior. The sampled rays used the 26 axis/diagonal directions and both face normals. Their worst verified-visible deviation was 4.5218 mm. The remaining points had no first-hit witness in those directions. Finer pitches of 0.65 and 0.55 mm still refused at p95 5.7679 and 5.7023 mm. No candidate ZIP was produced.
+
+Welding the 676-face mesh yields 13 face-connected components, of which 10 are closed positive volumes. The three open components account for 60 faces. Inspect their boundaries before changing repair.
+
 ## Mipmap sampler with a fixed UV sample
 
 Base `e4e2c7cecae293bdbcc5832bd56955a1aa64074a` ([PR #72](https://github.com/Vkobblet/ColorSplit-3D/pull/72), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50509467457)). A closed two-color solid with a varying shared atlas previously rejected minFilter 9987 even when both authored UV scale components were zero and magFilter was explicitly nearest. The candidate now verifies the fixed texel per surface, including minFilter 9729. Partial UV collapse, unsupported minification and unspecified or linear magnification remain refusal controls. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k min_filter_on_constant`.

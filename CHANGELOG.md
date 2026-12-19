@@ -1,5 +1,6 @@
 # Changelog
 
+- Report each direction of the sampled shape comparison, including the number of samples above the shape limit.
 - Accept valid glTF minification filters when a zero-scale UV transform fixes the sample point and magnification explicitly uses nearest.
 - Accept glTF filters on small textures when an authored zero base-color factor masks every varying RGB channel, with constant alpha and the existing geometry checks.
 - Reopen STL and indexed 3MF print parts in the independent benchmark audit, with volume checks against matching named assembly objects.

@@ -1,11 +1,12 @@
 {
-  "base_commit": "e4e2c7cecae293bdbcc5832bd56955a1aa64074a",
-  "branch": "fix/gltf-mipmap-zero-uv-scale",
-  "scope": "Verify nearest magnification at a fixed glTF texture sample despite a declared mipmapped minification filter.",
+  "base_commit": "26e099c295ecd62bfd25665824f8f9e57a84dbbd",
+  "branch": "fix/report-directional-shape-error",
+  "scope": "Report each direction of the sampled shape error and diagnose the nearest-only CC0 crab repair.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "192 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "193 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "crab_directional_repair": "Default 0.85 mm pitch, prepared-to-source p95 0.8516 mm and source-to-prepared p95 5.9861 mm. Of 631 source samples above 1.5 mm, 32 were visible on the original via first-hit rays, with a maximum deviation of 4.5218 mm. Pitches of 0.65 and 0.55 mm also refuse.",
     "fixed_uv_filter": "Zero UV scale and declared nearest magnification export two closed parts from a shared varying atlas. Partial collapse, unsupported minification, linear magnification and unspecified magnification refuse. Repainted CC BY BoxTextured reopens red and blue with 20 footprints and zero overlap.",
     "masked_texture_filter": "Closed controls export at exact zero and still refuse nonzero green factors 0.00001 and 1. Repainted BoxTextured with mirror wrap reopens both colors and zero overlap. Unchanged CC0 crab still refuses the varying mipmapped atlas.",
     "indexed_roundtrip_audit": "Verified all-STL and mixed BoxTextured bundles, with both assembly colors, zero overlap and print/assembly volume differences below 0.007 mm³. Synthetic checks also cover all-indexed packages, an open indexed part and overlapping assembly objects.",
@@ -59,7 +60,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Split the nearest-only CC0 crab repair shape error into source-to-repair and repair-to-source measurements and locate the largest deviations.",
+  "next_step": "Inspect the three open welded components of the nearest-only CC0 crab, count boundary loops, and test a bounded closure on synthetic gap and visible recess controls.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -67,9 +68,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 72,
-    "commit": "e4e2c7cecae293bdbcc5832bd56955a1aa64074a",
-    "pr_ci": 50509467457,
-    "windows_artifact": 17318147863
+    "pull_request": 73,
+    "commit": "26e099c295ecd62bfd25665824f8f9e57a84dbbd",
+    "pr_ci": 50515723225,
+    "windows_artifact": 17320348667
   }
 }
