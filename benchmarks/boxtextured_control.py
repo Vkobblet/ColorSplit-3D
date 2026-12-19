@@ -21,6 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--wrap", choices=("repeat", "clamp", "mirror"), default="repeat")
     args = parser.parse_args()
     if hashlib.sha256(args.source.read_bytes()).hexdigest() != SOURCE_SHA256:
         parser.error("BoxTextured source does not match the pinned SHA-256")
@@ -34,14 +35,15 @@ def main():
         cap = np.all(np.isclose(half.triangles[:, :, 2], .04), axis=1)
         half.update_faces(~cap)
         half.remove_unreferenced_vertices()
-        half.visual = TextureVisuals(uv=np.full((len(half.vertices), 2), .25),
+        half.visual = TextureVisuals(uv=np.tile([-1.25, 2.25], (len(half.vertices), 1)),
                                      material=PBRMaterial(baseColorTexture=Image.new("RGB", (1, 1), color)))
         scene.add_geometry(half)
     raw = scene.export(file_type="glb")
     size = struct.unpack_from("<I", raw, 12)[0]
     header = json.loads(raw[20:20+size])
     header["asset"]["copyright"] = "Geometry © 2017 Cesium, CC BY 4.0. Repainted by ColorSplit 3D."
-    header["samplers"] = [{"minFilter": 9729, "magFilter": 9729}]
+    wrap = {"repeat": 10497, "clamp": 33071, "mirror": 33648}[args.wrap]
+    header["samplers"] = [{"minFilter": 9729, "magFilter": 9729, "wrapS": wrap, "wrapT": wrap}]
     for texture in header["textures"]:
         texture["sampler"] = 0
     encoded = json.dumps(header, separators=(",", ":")).encode()

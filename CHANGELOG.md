@@ -1,5 +1,6 @@
 # Changelog
 
+- Accept clamp and mirrored repeat on verified single-texel base-color images.
 - Accept valid linear or mipmapped filters for verified single-texel base-color images.
 - Stream the final texture audit without rebuilding the temporary cache when the fitting scan exceeds its limit.
 - Reuse small completed GLB footprint scans between cut fitting and color verification.

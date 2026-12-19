@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The licensed swatch control now covers clamp and mirrored repeat at out-of-range UVs.
 - The acceptance benchmark includes a repainted CC BY 4.0 BoxTextured shell with single-texel linear materials.
 - Final texel verification streams directly after an oversized fitting scan.
 - Small texture scans can be reused between cut fitting and verification with an explicit footprint limit.
