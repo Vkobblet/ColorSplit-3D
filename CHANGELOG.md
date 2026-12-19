@@ -1,5 +1,6 @@
 # Changelog
 
+- Reopen STL and indexed 3MF print parts in the independent benchmark audit, with volume checks against matching named assembly objects.
 - Count and slice individual indexed 3MF fallback parts in the benchmark, including mixed STL/3MF bundles.
 - Require a successful report, a completed plate and a nonempty toolpath before marking a Bambu Studio benchmark slice successful.
 - Reject invalid or negative image buffer-view indices before accepting glTF texture colors.

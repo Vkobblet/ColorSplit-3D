@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Independent audit of indexed print parts
+
+Base `8fb5194970f6182823eb0fdac29088b30fc08610` ([PR #70](https://github.com/Vkobblet/ColorSplit-3D/pull/70), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50497395390)). The independent audit previously refused valid mixed and all-indexed print bundles with its two-STL check. The candidate reopens each indexed part and pairs it to the named assembly object. Automated controls cover STL, mixed and all-indexed inputs, an open indexed part and overlapping assembled parts. Reproduce with `python -m pytest -q tests/test_export_roundtrip.py -k independent`.
+
+The independent CLI verified both the all-STL and mixed BoxTextured controls. Both retained red and blue assembly materials, with zero measured overlap and per-part volume differences below 0.007 mm³.
+
 ## Cross-slicer acceptance and indexed print jobs
 
 Base `9f57e751e373b07f3828426bb678c96e8c3419fc` ([PR #69](https://github.com/Vkobblet/ColorSplit-3D/pull/69), [Windows artifact](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50492062653/artifacts/17311402027)). [OrcaSlicer and Bambu Studio](benchmarks/README.md#orcaslicer-comparison) produced the same layer counts at both nozzle sizes. OrcaSlicer generated upper STL supports under the supplied presets.

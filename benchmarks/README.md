@@ -36,7 +36,7 @@ Optional post-export audit (loads output geometry again instead of trusting the 
 python benchmarks/verify_exports.py /tmp/colorsplit-benchmark
 ```
 
-The audit checks watertightness, positive volume and one shell per STL (including fit coupons), the 3MF assembly palette and units, and recalculates overlap volume on the reimported 3MF objects. It compares assembly and individual STL volumes. Individual STL files are laid flat independently, so use the 3MF only to check assembled alignment. The result is `roundtrip-audit.json`. This is not a measurement of fit on a physical printer.
+The audit reopens both STL and indexed 3MF print parts and matches each filename to its named assembly object. It checks watertightness, positive volume, positive face areas and one shell for parts and fit coupons. It also checks the assembly palette and millimeter units, compares volumes, and recalculates assembled overlap. Indexed 3MF checks use the direct named meshes written by ColorSplit. The result is `roundtrip-audit.json`. Use the assembly reference to check alignment and a separate physical test to measure fit.
 
 Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Linux path:
 

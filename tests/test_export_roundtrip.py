@@ -95,3 +95,45 @@ def test_print_part_cannot_move_socket_while_preserving_volume_and_bounds():
     np.testing.assert_allclose(intended.bounds, displaced.bounds)
     assert abs(intended.volume - displaced.volume) < 1e-5
     assert _roundtrip(intended, displaced) == "surface_changed"
+
+
+@pytest.mark.parametrize("mode", ["stl", "mixed", "indexed", "open", "overlap"])
+def test_independent_benchmark_reopens_print_parts(tmp_path, mode):
+    import runpy
+    import zipfile
+    from pathlib import Path
+
+    audit = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/verify_exports.py"))["audit"]
+    base = trimesh.creation.box(extents=[10, 10, 4]).apply_translation([0, 0, 2])
+    top = microscopic_channel() if mode != "stl" else base.copy()
+    top.apply_translation([0 if mode == "overlap" else 20, 0, 0])
+    first = Part(base, (255, 0, 0), "01-base")
+    second = Part(top, (0, 0, 255), "02-top")
+
+    base_fmt, base_bytes, _ = verified_part_payload(first)
+    top_fmt, top_bytes, _ = verified_part_payload(second)
+    assert top_fmt == ("stl" if mode == "stl" else "3mf")
+    if mode == "indexed":
+        base_fmt, base_bytes = "3mf", assembly_3mf([first])
+    if mode == "open":
+        open_top = top.copy()
+        open_top.update_faces(np.arange(len(open_top.faces)) != 0)
+        top_bytes = assembly_3mf([Part(open_top, second.color, second.name)])
+
+    path = tmp_path / "mixed.zip"
+    first_name = f"print/{first.name}.{base_fmt}"
+    second_name = f"print/{second.name}.{top_fmt}"
+    with zipfile.ZipFile(path, "w") as bundle:
+        bundle.writestr("assembly.3mf", assembly_3mf([first, second]))
+        bundle.writestr(second_name, top_bytes)
+        bundle.writestr(first_name, base_bytes)
+
+    report = audit(path)
+    assert report["verified"] == (mode not in {"open", "overlap"})
+    assert set(report["print_parts"]) == {first_name, second_name}
+    assert list(report["print_assembly_volume_difference_mm3"]) == [first_name, second_name]
+    assert report["print_parts"][second_name]["watertight"] == (mode != "open")
+    if mode == "overlap":
+        assert report["assembled_overlap_volume_mm3"] > 0
+    else:
+        assert report["assembled_overlap_volume_mm3"] == 0

@@ -1,11 +1,12 @@
 {
-  "base_commit": "9f57e751e373b07f3828426bb678c96e8c3419fc",
-  "branch": "fix/benchmark-indexed-print-parts",
-  "scope": "Count indexed 3MF print parts in the benchmark and verify the same BoxTextured control in two slicers.",
+  "base_commit": "8fb5194970f6182823eb0fdac29088b30fc08610",
+  "branch": "fix/audit-indexed-print-parts",
+  "scope": "Independently reopen indexed 3MF print parts and match them to their assembly objects.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "177 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "182 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "indexed_roundtrip_audit": "Verified all-STL and mixed BoxTextured bundles, with both assembly colors, zero overlap and print/assembly volume differences below 0.007 mm³. Synthetic checks also cover all-indexed packages, an open indexed part and overlapping assembly objects.",
     "indexed_print_jobs": "Base counted mixed STL/3MF as one part and classified all-indexed as an error. Candidate counted and submitted both formats with native extensions. Mixed BoxTextured and the numerical indexed fallback sliced in Bambu Studio.",
     "orca_comparison": "OrcaSlicer 2.5.4 matched Bambu Studio's six layer counts. OrcaSlicer added upper STL supports at both nozzles. Both generated arranged-reference supports at 0.2 mm. OrcaSlicer logged a noncritical collision calculation error for that reference.",
     "boxtextured_a1": {
@@ -56,7 +57,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce and fix the independent verify_exports.py audit refusal for a valid mixed STL/indexed 3MF print bundle. Keep the negative geometry control.",
+  "next_step": "Run the SHA-pinned CC0 crab in strict mode and audit any exported bundle. If refused, reproduce the earliest actionable failing stage.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -64,9 +65,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 69,
-    "commit": "9f57e751e373b07f3828426bb678c96e8c3419fc",
-    "pr_ci": 50492063735,
-    "windows_artifact": 17311402027
+    "pull_request": 70,
+    "commit": "8fb5194970f6182823eb0fdac29088b30fc08610",
+    "pr_ci": 50497395390,
+    "windows_artifact": 17313199693
   }
 }
