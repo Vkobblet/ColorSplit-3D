@@ -1,11 +1,12 @@
 {
-  "base_commit": "fc52714a7075b76edd45d667e6111fc0fec3f6af",
-  "branch": "fix/repair-overlapping-closed-shells",
-  "scope": "Unite overlapping closed shells directly when both contribute volume.",
+  "base_commit": "dc01615d4be7762e668fe4777abda6bbda31dce7",
+  "branch": "fix/repair-concave-buried-caps",
+  "scope": "Triangulate concave planar caps for fully buried attachments.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "207 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "210 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "concave_buried_caps": "Synthetic concave GLB exported both colors with score 1 and zero measured overlap. Partial coverage and self-crossing contours refuse local closure. Isolated crab geometry experiment produced one solid after a 1 mm +Y sweep, with directional maxima 0.1879 and 0.3203 mm.",
     "overlapping_shell_union": "Synthetic GLB prepares 36 faces instead of 20,496. Independent audit confirms both colors, zero overlap and sampled p95 0.0000 mm. Nested, touching and separated shells skip this path. The closest crab loop's 32/32 perimeter samples enter one neighboring closed body after a 1 mm displacement.",
     "paired_seam_weld": "The synthetic GLB prepares 16 faces instead of 25,888. Strict color agreement is 0.99775, reimport preserves both colors and overlap is zero. No large-loop crab edges match within 0.01 mm; the closest reversed pair differs by 2.69178 mm and repair still refuses at p95 5.9861 mm.",
     "buried_interface_repair": "Synthetic GLB lowered prepared face count from 20,496 to 36 and independently reopened both colors with zero sampled p95 and zero overlap. Gap, touching and partial coverage skip the local repair. The nearest-only CC0 crab still refused at 5.9861 mm.",
@@ -64,7 +65,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Use the nearest-only CC0 crab's 16-edge loop and 92-face component to check full cap containment and swept side geometry at a 1 mm +Y shift, paired with partial-contact and visible-recess controls.",
+  "next_step": "Prototype bounded rim movement on synthetic closed-surface, partial-contact and visible-recess controls before integrating an extension.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -72,9 +73,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 77,
-    "commit": "fc52714a7075b76edd45d667e6111fc0fec3f6af",
-    "pr_ci": 50540428221,
-    "windows_artifact": 17330936997
+    "pull_request": 78,
+    "commit": "dc01615d4be7762e668fe4777abda6bbda31dce7",
+    "pr_ci": 50546389209,
+    "windows_artifact": 17333755054
   }
 }
