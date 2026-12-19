@@ -60,7 +60,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Inspect the three open welded components of the nearest-only CC0 crab, count boundary loops, and test a bounded closure on synthetic gap and visible recess controls.",
+  "next_step": "Use repair=False when enumerating the five open welded CC0 crab components. Test bounded closure of the paired four-edge loops on gap and visible recess controls.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
