@@ -234,6 +234,26 @@ def _buried_interface_union(work):
     return joined if _one(joined) else None
 
 
+def _overlapping_shell_union(work):
+    """Unite two closed solids when both overlap and contribute volume."""
+    if not work.is_watertight or len(work.faces) > 50_000:
+        return None
+    components = work.split(only_watertight=False, repair=False)
+    if len(components) != 2 or not all(_positive(part) for part in components):
+        return None
+    a, b = components
+    try:
+        overlap = _intersect(a, b)
+        # Each shell must contribute material outside the other. A nested
+        # shell may represent an intentional cavity and is left to existing repair.
+        if not OVERLAP_TOL_MM3 < overlap < min(a.volume, b.volume) - OVERLAP_TOL_MM3:
+            return None
+        joined = _bool("union", a, b)
+    except (ValueError, RuntimeError):
+        return None
+    return joined if _one(joined) else None
+
+
 def _prepared(source, c):
     work = source.copy()
     work.merge_vertices(merge_tex=True, merge_norm=True)
@@ -250,6 +270,9 @@ def _prepared(source, c):
             pass
     if not c.repair:
         return None, "single_volume_required"
+    joined = _overlapping_shell_union(work)
+    if joined is not None:
+        return joined, "overlapping_shell_union"
     stitched = _repair_weld_seams(work)
     if stitched is not None:
         return stitched, "paired_seam_weld"

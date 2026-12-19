@@ -1,5 +1,13 @@
 # Development checkpoint — 12 December 2026
 
+## Direct union of overlapping closed shells
+
+Base `fc52714a7075b76edd45d667e6111fc0fec3f6af` ([PR #77](https://github.com/Vkobblet/ColorSplit-3D/pull/77), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50540428221)). Opt-in repair can unite two closed shells if both contribute volume outside their overlap. Nested, touching and separated shells skip this path. Reproduce with `python -m pytest -q tests/test_engine.py -k 'overlapping_closed or closed_shell_union'`.
+
+The synthetic GLB preparation produced 36 faces instead of the preceding voxel path's 20,496. Command-line export and independent re-import confirmed both colors, sampled p95 0.0000 mm and zero overlap. The nearest-only crab still refused after voxelization at p95 5.9861 mm.
+
+The six remaining samples on the crab's 16-edge loop hit the neighboring closed surface along +Y at approximately 0.8616 mm. Translating the 16 vertices and 16 edge midpoints by 1 mm along +Y placed all 32 inside the 92-face body. This is perimeter evidence. Before introducing an attachment, verify the full cap and assess the swept exterior surfaces.
+
 ## Opt-in weld of paired numerical seams
 
 Base `fd103a608bd69d62159f4c857c770c8f886aebf3` ([PR #76](https://github.com/Vkobblet/ColorSplit-3D/pull/76), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50533997160)). Open components with complete, uniquely matched and oppositely directed boundary edges can now be welded at a maximum separation of 0.01 mm. The weld moves paired vertices to midpoints and rejects collapsed or duplicated faces before Manifold validation. Run `python -m pytest -q tests/test_engine.py -k 'matching_numerical or complete_boundary'`.

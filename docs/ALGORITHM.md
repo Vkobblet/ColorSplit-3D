@@ -12,7 +12,7 @@ An authored glTF texture transform with both UV scale components zero fixes the 
 
 Reports include `shape_directions` with the sample count, p95, maximum and count above `shape_limit_mm` for each direction. When source-to-prepared distances dominate, some original surface samples are far from the resulting boundary. Those samples still need a visibility check to distinguish exterior features from internal surfaces.
 
-With repair enabled, the solver can weld complete numerical seams between components. Boundary vertices must have unique partners within 0.01 mm, and each boundary edge must match an oppositely directed edge on another component. The weld moves each paired vertex to its midpoint and creates no new triangles.
+With repair enabled, the solver can unite two closed positive shells directly if their interiors overlap and each contributes positive volume outside the other. It also welds complete numerical seams between open components. Boundary vertices must have unique partners within 0.01 mm, and each boundary edge must match an oppositely directed edge on another component. The weld moves each paired vertex to its midpoint and creates no new triangles.
 
 The solver can also cap convex three- or four-edge boundary loops. Each loop must fit within twice the repair pitch in diameter. Adjacent faces must lie on the same plane and outside the loop. A cap must still produce one positive watertight Manifold solid and pass the existing shape and color checks.
 

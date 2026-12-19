@@ -290,3 +290,34 @@ def test_seam_weld_requires_small_complete_boundary_pairs(gap, missing_face):
 
     model = _block_with_split_seam(gap, missing_face)
     assert _repair_weld_seams(_normalize(model.mesh, 65)) is None
+
+
+def test_repair_unites_overlapping_closed_shells_exactly(tmp_path):
+    model = color_block()
+    attachment = tr.creation.box([6, 6, 6.5]).apply_translation([0, 0, 20.75])
+    model.mesh = tr.util.concatenate([model.mesh, attachment])
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (len(attachment.faces), 1))))
+    assert split(model, Config(samples=1024)).report["reason"] == "single_volume_required"
+
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "overlapping_shell_union"
+    assert result.report["shape_p95_mm"] < 1e-4
+    assert result.report["score"] == 1.0
+    path = tmp_path / "overlapping-shells.zip"
+    write_bundle(result, path)
+    with zipfile.ZipFile(path) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("size,center", [
+    ([4, 4, 4], [0, 0, 0]),    # contained
+    ([4, 4, 4], [14, 0, 0]),   # touching
+    ([4, 4, 4], [14.5, 0, 0]), # disjoint
+])
+def test_closed_shell_union_requires_each_shell_to_overlap_and_contribute(size, center):
+    from colorsplit.engine import _overlapping_shell_union
+
+    block = color_block().mesh
+    other = tr.creation.box(size).apply_translation(center)
+    assert _overlapping_shell_union(tr.util.concatenate([block, other])) is None
