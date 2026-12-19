@@ -183,6 +183,52 @@ def _local_planar_cap(work, max_span):
     return None
 
 
+def _planar_cap_triangles(vertices):
+    """Triangulate a simple planar loop in its supplied winding."""
+    from manifold3d import triangulate
+
+    points = vertices - vertices[0]
+    following = np.roll(points, -1, axis=0)
+    normal = np.cross(points, following).sum(axis=0)
+    magnitude = np.linalg.norm(normal)
+    if magnitude < 1e-10:
+        return None
+    normal /= magnitude
+    if np.any(np.abs(points @ normal) > 1e-5):
+        return None
+    first_edge_length = np.linalg.norm(points[1])
+    if first_edge_length <= 1e-10:
+        return None
+    u = points[1] / first_edge_length
+    xy = points @ np.column_stack((u, np.cross(normal, u)))
+
+    def cross(a, b):
+        return a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
+
+    # Manifold's triangulator expects a simple polygon. Reject any contact
+    # between nonadjacent edges in the projected contour before calling it.
+    end = np.roll(xy, -1, axis=0)
+    i, j = np.triu_indices(len(xy), k=2)
+    nonadjacent = (i != 0) | (j != len(xy) - 1)
+    a, b, c, d = xy[i[nonadjacent]], end[i[nonadjacent]], xy[j[nonadjacent]], end[j[nonadjacent]]
+    bounds_overlap = np.all(np.maximum(np.minimum(a, b), np.minimum(c, d))
+                            <= np.minimum(np.maximum(a, b), np.maximum(c, d)), axis=1)
+    if np.any(bounds_overlap & (cross(b-a, c-a) * cross(b-a, d-a) <= 0)
+              & (cross(d-c, a-c) * cross(d-c, b-c) <= 0)):
+        return None
+    try:
+        faces = triangulate([xy])
+    except (ValueError, RuntimeError):
+        return None
+    if len(faces) != len(xy) - 2:
+        return None
+    p, q, r = xy[faces].transpose(1, 0, 2)
+    areas = cross(q-p, r-p)
+    if np.any(areas <= 1e-10) or not np.isclose(areas.sum(), cross(xy, end).sum()):
+        return None
+    return faces
+
+
 def _buried_interface_union(work):
     """Close and join open components whose new faces are inside existing solids."""
     if work.is_watertight or len(work.faces) > 50_000:
@@ -205,15 +251,32 @@ def _buried_interface_union(work):
     remaining_edges = 64
     for part in opened:
         incidence = np.bincount(part.edges_unique_inverse)
-        boundary = part.edges_unique[incidence == 1]
+        boundary = part.edges[incidence[part.edges_unique_inverse] == 1]
         remaining_edges -= len(boundary)
         if (not len(boundary) or remaining_edges < 0 or np.any(incidence > 2)
                 or np.any(np.unique(boundary, return_counts=True)[1] != 2)):
             return None
-        face_count = len(part.faces)
-        if not tr.repair.fill_holes(part):
+        successors = dict(boundary)
+        if len(successors) != len(boundary) or set(successors) != set(successors.values()):
             return None
-        for cap in part.triangles[face_count:]:
+        remaining = set(successors)
+        caps = []
+        while remaining:
+            vertex = min(remaining)
+            loop = []
+            while vertex in remaining:
+                remaining.remove(vertex)
+                loop.append(vertex)
+                vertex = successors[vertex]
+            indices = np.asarray(loop[::-1])
+            if len(indices) <= 4:
+                caps.extend(tr.repair.triangulate_quads([indices], use_fan=False))
+            else:
+                faces = _planar_cap_triangles(part.vertices[indices])
+                if faces is None:
+                    return None
+                caps.extend(indices[faces])
+        for cap in part.vertices[caps]:
             # A triangle lies strictly inside the convex solid if every vertex
             # lies inside all its supporting planes. Use the same solid for
             # all three vertices so a cap cannot bridge space between solids.
@@ -223,6 +286,7 @@ def _buried_interface_union(work):
                 for bounds, normals, offsets in containers
             ):
                 return None
+        part.faces = np.vstack((part.faces, caps))
         part.fix_normals()
         if not _positive(part):
             return None

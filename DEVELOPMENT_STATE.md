@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Concave caps at buried interfaces
+
+Base `dc01615d4be7762e668fe4777abda6bbda31dce7` ([PR #78](https://github.com/Vkobblet/ColorSplit-3D/pull/78), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50546389209)). A buried six-edge concave attachment previously failed local cap creation. The repair now triangulates simple planar loops and retains strict convex-body containment of every new triangle. The regression rejects partial coverage and self-crossing contours.
+
+The isolated crab experiment moved the 16-edge rim 1 mm along +Y. It produced 14 cap triangles with a minimum 0.087901 mm supporting-plane margin and 32 side triangles. Union with the 92-face neighbor gave one positive solid. At 4,000 prepared and 2,000 source samples the directional p95 values rounded to zero. Directional maxima were 0.1879 mm and 0.3203 mm. This rim movement exists only in the experiment. The remaining crab interfaces require separate verification.
+
 ## Direct union of overlapping closed shells
 
 Base `fc52714a7075b76edd45d667e6111fc0fec3f6af` ([PR #77](https://github.com/Vkobblet/ColorSplit-3D/pull/77), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50540428221)). Opt-in repair can unite two closed shells if both contribute volume outside their overlap. Nested, touching and separated shells skip this path. Reproduce with `python -m pytest -q tests/test_engine.py -k 'overlapping_closed or closed_shell_union'`.

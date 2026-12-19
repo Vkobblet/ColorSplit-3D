@@ -321,3 +321,31 @@ def test_closed_shell_union_requires_each_shell_to_overlap_and_contribute(size, 
     block = color_block().mesh
     other = tr.creation.box(size).apply_translation(center)
     assert _overlapping_shell_union(tr.util.concatenate([block, other])) is None
+
+
+@pytest.mark.parametrize("offset, repaired", [(0, True), (11, False)])
+def test_concave_buried_cap_requires_complete_coverage(offset, repaired):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    host = color_block().mesh
+    vertices = np.array([[-3, -3], [3, -3], [3, -1], [-1, -1], [-1, 3], [-3, 3]], float)
+    faces = np.array([[0, 1, 3], [1, 2, 3], [0, 3, 5], [3, 4, 5]])
+    arm = tr.creation.extrude_triangulation(vertices, faces, height=6.5)
+    arm.update_faces(arm.face_normals[:, 2] > -0.99)
+    arm.apply_translation([offset, 0, 17.5])
+    work = _normalize(tr.util.concatenate([host, arm]), 65)
+
+    result = _buried_interface_union(work)
+    if repaired:
+        assert _one(result)
+        expected = (host.volume + 20 * 6) * (65 / 42)**3
+        assert result.volume == pytest.approx(expected, rel=1e-6)
+    else:
+        assert result is None
+
+
+def test_planar_cap_rejects_self_crossing_loop():
+    from colorsplit.engine import _planar_cap_triangles
+
+    loop = np.array([[0, 0, 0], [3, 2, 0], [0, 3, 0], [2, 0, 0]], float)
+    assert _planar_cap_triangles(loop) is None

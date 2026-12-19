@@ -16,7 +16,7 @@ With repair enabled, the solver can unite two closed positive shells directly if
 
 The solver can also cap convex three- or four-edge boundary loops. Each loop must fit within twice the repair pitch in diameter. Adjacent faces must lie on the same plane and outside the loop. A cap must still produce one positive watertight Manifold solid and pass the existing shape and color checks.
 
-For small groups of components, repair can also join an open attachment to closed bodies. It closes triangular or quadrilateral loops and checks every new triangle against one existing convex body's supporting planes. Every vertex must lie strictly within that same body. The solver then unions the complete components and applies the normal shape, color and assembly checks before export.
+For small groups of components, repair can also join an open attachment to closed bodies. It triangulates simple planar loops, including concave ones, with a total boundary budget of 64 edges. Each new triangle must lie strictly inside one existing convex body, as checked against that body's supporting planes. The solver then unions the complete components and applies the normal shape, color and assembly checks before export.
 
 ## Experimental branch `experiment/adaptive-color-seams`
 
