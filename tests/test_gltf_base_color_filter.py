@@ -463,8 +463,11 @@ def test_constant_texture_sampling(
         assert not output.exists()
 
 
-@pytest.mark.parametrize("varying_filter", [9728, 9729])
-def test_mixed_samplers_with_uniform_image_in_data_buffer(tmp_path, capsys, varying_filter):
+@pytest.mark.parametrize("varying_filter,invalid_view", [
+    (9728, None), (9729, None), (9728, "negative_view"), (9728, "negative_buffer"),
+    (9728, "decoded_length"), (9728, "declared_length"),
+])
+def test_mixed_samplers_with_uniform_image_in_data_buffer(tmp_path, capsys, varying_filter, invalid_view):
     import base64
 
     box = trimesh.creation.box(extents=[2., 2., 4.])
@@ -494,11 +497,26 @@ def test_mixed_samplers_with_uniform_image_in_data_buffer(tmp_path, capsys, vary
             header["buffers"].append({"byteLength": len(payload), "uri":
                 "data:application/octet-stream;base64," + base64.b64encode(payload).decode("ascii")})
             view.update(buffer=len(header["buffers"])-1, byteOffset=0)
+            if invalid_view == "negative_view":
+                image["bufferView"] -= len(header["bufferViews"])
+            elif invalid_view == "negative_buffer":
+                view["buffer"] = -1
+            elif invalid_view == "decoded_length":
+                view["byteLength"] += 1
+                header["buffers"][-1]["byteLength"] += 1
+            elif invalid_view == "declared_length":
+                header["buffers"][-1]["byteLength"] -= 1
 
     asset = _write(tmp_path/"mixed-data-buffer.glb", header, binary)
     output = tmp_path/"print.zip"
     code = main(["split", str(asset), "-o", str(output)])
-    report = json.loads(capsys.readouterr().out)
+    captured = capsys.readouterr()
+    report = json.loads(captured.out or captured.err)
+    if invalid_view is not None:
+        assert code == 1 and not output.exists(), report
+        assert report["status"] == "error"
+        assert "glTF base-color image buffer view" in report["reason"]
+        return
     if varying_filter == 9728:
         assert code == 0, report
         assert report["base_color_filter"] == "nearest_declared"

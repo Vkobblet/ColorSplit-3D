@@ -440,10 +440,19 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                     unchecked_texture = True
                     warnings.append("Invalid base64 in a glTF base-color image.")
             if "bufferView" in image_ref:
-                view = gl["bufferViews"][image_ref["bufferView"]]
-                buffer = gl["buffers"][view["buffer"]]
-                start = view.get("byteOffset", 0)
-                end = start + view["byteLength"]
+                views, buffers = gl.get("bufferViews", []), gl.get("buffers", [])
+                view_index = image_ref["bufferView"]
+                if type(view_index) is not int or not 0 <= view_index < len(views):
+                    raise ValueError("Invalid glTF base-color image buffer view index")
+                view = views[view_index]
+                buffer_index = view.get("buffer")
+                if type(buffer_index) is not int or not 0 <= buffer_index < len(buffers):
+                    raise ValueError("Invalid glTF base-color image buffer view buffer index")
+                buffer = buffers[buffer_index]
+                start, size = view.get("byteOffset", 0), view.get("byteLength")
+                if type(start) is not int or type(size) is not int or start < 0 or size <= 0:
+                    raise ValueError("Invalid glTF base-color image buffer view range")
+                end = start + size
                 buffer_uri = buffer.get("uri")
                 buffer_bytes = refs.get(buffer_uri)
                 if buffer_uri and buffer_uri.startswith("data:"):
