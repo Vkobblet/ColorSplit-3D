@@ -212,7 +212,17 @@ def _footprints(model, source):
             checked += cells
             for x in range(x0, x1 + 1):
                 strip = _clip(_clip(corners, u, x), -u, -x-1)
-                for y in range(y0, y1 + 1):
+                if not len(strip):
+                    continue
+                first_row, last_row = y0, y1
+                if y1-y0 > 2 and max(abs(y0), abs(y1)) < 2**40:
+                    # Keep one neighboring row beyond either rounded bound.
+                    # Very large coordinates retain the full scan because
+                    # their rounding error can approach a texel.
+                    strip_v = strip @ v
+                    first_row = max(y0, int(np.floor(strip_v.min())) - 1)
+                    last_row = min(y1, int(np.floor(strip_v.max())) + 1)
+                for y in range(first_row, last_row + 1):
                     footprint = _clip(_clip(strip, v, y), -v, -y-1)
                     area = np.max(np.abs(_fan_determinants(footprint)), initial=0.)
                     if not area:

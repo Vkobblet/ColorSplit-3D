@@ -1,11 +1,11 @@
 {
-  "base_commit": "b149f9824b19c6db8f8a61995583fe046d7807a8",
-  "branch": "perf/cache-texel-color-conversion",
-  "scope": "Reuse color conversion and source triangles during bounded texel auditing.",
+  "base_commit": "8c9bd5ed51ca662f28ee39cc36b2f0b96786d39c",
+  "branch": "perf/skip-outside-texel-rows",
+  "scope": "Skip texels outside each UV column before exact clipping.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "148 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "149 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -43,10 +43,10 @@
     "print_socket": "Same-volume same-bounds 4 mm socket displacement passes prior verifier, now rejected at surface_changed.",
     "texture_island": "Beta and 455e273 accepted a third off-centroid texture patch with score 1.0. Candidate refuses the marked control and accepts its unmarked twin.",
     "missing_external_image": "Base accepted the fallback; regression covers base color refusal and metallic/roughness acceptance.",
-    "avocado_audit": "115300 matching footprints before texel_budget. Two pairs 14.31/8.11 and 14.14/9.85 seconds base/candidate."
+    "avocado_audit": "115300 matching footprints before texel_budget. Two pairs 8.72/6.68 and 8.17/6.17 seconds base/candidate."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Profile fast rejection of cells outside UV footprints with byte-identical benchmark output.",
+  "next_step": "Measure duplicate coverage passes for cut fitting and audit with a bounded memory comparison.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -54,9 +54,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 58,
-    "commit": "b149f9824b19c6db8f8a61995583fe046d7807a8",
-    "pr_ci": 50407725021,
-    "windows_artifact": 17275881819
+    "pull_request": 59,
+    "commit": "8c9bd5ed51ca662f28ee39cc36b2f0b96786d39c",
+    "pr_ci": 50416807700,
+    "windows_artifact": 17279133231
   }
 }

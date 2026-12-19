@@ -369,3 +369,28 @@ def test_print_export_with_oblique_texel_contact(tmp_path, capsys, green_overlap
         with zipfile.ZipFile(output) as archive:
             verified = json.loads(archive.read("report.json"))
         assert verified["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+def test_diagonal_uv_strip_skips_outside_rows(monkeypatch):
+    from types import SimpleNamespace
+
+    from colorsplit import texture_samples
+
+    size = 32
+    uv = np.array([[[0., 0.], [31.5/size, 31.5/size], [0., 0.]]])
+    image = Image.new("RGB", (size, size), "red")
+    span = texture_samples.TextureSpan(0, 1, uv, image, np.ones(3), None, top_left=True)
+    source = SimpleNamespace(triangles=np.array([[[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]]]))
+    model = SimpleNamespace(texture_spans=[span])
+    calls = 0
+    clip = texture_samples._clip
+
+    def count_clip(*args):
+        nonlocal calls
+        calls += 1
+        return clip(*args)
+
+    monkeypatch.setattr(texture_samples, "_clip", count_clip)
+    covered = [texel for _, _, _, texel in texture_samples._footprints(model, source)]
+    assert covered == [[row, row] for row in range(size)]
+    assert calls < 16 * size
