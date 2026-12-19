@@ -1,5 +1,6 @@
 # Changelog
 
+- Skip rows outside each clipped UV column while retaining the original coverage budget and contact checks.
 - Reuse per-material texel color conversion and source triangles during GLB coverage checks.
 - Preserve texture-derived cut candidates for known colors when the coverage audit must report an additional color.
 - Resolve ambiguous texel contacts with exact arithmetic while retaining real tiny color footprints.

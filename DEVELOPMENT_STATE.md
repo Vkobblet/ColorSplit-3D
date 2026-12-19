@@ -91,3 +91,11 @@ Base fc73fa7 (#57) exports the tangent GLB, but replacing the tangent with a tin
 Base b149f98 (#58). Microsoft Avocado (CC0, Khronos glTF-Sample-Assets revision 6927e3f720516e33929f0361d564a2c075f4b3d2) has 682 faces. The benchmark forces nearest/repeat in a temporary copy and keeps the image and mesh. Reproduce with `python benchmarks/texel_audit.py /path/to/Avocado.glb` and add `--profile` to inspect clipping. Source SHA-256 is ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4.
 
 The base profile performed 506,944 floating-point clips and zero exact-clipping fallbacks. It also accessed the mesh triangle cache once per output footprint and repeatedly converted RGB through the same material factor. Hoist triangle lookup and convert the 256 byte values per channel once per material span. Two consecutive alternating pairs took 14.31/8.11 s and 14.14/9.85 s (base/candidate). Both emitted 115,300 identical footprints before texel_budget, with matching SHA-256 518613e90cf3d89ed47e825fcc5c3b07dcd7330bd3fcc46fd28af0ec407eba8b. This times the bounded audit, not a complete split. The exact-contact regressions still cover the fallback.
+
+## Skip outside texel rows
+
+Base 8c9bd5e (#59) clipped every row in the face's bounding rectangle for every column. On the synthetic 32-texel diagonal, that cost 2,116 clip calls. Derive an inclusive row range per clipped column and retain one neighboring row at each end. The same 32 texels remain covered with fewer than 512 calls. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k diagonal_uv_strip`.
+
+Two alternating Microsoft Avocado nearest-repeat benchmark pairs took 8.72/6.68 and 8.17/6.17 seconds (base/candidate). Both produced 115,300 identical footprint records before texel_budget. SHA-256 of the ordered records was 518613e90cf3d89ed47e825fcc5c3b07dcd7330bd3fcc46fd28af0ec407eba8b. Reproduce with `python benchmarks/texel_audit.py /path/to/Avocado.glb`. The global rectangle-based work budget and exact contact check remain in use.
+
+The paired profile count fell from 506,944 to 250,390 clipping calls.
