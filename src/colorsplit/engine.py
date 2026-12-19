@@ -94,6 +94,51 @@ def _normalize(mesh, size):
     return m.apply_scale(size/limit)
 
 
+def _local_planar_cap(work, max_span):
+    """Close bounded triangular/quad gaps in an otherwise coplanar surface."""
+    incidence = np.bincount(work.edges_unique_inverse, minlength=len(work.edges_unique))
+    if np.any(incidence > 2):
+        return None
+    boundary = incidence[work.edges_unique_inverse] == 1
+    edges = work.edges[boundary]
+    if not 3 <= len(edges) <= 64:
+        return None
+    starts, ends = edges.T
+    edge_at = {int(vertex): index for index, vertex in enumerate(starts)}
+    if len(edge_at) != len(edges) or set(starts) != set(ends):
+        return None
+    face_ids = work.edges_face[boundary]
+    remaining = set(edge_at)
+    while remaining:
+        vertex = min(remaining)
+        loop = []
+        while vertex in remaining:
+            remaining.remove(vertex)
+            edge = edge_at[vertex]
+            loop.append(edge)
+            vertex = int(ends[edge])
+        if len(loop) not in (3, 4):
+            return None
+        a, b = work.vertices[edges[loop]].transpose(1, 0, 2)
+        side = b - a
+        if np.linalg.norm(a[:, None] - a, axis=2).max() > max_span:
+            return None
+        turns = np.cross(side, np.roll(side, -1, axis=0))
+        length = np.linalg.norm(turns[0])
+        if length < 1e-10:
+            return None
+        normal = turns[0] / length
+        neighbors = work.triangles[face_ids[loop]]
+        if (np.any(turns @ normal <= 1e-10)
+                or np.any(np.abs((neighbors - a[:, None]) @ normal) > 1e-5)
+                or np.any((np.cross(side[:, None], neighbors - a[:, None]) @ normal).min(axis=1) >= -1e-10)):
+            return None
+    repaired = work.copy()
+    if tr.repair.fill_holes(repaired) and _one(repaired):
+        return repaired
+    return None
+
+
 def _prepared(source, c):
     work = source.copy()
     work.merge_vertices(merge_tex=True, merge_norm=True)
@@ -111,6 +156,14 @@ def _prepared(source, c):
     if not c.repair:
         return None, "single_volume_required"
     pitch = c.repair_pitch_mm
+    capped = _local_planar_cap(work, 2 * pitch)
+    if capped is not None:
+        try:
+            validated = _bool("union", capped, capped)
+            if _one(validated):
+                return validated, "local_planar_cap"
+        except (ValueError, RuntimeError):
+            pass
     if int(np.prod(np.ceil(work.extents/pitch)+7)) > 1_600_000:
         return None, "repair_grid_limit"
     grid = work.voxelized(pitch=pitch)

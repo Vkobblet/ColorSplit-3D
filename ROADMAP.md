@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Opt-in repair closes bounded planar gaps and skips the local cap when adjacent faces form a recess.
 - Repair reports expose both directed shape errors. The CC0 crab has verified exterior deviations after voxel repair and remains a refusal control.
 - Closed GLB controls verify nearest magnification on a varying atlas when both authored UV scales are zero.
 - The small-texture audit recognizes constant material output when exact zero factors mask varying RGB channels. It still refuses unverified varying mipmapped atlases.
