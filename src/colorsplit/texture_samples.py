@@ -98,6 +98,16 @@ def base_color_filter_scope(document, materials, image_stats):
             if scope in (None, "single_texel"):
                 scope = constant_scope
             continue
+        transform = ref.get("extensions", {}).get("KHR_texture_transform")
+        scale = transform.get("scale") if isinstance(transform, dict) else None
+        if (filters[0] in (9729, 9984, 9985, 9986, 9987) and filters[1] == 9728
+                and not texture.get("extensions") and scale == [0, 0]
+                and all(type(value) in (int, float) for value in scale)):
+            # A zero UV derivative selects magnification at the fixed sample point.
+            # The UV adapter validates and applies the declared transform.
+            if scope != "nearest_assumed":
+                scope = "nearest_magnification"
+            continue
         if any(f is not None and f != 9728 for f in filters):
             return "unsupported"
         if None in filters:
