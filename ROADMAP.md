@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Mixed uniform and varying materials now have a closed GLB export and a paired filter refusal control.
 - The licensed swatch control covers wide UVs on verified uniform 4×4 textures.
 - The BoxTextured swatch benchmark covers thousands of UV repeats per axis without repeating constant coverage work.
 - The licensed swatch control now covers clamp and mirrored repeat at out-of-range UVs.

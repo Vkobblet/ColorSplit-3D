@@ -420,6 +420,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     materials = [] if geometry_only else active_triangle_materials(gl)
     checked_images = set()
     constant_images = {}
+    data_buffers = {}
     bin_header = 20 + struct.unpack_from("<I", data, 12)[0] if suffix == "glb" else None
     for mat in materials:
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
@@ -443,10 +444,18 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 buffer = gl["buffers"][view["buffer"]]
                 start = view.get("byteOffset", 0)
                 end = start + view["byteLength"]
-                if (external := refs.get(buffer.get("uri"))) is not None:
-                    if not 0 <= start < end <= min(len(external), buffer["byteLength"]):
-                        raise ValueError("Invalid external glTF base-color image buffer view")
-                    payload = external[start:end]
+                buffer_uri = buffer.get("uri")
+                buffer_bytes = refs.get(buffer_uri)
+                if buffer_uri and buffer_uri.startswith("data:"):
+                    if buffer_uri not in data_buffers:
+                        data_buffers[buffer_uri] = base64.b64decode(
+                            unquote(buffer_uri.partition(",")[2]), validate=True)
+                    buffer_bytes = data_buffers[buffer_uri]
+                if buffer_bytes is not None:
+                    if not 0 <= start < end <= min(len(buffer_bytes), buffer["byteLength"]):
+                        raise ValueError("Invalid glTF base-color image buffer view")
+                    payload = buffer_bytes[start:end]
+                    del buffer_bytes
                 elif bin_header is not None and view["buffer"] == 0 and not buffer.get("uri"):
                     length, chunk_type = struct.unpack_from("<I4s", data, bin_header)
                     if (chunk_type != b"BIN\0" or not 0 <= start < end <= length
@@ -467,6 +476,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                     warnings.append("Could not decode a glTF base-color image.")
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and not set(ref.get("extensions", {})) - {EXT})
+    data_buffers.clear()
     base_color_filter = base_color_filter_scope(gl, materials, constant_images)
     if base_color_filter == "unsupported":
         warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")

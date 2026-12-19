@@ -129,3 +129,7 @@ On base 442ef57 (#64), the wide-UV BoxTextured repaint with repeat or mirror ref
 ## Uniform multi-texel GLB swatches
 
 Base 009de85 (#65) refused a BoxTextured repaint with 4×4 uniform images, linear filters, clamp and wide UVs. The decoder now verifies exact RGBA equality in single-frame images up to 4,096 pixels and reuses one footprint per face. A varying texel still blocks unsupported sampling. The licensed repaint exports at -2.600 mm, audits 20 records and reopens with red and blue and zero measured overlap. Reproduce with the BoxTextured generator flags `--uniform-atlas --wrap clamp --wide-uv` and `python -m pytest -q tests/test_gltf_base_color_filter.py -k constant_texture_sampling`.
+
+## Mixed sampler data buffers
+
+Base 1a1f73e (#66) refused a closed two-color shell with a uniform linear/clamp cap in a data URI buffer and nearest/repeat walls in the binary chunk. The texture verifier lacked the cap image's decoded buffer bytes. Validate the image view against the decoded and declared lengths, then classify the actual image. The fixture exports and reopens with red and blue and zero measured overlap. Changing the walls to linear still refuses. The CC BY BoxTextured swatch benchmark also reopens with the expected two regions. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k mixed_samplers`.

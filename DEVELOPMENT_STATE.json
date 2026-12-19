@@ -1,11 +1,11 @@
 {
-  "base_commit": "009de85a1af8f81abfb25c92689b3fa394b4c127",
-  "branch": "fix/uniform-gltf-color-textures",
-  "scope": "Verify exact constant RGBA in small GLB base-color images.",
+  "base_commit": "1a1f73e56823824f2970867393d6db31262cba89",
+  "branch": "fix/gltf-mixed-sampler-data-buffer",
+  "scope": "Verify base-color image views stored in data URI buffers.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "163 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "165 passed, Debian 13 / Python 3.12, Qt offscreen",
     "licensed_pilot": {
       "settings": "65 mm, grid 0.6 mm, five labels, body pitch 0.45 mm, nearest UV, 45-second per-model timeout, hashes verified from benchmarks/inputs.csv",
       "cat": "Both modes refused at repair_grid_limit.",
@@ -48,7 +48,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Verify mixed uniform and varying base-color textures with independent samplers.",
+  "next_step": "Test invalid image buffer-view bounds with dedicated CLI controls.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -56,9 +56,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 65,
-    "commit": "009de85a1af8f81abfb25c92689b3fa394b4c127",
-    "pr_ci": 50452493290,
-    "windows_artifact": 17295267325
+    "pull_request": 66,
+    "commit": "1a1f73e56823824f2970867393d6db31262cba89",
+    "pr_ci": 50458674238,
+    "windows_artifact": 17297822473
   }
 }
