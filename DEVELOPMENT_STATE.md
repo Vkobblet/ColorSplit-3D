@@ -117,3 +117,7 @@ Single sequential full-CLI pairs (wall seconds and peak RSS in KiB, base/candida
 ## Licensed single-texel filter control
 
 On f7e9397 (#62), known linear filters blocked print export even when each base-color image had one decoded texel and thus no interpolation variation. Accept valid filter enums for verified single-texel, single-frame images. Keep refusals for unknown enums and varying images. The licensed derivative of Cesium BoxTextured (CC BY 4.0) now exports at -2.600 mm with 20 audited footprints, two reopened verified STLs, both 3MF colors and zero measured overlap. Base refused at texture_sampling_unavailable. The native logo asset still refuses on the linear filter. Reproduction and attribution are in benchmarks/README.md. Synthetic controls are in `python -m pytest -q tests/test_gltf_base_color_filter.py -k single_texel`.
+
+## Single-texel wrap controls
+
+Base 5bf5a16 (#63) refused clamp and mirrored repeat even for verified single-texel base-color images. Accept these known modes for that case. The licensed BoxTextured repaint variants at UV (-1.25, 2.25) now export at -2.600 mm and reopen with the expected red and blue and zero measured overlap. The base refused both as texture_sampling_unavailable. Keep refusals for unknown enum values and unsupported wrap on a varying texture. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'single_texel or wrap_sampler'` and the benchmark with `--wrap clamp` or `--wrap mirror`.

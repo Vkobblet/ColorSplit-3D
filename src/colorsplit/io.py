@@ -415,7 +415,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     unchecked_texture = False
     uv_compatible = True
     from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, transformed_uv
-    from .texture_samples import active_triangle_materials, base_color_filter_scope
+    from .texture_samples import active_triangle_materials, base_color_filter_scope, is_single_texel_texture
     materials = [] if geometry_only else active_triangle_materials(gl)
     checked_images = set()
     single_texel_images = set()
@@ -481,7 +481,9 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             texture = gl["textures"][ref["index"]]
             if "sampler" in texture:
                 sampler = gl["samplers"][texture["sampler"]]
-                if any(sampler.get(key, 10497) != 10497 for key in ("wrapS", "wrapT")):
+                allowed_wraps = (10497, 33071, 33648) if is_single_texel_texture(
+                    texture, single_texel_images) else (10497,)
+                if any(sampler.get(key, 10497) not in allowed_wraps for key in ("wrapS", "wrapT")):
                     uv_compatible = False
                     warnings.append("Base-color texture uses an unsupported wrap mode.")
                     break

@@ -125,9 +125,10 @@ def test_same_image_other_sampler_and_inactive_scene_do_not_block(tmp_path, caps
 
 
 @pytest.mark.parametrize("active_clamp", [False, True])
-def test_clamp_sampler_only_blocks_active_base_color(tmp_path, active_clamp):
+@pytest.mark.parametrize("wrap_mode", [33071, 33648])
+def test_wrap_sampler_only_blocks_active_base_color(tmp_path, active_clamp, wrap_mode):
     header, binary = _scene(tmp_path)
-    header["samplers"] = [_sampler(), {**_sampler(), "wrapT": 33071}]
+    header["samplers"] = [_sampler(), {**_sampler(), "wrapT": wrap_mode}]
     header["textures"][0]["sampler"] = int(active_clamp)
     header["textures"].append({**header["textures"][0], "sampler": 1})
     header["materials"][0]["pbrMetallicRoughness"]["metallicRoughnessTexture"] = {"index": 1}
@@ -417,8 +418,11 @@ def test_diagonal_uv_strip_skips_outside_rows(monkeypatch):
     assert calls < 16 * size
 
 
-@pytest.mark.parametrize("filter_value,expected_code", [(9729, 0), (12345, 2)])
-def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_value, expected_code):
+@pytest.mark.parametrize("filter_value,wrap_mode,expected_code", [
+    (9729, 10497, 0), (12345, 10497, 2),
+    (9729, 33071, 0), (9729, 33648, 0), (9729, 12345, 2),
+])
+def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_value, wrap_mode, expected_code):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path/"control__stacked-two.glb").mesh
@@ -426,13 +430,13 @@ def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_va
     scene = trimesh.Scene()
     for mask, rgb in ((lower, (255, 0, 0)), (~lower, (0, 0, 255))):
         mesh = source.submesh([mask], append=True)
-        mesh.visual = TextureVisuals(uv=np.full((len(mesh.vertices), 2), .25),
+        mesh.visual = TextureVisuals(uv=np.tile([-1.25, 2.25], (len(mesh.vertices), 1)),
                                     material=PBRMaterial(baseColorTexture=Image.new("RGB", (1, 1), rgb)))
         scene.add_geometry(mesh)
     raw = scene.export(file_type="glb")
     size = struct.unpack_from("<I", raw, 12)[0]
     header = json.loads(raw[20:20+size])
-    header["samplers"] = [_sampler(filter_value, 9729)]
+    header["samplers"] = [{**_sampler(filter_value, 9729), "wrapS": wrap_mode, "wrapT": wrap_mode}]
     for tex in header["textures"]:
         tex["sampler"] = 0
     asset = _write(tmp_path/"solid-texture.glb", header, raw[20+size:])
@@ -444,5 +448,5 @@ def test_single_texel_base_colors_with_linear_filter(tmp_path, capsys, filter_va
         assert _material_colors(output) == {"#FF0000", "#0000FF"}
         assert report["texture_probe"]["texel_cells"] > 0
     else:
-        assert report["base_color_filter"] == "unsupported"
+        assert report["reason"] == "texture_sampling_unavailable"
         assert not output.exists()

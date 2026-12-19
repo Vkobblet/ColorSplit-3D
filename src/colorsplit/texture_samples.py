@@ -43,6 +43,11 @@ def active_triangle_materials(document):
     return [materials[index] for index in sorted(indices)]
 
 
+def is_single_texel_texture(texture, single_texel_images):
+    """Match a decoded single texel without an alternate extension source."""
+    return texture.get("source") in single_texel_images and not texture.get("extensions")
+
+
 def base_color_filter_scope(document, materials, single_texel_images):
     """Classify filters for the selected triangle materials."""
     textures = document.get("textures", [])
@@ -60,7 +65,7 @@ def base_color_filter_scope(document, materials, single_texel_images):
             return "unsupported"
         sampler = {} if sampler_id is None else samplers[sampler_id]
         filters = (sampler.get("minFilter"), sampler.get("magFilter"))
-        if (texture.get("source") in single_texel_images and not texture.get("extensions")
+        if (is_single_texel_texture(texture, single_texel_images)
                 and filters[0] in (None, 9728, 9729, 9984, 9985, 9986, 9987)
                 and filters[1] in (None, 9728, 9729)):
             if scope is None:

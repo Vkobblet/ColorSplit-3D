@@ -54,3 +54,5 @@ python -m colorsplit split /tmp/boxtextured-repainted.glb -o /tmp/boxtextured-pr
 ```
 
 The generator checks the source hash, divides the exterior triangles at a planar material seam, removes temporary cut caps and replaces the original texture with two single-texel swatches using explicit linear filters. Check the reopened assembly for red and blue and zero overlap. The native logo asset remains a separate refusal control. Keep both GLBs out of Git.
+
+Add `--wrap clamp` or `--wrap mirror` when generating the repaint to test these modes with UV outside the unit tile. Use a fresh output path for each variant.

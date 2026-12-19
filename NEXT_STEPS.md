@@ -1,6 +1,6 @@
 # Next steps
 
-- Add a paired check for single-texel base-color images with clamp or mirrored wrap and verify that textured multi-texel refusals remain conservative.
+- Check whether large UV ranges on verified single-texel images trigger unnecessary texel-budget refusals.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
 - Compare how Bambu Studio and OrcaSlicer place the same verified assembly. Record slicer placement and physical fit separately.
