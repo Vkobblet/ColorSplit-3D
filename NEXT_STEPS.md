@@ -1,6 +1,6 @@
 # Next steps
 
-- Profile duplicated coverage passes in cut fitting and final verification. Check whether reuse is possible with a bounded memory cost.
+- Measure full CLI latency and RSS on a licensed closed textured GLB and a scan beyond the footprint cache limit.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
 - Compare how Bambu Studio and OrcaSlicer place the same verified assembly. Record slicer placement and physical fit separately.
