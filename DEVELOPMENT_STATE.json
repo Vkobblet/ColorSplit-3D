@@ -1,11 +1,12 @@
 {
-  "base_commit": "add450ebc00385cbaea532073459eea9a66ace46",
-  "branch": "fix/repair-small-planar-boundaries",
-  "scope": "Close small coplanar gaps in opt-in repair before trying voxelization.",
+  "base_commit": "212be204ce5df28ea04f309bf21d961b47c991f4",
+  "branch": "fix/repair-buried-component-interfaces",
+  "scope": "Join open attachments with closures strictly inside existing convex solids.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "196 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "200 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "buried_interface_repair": "Synthetic GLB lowered prepared face count from 20,496 to 36 and independently reopened both colors with zero sampled p95 and zero overlap. Gap, touching and partial coverage skip the local repair. The nearest-only CC0 crab still refused at 5.9861 mm.",
     "local_planar_cap": "A synthetic two-color GLB goes from 49,176 faces after voxel preparation to 24 with the local cap. Both colors reimport, sampled shape p95 is zero and measured overlap is zero. Small recess and large flat loops skip the local cap. The nearest-only crab still refuses at p95 5.9861 mm.",
     "crab_directional_repair": "Default 0.85 mm pitch, prepared-to-source p95 0.8516 mm and source-to-prepared p95 5.9861 mm. Of 631 source samples above 1.5 mm, 32 were visible on the original via first-hit rays, with a maximum deviation of 4.5218 mm. Pitches of 0.65 and 0.55 mm also refuse.",
     "fixed_uv_filter": "Zero UV scale and declared nearest magnification export two closed parts from a shared varying atlas. Partial collapse, unsupported minification, linear magnification and unspecified magnification refuse. Repainted CC BY BoxTextured reopens red and blue with 20 footprints and zero overlap.",
@@ -61,7 +62,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure distances from the nearest-only CC0 crab's four-edge loops to adjacent closed components and their best-fit planes before considering open-interface repair.",
+  "next_step": "Inspect matching edges and opposite normals for the three larger exposed planar loops of the nearest-only CC0 crab before proposing another repair.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -69,9 +70,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 74,
-    "commit": "add450ebc00385cbaea532073459eea9a66ace46",
-    "pr_ci": 50522527985,
-    "windows_artifact": 17323254518
+    "pull_request": 75,
+    "commit": "212be204ce5df28ea04f309bf21d961b47c991f4",
+    "pr_ci": 50528878077,
+    "windows_artifact": 17326042473
   }
 }

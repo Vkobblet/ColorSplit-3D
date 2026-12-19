@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Opt-in interface repair can join an open attachment inside a convex body. Exposed and partially covered boundaries are refusal controls for this path.
 - Opt-in repair closes bounded planar gaps and skips the local cap when adjacent faces form a recess.
 - Repair reports expose both directed shape errors. The CC0 crab has verified exterior deviations after voxel repair and remains a refusal control.
 - Closed GLB controls verify nearest magnification on a varying atlas when both authored UV scales are zero.

@@ -1,5 +1,6 @@
 # Changelog
 
+- With repair enabled, join open attachments before voxelization when every closure triangle lies strictly inside an existing convex solid.
 - With repair enabled, close small coplanar triangular or quadrilateral gaps before trying voxel repair.
 - Report each direction of the sampled shape comparison, including the number of samples above the shape limit.
 - Accept valid glTF minification filters when a zero-scale UV transform fixes the sample point and magnification explicitly uses nearest.

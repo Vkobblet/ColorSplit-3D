@@ -214,3 +214,39 @@ def test_local_cap_skips_recess_and_large_loop(depth, half_width):
     model = _block_with_open_patch(depth, half_width)
     work = _normalize(model.mesh, 65)
     assert _local_planar_cap(work, 1.7) is None
+
+
+def _block_with_open_attachment(bottom_z):
+    model = color_block()
+    attachment = tr.creation.box([6, 6, 24 - bottom_z])
+    attachment.apply_translation([0, 0, (24 + bottom_z) / 2])
+    attachment.update_faces(attachment.face_normals[:, 2] > -0.99)
+    model.mesh = tr.util.concatenate([model.mesh, attachment])
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (len(attachment.faces), 1))))
+    return model
+
+
+def test_repair_joins_component_with_buried_interface(tmp_path):
+    model = _block_with_open_attachment(17.5)
+    assert split(model, Config(samples=1024)).report["reason"] == "single_volume_required"
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "buried_interface_union"
+    assert result.report["shape_p95_mm"] < 1e-4
+    assert result.report["score"] == 1.0
+    assert all(_one(part.mesh) for part in result.parts)
+    path = tmp_path / "attachment.zip"
+    write_bundle(result, path)
+    with zipfile.ZipFile(path) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("bottom_z,offset", [(18.1, 0.0), (18.0, 0.0), (17.5, 11.0)])
+def test_buried_interface_repair_requires_complete_interior_attachment(bottom_z, offset):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    model = _block_with_open_attachment(bottom_z)
+    if offset:
+        model.mesh.vertices[len(color_block().mesh.vertices):, 0] += offset
+    work = _normalize(model.mesh, 65)
+    assert _buried_interface_union(work) is None
