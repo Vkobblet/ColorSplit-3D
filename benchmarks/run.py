@@ -157,6 +157,25 @@ def run_case(our_args,entry,path,mode):
             'triangles':glb_triangles(path), 'part_count':len(stls), 'geometry_files':geometry,
             'bundle':str(bundle.relative_to(our_args.output)) if has_zip else None,'report':report}
 
+def bambu_plate(result_file, gcode):
+    try:
+        report = json.loads(result_file.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ValueError("Missing slicer result.json.") from None
+    except (OSError, ValueError):
+        raise ValueError("Unreadable slicer result.json.") from None
+    if not isinstance(report, dict) or type(report.get("return_code")) is not int:
+        raise ValueError("Slicer report has no valid return code.")
+    if report["return_code"] != 0:
+        raise ValueError(report.get("error_string") or "Slicer reported failure.")
+    plates = report.get("sliced_plates")
+    if not isinstance(plates, list) or len(plates) != 1 or not isinstance(plates[0], dict):
+        raise ValueError("Expected one completed slice plate.")
+    if not gcode.is_file() or gcode.stat().st_size == 0:
+        raise ValueError("Missing or empty plate toolpath.")
+    return plates[0]
+
+
 def bambu_sample(args,rows):
     if not args.bambu:
         return []
@@ -189,16 +208,25 @@ def bambu_sample(args,rows):
                      '--arrange','1','--slice','0','--outputdir',str(dest),str(payload)]
                 rc,out,err,secs,timed,_rss=process(cmd,90,os.environ|{'HOME':str(home),'XDG_CONFIG_HOME':str(home)})
                 (dest/'cli.log').write_bytes(out+b'\n'+err)
-                try:r=json.loads(result_file.read_text())
-                except (OSError,ValueError):r={}
-                plates=r.get('sliced_plates') or []
-                plate=plates[0] if plates else {}
-                ok=not timed and rc==0 and r.get('return_code',0)==0 and gcode.is_file()
+                plate = {}
+                reason = "Timed out" if timed else None
+                if not timed:
+                    try:
+                        plate = bambu_plate(result_file, gcode)
+                    except (OSError, ValueError) as exc:
+                        reason = str(exc)
+                    if rc != 0:
+                        reason = f"Slicer exited with code {rc}." + (f" {reason}" if reason else "")
+                ok = reason is None
+                filaments = plate.get('filaments')
+                if not isinstance(filaments, list):
+                    filaments = []
                 results.append({'filename':case['filename'],'mode':case['mode'],'stl':name,
                                 'nozzle_mm':.4,'support_enabled':True,'result':'sliced' if ok else 'failed',
                                 'wall_seconds':secs,'estimate_seconds':plate.get('total_predication'),
-                                'estimated_grams':sum(f['total_used_g'] for f in plate.get('filaments',[]) if 'total_used_g'in f),
-                                'warning':plate.get('warning_message'), 'reason':'Timed out' if timed else r.get('error_string'),
+                                'estimated_grams':sum(f['total_used_g'] for f in filaments
+                                                      if isinstance(f, dict) and type(f.get('total_used_g')) in (int, float)),
+                                'warning':plate.get('warning_message'), 'reason':reason,
                                 'gcode_sha256':sha(gcode) if ok else None})
                 gcode.unlink(missing_ok=True) # recording hash is enough; do not distribute machine instructions
     return results

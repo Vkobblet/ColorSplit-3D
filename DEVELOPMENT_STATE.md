@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Licensed A1 digital acceptance, 19 December 2026
+
+Base `b8400a848dc1a1cbcd7fa5d9bf5159e970dde7d5` ([PR #68](https://github.com/Vkobblet/ColorSplit-3D/pull/68), [Windows package CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50474974485)). The repainted BoxTextured control round-tripped both colors and both closed solids, then passed separate Bambu Studio A1 STL slices at 0.2 and 0.4 mm. See the commands and evidence in [benchmarks/README.md](benchmarks/README.md#digital-a1-check-19-december-2026).
+
+The benchmark counted success with a missing report, no plate, or an empty toolpath. A JSON `null` report crashed the sampler. The candidate requires explicit success from both the CLI and its report, one plate, and a nonempty toolpath. Four negative controls and a positive control run with `python -m pytest -q tests/test_benchmark_bambu.py`. The patched runner also accepted both actual 0.4 mm STL slices.
+
 - Local alpha: `0.1.0a0` / `v0.1.0-alpha`. Main is the conservative uniform-axis solver. The independently tested adaptive seam solver stays on `experiment/adaptive-color-seams`; do not present branch results as main benchmark results.
 - Main benchmark software at `04724220472d79d9a467f1c790915ca07454f485` (see also source.sha256 in the evidence ZIP). 33 models: 30 public assets, three synthetic controls, 65 mode runs. 0/30 public exported in either mode, 1/3 controls exported at 99.825% sampled color score. No claims about unseen models, actual fit or strength.
 - Positive control: both print STLs and both fit-coupon STLs reopened as single positive volumes; both 3MF objects reopened, with zero measured assembled overlap. Actual Bambu Studio digital slices of the two print STLs passed with A1 PLA at 0.4 mm and 0.2 mm. No print jobs were sent. The application does not invoke Bambu itself.

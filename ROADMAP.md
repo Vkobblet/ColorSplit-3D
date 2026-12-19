@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The licensed BoxTextured control has separate digital A1 slices at 0.2 and 0.4 mm. OrcaSlicer placement and physical fit are open.
 - CLI texture coverage includes malformed image view indices and actual versus declared buffer lengths.
 - Mixed uniform and varying materials now have a closed GLB export and a paired filter refusal control.
 - The licensed swatch control covers wide UVs on verified uniform 4×4 textures.
