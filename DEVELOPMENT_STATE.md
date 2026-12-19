@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Cross-slicer acceptance and indexed print jobs
+
+Base `9f57e751e373b07f3828426bb678c96e8c3419fc` ([PR #69](https://github.com/Vkobblet/ColorSplit-3D/pull/69), [Windows artifact](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50492062653/artifacts/17311402027)). [OrcaSlicer and Bambu Studio](benchmarks/README.md#orcaslicer-comparison) produced the same layer counts at both nozzle sizes. OrcaSlicer generated upper STL supports under the supplied presets.
+
+The benchmark previously counted only one part in a mixed STL/3MF bundle and rejected an all-3MF print bundle. Now it counts both formats under `print/` and submits each separate file with its own extension. The real Bambu CLI sliced both mixed BoxTextured jobs and the numerical indexed fallback. `python -m pytest -q tests/test_benchmark_bambu.py` covers mixed and all-indexed bundles and rejects an assembly-only archive. The independent post-export audit still assumes two STLs and is the next step.
+
 ## Licensed A1 digital acceptance, 19 December 2026
 
 Base `b8400a848dc1a1cbcd7fa5d9bf5159e970dde7d5` ([PR #68](https://github.com/Vkobblet/ColorSplit-3D/pull/68), [Windows package CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50474974485)). The repainted BoxTextured control round-tripped both colors and both closed solids, then passed separate Bambu Studio A1 STL slices at 0.2 and 0.4 mm. See the commands and evidence in [benchmarks/README.md](benchmarks/README.md#digital-a1-check-19-december-2026).

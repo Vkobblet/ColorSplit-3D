@@ -26,7 +26,7 @@ python benchmarks/run.py --output /tmp/colorsplit-benchmark --download --jobs 2 
   --bambu /path/to/BambuStudio/AppRun /path/to/a1-presets --bambu-limit 3
 ```
 
-The supplied A1 preset directory must contain `machine.json`, `process.json`, and `filament.json` for a 0.4 mm nozzle. The runner sends each chosen exported STL as its own monochrome job and enables support in the process settings. It archives the CLI log and result JSON and records the generated G-code SHA, but does not publish G-code or transmit any job to a printer. An export counts only if the CLI exit is zero, the ZIP validates, it includes exactly one report JSON and at least one STL. Slicing success additionally requires a successful CLI exit and real G-code; support warnings remain. Neither proves precision, adhesion, assembly or suitability for physical printing.
+The supplied A1 preset directory must contain `machine.json`, `process.json`, and `filament.json` for a 0.4 mm nozzle. The runner slices each chosen STL or indexed 3MF under `print/` as its own job and enables support. An export counts only if the CLI exits successfully, the ZIP validates, and it contains exactly one report JSON and at least one print part. The runner records `part_file` for either format and keeps `stl` for STL jobs. Slice success requires a successful CLI exit, an explicit successful report with one plate and a nonempty G-code file. It records the G-code hash and keeps the slicer report and log. These checks measure digital output. Physical print quality and fit require separate tests.
 
 `results.json` includes raw tool reports, aggregate counts per partition/configuration and a Bambu sample if requested. `results.csv` is the flattened view. The runner captures wall time, source triangle count when parsable, report color score, best candidate score where available, model output entries and best-effort peak memory (GNU time or polling Linux `VmHWM` so brief spikes may be missed). Color score is the engine’s stated digital metric; do not present it as human color judgment or shade fidelity. Blank values mean that metric was not computed, not zero. A refusal is a useful outcome on dirty geometry and is not counted as success.
 
@@ -73,3 +73,14 @@ Tested the uniform-atlas variant at 65 mm with the defaults (0.4 mm design nozzl
 | 0.2 mm | 0.10 mm | 330 | 351 | None |
 
 Bambu Studio also imported both objects from the reference `assembly.3mf`. Its Arrange operation placed them as separate objects with different print orientations from the STLs. That plate generated support at 0.2 mm. Use the separate print STLs for the intended print orientations. The 3MF colors were verified on independent re-import. Actual filament mapping in Bambu Studio and physical seating were untested.
+
+#### OrcaSlicer comparison
+
+[OrcaSlicer 2.5.4](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.4) received byte-identical STLs and identical 3MF member content. Both slicers received the same flattened Bambu A1 and Generic PLA preset files, with supports enabled. OrcaSlicer ran with `--arrange 1 --strict --slice 0 --export-statistics`. All six runs returned success with empty report warnings. OrcaSlicer also logged a noncritical collision calculation error for the 0.2 mm arranged reference.
+
+| A1 nozzle | Layers, base / upper / arranged 3MF | Support toolpaths, Bambu Studio | Support toolpaths, OrcaSlicer |
+| --- | --- | --- | --- |
+| 0.4 mm | 165 / 175 / 325 in both | None | Upper STL |
+| 0.2 mm | 330 / 351 / 650 in both | Arranged 3MF | Upper STL and arranged 3MF |
+
+Both slicers separated and laid out the two reference objects. OrcaSlicer recorded a 65 × 65 mm footprint per individual STL and narrowed each reference object along X after arranging it. Support detections come from the emitted feature labels. Socket clearance after slicing and physical fit remain unverified.

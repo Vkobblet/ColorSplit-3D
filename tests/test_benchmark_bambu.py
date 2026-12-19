@@ -48,3 +48,49 @@ def test_bambu_sample_requires_slice_evidence(tmp_path, monkeypatch, evidence):
         assert result["reason"]
         assert result["gcode_sha256"] is None
     assert not list(tmp_path.rglob("*.gcode"))
+
+
+@pytest.mark.parametrize("part_names", [
+    ["print/base.stl", "print/top.3mf"],
+    ["print/base.3mf", "print/top.3mf"],
+    [],
+])
+def test_benchmark_counts_and_slices_indexed_print_parts(tmp_path, monkeypatch, part_names):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks"))
+    import run as benchmark
+
+    preset_dir = tmp_path / "presets"
+    preset_dir.mkdir()
+    (preset_dir / "process.json").write_text("{}")
+    payloads = {name: name.encode("ascii") for name in [
+        *part_names, "assembly.3mf", "fit-coupon/01.stl",
+    ]}
+    sliced = []
+
+    def fake_process(cmd, timeout, env=None):
+        if env is None:
+            output = Path(cmd[cmd.index("--output") + 1])
+            with zipfile.ZipFile(output, "w") as bundle:
+                bundle.writestr("report.json", '{"status":"accepted"}')
+                for name, data in payloads.items():
+                    bundle.writestr(name, data)
+        else:
+            part = Path(cmd[-1])
+            sliced.append((part.suffix, part.read_bytes()))
+            (part.parent / "plate_1.gcode").write_text("toolpath")
+            (part.parent / "result.json").write_text('{"return_code":0,"sliced_plates":[{}]}')
+        return 0, b"", b"", 1, False, None
+
+    monkeypatch.setattr(benchmark, "process", fake_process)
+    args = SimpleNamespace(
+        output=tmp_path, bambu=("unused", preset_dir), bambu_limit=1, size=65, colors=2, timeout=30,
+    )
+    entry = {"filename": "control.glb", "partition": "synthetic-controls", "sha256": "unused"}
+    row = benchmark.run_case(args, entry, tmp_path / "control.glb", "strict")
+
+    assert row["part_count"] == len(part_names)
+    assert row["status"] == ("exported" if part_names else "error")
+    results = benchmark.bambu_sample(args, [row])
+    assert [result["part_file"] for result in results] == part_names
+    assert all(result["result"] == "sliced" for result in results)
+    assert sliced == [(Path(name).suffix, payloads[name]) for name in part_names]
