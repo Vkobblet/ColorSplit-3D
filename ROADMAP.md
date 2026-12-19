@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Opt-in repair welds numerical seams between open components without creating triangles. Larger gaps and incomplete boundary matches remain separate cases.
 - Opt-in interface repair can join an open attachment inside a convex body. Exposed and partially covered boundaries are refusal controls for this path.
 - Opt-in repair closes bounded planar gaps and skips the local cap when adjacent faces form a recess.
 - Repair reports expose both directed shape errors. The CC0 crab has verified exterior deviations after voxel repair and remains a refusal control.
