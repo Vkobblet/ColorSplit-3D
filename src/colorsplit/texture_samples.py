@@ -43,12 +43,26 @@ def active_triangle_materials(document):
     return [materials[index] for index in sorted(indices)]
 
 
-def is_single_texel_texture(texture, single_texel_images):
-    """Match a decoded single texel without an alternate extension source."""
-    return texture.get("source") in single_texel_images and not texture.get("extensions")
+def constant_image_scope(image):
+    """Recognize a single frame with exactly constant RGBA within a small pixel budget."""
+    if getattr(image, "n_frames", 1) != 1:
+        return None
+    if image.size == (1, 1):
+        return "single_texel"
+    if image.width * image.height <= 4096:
+        if all(lo == hi for lo, hi in image.convert("RGBA").getextrema()):
+            return "uniform_color"
+    return None
 
 
-def base_color_filter_scope(document, materials, single_texel_images):
+def constant_texture_scope(texture, constant_images):
+    """Use verified constant color only when no extension can replace the image."""
+    if not texture.get("extensions"):
+        return constant_images.get(texture.get("source"))
+    return None
+
+
+def base_color_filter_scope(document, materials, constant_images):
     """Classify filters for the selected triangle materials."""
     textures = document.get("textures", [])
     samplers = document.get("samplers", [])
@@ -65,17 +79,18 @@ def base_color_filter_scope(document, materials, single_texel_images):
             return "unsupported"
         sampler = {} if sampler_id is None else samplers[sampler_id]
         filters = (sampler.get("minFilter"), sampler.get("magFilter"))
-        if (is_single_texel_texture(texture, single_texel_images)
+        constant_scope = constant_texture_scope(texture, constant_images)
+        if (constant_scope is not None
                 and filters[0] in (None, 9728, 9729, 9984, 9985, 9986, 9987)
                 and filters[1] in (None, 9728, 9729)):
-            if scope is None:
-                scope = "single_texel"
+            if scope in (None, "single_texel"):
+                scope = constant_scope
             continue
         if any(f is not None and f != 9728 for f in filters):
             return "unsupported"
         if None in filters:
             scope = "nearest_assumed"
-        elif scope in (None, "single_texel"):
+        elif scope in (None, "single_texel", "uniform_color"):
             scope = "nearest_declared"
     return scope
 
@@ -213,10 +228,10 @@ def _footprints(model, source):
         image = np.asarray(span.image.convert("RGB"))
         height, width = image.shape[:2]
         color_table = _texel_color_table(span.factor)
-        single_texel = (width, height) == (1, 1) and getattr(span.image, "n_frames", 1) == 1
+        constant_color = constant_image_scope(span.image) is not None
         for face, uv in enumerate(span.uv_at_corners, span.start):
-            if single_texel:
-                # Repetition covers the entire face with the same texel.
+            if constant_color:
+                # The entire face samples the same color.
                 if checked == budget:
                     raise TextureAuditUnavailable("texel_budget")
                 checked += 1

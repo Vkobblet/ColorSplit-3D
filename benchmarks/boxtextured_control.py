@@ -23,6 +23,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--wrap", choices=("repeat", "clamp", "mirror"), default="repeat")
     parser.add_argument("--wide-uv", action="store_true", help="Span thousands of texture repeats")
+    parser.add_argument("--uniform-atlas", action="store_true", help="Use uniform 4×4 swatches")
     args = parser.parse_args()
     if hashlib.sha256(args.source.read_bytes()).hexdigest() != SOURCE_SHA256:
         parser.error("BoxTextured source does not match the pinned SHA-256")
@@ -31,6 +32,7 @@ def main():
     mesh.merge_vertices()
     mesh.apply_scale(.001)
     scene = trimesh.Scene()
+    swatch_size = (4, 4) if args.uniform_atlas else (1, 1)
     for direction, color in ((-1, (255, 0, 0)), (1, (0, 0, 255))):
         half = _box_cut(mesh, .04, lower=direction < 0)
         cap = np.all(np.isclose(half.triangles[:, :, 2], .04), axis=1)
@@ -38,7 +40,7 @@ def main():
         half.remove_unreferenced_vertices()
         uv = half.vertices[:, :2]*8192 if args.wide_uv else np.tile([-1.25, 2.25], (len(half.vertices), 1))
         half.visual = TextureVisuals(uv=uv,
-                                     material=PBRMaterial(baseColorTexture=Image.new("RGB", (1, 1), color)))
+                                     material=PBRMaterial(baseColorTexture=Image.new("RGB", swatch_size, color)))
         scene.add_geometry(half)
     raw = scene.export(file_type="glb")
     size = struct.unpack_from("<I", raw, 12)[0]

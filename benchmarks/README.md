@@ -58,3 +58,5 @@ The generator checks the source hash, divides the exterior triangles at a planar
 Add `--wrap clamp` or `--wrap mirror` when generating the repaint to test these modes with UV outside the unit tile. Use a fresh output path for each variant.
 
 Add `--wide-uv` to span thousands of repeat tiles while keeping the two verified 1×1 textures. The expected result is one coverage record per textured face, both 3MF colors and zero measured assembled overlap.
+
+Add `--uniform-atlas --wrap clamp --wide-uv` to check 4×4 single-frame swatches with identical RGBA in every texel. Both assembly colors and the coverage count should match the corresponding 1×1 control.

@@ -1,5 +1,6 @@
 # Changelog
 
+- Verify small exactly uniform base-color images before using filter and wrap invariance.
 - Audit one footprint per face for single-texel images even when UVs span many repeats.
 - Accept clamp and mirrored repeat on verified single-texel base-color images.
 - Accept valid linear or mipmapped filters for verified single-texel base-color images.

@@ -415,10 +415,11 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     unchecked_texture = False
     uv_compatible = True
     from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, transformed_uv
-    from .texture_samples import active_triangle_materials, base_color_filter_scope, is_single_texel_texture
+    from .texture_samples import (active_triangle_materials, base_color_filter_scope,
+                                  constant_image_scope, constant_texture_scope)
     materials = [] if geometry_only else active_triangle_materials(gl)
     checked_images = set()
-    single_texel_images = set()
+    constant_images = {}
     bin_header = 20 + struct.unpack_from("<I", data, 12)[0] if suffix == "glb" else None
     for mat in materials:
         ref=mat.get("pbrMetallicRoughness",{}).get("baseColorTexture",{})
@@ -459,14 +460,14 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                         if image.width * image.height > _MAX_PIXELS:
                             raise ValueError("Material texture exceeds the pixel limit")
                         image.load()
-                        if image.size == (1, 1) and getattr(image, "n_frames", 1) == 1:
-                            single_texel_images.add(image_index)
+                        if (scope := constant_image_scope(image)) is not None:
+                            constant_images[image_index] = scope
                 except OSError:
                     unchecked_texture = True
                     warnings.append("Could not decode a glTF base-color image.")
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and not set(ref.get("extensions", {})) - {EXT})
-    base_color_filter = base_color_filter_scope(gl, materials, single_texel_images)
+    base_color_filter = base_color_filter_scope(gl, materials, constant_images)
     if base_color_filter == "unsupported":
         warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")
         uv_compatible = False
@@ -481,8 +482,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             texture = gl["textures"][ref["index"]]
             if "sampler" in texture:
                 sampler = gl["samplers"][texture["sampler"]]
-                allowed_wraps = (10497, 33071, 33648) if is_single_texel_texture(
-                    texture, single_texel_images) else (10497,)
+                allowed_wraps = (10497, 33071, 33648) if constant_texture_scope(
+                    texture, constant_images) else (10497,)
                 if any(sampler.get(key, 10497) not in allowed_wraps for key in ("wrapS", "wrapT")):
                     uv_compatible = False
                     warnings.append("Base-color texture uses an unsupported wrap mode.")
