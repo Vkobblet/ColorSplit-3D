@@ -1,6 +1,6 @@
 # Next steps
 
-- Benchmark texel audit cost on a dense licensed nearest-repeat GLB and quantify the effect of exact clipping on runtime.
+- Profile the clipping loop on dense UVs and look for a faster way to skip fully outside cells with identical coverage.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
 - Compare how Bambu Studio and OrcaSlicer place the same verified assembly. Record slicer placement and physical fit separately.

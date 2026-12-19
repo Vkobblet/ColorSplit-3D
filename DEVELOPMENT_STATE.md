@@ -85,3 +85,9 @@ On 4f5a43b (#56), clipping a triangle that was exactly tangent to a green texel 
 ## Closed oblique-contact shell
 
 Base fc73fa7 (#57) exports the tangent GLB, but replacing the tangent with a tiny green overlap causes the solver to drop the exact red/blue separator and report blue as lost. Preserve texture-derived separators for represented colors so the full footprint audit diagnoses the actual green loss. The tangent exports at 1.625 mm and the reopened 3MF retains red and blue with zero measured overlap. The overlap control identifies green and creates no ZIP. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k print_export_with_oblique`.
+
+## Dense texel audit profile
+
+Base b149f98 (#58). Microsoft Avocado (CC0, Khronos glTF-Sample-Assets revision 6927e3f720516e33929f0361d564a2c075f4b3d2) has 682 faces. The benchmark forces nearest/repeat in a temporary copy and keeps the image and mesh. Reproduce with `python benchmarks/texel_audit.py /path/to/Avocado.glb` and add `--profile` to inspect clipping. Source SHA-256 is ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4.
+
+The base profile performed 506,944 floating-point clips and zero exact-clipping fallbacks. It also accessed the mesh triangle cache once per output footprint and repeatedly converted RGB through the same material factor. Hoist triangle lookup and convert the 256 byte values per channel once per material span. Two consecutive alternating pairs took 14.31/8.11 s and 14.14/9.85 s (base/candidate). Both emitted 115,300 identical footprints before texel_budget, with matching SHA-256 518613e90cf3d89ed47e825fcc5c3b07dcd7330bd3fcc46fd28af0ec407eba8b. This times the bounded audit, not a complete split. The exact-contact regressions still cover the fallback.
