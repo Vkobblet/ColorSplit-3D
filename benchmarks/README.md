@@ -60,3 +60,16 @@ Add `--wrap clamp` or `--wrap mirror` when generating the repaint to test these 
 Add `--wide-uv` to span thousands of repeat tiles while keeping the two verified 1×1 textures. The expected result is one coverage record per textured face, both 3MF colors and zero measured assembled overlap.
 
 Add `--uniform-atlas --wrap clamp --wide-uv` to check 4×4 single-frame swatches with identical RGBA in every texel. Both assembly colors and the coverage count should match the corresponding 1×1 control.
+
+#### Digital A1 check, 19 December 2026
+
+Tested the uniform-atlas variant at 65 mm with the defaults (0.4 mm design nozzle and 0.25 mm clearance). The reopened bundle contained two watertight single-volume print STLs and a millimeter 3MF assembly with both swatch colors (`#0000FF`, `#FF0000`). The measured assembly overlap was 0 mm³. The splitter reported 100% coverage for both source regions and zero overlap across 26 sampled insertion poses.
+
+[Bambu Studio 02.09.02.65](https://github.com/bambulab/BambuStudio/releases/tag/v02.09.02.65) ran from its Ubuntu AppImage on Debian 13 with runtime libraries extracted locally. Use the bundled Bambu Lab A1 and Generic PLA presets for each nozzle, resolve their preset inheritance, and enable supports in the Standard process profile. Slice each `print/*.stl` separately using `--arrange 1 --slice 0`. The slicer reported one object and one filament per STL with no warnings.
+
+| A1 nozzle | Layer height | Base layers | Upper layers | Support toolpaths on separate STLs |
+| --- | --- | --- | --- | --- |
+| 0.4 mm | 0.20 mm | 165 | 175 | None |
+| 0.2 mm | 0.10 mm | 330 | 351 | None |
+
+Bambu Studio also imported both objects from the reference `assembly.3mf`. Its Arrange operation placed them as separate objects with different print orientations from the STLs. That plate generated support at 0.2 mm. Use the separate print STLs for the intended print orientations. The 3MF colors were verified on independent re-import. Actual filament mapping in Bambu Studio and physical seating were untested.

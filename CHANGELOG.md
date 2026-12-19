@@ -1,5 +1,6 @@
 # Changelog
 
+- Require a successful report, a completed plate and a nonempty toolpath before marking a Bambu Studio benchmark slice successful.
 - Reject invalid or negative image buffer-view indices before accepting glTF texture colors.
 - Verify GLB base-color images in data URI buffers so valid mixed samplers can export.
 - Verify small exactly uniform base-color images before using filter and wrap invariance.
