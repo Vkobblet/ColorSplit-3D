@@ -262,6 +262,12 @@ class TextureFootprints:
         # Reaching here certifies the scan completed without a budget error.
         self._cached = records
 
+    def replay(self):
+        """Read completed coverage or stream a fresh scan without buffering."""
+        if self._cached is not None:
+            return iter(self._cached)
+        return _footprints(self._model, self._source)
+
 
 def audit_print_texture(model, source, axis, cut, colors, *, footprints=None):
     """Check all positive-area nearest/repeat texel footprints on both sides."""

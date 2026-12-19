@@ -368,7 +368,7 @@ def split(model, config: Config = Config()) -> Result:
     if footprints is not None:
         from .texture_samples import audit_print_texture
         probe = audit_print_texture(model, orig, axis, report["cut_coordinate_mm"],
-                                    np.array([p.color for p in parts]), footprints=footprints)
+                                    np.array([p.color for p in parts]), footprints=footprints.replay())
         report["texture_probe"] = probe
         if "unavailable" in probe:
             return finish(work,"texture_sampling_unavailable")
