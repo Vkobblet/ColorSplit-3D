@@ -250,3 +250,43 @@ def test_buried_interface_repair_requires_complete_interior_attachment(bottom_z,
         model.mesh.vertices[len(color_block().mesh.vertices):, 0] += offset
     work = _normalize(model.mesh, 65)
     assert _buried_interface_union(work) is None
+
+
+def _block_with_split_seam(gap=0.004, missing_face=False):
+    model = color_block()
+    upper = model.mesh.triangles_center[:, 2] > 0
+    halves = []
+    for mask, shift in ((~upper, -gap / 2), (upper, gap / 2)):
+        half = model.mesh.submesh([mask], append=True, repair=False)
+        half.apply_translation([0, 0, shift])
+        halves.append(half)
+    if missing_face:
+        halves[1].update_faces(halves[1].face_normals[:, 2] < 0.99)
+    model.mesh = tr.util.concatenate(halves)
+    model.face_rgb = np.vstack((model.face_rgb[~upper],
+                               np.tile([248, 61, 72], (len(halves[1].faces), 1))))
+    return model
+
+
+def test_opt_in_welds_matching_numerical_seam(tmp_path):
+    model = _block_with_split_seam()
+    assert not model.mesh.is_watertight
+    assert split(model, Config(samples=1024)).report["reason"] == "single_volume_required"
+
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "paired_seam_weld"
+    assert result.report["shape_p95_mm"] < 0.004
+    assert result.report["score"] >= 0.999
+    path = tmp_path / "joined.zip"
+    write_bundle(result, path)
+    with zipfile.ZipFile(path) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("gap,missing_face", [(0.02, False), (0.004, True)])
+def test_seam_weld_requires_small_complete_boundary_pairs(gap, missing_face):
+    from colorsplit.engine import _normalize, _repair_weld_seams
+
+    model = _block_with_split_seam(gap, missing_face)
+    assert _repair_weld_seams(_normalize(model.mesh, 65)) is None

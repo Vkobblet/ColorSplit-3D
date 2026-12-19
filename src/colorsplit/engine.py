@@ -94,6 +94,50 @@ def _normalize(mesh, size):
     return m.apply_scale(size/limit)
 
 
+def _repair_weld_seams(work):
+    """Weld matching open edges across components within 0.01 mm."""
+    if len(work.faces) > 50_000:
+        return None
+    incidence = np.bincount(work.edges_unique_inverse)
+    if np.any(incidence > 2):
+        return None
+    boundary = incidence[work.edges_unique_inverse] == 1
+    edges = work.edges[boundary]
+    if not 6 <= len(edges) <= 64:
+        return None
+    vertices, degrees = np.unique(edges, return_counts=True)
+    if np.any(degrees != 2):
+        return None
+
+    positions = work.vertices[vertices]
+    distances = np.linalg.norm(positions[:, None] - positions, axis=2)
+    np.fill_diagonal(distances, np.inf)
+    nearby = distances <= 0.01
+    if np.any(nearby.sum(axis=1) != 1):
+        return None
+    mates = np.arange(len(work.vertices))
+    partner_indices = nearby.argmax(axis=1)
+    mates[vertices] = vertices[partner_indices]
+    labels = tr.graph.connected_component_labels(work.face_adjacency, node_count=len(work.faces))
+    by_edge = {tuple(edge): label for edge, label in zip(edges, labels[work.edges_face[boundary]])}
+    for (start, end), label in by_edge.items():
+        opposing = by_edge.get((mates[end], mates[start]))
+        if opposing is None or opposing == label:
+            return None
+
+    stitched = work.copy()
+    stitched.vertices[vertices] = (positions + positions[partner_indices]) * 0.5
+    stitched.faces = np.minimum(np.arange(len(work.vertices)), mates)[work.faces]
+    stitched.remove_unreferenced_vertices()
+    if not np.all(stitched.nondegenerate_faces() & stitched.unique_faces()) or not _one(stitched):
+        return None
+    try:
+        validated = _bool("union", stitched, stitched)
+    except (ValueError, RuntimeError):
+        return None
+    return validated if _one(validated) else None
+
+
 def _local_planar_cap(work, max_span):
     """Close bounded triangular/quad gaps in an otherwise coplanar surface."""
     incidence = np.bincount(work.edges_unique_inverse, minlength=len(work.edges_unique))
@@ -206,6 +250,9 @@ def _prepared(source, c):
             pass
     if not c.repair:
         return None, "single_volume_required"
+    stitched = _repair_weld_seams(work)
+    if stitched is not None:
+        return stitched, "paired_seam_weld"
     pitch = c.repair_pitch_mm
     capped = _local_planar_cap(work, 2 * pitch)
     if capped is not None:

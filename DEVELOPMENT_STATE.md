@@ -1,5 +1,13 @@
 # Development checkpoint — 12 December 2026
 
+## Opt-in weld of paired numerical seams
+
+Base `fd103a608bd69d62159f4c857c770c8f886aebf3` ([PR #76](https://github.com/Vkobblet/ColorSplit-3D/pull/76), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50533997160)). Open components with complete, uniquely matched and oppositely directed boundary edges can now be welded at a maximum separation of 0.01 mm. The weld moves paired vertices to midpoints and rejects collapsed or duplicated faces before Manifold validation. Run `python -m pytest -q tests/test_engine.py -k 'matching_numerical or complete_boundary'`.
+
+The synthetic GLB now prepares 16 faces where voxel repair previously prepared 25,888. The command-line export reported p95 0.0000 mm and agreement 0.99775. The independent audit confirmed both colors, closed parts and zero assembly overlap. Larger gaps, incomplete boundaries and repair-disabled inputs retain their previous handling.
+
+The closest oppositely directed edge between the crab's large open loops differs by 2.69178 mm in maximum endpoint distance. None match within 0.01 mm. The candidate continued through voxel repair and refused the same 5.9861 mm shape error. Further investigation can isolate the 16-edge loop against its nearby closed body without loosening the seam tolerance.
+
 ## Repair of buried attachment interfaces
 
 Base `212be204ce5df28ea04f309bf21d961b47c991f4` ([PR #75](https://github.com/Vkobblet/ColorSplit-3D/pull/75), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50528878077)). Opt-in repair can now join a bounded number of components when each added closure triangle lies strictly inside one existing convex solid. Candidate repair keeps the normal Manifold and shape, color and assembly gates. Run `python -m pytest -q tests/test_engine.py -k buried_interface` for the positive buried attachment and negative gap, touching and partial-coverage controls.
