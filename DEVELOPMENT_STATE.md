@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Mipmap sampler with a fixed UV sample
+
+Base `e4e2c7cecae293bdbcc5832bd56955a1aa64074a` ([PR #72](https://github.com/Vkobblet/ColorSplit-3D/pull/72), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50509467457)). A closed two-color solid with a varying shared atlas previously rejected minFilter 9987 even when both authored UV scale components were zero and magFilter was explicitly nearest. The candidate now verifies the fixed texel per surface, including minFilter 9729. Partial UV collapse, unsupported minification and unspecified or linear magnification remain refusal controls. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k min_filter_on_constant`.
+
+A locally repainted CC BY BoxTextured with the same fixed-UV scheme round-tripped red and blue. The audit checked 20 footprints and measured zero overlap. The unchanged original crab uses varying UVs. Its nearest-only repair diagnostic still requires investigation of the 5.9861 mm sampled p95 shape error.
+
 ## glTF filtering with masked color channels
 
 Base `ac27cd88828c6fb115508097c2ae0644e73e7246` ([PR #71](https://github.com/Vkobblet/ColorSplit-3D/pull/71), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50503365712)). A closed test solid used 4×4 swatches with variation only in green and a mipmapped sampler. The base refused even when the authored green factor was zero. The candidate can verify that the resulting material color is constant. It exports with clamp and repeat, and still refuses nonzero green factors of 0.00001 and 1. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k constant_texture_sampling`.

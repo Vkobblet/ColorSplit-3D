@@ -531,3 +531,51 @@ def test_mixed_samplers_with_uniform_image_in_data_buffer(tmp_path, capsys, vary
     else:
         assert code == 2 and not output.exists()
         assert report["base_color_filter"] == "unsupported"
+
+
+@pytest.mark.parametrize("scale, mag_filter, min_filter, should_export", [
+    ([0, 0], 9728, 9987, True),
+    ([0, 0], 9728, 9729, True),
+    ([0, 0.001], 9728, 9987, False),
+    ([0, 0], 9729, 9987, False),
+    ([0, 0], None, 9987, False),
+    ([0, 0], 9728, 12345, False),
+])
+def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filter, min_filter, should_export):
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    source = load_model(tmp_path / "control__stacked-two.glb").mesh
+    lower = source.triangles_center[:, 1] < -17
+    image = Image.fromarray(np.array([[[255, 0, 0], [0, 0, 255]]], dtype=np.uint8))
+    scene = trimesh.Scene()
+    for mask, name in ((lower, "red"), (~lower, "blue")):
+        piece = source.submesh([mask], append=True)
+        # Original UVs vary. The declared transform fixes the sample point.
+        uv = piece.vertices[:, [0, 2]] * 64
+        piece.visual = TextureVisuals(uv=uv, material=PBRMaterial(name=name, baseColorTexture=image))
+        scene.add_geometry(piece)
+    raw = scene.export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    header["extensionsUsed"] = ["KHR_texture_transform"]
+    header["samplers"] = [_sampler(min_filter, mag_filter)]
+    for texture in header["textures"]:
+        texture["sampler"] = 0
+    for material in header["materials"]:
+        ref = material["pbrMetallicRoughness"]["baseColorTexture"]
+        ref["extensions"] = {"KHR_texture_transform": {
+            "scale": scale,
+            "offset": [0.25 if material["name"] == "red" else 0.75, 0.5],
+        }}
+    asset = _write(tmp_path / "constant-uv.glb", header, raw[20+size:])
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if should_export:
+        assert code == 0, report
+        assert report["base_color_filter"] == "nearest_magnification"
+        assert report["texture_probe"]["texel_cells"] == report["input_faces"]
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    else:
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"

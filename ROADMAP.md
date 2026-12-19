@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Closed GLB controls verify nearest magnification on a varying atlas when both authored UV scales are zero.
 - The small-texture audit recognizes constant material output when exact zero factors mask varying RGB channels. It still refuses unverified varying mipmapped atlases.
 - The independent export audit covers mixed and all-indexed print bundles and rejects open indexed parts and assembly overlap.
 - The licensed BoxTextured control has matched Bambu Studio and OrcaSlicer A1 slices at 0.2 and 0.4 mm. Support detection varies by slicer. Physical fit remains open.
