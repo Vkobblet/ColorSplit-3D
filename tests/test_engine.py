@@ -461,3 +461,26 @@ def test_voxel_shape_retry_keeps_the_full_limit_and_exports_a_finer_body(tmp_pat
     write_bundle(result, destination)
     with zipfile.ZipFile(destination) as bundle:
         assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("attachment_x,expect_union", [(-5., True), (0., False)])
+def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, expect_union):
+    from colorsplit.engine import _bool, _buried_interface_union, _one
+
+    body = tr.creation.box([24, 24, 30]).apply_translation([0, 0, 15])
+    slot = tr.creation.box([1.4, 1.4, 32]).apply_translation([1.6, .25, 15])
+    host = _bool("difference", body, slot)
+    assert host.is_volume and not host.is_convex
+    attachment = tr.creation.box([6, 6, 8]).apply_translation([attachment_x, 0, 32])
+    attachment.update_faces(attachment.face_normals[:, 2] > -0.99)
+    attachment.remove_unreferenced_vertices()
+    # Even the cap that spans the internal slot has all rim vertices inside.
+    rim = attachment.vertices[attachment.vertices[:, 2] == 28]
+    assert host.contains(rim).all()
+    result = _buried_interface_union(tr.util.concatenate((host, attachment)))
+    if expect_union:
+        assert result is not None and _one(result)
+        assert result.bounds[1, 2] == pytest.approx(36)
+        assert not result.contains([[1.6, .25, 29.5]])[0]
+    else:
+        assert result is None

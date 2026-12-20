@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Buried caps inside validated concave hosts
+
+Base `2e1955487ce3e70a62a828e2255bf43415344c42` ([PR #95](https://github.com/Vkobblet/ColorSplit-3D/pull/95), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50643220960), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50643209494/artifacts/17373301911)). Existing positive Manifold hosts with concavities can accept an attachment when the entire new cap has interior clearance. The proof subdivides only uncertain triangles at bounded depth. A cap spanning a slot is still refused even though its rim vertices are all inside the host. The existing convex supporting-plane and sweep checks still apply. Run `python -m pytest -q tests/test_engine.py -k 'concave_host_boundary or buried_interface'`.
+
+The synthetic GLB moves from voxel fill at p95 0.6583 mm to exact union at p95 0.0000 mm and reopens with both colors and zero assembly overlap. For the CC0 penguin, none of the five original closed shells contains the two rims. Both full caps pass the clearance proof against a separately reconstructed host after removing the attachments. The diagnostic Boolean union preserves the two recorded witnesses at 0.0000 mm, with reverse p95 3.9407 mm. The hybrid path has not been added to the exporter. See NEXT_STEPS.md.
+
 ## One finer retry after a voxel shape refusal
 
 Base `34531b295c288a2514033e29be7f3f463d27a6f0` ([PR #94](https://github.com/Vkobblet/ColorSplit-3D/pull/94), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50636461842), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50636449939/artifacts/17370661510)). A voxel candidate exceeding the shape limit now gets one attempt at two-thirds of the original pitch, with the existing 0.4 mm minimum and grid cap. The original source samples are reused, and the finer result replaces the first only if neither directed p95 worsens and one improves. The full geometry, color and assembly gates remain in force. Run `python -m pytest -q tests/test_engine.py -k 'voxel_shape_retry or shape_refusal'`.
