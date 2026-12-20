@@ -190,6 +190,23 @@ def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, li
     return TextureSpan(start, start+len(faces), uv, image, factor, vertex, top_left=uv_override is not None)
 
 
+def _support_may_touch_triangle(centers, triangle):
+    # Each contributor has a square support extending one texel from
+    # its center. The caller already checked the two square axes by
+    # enumerating the enclosing rectangle. Check the triangle edge axes.
+    edges = np.roll(triangle, -1, axis=0) - triangle
+    axes = edges[:, [1, 0]] * [1, -1]
+    projected_triangle = (triangle - triangle[0]) @ axes.T
+    projected_centers = (centers - triangle[0]) @ axes.T
+    radius = np.abs(axes).sum(axis=1)
+    # Keep contacts and numerical near-contacts in the proof.
+    scale = max(1.0, float(np.abs(triangle).max()))
+    padding = 32 * np.finfo(float).eps * scale * radius
+    reach = radius + padding
+    return np.all((projected_centers + reach >= projected_triangle.min(axis=0)) &
+                  (projected_centers - reach <= projected_triangle.max(axis=0)), axis=1)
+
+
 def linear_neighborhoods_uniform(spans):
     """Conservatively prove identical bilinear contributors over each UV triangle."""
     remaining = 250_000
@@ -211,15 +228,25 @@ def linear_neighborhoods_uniform(spans):
         # triangle. Include additional neighbors at exact boundaries.
         lo = np.floor(np.nextafter(coords.min(axis=1), -np.inf)).astype(np.int64)
         hi = np.floor(np.nextafter(coords.max(axis=1), np.inf)).astype(np.int64) + 1
-        lengths = np.minimum(hi - lo + 1, size)
+        extent = hi - lo + 1
+        lengths = np.minimum(extent, size)
         remaining -= int(np.prod(lengths, axis=1).sum())
         if remaining < 0:
             return False
-        for (x, y), (nx, ny) in zip(lo, lengths):
+        for (x, y), (nx, ny), full_extent, triangle, uv in zip(lo, lengths, extent, coords, span.uv_at_corners):
             rows = np.arange(y, y+ny) % height
             cols = np.arange(x, x+nx) % width
             neighborhood = pixels[np.ix_(rows, cols)]
-            if not np.all(neighborhood == neighborhood[0, 0]):
+            if np.all(neighborhood == neighborhood[0, 0]):
+                continue
+            # A collapsed repeat range loses spatial copies of the same
+            # texel. Keep the conservative refusal for those ranges.
+            if tuple(full_extent) != (nx, ny):
+                return False
+            ref_x, ref_y = np.floor(uv[0] * size).astype(np.int64) % size
+            dy, dx = np.nonzero(np.any(neighborhood != pixels[ref_y, ref_x], axis=2))
+            centers = np.column_stack((x + dx, y + dy))
+            if np.any(_support_may_touch_triangle(centers, triangle)):
                 return False
     return bool(spans)
 

@@ -631,3 +631,52 @@ def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range
     else:
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+
+
+@pytest.mark.parametrize("uv_low,uv_high,offset,exported", [
+    (.18, .72, 0, True),
+    (.18, .72, -1, True),
+    (.32, .88, 0, False),
+])
+def test_linear_glb_checks_support_against_diagonal_triangle(
+    tmp_path, capsys, uv_low, uv_high, offset, exported
+):
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    source = load_model(tmp_path / "control__stacked-two.glb").mesh
+    lower = source.triangles_center[:, 1] < -17
+    atlas = np.full((8, 8, 3), [255, 0, 0], dtype=np.uint8)
+    atlas[5, 5] = [0, 0, 255]
+    triangle = np.array([[uv_low, uv_low], [uv_high, uv_low], [uv_low, uv_high]]) + offset
+    # Trimesh exports V-up visual UVs to top-left glTF coordinates.
+    triangle[:, 1] = 1 - triangle[:, 1]
+    scene = trimesh.Scene()
+    for mask, name, image in ((lower, "red", Image.fromarray(atlas)),
+                              (~lower, "blue", Image.new("RGB", (1, 1), "blue"))):
+        vertices = source.triangles[mask].reshape(-1, 3)
+        mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
+        mesh.visual = TextureVisuals(
+            uv=np.tile(triangle, (mask.sum(), 1)),
+            material=PBRMaterial(name=name, baseColorTexture=image),
+        )
+        scene.add_geometry(mesh)
+    raw = scene.export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    header["samplers"] = [_sampler(9729, 9729)]
+    for texture in header["textures"]:
+        texture["sampler"] = 0
+    asset = _write(tmp_path / "diagonal-linear.glb", header, raw[20+size:])
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if exported:
+        assert code == 0, (report.get("reason"), report.get("warnings"))
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        with zipfile.ZipFile(output) as archive:
+            assert json.loads(archive.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+    else:
+        # The blue texel has positive bilinear weight, but its nearest cell
+        # is outside the triangle. A nearest-only audit would miss the color.
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"

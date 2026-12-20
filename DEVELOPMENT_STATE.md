@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Bilinear support on diagonal UV triangles
+
+Base `cffba88c91c2abaa087f65f17995d3b53989eaeb` ([PR #84](https://github.com/Vkobblet/ColorSplit-3D/pull/84), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50579831910), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50579830958/artifacts/17347566098)). A red triangle with maximum U+V of 0.90 used to refuse because its enclosing rectangle reaches a blue texel whose bilinear support starts at U+V = 1.125. The candidate checks for a separating axis between the triangle and the closed support square before dropping an unlike texel. The periodic-offset twin also exports. Moving the triangle to reach U+V = 1.20 still refuses because the blue texel contributes despite its nearest cell remaining outside the triangle. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'diagonal_triangle or contributing_neighbor'`.
+
+The independent ZIP audit reopened two watertight STL parts and both 3MF colors in each accepted control. Assembled overlap and the STL to 3MF volume difference measured 0 mm³. In 7,200 seeded comparisons against rational barycentric clipping, the new calculation never excluded an intersecting square. The next repeat-copy fixture already reproduces the rectangle fallback: two periodic blue support squares overlap the bounds and neither intersects the triangle under exact clipping. See NEXT_STEPS.md.
+
 ## Uniform neighborhoods for non-mipmapped linear filtering
 
 Base `4c5ba8b1fdb95a26e7905c8095d731c111831f49` ([PR #83](https://github.com/Vkobblet/ColorSplit-3D/pull/83), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50574216290)). A varying-UV two-color model with explicit linear minification and magnification previously refused even when all bilinear contributors within each face's UV bounds agreed. The candidate verifies those bounded neighborhoods before reusing the nearest audit. The color boundary, repeat seam and mipmap controls still refuse.

@@ -1,6 +1,6 @@
 # Next steps
 
-- Measure conservative refusals from the linear UV bounding rectangle. Start with `python -m pytest -q tests/test_gltf_base_color_filter.py -k contributing_neighbor`, then add a diagonal triangle whose bounding rectangle contains an unrelated color. Compare exact bilinear-cell coverage with the existing footprint clipper before enabling any new acceptance. Keep the repeat-seam and mipmap refusal controls.
+- Check repeated copies of unlike texels without collapsing their coordinates. Start from the diagonal GLB control, use an 8×8 red atlas with blue at (5, 1), and a thin UV triangle at (0.10, 0.10), (1.11, 1.11), (1.10, 1.11). Compare against rational clipping of each periodic bilinear support rectangle and add a shifted control whose support intersects. Keep the shared work budget and mipmap refusal.
 - Keep genuinely varying mipmapped UVs opaque to the nearest audit until a filter-aware proof covers them. The SHA-pinned original crab can be reproduced with `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
