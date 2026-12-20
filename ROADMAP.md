@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- Varying UVs with non-mipmapped linear filtering can export after a uniform-neighborhood proof. Unlike neighbors and repeat seams remain covered by refusal controls.
+- Non-mipmapped linear filtering can pass when each triangle has uniform bilinear contributors. Diagonal support, actual color mixing and repeat seams have regression coverage.
 - Fixed glTF UVs at exact texel centers have coverage for nearest and linear magnification. Varying mipmapped UVs remain a separate case.
 - Uniform 512 × 512 glTF swatches can pass exact color verification with mipmapped filters. A differing visible texel still blocks that proof.
 - Attachment repair checks the feasible sweep interval for thin convex receiving parts.
