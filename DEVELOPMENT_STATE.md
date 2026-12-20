@@ -1,4 +1,10 @@
-# Development checkpoint — 12 December 2026
+# Development checkpoint
+
+## Exact T-junctions on a shared coarse triangle
+
+Base `bbdfeacbc26149bf228ff155569f40a21e834bd2` ([PR #99](https://github.com/Vkobblet/ColorSplit-3D/pull/99), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50680664795)). Before the change, synthetic colored blocks with two or three split sides on one triangle had six or nine unmatched boundary edges and both refused the exact repair. The candidate pairs each coarse edge with a complete, unique reverse collinear chain, splits the affected face in place, and validates one closed Manifold solid. Both blocks export with shape p95 0 mm, sampled color score 1, all source region witnesses verified after round-trip, and zero assembled overlap. A 0.002 mm offset, the earlier offset and missing-face controls still refuse the exact path. Local focused tests passed 9/9 on Debian with Python 3.12.14. Reproduce with `python -m pytest -q tests/test_engine.py -k 'coincident_seam or one_to_many'`.
+
+The checksum-pinned CC0 penguin and the isolated 20/52-face torso still refuse this exact repair. At 65 mm scale, four rim vertices on the 20-face component are 4.0464 mm from the other rim and two on the 52-face component are 3.4388 mm away. The other rim vertices are within 0.000002 mm of the opposite rim. Investigate the remaining openings independently of the texture audit.
 
 ## Conforming coincident boundary cycles
 

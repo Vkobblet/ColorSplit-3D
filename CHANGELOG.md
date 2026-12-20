@@ -1,5 +1,7 @@
 # Changelog
 
+- Repair several exact T-junctions on the same triangle when each has a unique complete reverse chain.
+
 - Conform fully coincident T-junction boundary cycles without displacing source vertices.
 - Conform one-to-many numerical seams before validating every opposite edge pair.
 - Verify full attachment caps inside validated concave hosts before exact union.

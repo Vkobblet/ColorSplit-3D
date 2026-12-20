@@ -550,3 +550,69 @@ def test_coincident_seam_conforms_without_closing_real_holes(offset, missing_fac
     with zipfile.ZipFile(output) as bundle:
         report = json.loads(bundle.read("report.json"))
     assert report["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+def _block_with_shared_triangle_seams(side_count, offset=0.):
+    model = color_block()
+    vertices = model.mesh.vertices.tolist()
+    faces = model.mesh.faces.tolist()
+    colors = model.face_rgb.tolist()
+    coarse = faces[0]
+    for side in range(side_count):
+        start, end = coarse[side], coarse[(side + 1) % 3]
+        face_id, face_side = next(
+            (index, i) for index, face in enumerate(faces)
+            for i in range(3) if face[i] == end and face[(i + 1) % 3] == start
+        )
+        tip = faces[face_id][(face_side + 2) % 3]
+        midpoint = (model.mesh.vertices[start] + model.mesh.vertices[end]) / 2
+        if side == 0:
+            midpoint += offset * model.mesh.face_normals[face_id]
+        split_vertex = len(vertices)
+        vertices.append(midpoint.tolist())
+        faces[face_id] = [end, split_vertex, tip]
+        faces.append([split_vertex, start, tip])
+        colors.append(colors[face_id])
+    model.mesh = tr.Trimesh(vertices, faces, process=False)
+    model.face_rgb = np.array(colors, dtype=np.uint8)
+    return model
+
+
+@pytest.mark.parametrize("side_count,offset", [(2, 0.), (3, 0.), (2, .002)])
+def test_coincident_seams_share_coarse_triangle(side_count, offset, tmp_path, monkeypatch):
+    from colorsplit import engine
+
+    model = _block_with_shared_triangle_seams(side_count, offset)
+    work = engine._normalize(model.mesh, 65)
+    incidence = np.bincount(work.edges_unique_inverse)
+    boundary = work.edges_unique[incidence == 1]
+    assert len(boundary) == 3 * side_count
+    assert np.bincount(boundary.ravel()).max() == 4
+    validate = engine._validate_weld
+
+    def validate_without_vertex_displacement(candidate):
+        np.testing.assert_array_equal(candidate.vertices, work.vertices)
+        assert candidate.is_watertight
+        return validate(candidate)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, "_validate_weld", validate_without_vertex_displacement)
+        stitched = engine._repair_coincident_seams(work)
+    if offset:
+        assert stitched is None
+        return
+    assert stitched is not None and _one(stitched)
+    reference = engine._normalize(color_block().mesh, 65)
+    assert stitched.volume == pytest.approx(reference.volume)
+    assert stitched.area == pytest.approx(reference.area)
+    result = split(model, Config(repair=True, samples=1024))
+    assert result.report["normalization_method"] == "coincident_seam_weld", result.report
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["shape_p95_mm"] == 0
+    assert result.report["score"] == 1
+    output = tmp_path / "shared-triangle-seams.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        report = json.loads(bundle.read("report.json"))
+    assert report["assembly_roundtrip"]["source_region_witnesses"] == side_count
+    assert report["assembly_roundtrip"]["overlap_mm3"] == 0

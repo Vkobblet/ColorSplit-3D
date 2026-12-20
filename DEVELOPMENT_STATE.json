@@ -1,11 +1,11 @@
 {
-  "base_commit": "41669cafc1329fa123ccd69accd4a898536fec49",
-  "branch": "fix/conform-zero-gap-boundary-seams",
-  "scope": "Conform collinear zero-gap boundary cycles after vertex welding without moving vertices.",
+  "base_commit": "bbdfeacbc26149bf228ff155569f40a21e834bd2",
+  "branch": "fix/conform-shared-triangle-seams",
+  "scope": "Conform unique coincident reverse chains on several sides of a coarse triangle.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #98: 297 passed. Candidate adds three zero-gap seam controls; see draft PR checks.",
+    "full": "Base PR #99: 300 local tests passed. Candidate focused verification: 9 passed. See candidate CI for the full matrix.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -83,10 +83,11 @@
     "concave_buried_cap": "Synthetic positive concave-host union now succeeds; a slot-spanning cap still refuses despite all rim vertices being inside. Two-color GLB round-trip verifies original colors, zero sampled p95 and zero assembled overlap.",
     "isolated_attachment_diagnostic": "The pinned penguin reproduces zero distance at both witnesses after exact isolated joins; the full reverse p95 remains above 1.5 mm. Synthetic controls cover a qualifying join, exposed caps, failed host reconstruction and wholly internal attachments.",
     "one_to_many_seam": "A three-segment boundary welds to one opposing edge. Wide gaps and missing faces refuse. Both the complete CC0 penguin and its isolated torso still refuse exact seam welding.",
-    "coincident_seam": "Synthetic zero-gap T-junction reaches exact Manifold assembly and verifies the export. Offset and missing-face controls remain refusals for this path. The pinned penguin and isolated torso still refuse exact healing."
+    "coincident_seam": "Synthetic zero-gap T-junction reaches exact Manifold assembly and verifies the export. Offset and missing-face controls remain refusals for this path. The pinned penguin and isolated torso still refuse exact healing.",
+    "shared_triangle_seams": "Two and three exact sides refused on the base and now export with p95 0 mm, score 1, all region witnesses and zero assembly overlap. Offset control and the pinned CC0 penguin still refuse exact repair."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce two exact T-junctions sharing a coarse triangle. Start from trimesh.creation.box([24,24,24]), pick face 0, and subdivide the two neighboring faces along the first and second sides of face 0 at their edge midpoints. The resulting six boundary edges meet at a degree-four vertex. Explore pairing only fully collinear opposite chains and retriangulating both sides of the same coarse triangle without moving vertices. Keep ambiguous branches, noncollinear openings and the incomplete CC0 penguin torso as refusals.",
+  "next_step": "Map the remaining openings of the pinned CC0 penguin torso. Use the SHA-checked GLB in benchmarks/inputs.csv, normalize to 65 mm, weld and isolate the 20- and 52-face components with the same preprocessing as _prepared. For the six rim vertices more than 1 mm from the opposing rim, report the incident boundary segments and test whether any other source component covers them. Only test a local join on an isolated reproducible contour after proving coverage. Keep the full shape, topology and texture gates.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
