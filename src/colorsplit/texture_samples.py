@@ -207,9 +207,13 @@ def _support_may_touch_triangle(centers, triangle):
                   (projected_centers - reach <= projected_triangle.max(axis=0)), axis=1)
 
 
+_EXACT_BILINEAR_CHECK_LIMIT = 4_096
+
+
 def linear_neighborhoods_uniform(spans):
     """Conservatively prove identical bilinear contributors over each UV triangle."""
     remaining = 250_000
+    exact_remaining = _EXACT_BILINEAR_CHECK_LIMIT
     for span in spans:
         width, height = span.image.size
         if getattr(span.image, "n_frames", 1) != 1 or width * height > _CONSTANT_TEXTURE_PIXEL_LIMIT:
@@ -255,8 +259,12 @@ def linear_neighborhoods_uniform(spans):
             ref_x, ref_y = np.floor(uv[0] * size).astype(np.int64) % size
             dy, dx = np.nonzero(np.any(neighborhood != pixels[ref_y, ref_x], axis=2))
             centers = np.column_stack((x + dx, y + dy))
-            if np.any(_support_may_touch_triangle(centers, triangle)):
-                return False
+            for center in centers[_support_may_touch_triangle(centers, triangle)]:
+                if exact_remaining == 0:
+                    return False
+                exact_remaining -= 1
+                if _exact_bilinear_contributes(uv, size, center):
+                    return False
     return bool(spans)
 
 
@@ -306,6 +314,23 @@ def _clip(polygon, values, threshold):
         if d[i] >= 0:
             result.append(end)
     return np.asarray(result)
+
+
+def _exact_bilinear_contributes(uv, size, center):
+    """Find positive weight inside the texel's open support square."""
+    u, v = (np.array([Fraction(float(value)) * int(length) - Fraction(1, 2)
+                      for value in axis]) for axis, length in zip(uv.T, size))
+    x, y = map(int, center)
+    corners = np.eye(3, dtype=int).astype(object)
+    strip = _clip(_clip(corners, u, x - 1), -u, -x - 1)
+    footprint = _clip(_clip(strip, v, y - 1), -v, -y - 1)
+    if not len(footprint):
+        return False
+    # The mean of the clipped vertices is strictly within each support
+    # bound unless every vertex lies on that bound. This also works for
+    # faces whose UVs collapse to a line or point.
+    midpoint = footprint.sum(axis=0) / Fraction(len(footprint))
+    return x - 1 < midpoint @ u < x + 1 and y - 1 < midpoint @ v < y + 1
 
 
 def _fan_determinants(polygon):

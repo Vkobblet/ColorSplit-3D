@@ -1,5 +1,6 @@
 # Changelog
 
+- Verify zero-weight contacts for explicit non-mipmapped linear glTF sampling through bounded exact support clipping.
 - Check each periodic copy of an unlike bilinear texel when a UV triangle spans repeated tiles.
 - Verify explicit non-mipmapped linear sampling using texel support over each UV triangle, excluding proven disjoint neighbors on diagonal faces.
 - Verify linear or unspecified glTF magnification when a zero-scale UV transform selects an exact texel center.

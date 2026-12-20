@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Exact zero-weight bilinear contacts
+
+Base `b6fd52da1222908890b1d4598b1a8a1a4b180cb5` ([PR #86](https://github.com/Vkobblet/ColorSplit-3D/pull/86), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50589659548), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50589647401/artifacts/17350509046)). Three CLI GLBs used to refuse on contact with closed support despite zero weight. Exact clipping in barycentric coordinates now checks for a point strictly inside the support, including when UVs collapse to a line or point. A shared limit of 4,096 exact checks keeps the proof bounded. Moving each case 2⁻¹² into positive weight still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'support_against_uv_triangle or exact_checks_share_budget'`.
+
+The independent ZIP audit reopened both colors, two watertight print STLs and zero assembled overlap in all three accepted controls. Their print STLs matched the prior Bambu Studio A1 slice inputs byte for byte. A follow-up changes only wrapS to CLAMP_TO_EDGE on the interior diagonal control and reproduces the unsupported-wrap refusal. See NEXT_STEPS.md.
+
 ## Bilinear support across repeated UV tiles
 
 Base `657810a0259b58a92459ae89f9827fca7620f787` ([PR #85](https://github.com/Vkobblet/ColorSplit-3D/pull/85), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50585311773), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50585302188/artifacts/17349771578)). The repeated 8×8 atlas control and its negative whole-tile offset previously refused. Rational clipping finds two blue support squares in the bounds of each red UV triangle and no intersection. Refinement checks every spatial copy within the shared budget. The shifted refusal control has one blue bilinear footprint of positive area and no blue nearest footprint. A large repeat range with a product exceeding int64 still refuses before expansion. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'diagonal_triangle or contributing_neighbor or bounds_expansion'`.
