@@ -633,6 +633,42 @@ def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range
         assert report["reason"] == "texture_sampling_unavailable"
 
 
+def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None):
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    source = load_model(tmp_path / "control__stacked-two.glb").mesh
+    lower = source.triangles_center[:, 1] < -17
+    atlas = np.full((8, 8, 3), [255, 0, 0], dtype=np.uint8)
+    col, row = blue_texel
+    atlas[row, col] = [0, 0, 255]
+    triangle = np.array(corners)
+    # Trimesh exports V-up visual UVs to top-left glTF coordinates.
+    triangle[:, 1] = 1 - triangle[:, 1]
+    scene = trimesh.Scene()
+    for mask, name, image in ((lower, "red", Image.fromarray(atlas)),
+                              (~lower, "blue", Image.new("RGB", (1, 1), "blue"))):
+        vertices = source.triangles[mask].reshape(-1, 3)
+        mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
+        mesh.visual = TextureVisuals(
+            uv=np.tile(triangle, (mask.sum(), 1)),
+            material=PBRMaterial(name=name, baseColorTexture=image),
+        )
+        scene.add_geometry(mesh)
+    raw = scene.export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    header["samplers"] = [sampler]
+    for texture in header["textures"]:
+        texture["sampler"] = 0
+    if transform is not None:
+        header["extensionsUsed"] = ["KHR_texture_transform"]
+        for material in header["materials"]:
+            if material["name"] == "red":
+                ref = material["pbrMetallicRoughness"]["baseColorTexture"]
+                ref["extensions"] = {"KHR_texture_transform": {"offset": transform}}
+    return _write(tmp_path / "diagonal-linear.glb", header, raw[20+size:])
+
+
 @pytest.mark.parametrize("corners,blue_texel,offset,exported", [
     ([[.18, .18], [.72, .18], [.18, .72]], (5, 5), (0, 0), True),
     ([[.18, .18], [.72, .18], [.18, .72]], (5, 5), (-1, -1), True),
@@ -651,33 +687,7 @@ def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range
 def test_linear_glb_checks_support_against_uv_triangle(
     tmp_path, capsys, corners, blue_texel, offset, exported
 ):
-    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
-    controls["generate"](tmp_path)
-    source = load_model(tmp_path / "control__stacked-two.glb").mesh
-    lower = source.triangles_center[:, 1] < -17
-    atlas = np.full((8, 8, 3), [255, 0, 0], dtype=np.uint8)
-    col, row = blue_texel
-    atlas[row, col] = [0, 0, 255]
-    triangle = np.array(corners) + offset
-    # Trimesh exports V-up visual UVs to top-left glTF coordinates.
-    triangle[:, 1] = 1 - triangle[:, 1]
-    scene = trimesh.Scene()
-    for mask, name, image in ((lower, "red", Image.fromarray(atlas)),
-                              (~lower, "blue", Image.new("RGB", (1, 1), "blue"))):
-        vertices = source.triangles[mask].reshape(-1, 3)
-        mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
-        mesh.visual = TextureVisuals(
-            uv=np.tile(triangle, (mask.sum(), 1)),
-            material=PBRMaterial(name=name, baseColorTexture=image),
-        )
-        scene.add_geometry(mesh)
-    raw = scene.export(file_type="glb")
-    size = struct.unpack_from("<I", raw, 12)[0]
-    header = json.loads(raw[20:20+size])
-    header["samplers"] = [_sampler(9729, 9729)]
-    for texture in header["textures"]:
-        texture["sampler"] = 0
-    asset = _write(tmp_path / "diagonal-linear.glb", header, raw[20+size:])
+    asset = _linear_atlas_asset(tmp_path, np.array(corners) + offset, blue_texel, _sampler(9729, 9729))
     output = tmp_path / "print.zip"
     code = main(["split", str(asset), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
@@ -722,3 +732,31 @@ def test_linear_zero_weight_exact_checks_share_budget(monkeypatch):
     monkeypatch.setattr(texture_samples, "_EXACT_BILINEAR_CHECK_LIMIT", 1)
     assert texture_samples.linear_neighborhoods_uniform([first])
     assert not texture_samples.linear_neighborhoods_uniform([first, second])
+
+
+@pytest.mark.parametrize("wrap_axis,corners,blue_texel,transform,exported", [
+    ("wrapS", [[.18, .18], [.72, .18], [.18, .72]], (5, 5), None, True),
+    ("wrapT", [[.18, .18], [.72, .18], [.18, .72]], (5, 5), None, True),
+    ("wrapS", [[-.07, .18], [.47, .18], [-.07, .72]], (5, 5), [.25, 0], True),
+    ("wrapS", [[.0625, .18], [.25, .18], [.0625, .31]], (7, 1), None, True),
+    ("wrapS", [[.0625 - 2**-12, .18], [.25, .18], [.0625 - 2**-12, .31]], (7, 1), None, False),
+    ("wrapS", [[.01, .18], [.03, .18], [.01, .31]], (7, 1), None, False),
+    ("wrapS", [[.18, .18], [.72, .18], [.18, .72]], (7, 1), [-.17, 0], False),
+], ids=["interior-u", "interior-v", "transform-into-interior", "outer-texel-center", "just-outside-center",
+        "seam", "transform-onto-seam"])
+def test_linear_clamp_only_with_repeat_equivalent_uvs(
+    tmp_path, capsys, wrap_axis, corners, blue_texel, transform, exported
+):
+    sampler = _sampler(9729, 9729)
+    sampler[wrap_axis] = 33071
+    asset = _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform)
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if exported:
+        assert code == 0, (report.get("reason"), report.get("warnings"))
+        assert report["base_color_filter"] == "linear_uniform_neighborhood"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    else:
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"
