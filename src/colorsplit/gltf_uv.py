@@ -148,7 +148,7 @@ def transformed_uv(uv, plan, *, top_left=False):
 
 
 def repeat_equivalent_uv(uv, faces, size, wrap):
-    """Map a verified clamp or mirror interior to repeat UVs, or return None."""
+    """Map a verified clamp or mirror interval to repeat UVs, or return None."""
     mapped = uv
     for axis, (length, mode) in enumerate(zip(size, wrap)):
         if mode == 10497:
@@ -159,12 +159,21 @@ def repeat_equivalent_uv(uv, faces, size, wrap):
         lo, hi = (Fraction(float(value)) for value in (corners.min(), corners.max()))
         tile = math.floor(lo) if mode == 33648 else 0
         edge = Fraction(1, 2 * length)
-        # Between outer texel centers all nonzero taps stay inside one
-        # tile. Odd mirrored tiles reverse both texel order and weights.
-        if lo < tile + edge or hi > tile + 1 - edge:
+        if mode == 33071 and (hi <= edge or lo >= 1 - edge):
+            # Every point selects the same edge texel along this axis.
+            # Preserve its exact center so repeat adds zero opposite-edge weight.
+            center = edge if hi <= edge else 1 - edge
+            replacement = float(center)
+            if Fraction(replacement) != center:
+                return None
+        elif lo < tile + edge or hi > tile + 1 - edge:
             return None
-        if tile % 2:
-            if mapped is uv:
-                mapped = uv.copy()
-            mapped[:, axis] = (tile + 1) - uv[:, axis]
+        elif tile % 2:
+            # Inside an odd mirror tile the tap order and weights reverse.
+            replacement = (tile + 1) - uv[:, axis]
+        else:
+            continue
+        if mapped is uv:
+            mapped = uv.copy()
+        mapped[:, axis] = replacement
     return mapped

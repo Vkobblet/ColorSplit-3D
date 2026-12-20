@@ -1,6 +1,6 @@
 # Next steps
 
-- Reproduce a varying CLAMP_TO_EDGE atlas whose whole primitive is outside one side of the outer-center interval. In the clamp control, put every U below the first center of the 8-wide image and use an unlike texel in the opposite column. Compare the authored sampler with collapsing that axis to the exact first texel center. Mirror the control at the last center. Include transformed UVs and a refusal case spanning the first center, where per-vertex clamping changes interpolation. Keep textures with a nonrepresentable canonical center separate.
+- Reproduce the remaining wrap refusal on a single-texel axis of a varying 1×8 atlas. Use wrapS=CLAMP_TO_EDGE and then MIRRORED_REPEAT, and move the U corners from below zero to above one while keeping V inside one uniform color band. Compare against U=1/2: every tap maps to the single column regardless of U, while the other axis remains subject to the full audit. Add a paired triangle that reaches an unlike row, and keep multi-column center crossings as refusal controls.
 - Keep genuinely varying mipmapped UVs opaque to the nearest audit until a filter-aware proof covers them. The SHA-pinned original crab can be reproduced with `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

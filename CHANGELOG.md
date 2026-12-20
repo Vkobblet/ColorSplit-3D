@@ -1,5 +1,6 @@
 # Changelog
 
+- Verify linear glTF clamping when a primitive on one clamped axis samples only a single outer texel coordinate.
 - Verify non-mipmapped glTF mirrored sampling between the outer texel centers of a single signed tile.
 - Accept explicit non-mipmapped linear clamping on UV axes confined to the interval between the first and last texel centers.
 - Verify zero-weight contacts for explicit non-mipmapped linear glTF sampling through bounded exact support clipping.

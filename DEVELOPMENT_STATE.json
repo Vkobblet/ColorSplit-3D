@@ -1,11 +1,11 @@
 {
-  "base_commit": "08266106c42a2133335f9f9d75d0e6936545f296",
-  "branch": "fix/audit-interior-mirrored-linear-uv",
-  "scope": "Verify explicit non-mipmapped mirrored sampling confined to one signed tile per axis.",
+  "base_commit": "ef4e8bb00b07af1cb6bc15788097735127b2e657",
+  "branch": "fix/audit-clamp-edge-plateaus",
+  "scope": "Map a wholly clamped axis to an exactly representable outer texel center for the existing linear proof.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "259 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "265 passed, Debian 13 / Python 3.12, Qt offscreen",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -72,10 +72,11 @@
     "linear_repeated_triangle_support": "Two 8×8 repeat controls, including negative whole-tile offsets, change from refusal to verified two-color export. Exact clipping finds two disjoint blue supports per positive case and one positive bilinear support outside the nearest cell in the refusal case.",
     "linear_zero_weight_contacts": "Three zero-weight GLB controls (triangle, line, point) now export. Their 2^-12 shifted twins still refuse. ZIP audits reopen both colors, two watertight print parts and zero overlap. The accepted print STLs match the files sliced for the PR #85 A1 control.",
     "linear_interior_clamp": "Clamp on U or V and a transform into the interior now export, preserving both colors and zero overlap. Exact outer-center endpoints pass; just outside the interval and transforms onto a seam still refuse.",
-    "linear_interior_mirror": "Seven formerly refused varying-atlas controls export, including positive and negative tiles, vertical reflection and a transformed negative tile. The reflected color footprint and a tile crossing still refuse."
+    "linear_interior_mirror": "Seven formerly refused varying-atlas controls export, including positive and negative tiles, vertical reflection and a transformed negative tile. The reflected color footprint and a tile crossing still refuse.",
+    "linear_clamp_edge_centers": "Five formerly refused controls export, covering both U edges, the V edge and an authored transform. Edge-center crossings, a different color on the sampled edge and a nonrepresentable center still refuse."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce a varying CLAMP_TO_EDGE atlas whose whole primitive is outside one side of the outer-center interval. In the clamp control, put every U below the first center of the 8-wide image and use an unlike texel in the opposite column. Compare the authored sampler with collapsing that axis to the exact first texel center. Mirror the control at the last center. Include transformed UVs and a refusal case spanning the first center, where per-vertex clamping changes interpolation. Keep textures with a nonrepresentable canonical center separate.",
+  "next_step": "Reproduce the remaining wrap refusal on a single-texel axis of a varying 1×8 atlas. Use wrapS=CLAMP_TO_EDGE and then MIRRORED_REPEAT, and move the U corners from below zero to above one while keeping V inside one uniform color band. Compare against U=1/2: every tap maps to the single column regardless of U, while the other axis remains subject to the full audit. Add a paired triangle that reaches an unlike row, and keep multi-column center crossings as refusal controls.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -83,9 +84,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 88,
-    "commit": "08266106c42a2133335f9f9d75d0e6936545f296",
-    "pr_ci": 50601100633,
-    "windows_artifact": 17355497920
+    "pull_request": 89,
+    "commit": "ef4e8bb00b07af1cb6bc15788097735127b2e657",
+    "pr_ci": 50606353546,
+    "windows_artifact": 17358301868
   }
 }

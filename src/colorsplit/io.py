@@ -595,7 +595,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         return meshes, joined.warnings
     if wrap_failed or wrap_pending:
         unchecked_texture = True
-        warnings.append("Base-color UVs with clamp or mirror wrapping could not be verified inside one tile.")
+        warnings.append("Base-color UVs with clamp or mirror wrapping could not be mapped to equivalent repeat UVs.")
     if base_color_filter == "linear_uniform_neighborhood" and (
         not uv_compatible or unchecked_texture or not linear_neighborhoods_uniform(spans)
     ):

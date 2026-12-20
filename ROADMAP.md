@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The linear sampler audit covers fully clamped edge regions with exactly representable centers. Center crossings and single-texel axes that span address boundaries remain separate cases.
 - The linear sampler audit handles interior mirror tiles with reflection on odd tiles. Boundary-crossing mirror and clamped edge plateaus remain separate cases.
 - The linear sampler audit covers repeat-equivalent clamp on varying atlases, including transformed UVs. General clamp and mirror sampling remain separate cases.
 - The bounded exact linear sampler proof covers zero-weight triangle, line and point contacts. Varying atlases with other wrap modes remain a separate case.
