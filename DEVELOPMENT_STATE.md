@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Bilinear support across repeated UV tiles
+
+Base `657810a0259b58a92459ae89f9827fca7620f787` ([PR #85](https://github.com/Vkobblet/ColorSplit-3D/pull/85), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50585311773), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50585302188/artifacts/17349771578)). The repeated 8×8 atlas control and its negative whole-tile offset previously refused. Rational clipping finds two blue support squares in the bounds of each red UV triangle and no intersection. Refinement checks every spatial copy within the shared budget. The shifted refusal control has one blue bilinear footprint of positive area and no blue nearest footprint. A large repeat range with a product exceeding int64 still refuses before expansion. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'diagonal_triangle or contributing_neighbor or bounds_expansion'`.
+
+Independent ZIP re-import confirmed two closed STL parts, both 3MF colors and zero assembled overlap for each accepted repeat control. Both exported print STLs match the bytes sliced in Bambu Studio for the PR #85 diagonal control at 0.2 and 0.4 mm. A separate exact contact fixture reproduces the next refusal, with zero barycentric area at contact and positive area after a 2⁻¹² endpoint shift. See NEXT_STEPS.md.
+
 ## Bilinear support on diagonal UV triangles
 
 Base `cffba88c91c2abaa087f65f17995d3b53989eaeb` ([PR #84](https://github.com/Vkobblet/ColorSplit-3D/pull/84), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50579831910), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50579830958/artifacts/17347566098)). A red triangle with maximum U+V of 0.90 used to refuse because its enclosing rectangle reaches a blue texel whose bilinear support starts at U+V = 1.125. The candidate checks for a separating axis between the triangle and the closed support square before dropping an unlike texel. The periodic-offset twin also exports. Moving the triangle to reach U+V = 1.20 still refuses because the blue texel contributes despite its nearest cell remaining outside the triangle. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'diagonal_triangle or contributing_neighbor'`.

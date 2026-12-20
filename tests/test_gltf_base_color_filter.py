@@ -633,21 +633,25 @@ def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range
         assert report["reason"] == "texture_sampling_unavailable"
 
 
-@pytest.mark.parametrize("uv_low,uv_high,offset,exported", [
-    (.18, .72, 0, True),
-    (.18, .72, -1, True),
-    (.32, .88, 0, False),
-])
+@pytest.mark.parametrize("corners,blue_texel,offset,exported", [
+    ([[.18, .18], [.72, .18], [.18, .72]], (5, 5), (0, 0), True),
+    ([[.18, .18], [.72, .18], [.18, .72]], (5, 5), (-1, -1), True),
+    ([[.32, .32], [.88, .32], [.32, .88]], (5, 5), (0, 0), False),
+    ([[.10, .10], [1.11, 1.11], [1.10, 1.11]], (5, 1), (0, 0), True),
+    ([[.10, .10], [1.11, 1.11], [1.10, 1.11]], (5, 1), (-2, -3), True),
+    ([[.10, .10], [1.11, 1.11], [1.10, 1.11]], (5, 1), (0, .32), False),
+], ids=["diagonal", "diagonal-offset", "bilinear-only-color", "repeat", "repeat-offset", "repeat-blend"])
 def test_linear_glb_checks_support_against_diagonal_triangle(
-    tmp_path, capsys, uv_low, uv_high, offset, exported
+    tmp_path, capsys, corners, blue_texel, offset, exported
 ):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path / "control__stacked-two.glb").mesh
     lower = source.triangles_center[:, 1] < -17
     atlas = np.full((8, 8, 3), [255, 0, 0], dtype=np.uint8)
-    atlas[5, 5] = [0, 0, 255]
-    triangle = np.array([[uv_low, uv_low], [uv_high, uv_low], [uv_low, uv_high]]) + offset
+    col, row = blue_texel
+    atlas[row, col] = [0, 0, 255]
+    triangle = np.array(corners) + offset
     # Trimesh exports V-up visual UVs to top-left glTF coordinates.
     triangle[:, 1] = 1 - triangle[:, 1]
     scene = trimesh.Scene()
@@ -680,3 +684,21 @@ def test_linear_glb_checks_support_against_diagonal_triangle(
         # is outside the triangle. A nearest-only audit would miss the color.
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+
+
+def test_linear_repeat_support_bounds_expansion_before_allocation(monkeypatch):
+    from colorsplit import texture_samples
+
+    pixels = np.full((8, 8, 3), [255, 0, 0], dtype=np.uint8)
+    pixels[1, 5] = [0, 0, 255]
+    # Both extents pass the coordinate limit. Their product exceeds int64.
+    uv = np.array([[[.10, .10], [2**33, 2**33], [2**33 - 1, 2**33]]])
+    span = texture_samples.TextureSpan(0, 1, uv, Image.fromarray(pixels), np.ones(3), None, top_left=True)
+    arange = np.arange
+
+    def bounded_arange(start, end):
+        assert end - start <= 8
+        return arange(start, end)
+
+    monkeypatch.setattr(texture_samples.np, "arange", bounded_arange)
+    assert not texture_samples.linear_neighborhoods_uniform([span])

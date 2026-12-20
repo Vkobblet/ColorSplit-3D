@@ -233,16 +233,25 @@ def linear_neighborhoods_uniform(spans):
         remaining -= int(np.prod(lengths, axis=1).sum())
         if remaining < 0:
             return False
-        for (x, y), (nx, ny), full_extent, triangle, uv in zip(lo, lengths, extent, coords, span.uv_at_corners):
+        for (x, y), (nx, ny), (full_nx, full_ny), triangle, uv in zip(
+            lo, lengths, extent, coords, span.uv_at_corners
+        ):
             rows = np.arange(y, y+ny) % height
             cols = np.arange(x, x+nx) % width
             neighborhood = pixels[np.ix_(rows, cols)]
             if np.all(neighborhood == neighborhood[0, 0]):
                 continue
-            # A collapsed repeat range loses spatial copies of the same
-            # texel. Keep the conservative refusal for those ranges.
-            if tuple(full_extent) != (nx, ny):
-                return False
+            if (full_nx, full_ny) != (nx, ny):
+                # A uniform wrapped neighborhood needs one copy per texel.
+                # An unlike texel must be tested at every unwrapped location.
+                # Use Python integers because large UV ranges can overflow
+                # int64 when multiplied, even before any array is allocated.
+                remaining -= int(full_nx) * int(full_ny) - int(nx) * int(ny)
+                if remaining < 0:
+                    return False
+                rows = np.arange(y, y+full_ny) % height
+                cols = np.arange(x, x+full_nx) % width
+                neighborhood = pixels[np.ix_(rows, cols)]
             ref_x, ref_y = np.floor(uv[0] * size).astype(np.int64) % size
             dy, dx = np.nonzero(np.any(neighborhood != pixels[ref_y, ref_x], axis=2))
             centers = np.column_stack((x + dx, y + dy))
