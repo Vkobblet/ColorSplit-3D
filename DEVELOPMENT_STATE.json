@@ -1,11 +1,11 @@
 {
-  "base_commit": "9388e01e8789228133093189f36185e6851e92d9",
-  "branch": "fix/audit-interior-clamp-linear-uv",
-  "scope": "Verify CLAMP_TO_EDGE is repeat-equivalent for explicit non-mipmapped linear samplers inside the outer texel centers.",
+  "base_commit": "08266106c42a2133335f9f9d75d0e6936545f296",
+  "branch": "fix/audit-interior-mirrored-linear-uv",
+  "scope": "Verify explicit non-mipmapped mirrored sampling confined to one signed tile per axis.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "250 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "259 passed, Debian 13 / Python 3.12, Qt offscreen",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -71,10 +71,11 @@
     "linear_triangle_support": "Two diagonal GLB controls change from refusal to verified two-color export with zero measured overlap. The intersecting bilinear support, boundary, repeat seam and mipmap controls still refuse.",
     "linear_repeated_triangle_support": "Two 8×8 repeat controls, including negative whole-tile offsets, change from refusal to verified two-color export. Exact clipping finds two disjoint blue supports per positive case and one positive bilinear support outside the nearest cell in the refusal case.",
     "linear_zero_weight_contacts": "Three zero-weight GLB controls (triangle, line, point) now export. Their 2^-12 shifted twins still refuse. ZIP audits reopen both colors, two watertight print parts and zero overlap. The accepted print STLs match the files sliced for the PR #85 A1 control.",
-    "linear_interior_clamp": "Clamp on U or V and a transform into the interior now export, preserving both colors and zero overlap. Exact outer-center endpoints pass; just outside the interval and transforms onto a seam still refuse."
+    "linear_interior_clamp": "Clamp on U or V and a transform into the interior now export, preserving both colors and zero overlap. Exact outer-center endpoints pass; just outside the interval and transforms onto a seam still refuse.",
+    "linear_interior_mirror": "Seven formerly refused varying-atlas controls export, including positive and negative tiles, vertical reflection and a transformed negative tile. The reflected color footprint and a tile crossing still refuse."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the varying atlas refusal for MIRRORED_REPEAT (33648) by changing wrapS in the interior diagonal control. Start with one primitive wholly inside the interior texel-center interval of a single signed mirror tile. Compare repeat-equivalent addressing on even tiles and affine reflection on odd tiles, using an asymmetric atlas and a negative-tile twin. Keep tile-boundary crossings and areas where the addressed texels differ as refusal controls.",
+  "next_step": "Reproduce a varying CLAMP_TO_EDGE atlas whose whole primitive is outside one side of the outer-center interval. In the clamp control, put every U below the first center of the 8-wide image and use an unlike texel in the opposite column. Compare the authored sampler with collapsing that axis to the exact first texel center. Mirror the control at the last center. Include transformed UVs and a refusal case spanning the first center, where per-vertex clamping changes interpolation. Keep textures with a nonrepresentable canonical center separate.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -82,9 +83,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 87,
-    "commit": "9388e01e8789228133093189f36185e6851e92d9",
-    "pr_ci": 50594876023,
-    "windows_artifact": 17353611422
+    "pull_request": 88,
+    "commit": "08266106c42a2133335f9f9d75d0e6936545f296",
+    "pr_ci": 50601100633,
+    "windows_artifact": 17355497920
   }
 }

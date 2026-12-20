@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The linear sampler audit handles interior mirror tiles with reflection on odd tiles. Boundary-crossing mirror and clamped edge plateaus remain separate cases.
 - The linear sampler audit covers repeat-equivalent clamp on varying atlases, including transformed UVs. General clamp and mirror sampling remain separate cases.
 - The bounded exact linear sampler proof covers zero-weight triangle, line and point contacts. Varying atlases with other wrap modes remain a separate case.
 - Non-mipmapped bilinear verification checks repeated texel copies within its work limit. Zero-weight boundary contacts remain a separate case.

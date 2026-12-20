@@ -760,3 +760,41 @@ def test_linear_clamp_only_with_repeat_equivalent_uvs(
     else:
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+
+
+@pytest.mark.parametrize("axis,tile,blue_texel,crosses,transform,exported", [
+    (0, 0, (6, 1), False, None, True),
+    (0, 2, (6, 1), False, None, True),
+    (0, 1, (6, 1), False, None, True),
+    (0, -1, (6, 1), False, None, True),
+    (0, -2, (6, 1), False, None, True),
+    (1, 1, (1, 6), False, None, True),
+    (0, -1, (6, 1), False, [-1.25, 0], True),
+    (0, 1, (1, 1), False, None, False),
+    (0, 1, (6, 1), True, None, False),
+], ids=["tile-zero", "positive-even", "positive-odd", "negative-odd", "negative-even",
+        "vertical-odd", "transformed-negative-odd", "reflected-color", "crossing"])
+def test_linear_mirror_checks_addressed_texels(
+    tmp_path, capsys, axis, tile, blue_texel, crosses, transform, exported
+):
+    corners = np.array([[.19, .19], [.29, .19], [.19, .29]])
+    if tile % 2:
+        corners[:, axis] = 1 - corners[:, axis]
+    corners[:, axis] += tile
+    if crosses:
+        corners[0, axis] = tile + 1.01
+    if transform is not None:
+        corners -= transform
+    sampler = _sampler(9729, 9729)
+    sampler[("wrapS", "wrapT")[axis]] = 33648
+    asset = _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform)
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if exported:
+        assert code == 0, (report.get("reason"), report.get("warnings"))
+        assert report["base_color_filter"] == "linear_uniform_neighborhood"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    else:
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"
