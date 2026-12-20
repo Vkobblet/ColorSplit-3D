@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Clamp inside the outer texel centers
+
+Base `9388e01e8789228133093189f36185e6851e92d9` ([PR #87](https://github.com/Vkobblet/ColorSplit-3D/pull/87), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50594876023), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50594868075/artifacts/17353611422)). The GLB wrap gate used to refuse varying atlases even where explicit non-mipmapped linear clamp and repeat address identical texels. The proof checks the actual transformed face corners per clamped axis, using the decoded image dimensions and exact endpoints. Seam footprints and offsets into them still refuse. The earlier RGBA footprint and export gates still apply. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k linear_clamp`.
+
+The interior U, interior V and transform-into-interior controls reopened two watertight STL parts, both 3MF colors and zero overlap. Their print meshes match the STL bytes sliced for the PR #85 A1 control. The existing CC BY BoxTextured repaint with an 8×2 atlas now also exports after changing wrapS to clamp, with both colors and zero overlap on re-import. Changing the diagonal control to MIRRORED_REPEAT still reproduces an unsupported wrap. See NEXT_STEPS.md.
+
 ## Exact zero-weight bilinear contacts
 
 Base `b6fd52da1222908890b1d4598b1a8a1a4b180cb5` ([PR #86](https://github.com/Vkobblet/ColorSplit-3D/pull/86), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50589659548), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50589647401/artifacts/17350509046)). Three CLI GLBs used to refuse on contact with closed support despite zero weight. Exact clipping in barycentric coordinates now checks for a point strictly inside the support, including when UVs collapse to a line or point. A shared limit of 4,096 exact checks keeps the proof bounded. Moving each case 2⁻¹² into positive weight still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'support_against_uv_triangle or exact_checks_share_budget'`.

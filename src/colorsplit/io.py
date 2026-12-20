@@ -414,7 +414,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     meshes=[];colors=[];spans=[];vcnt=fcnt=0
     unchecked_texture = False
     uv_compatible = True
-    from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, transformed_uv
+    from .gltf_uv import EXT, adapt_base_uv, clamp_matches_repeat, preserve_base_uv, transformed_uv
     from .texture_samples import (active_triangle_materials, base_color_filter_scope,
                                   constant_texture_scope, linear_neighborhoods_uniform,
                                   small_image_extrema)
@@ -494,6 +494,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         unchecked_texture = True
     elif base_color_filter == "nearest_assumed":
         warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
+    clamp_materials = []
     if uv_compatible:
         for material in materials:
             pbr = material.get("pbrMetallicRoughness", {})
@@ -503,13 +504,23 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             texture = gl["textures"][ref["index"]]
             if "sampler" in texture:
                 sampler = gl["samplers"][texture["sampler"]]
-                allowed_wraps = (10497, 33071, 33648) if constant_texture_scope(
-                    texture, image_stats, pbr) else (10497,)
-                if any(sampler.get(key, 10497) not in allowed_wraps for key in ("wrapS", "wrapT")):
+                wraps = tuple(sampler.get(key, 10497) for key in ("wrapS", "wrapT"))
+                allowed_wraps = (10497,)
+                if constant_texture_scope(texture, image_stats, pbr):
+                    allowed_wraps = (10497, 33071, 33648)
+                elif (base_color_filter == "linear_uniform_neighborhood" and
+                      (sampler.get("minFilter"), sampler.get("magFilter")) == (9729, 9729)):
+                    allowed_wraps = (10497, 33071)
+                    if 33071 in wraps:
+                        clamp_materials.append(material)
+                if any(type(mode) is not int or mode not in allowed_wraps for mode in wraps):
                     uv_compatible = False
                     warnings.append("Base-color texture uses an unsupported wrap mode.")
                     break
     plans = adapt_base_uv(gl, materials) if uv_compatible else {}
+    clamp_names = {material.get("name") for material in clamp_materials} if uv_compatible else set()
+    clamp_pending = clamp_names.copy()
+    clamp_failed = False
     uv_attribute = preserve_base_uv(gl, materials) if uv_compatible else None
     if plans or uv_attribute:
         header = json.dumps(gl, separators=(",", ":")).encode("utf-8")
@@ -531,7 +542,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         if vcnt>_MAX_VERTS or fcnt>_MAX_FACES: raise ValueError("Instanced glTF scene exceeds the mesh-complexity limit")
         if not np.isfinite(tf).all(): raise ValueError("Non-finite glTF node transform")
         material = getattr(g.visual, "material", None)
-        plan = plans.get(getattr(material, "name", None))
+        material_name = getattr(material, "name", None)
+        plan = plans.get(material_name)
         authored = g.vertex_attributes.get(uv_attribute)
         uv = None
         if plan is not None:
@@ -547,6 +559,13 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             uv = np.array(g.visual.uv, dtype=np.float64, copy=True)
             uv[:, 1] = 1 - uv[:, 1]
         factor = plan.linear_rgb if plan is not None and uv is not None else None
+        if material_name in clamp_names:
+            image = getattr(material, "baseColorTexture", None)
+            if (plan is None or uv is None or image is None or
+                    not clamp_matches_repeat(uv, g.faces, image.size, plan.wrap)):
+                clamp_failed = True
+            else:
+                clamp_pending.discard(material_name)
         if not geometry_only:
             colors.append(_visual(g, warnings, uv_override=uv, linear_factor=factor))
         c=g.copy();c.apply_transform(z_up@tf);c.apply_scale(1000);meshes.append(c)
@@ -572,6 +591,9 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         # Sort by geometry so report indices are stable across reads.
         meshes.sort(key=lambda m:(tuple(m.bounds.ravel()),len(m.faces),len(m.vertices)))
         return meshes, joined.warnings
+    if clamp_failed or clamp_pending:
+        unchecked_texture = True
+        warnings.append("Clamped base-color UVs could not be verified between the outer texel centers.")
     if base_color_filter == "linear_uniform_neighborhood" and (
         not uv_compatible or unchecked_texture or not linear_neighborhoods_uniform(spans)
     ):

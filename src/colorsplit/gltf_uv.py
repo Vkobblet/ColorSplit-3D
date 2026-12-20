@@ -1,5 +1,6 @@
 """glTF base-color UV adapter. No rendering, image changes or on-disk rewriting."""
 from dataclasses import dataclass
+from fractions import Fraction
 import math
 
 import numpy as np
@@ -144,3 +145,19 @@ def transformed_uv(uv, plan, *, top_left=False):
     uv *= plan.scale
     c, s = math.cos(plan.angle), math.sin(plan.angle)
     return uv @ np.array([[c, s], [-s, c]]) + plan.offset
+
+
+def clamp_matches_repeat(uv, faces, size, wrap):
+    """Prove identical linear and nearest addressing on the clamped axes."""
+    for axis, (length, mode) in enumerate(zip(size, wrap)):
+        if mode != 33071:
+            continue
+        corners = uv[faces, axis]
+        if not np.isfinite(corners).all():
+            return False
+        edge = Fraction(1, 2 * length)
+        # Linear filtering inside the outer texel centers never samples a
+        # nonzero-weight wrapped texel. Nearest uses the same interior too.
+        if Fraction(float(corners.min())) < edge or Fraction(float(corners.max())) > 1 - edge:
+            return False
+    return True
