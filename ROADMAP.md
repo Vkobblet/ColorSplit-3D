@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Voxel shape refusals can recover on one bounded finer grid. The CC0 penguin still exceeds the full shape limit, and its attachment boundaries remain a local-repair diagnostic.
 - Opt-in voxel repair can preserve real grooves and wing features when a fill without closing encloses a body and improves its shape screen. The CC0 penguin still exceeds the full shape limit.
 - Clamp verification supports separate regions within a primitive when no triangle crosses an outer texel center. The next geometry diagnostic targets the penguin flippers.
 - Mirror verification handles different tiles within a primitive when each triangle stays in its verified tile. Clamp regions in one primitive are the next control.
