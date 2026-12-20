@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Exact texel-center magnification
+
+Base `a3dd7cd684c82426ec3f84752db2755f9b595fa1` ([PR #82](https://github.com/Vkobblet/ColorSplit-3D/pull/82), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50569134239)). Zero-scale glTF UVs fixed at texel centers used to refuse linear or unspecified magnification on a varying atlas. Both magnification filters evaluate to the same texel at these exact centers. The new proof checks float32 representability and exact half-texel coordinates. Off-center and nonzero-scale controls still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k min_filter_on_constant`.
+
+The linear-light 1 × 1 box mip of the red/blue synthetic atlas differs from either original swatch by 199.29 RGB units. The approved fixed UVs select magnification. The CC BY BoxTextured repaint yielded red and blue, zero assembly overlap and 20 checked footprints. The unchanged CC0 penguin still refuses its varying mipmapped atlas.
+
 ## Bounded exact scans for larger glTF swatches
 
 Base `436fbaf7ef37cc6f6f531140cd9cbb24323bda8d` ([PR #81](https://github.com/Vkobblet/ColorSplit-3D/pull/81), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50563496452)). The former 4,096-pixel ceiling refused otherwise constant 512 × 512 mipmapped swatches. The exact RGBA proof now scans up to 262,144 single-frame pixels, with native extrema for opaque RGB and RGBA. Tests check a changed last texel, a 513 × 513 budget refusal and color-key alpha. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'constant_texture_sampling or transparent_key'`.

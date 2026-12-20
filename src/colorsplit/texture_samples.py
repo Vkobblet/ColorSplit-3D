@@ -80,6 +80,18 @@ def constant_texture_scope(texture, image_stats, pbr):
     return constant_image_scope(image_stats.get(texture.get("source")), factor[:3])
 
 
+def _is_fixed_texel_center(offset, stats):
+    if stats is None or not isinstance(offset, list) or len(offset) != 2:
+        return False
+    size, _ = stats
+    for uv, texels in zip(offset, size):
+        if type(uv) not in (int, float) or not 0 < uv < 1 or float(np.float32(uv)) != uv:
+            return False
+        if (Fraction(uv) * texels).denominator != 2:
+            return False
+    return True
+
+
 def base_color_filter_scope(document, materials, image_stats):
     """Classify filters for the selected triangle materials."""
     textures = document.get("textures", [])
@@ -106,14 +118,22 @@ def base_color_filter_scope(document, materials, image_stats):
             continue
         transform = ref.get("extensions", {}).get("KHR_texture_transform")
         scale = transform.get("scale") if isinstance(transform, dict) else None
-        if (filters[0] in (9729, 9984, 9985, 9986, 9987) and filters[1] == 9728
+        if (filters[0] in (9728, 9729, 9984, 9985, 9986, 9987)
                 and not texture.get("extensions") and scale == [0, 0]
                 and all(type(value) in (int, float) for value in scale)):
             # A zero UV derivative selects magnification at the fixed sample point.
             # The UV adapter validates and applies the declared transform.
-            if scope != "nearest_assumed":
-                scope = "nearest_magnification"
-            continue
+            if filters[1] == 9728 and filters[0] != 9728:
+                if scope not in ("nearest_assumed", "texel_center_magnification"):
+                    scope = "nearest_magnification"
+                continue
+            if (filters[1] == 9729 or "magFilter" not in sampler) and _is_fixed_texel_center(
+                transform.get("offset"), image_stats.get(texture.get("source"))
+            ):
+                # At the exact center, linear and nearest use the same texel.
+                if scope != "nearest_assumed":
+                    scope = "texel_center_magnification"
+                continue
         if any(f is not None and f != 9728 for f in filters):
             return "unsupported"
         if None in filters:

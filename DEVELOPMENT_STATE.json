@@ -1,11 +1,12 @@
 {
-  "base_commit": "436fbaf7ef37cc6f6f531140cd9cbb24323bda8d",
-  "branch": "fix/audit-larger-constant-glb-textures",
-  "scope": "Verify exact material invariance on single-frame GLB textures up to 262,144 pixels.",
+  "base_commit": "a3dd7cd684c82426ec3f84752db2755f9b595fa1",
+  "branch": "fix/gltf-fixed-texel-center-magnification",
+  "scope": "Verify fixed texel centers for linear or unspecified glTF magnification.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "222 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "224 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
     "thin_attachment_target": "Synthetic thin-receiver GLB exported with score 1, p95 0.3571 mm and zero overlap. Each remaining crab contour has 19/30 samples entering the host within 1 mm. The original CC0 penguin refused on its texture sampler.",
     "bounded_interface_extension": "Synthetic GLB exported both colors with score 1 and zero overlap. Partial-contact, excess-distance and recessed openings skip extension. The production helper united the isolated crab pair. The full nearest-only crab still refused at p95 5.9861 mm.",
@@ -68,7 +69,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Probe level-zero bilinear versus nearest color on unchanged CC0 penguin UVs and a two-color control before proposing varying-texture support.",
+  "next_step": "Check non-mipmapped linear UV neighborhoods on a synthetic closed two-color atlas with nonzero derivative controls.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -76,9 +77,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 81,
-    "commit": "436fbaf7ef37cc6f6f531140cd9cbb24323bda8d",
-    "pr_ci": 50563496452,
-    "windows_artifact": 17340566026
+    "pull_request": 82,
+    "commit": "a3dd7cd684c82426ec3f84752db2755f9b595fa1",
+    "pr_ci": 50569134239,
+    "windows_artifact": 17341983760
   }
 }
