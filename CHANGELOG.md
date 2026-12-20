@@ -1,5 +1,6 @@
 # Changelog
 
+- Verify linear or unspecified glTF magnification when a zero-scale UV transform selects an exact texel center.
 - Check exact texture constancy for single-frame glTF images up to 262,144 pixels, including 512 × 512 swatches.
 - Repair can stop a bounded rim extension inside a thin convex receiver when the maximum sweep would pass through it.
 - Allow opt-in repair to extend a planar attachment rim into a convex solid within a 1 mm sweep bound and the current shape limit.

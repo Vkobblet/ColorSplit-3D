@@ -545,15 +545,17 @@ def test_mixed_samplers_with_uniform_image_in_data_buffer(tmp_path, capsys, vary
         assert report["base_color_filter"] == "unsupported"
 
 
-@pytest.mark.parametrize("scale, mag_filter, min_filter, should_export", [
-    ([0, 0], 9728, 9987, True),
-    ([0, 0], 9728, 9729, True),
-    ([0, 0.001], 9728, 9987, False),
-    ([0, 0], 9729, 9987, False),
-    ([0, 0], None, 9987, False),
-    ([0, 0], 9728, 12345, False),
+@pytest.mark.parametrize("scale, mag_filter, min_filter, offset_delta, scope", [
+    ([0, 0], 9728, 9987, 0, "nearest_magnification"),
+    ([0, 0], 9728, 9729, 0, "nearest_magnification"),
+    ([0, 0.001], 9728, 9987, 0, "unsupported"),
+    ([0, 0], 9729, 9987, 0, "texel_center_magnification"),
+    ([0, 0], None, 9987, 0, "texel_center_magnification"),
+    ([0, 0], 9729, 9987, 0.125, "unsupported"),
+    ([0, 0], None, 9987, 0.125, "unsupported"),
+    ([0, 0], 9728, 12345, 0, "unsupported"),
 ])
-def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filter, min_filter, should_export):
+def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filter, min_filter, offset_delta, scope):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path / "control__stacked-two.glb").mesh
@@ -577,15 +579,15 @@ def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filt
         ref = material["pbrMetallicRoughness"]["baseColorTexture"]
         ref["extensions"] = {"KHR_texture_transform": {
             "scale": scale,
-            "offset": [0.25 if material["name"] == "red" else 0.75, 0.5],
+            "offset": [(0.25 if material["name"] == "red" else 0.75) + offset_delta, 0.5],
         }}
     asset = _write(tmp_path / "constant-uv.glb", header, raw[20+size:])
     output = tmp_path / "print.zip"
     code = main(["split", str(asset), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
-    if should_export:
+    assert report["base_color_filter"] == scope
+    if scope != "unsupported":
         assert code == 0, report
-        assert report["base_color_filter"] == "nearest_magnification"
         assert report["texture_probe"]["texel_cells"] == report["input_faces"]
         assert _material_colors(output) == {"#FF0000", "#0000FF"}
     else:
