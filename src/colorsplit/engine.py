@@ -117,6 +117,8 @@ def _conform_boundary_edges(work, edges, face_ids, vertices):
         splits.setdefault(edge, []).append(float(t[edge]))
 
     vertices = work.vertices.tolist()
+    if len(np.unique(face_ids[list(splits)])) != len(splits):
+        return None  # Limit numerical seams to one side of any face.
     chains = {}
     for edge, offsets in splits.items():
         chain = []
@@ -128,17 +130,18 @@ def _conform_boundary_edges(work, edges, face_ids, vertices):
 
 
 def _split_boundary_faces(work, vertices, edges, face_ids, chains):
-    affected = face_ids[list(chains)]
-    if len(np.unique(affected)) != len(affected):
-        return None  # Split only one side of any face.
     faces = work.faces.tolist()
+    pieces = {}
     for edge, interior in chains.items():
         start, end = edges[edge]
-        face = face_ids[edge]
-        tip = next(index for index in work.faces[face] if index not in edges[edge])
+        subdivisions = pieces.setdefault(face_ids[edge], [face_ids[edge]])
+        # Each untouched original side still belongs to exactly one triangle.
+        face = next(i for i in subdivisions if start in faces[i] and end in faces[i])
+        tip = next(index for index in faces[face] if index != start and index != end)
         chain = [start, *interior, end]
         fan = [(a, b, tip) for a, b in zip(chain, chain[1:])]
         faces[face] = fan[0]
+        subdivisions.extend(range(len(faces), len(faces) + len(fan) - 1))
         faces.extend(fan[1:])
     return tr.Trimesh(vertices, faces, process=False)
 
@@ -154,40 +157,44 @@ def _repair_coincident_seams(work):
     edges = work.edges[boundary]
     if not 3 <= len(edges) <= 64:
         return None
-    starts, ends = edges.T
-    edge_at = {start: i for i, start in enumerate(starts)}
-    if len(edge_at) != len(edges) or set(starts) != set(ends):
+    start_points, end_points = work.vertices[edges].transpose(1, 0, 2)
+    directions = end_points - start_points
+    lengths_sq = np.sum(directions**2, axis=1)
+    if np.any(lengths_sq == 0):
         return None
-    remaining = set(edge_at)
+    vertices, indices = np.unique(edges, return_inverse=True)
+    starts, ends = indices.reshape(edges.shape).T
+    points = work.vertices[vertices]
+    remaining = np.ones(len(edges), dtype=bool)
     chains = {}
-    while remaining:
-        vertex = min(remaining)
-        loop = []
-        while vertex in remaining:
-            remaining.remove(vertex)
-            loop.append(edge_at[vertex])
-            vertex = ends[loop[-1]]
-        coarse = int(np.argmax(np.linalg.norm(work.vertices[edges[loop, 1]] -
-                                             work.vertices[edges[loop, 0]], axis=1)))
-        loop = np.roll(loop, -coarse)
-        edge = loop[0]
-        interior = starts[loop[:1:-1]]  # Follow the other side against its winding.
+    for edge in np.argsort(-lengths_sq, kind="stable"):
+        if not remaining[edge]:
+            continue
+        direction = directions[edge]
+        delta = points - start_points[edge]
+        t = (delta @ direction) / lengths_sq[edge]
+        start, end = starts[edge], ends[edge]
+        t[start], t[end] = 0., 1.
+        on_segment = ((t >= 0) & (t <= 1)
+                      & (np.linalg.norm(delta - t[:, None] * direction, axis=1) <= 1e-8))
+        reverse = on_segment[starts] & on_segment[ends] & (t[starts] > t[ends])
+        remaining[edge] = False
+        interior = []
+        vertex = end
+        while vertex != start:
+            candidates = np.flatnonzero(reverse & (starts == vertex))
+            if len(candidates) != 1 or not remaining[candidates[0]]:
+                return None
+            partner = candidates[0]
+            remaining[partner] = False
+            vertex = ends[partner]
+            interior.append(vertices[vertex])
+        interior.pop()  # The coarse start is already part of the face.
         if not len(interior):
             return None
-        start, end = work.vertices[edges[edge]]
-        direction = end - start
-        length_sq = direction @ direction
-        if length_sq == 0:
-            return None
-        delta = work.vertices[interior] - start
-        t = (delta @ direction) / length_sq
-        if np.any(np.diff(np.r_[0., t, 1.]) <= 0):
-            return None
-        if np.any(np.linalg.norm(delta - t[:, None] * direction, axis=1) > 1e-8):
-            return None
-        chains[edge] = interior
+        chains[edge] = interior[::-1]
     stitched = _split_boundary_faces(work, work.vertices, edges, work.edges_face[boundary], chains)
-    return _validate_weld(stitched) if stitched is not None else None
+    return _validate_weld(stitched)
 
 
 def _repair_weld_seams(work, *, conform=True):
