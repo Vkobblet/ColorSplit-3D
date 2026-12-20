@@ -1,11 +1,11 @@
 {
-  "base_commit": "5ba884f5c18130103b6f202170dd31335b62709c",
-  "branch": "fix/audit-disjoint-clamp-uv-regions",
-  "scope": "Canonicalize separate clamped edge and interior faces within one glTF primitive.",
+  "base_commit": "c284b5c18d3a0c4a9087e850c2f2b9f7797f46b8",
+  "branch": "fix/retain-voxel-repair-surface-detail",
+  "scope": "Prefer a validated fill without morphological closing when the bounded bidirectional shape screen improves.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "285 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "287 passed, Debian 13 / Python 3.12, Qt offscreen",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -77,10 +77,11 @@
     "linear_single_texel_axis": "Four previously refused row/column GLB controls export under clamp and mirror. The four unlike-row or unlike-column variants still refuse. Independent ZIP re-import confirms both colors, two watertight STL print parts and zero assembled overlap.",
     "linear_mirror_multiple_islands": "Three formerly refused GLBs export (positive odd, negative odd and even secondary tiles). The model with a contributing unlike texel, a cross-tile triangle and a shared vertex that forces a crossing still refuse.",
     "linear_clamp_multiple_regions": "Three former refusals export, including two opposing edge regions and mixed edge/interior regions. Shared boundary vertices preserve their exact coordinate. Center crossings and contributing unlike texels still refuse.",
-    "penguin_shape_followup": "Geometry-only replay: 4.4324 mm reverse p95, 369 source samples above 1.5 mm, including 57 and 41 on the two closed flippers."
+    "penguin_shape_followup": "Geometry-only replay: 4.4324 mm reverse p95, 369 source samples above 1.5 mm, including 57 and 41 on the two closed flippers.",
+    "voxel_fill_surface_detail": "A synthetic groove retains its depth and exports two verified parts. A leaking raster retains close-and-fill. On the local nearest-only CC0 penguin at 0.85 mm, reverse p95 changes from 4.4324 to 3.9663 mm and both visible wing witnesses fall under 1.5 mm. The full penguin still refuses."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Diagnose the outer-surface error on the two 92-triangle closed flippers of the SHA-pinned CC0 penguin. Fetch fresh__animal-penguin.glb through the benchmark manifest if the pinned local file is absent. Normalize load_model(path).mesh to 65 mm, call _prepared with Config(repair=True) at 0.85 mm pitch and replay _sample(source, 2000, 289) with _closest. The current geometry-only reverse p95 is 4.4324 mm, with 369 samples beyond 1.5 mm; the flippers contribute 98. Use first-hit rays to distinguish visible flipper deviations from buried overlap, then isolate one reproducible geometry repair if a visible region is lost. Keep the original mipmapped texture refusal and the 1.5 mm shape limit.",
+  "next_step": "Trace the remaining two first-hit deviations on the SHA-pinned CC0 penguin after voxel fill at 65 mm and 0.85 mm pitch. Replay _sample(source, 2000, 289) and _closest; the original 18 visible witnesses use the 26 axis/diagonal directions and both face normals. The remaining witnesses are source faces 196 and 165 in two 38-face components, at approximately (-3.154,-8.606,44.286) and (-3.345,-9.078,44.399) mm. Their deviations are 2.0534 and 1.7920 mm and both fall inside the repaired volume. Isolate the attachment boundary and compare a bounded local repair to the 0.55 mm diagnostic. The finer diagnostic fits these fixed witnesses but still yields 3.7801 mm global reverse p95. Keep the original mipmapped texture refusal and the 1.5 mm limit.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -88,9 +89,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 92,
-    "commit": "5ba884f5c18130103b6f202170dd31335b62709c",
-    "pr_ci": 50623660902,
-    "windows_artifact": 17364904145
+    "pull_request": 93,
+    "commit": "c284b5c18d3a0c4a9087e850c2f2b9f7797f46b8",
+    "pr_ci": 50629654575,
+    "windows_artifact": 17367532951
   }
 }
