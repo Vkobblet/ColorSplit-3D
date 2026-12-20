@@ -616,3 +616,38 @@ def test_coincident_seams_share_coarse_triangle(side_count, offset, tmp_path, mo
         report = json.loads(bundle.read("report.json"))
     assert report["assembly_roundtrip"]["source_region_witnesses"] == side_count
     assert report["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("offset", [0., .002])
+def test_coincident_seam_subdivided_on_both_sides(offset, tmp_path):
+    from colorsplit.engine import _normalize, _repair_coincident_seams
+
+    model = _block_with_shared_triangle_seams(1)
+    mesh = model.mesh
+    a, b, tip = mesh.faces[0]
+    vertex = (3 * mesh.vertices[a] + mesh.vertices[b]) / 4
+    vertex += offset * mesh.face_normals[0]
+    i = len(mesh.vertices)
+    faces = np.vstack((mesh.faces, [i, b, tip]))
+    faces[0] = [a, i, tip]
+    model.mesh = tr.Trimesh(np.vstack((mesh.vertices, vertex)), faces, process=False)
+    model.face_rgb = np.vstack((model.face_rgb, model.face_rgb[0]))
+
+    work = _normalize(model.mesh, 65)
+    assert np.count_nonzero(np.bincount(work.edges_unique_inverse) == 1) == 4
+    stitched = _repair_coincident_seams(work)
+    if offset:
+        assert stitched is None
+        return
+    assert stitched is not None and _one(stitched)
+    result = split(model, Config(repair=True, samples=1024))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "coincident_seam_weld"
+    assert result.report["shape_p95_mm"] == 0
+    assert result.report["score"] == 1
+    path = tmp_path / "seam-with-two-partitions.zip"
+    write_bundle(result, path)
+    with zipfile.ZipFile(path) as bundle:
+        roundtrip = json.loads(bundle.read("report.json"))["assembly_roundtrip"]
+    assert roundtrip["roundtrip"] == "verified"
+    assert roundtrip["overlap_mm3"] == 0

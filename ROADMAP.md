@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- Exact T-junctions can share a coarse triangle after vertex welding. Diagnose the unmatched sections of the pinned penguin torso before extending repair to incomplete seams.
+- Exact seams can have unequal subdivisions on both sides. The pinned penguin torso still has uncovered rim segments and needs a separate reconstruction study.
 - Numerical seam repair handles separate components with a conforming one-to-many edge split. Exact T-junctions on already connected shells remain a separate case.
 - Exact buried-interface repair now supports validated concave hosts with full cap clearance. The penguin diagnostic still exceeds the global shape limit.
 - Voxel shape refusals can recover on one bounded finer grid. The CC0 penguin still exceeds the full shape limit, and its attachment boundaries remain a local-repair diagnostic.

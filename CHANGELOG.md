@@ -1,5 +1,7 @@
 # Changelog
 
+- Conform coincident seams when the two sides subdivide the same line at different positions.
+
 - Repair several exact T-junctions on the same triangle when each has a unique complete reverse chain.
 
 - Conform fully coincident T-junction boundary cycles without displacing source vertices.
