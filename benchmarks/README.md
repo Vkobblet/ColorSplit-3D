@@ -84,3 +84,14 @@ Bambu Studio also imported both objects from the reference `assembly.3mf`. Its A
 | 0.2 mm | 330 / 351 / 650 in both | Arranged 3MF | Upper STL and arranged 3MF |
 
 Both slicers separated and laid out the two reference objects. OrcaSlicer recorded a 65 × 65 mm footprint per individual STL and narrowed each reference object along X after arranging it. Support detections come from the emitted feature labels. Socket clearance after slicing and physical fit remain unverified.
+
+### Isolated attachment geometry diagnostic
+
+Use the SHA-pinned `fresh__animal-penguin.glb` from the benchmark corpus. Face anchors identify complete connected components after vertex welding. Witness indices refer to sampled source surface points from seed 289.
+
+```sh
+python benchmarks/isolated_attachments.py /path/to/fresh__animal-penguin.glb \
+  --face 196 --face 165 --witness 958 --witness 1800
+```
+
+The command compares the reconstructed whole model with a host repaired separately and then joined to the capped attachments. Each entire cap must pass the interior clearance check, and each attachment must overlap the host and contribute exterior volume. The report gives both sampled p95 directions and the fixed witness distances. It emits JSON and creates no print files. This comparison does not evaluate texture fidelity or assembly.

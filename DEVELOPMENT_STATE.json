@@ -1,11 +1,11 @@
 {
-  "base_commit": "2e1955487ce3e70a62a828e2255bf43415344c42",
-  "branch": "fix/verify-buried-caps-in-concave-hosts",
-  "scope": "Certify full attachment caps inside verified concave hosts without relaxing convex, sweep or export checks.",
+  "base_commit": "5c97e4f0b5738dfa9fa823c1e363ee647a6be80b",
+  "branch": "test/reproduce-isolated-attachment-repair",
+  "scope": "Make the isolated attachment experiment reproducible and certify refusal controls without changing exporter behavior.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "290 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "Base PR #96: 290 passed. Candidate adds four diagnostic controls; see draft PR checks.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -80,10 +80,11 @@
     "penguin_shape_followup": "Geometry-only replay: 4.4324 mm reverse p95, 369 source samples above 1.5 mm, including 57 and 41 on the two closed flippers.",
     "voxel_fill_surface_detail": "A synthetic groove retains its depth and exports two verified parts. A leaking raster retains close-and-fill. On the local nearest-only CC0 penguin at 0.85 mm, reverse p95 changes from 4.4324 to 3.9663 mm and both visible wing witnesses fall under 1.5 mm. The full penguin still refuses.",
     "voxel_finer_retry": "The grooved synthetic body exports at the unchanged 0.65 mm test limit after the retry. The CC0 penguin's two recorded visible witnesses improve to 1.3570 and 1.3490 mm; its full shape refusal remains.",
-    "concave_buried_cap": "Synthetic positive concave-host union now succeeds; a slot-spanning cap still refuses despite all rim vertices being inside. Two-color GLB round-trip verifies original colors, zero sampled p95 and zero assembled overlap."
+    "concave_buried_cap": "Synthetic positive concave-host union now succeeds; a slot-spanning cap still refuses despite all rim vertices being inside. Two-color GLB round-trip verifies original colors, zero sampled p95 and zero assembled overlap.",
+    "isolated_attachment_diagnostic": "The pinned penguin reproduces zero distance at both witnesses after exact isolated joins; the full reverse p95 remains above 1.5 mm. Synthetic controls cover a qualifying join, exposed caps, failed host reconstruction and wholly internal attachments."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the isolated-host experiment on the pinned CC0 penguin at 65 mm. Separate the two 38-face groups containing source faces 196 and 165 after welding. At 0.85 mm repair the remaining shell, cap the two planar eight-edge contours, require the whole cap clearance proof and Manifold union. All 12 cap triangles pass against this reconstructed host, while none of the five original closed shells contains any rim vertex. The diagnostic union retains both recorded surface witnesses at 0.0000 mm and gives reverse p95 3.9407 mm. Before considering any hybrid repair path, measure the forward p95 and check cases with an unfilled host, an exposed cap and exterior joins. Keep the full 1.5 mm and sampler gates.",
+  "next_step": "Inspect the coincident portions of the 20- and 52-face open torso boundaries on the pinned CC0 penguin at 65 mm. Project each boundary vertex onto the opposite boundary segments after the existing weld. At 0.01 mm, 14/18 and 12/14 vertices match; three 20-face rim vertices hit the interior of an opposite edge. The unmatched vertices are 4.0464 mm and 3.4388 mm away, respectively. Construct a synthetic one-to-many seam with opposite winding and complete collinear coverage, then verify a bounded conforming split and weld. Keep partial coverage and unmatched gaps as refusals. Do not close the real torso boundary solely from the coincident subset.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -91,9 +92,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 95,
-    "commit": "2e1955487ce3e70a62a828e2255bf43415344c42",
-    "pr_ci": 50643220960,
-    "windows_artifact": 17373301911
+    "pull_request": 96,
+    "commit": "5c97e4f0b5738dfa9fa823c1e363ee647a6be80b",
+    "pr_ci": 50649669129,
+    "windows_artifact": 17375558112
   }
 }

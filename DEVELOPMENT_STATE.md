@@ -1,5 +1,13 @@
 # Development checkpoint — 12 December 2026
 
+## Reproducible isolated-host repair benchmark
+
+Base `5c97e4f0b5738dfa9fa823c1e363ee647a6be80b` ([PR #96](https://github.com/Vkobblet/ColorSplit-3D/pull/96), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50649669129), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50649657526/artifacts/17375558112)). The local benchmark takes source face anchors, reconstructs the remaining host and verifies each complete cap before joining. It reports both sampled p95 distances on identical seeds and fixed source witness distances. Diagnostics never export parts.
+
+At 0.85 mm the CC0 penguin hybrid has forward/reverse p95 0.8055/3.9407 mm against 0.8109/3.9663 mm for the full voxel reconstruction. At 0.566667 mm it gives 0.5588/3.8050 mm against 0.5588/3.8141 mm. Both witness distances go to zero at either pitch, while global error remains above 1.5 mm. Synthetic controls verify one successful join and refuse a slot-exposed cap, an unavailable host and a wholly internal attachment. Run `python -m pytest -q tests/test_isolated_attachments.py`.
+
+The remaining open torso borders contain three boundary vertices landing on the interior of opposite edges. See NEXT_STEPS.md for the verified candidate seam and the unmatched gaps.
+
 ## Buried caps inside validated concave hosts
 
 Base `2e1955487ce3e70a62a828e2255bf43415344c42` ([PR #95](https://github.com/Vkobblet/ColorSplit-3D/pull/95), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50643220960), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50643209494/artifacts/17373301911)). Existing positive Manifold hosts with concavities can accept an attachment when the entire new cap has interior clearance. The proof subdivides only uncertain triangles at bounded depth. A cap spanning a slot is still refused even though its rim vertices are all inside the host. The existing convex supporting-plane and sweep checks still apply. Run `python -m pytest -q tests/test_engine.py -k 'concave_host_boundary or buried_interface'`.
