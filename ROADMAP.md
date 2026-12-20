@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Clamp verification supports separate regions within a primitive when no triangle crosses an outer texel center. The next geometry diagnostic targets the penguin flippers.
 - Mirror verification handles different tiles within a primitive when each triangle stays in its verified tile. Clamp regions in one primitive are the next control.
 - The linear sampler audit can canonicalize a single-texel axis under clamp or mirror. Verify disjoint islands in multiple mirror tiles next.
 - The linear sampler audit covers fully clamped edge regions with exactly representable centers. Center crossings and single-texel axes that span address boundaries remain separate cases.
