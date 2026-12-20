@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Clamp beyond the outer texel centers
+
+Base `ef4e8bb00b07af1cb6bc15788097735127b2e657` ([PR #89](https://github.com/Vkobblet/ColorSplit-3D/pull/89), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50606353546), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50606339922/artifacts/17358301868)). Explicit non-mipmapped linear clamp now passes when every transformed triangle corner of a primitive lies on the same outer side of one texel center on the clamped axis. A representable canonical center keeps the opposite-edge weight exactly zero when reusing the repeat proof. A primitive crossing the center, a nonrepresentable center and an actually sampled unlike color still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k linear_clamp`.
+
+The CC BY BoxTextured repaint with a varying 8×2 atlas exported after its UV transform put the two meshes on opposing clamped edges. Both 3MF colors and zero assembled overlap passed independent re-import. Its print STL bytes match the inputs sliced in Bambu Studio for PR #88.
+
 ## Mirror inside one signed tile
 
 Base `08266106c42a2133335f9f9d75d0e6936545f296` ([PR #88](https://github.com/Vkobblet/ColorSplit-3D/pull/88), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50601100633), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50601087511/artifacts/17355497920)). Explicit non-mipmapped linear MIRRORED_REPEAT now passes the wrap gate when every transformed corner of the primitive lies between the outer texel centers of one signed tile on the mirrored axis. Odd tiles undergo affine reflection before the repeat-based audit. Seven synthetic cases change from refusal to export. A genuinely contributing texel after reflection and a tile crossing still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'linear_mirror or linear_clamp'`.

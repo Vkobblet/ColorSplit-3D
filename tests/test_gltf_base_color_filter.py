@@ -740,10 +740,16 @@ def test_linear_zero_weight_exact_checks_share_budget(monkeypatch):
     ("wrapS", [[-.07, .18], [.47, .18], [-.07, .72]], (5, 5), [.25, 0], True),
     ("wrapS", [[.0625, .18], [.25, .18], [.0625, .31]], (7, 1), None, True),
     ("wrapS", [[.0625 - 2**-12, .18], [.25, .18], [.0625 - 2**-12, .31]], (7, 1), None, False),
-    ("wrapS", [[.01, .18], [.03, .18], [.01, .31]], (7, 1), None, False),
+    ("wrapS", [[.01, .18], [.03, .18], [.01, .31]], (7, 1), None, True),
+    ("wrapS", [[-.04, .19], [.02, .19], [-.04, .29]], (7, 1), None, True),
+    ("wrapS", [[.97, .19], [1.01, .19], [.97, .29]], (0, 1), None, True),
+    ("wrapT", [[.19, -.04], [.19, .02], [.29, -.04]], (1, 7), None, True),
+    ("wrapS", [[.46, .19], [.52, .19], [.46, .29]], (7, 1), [-.5, 0], True),
+    ("wrapS", [[-.04, .19], [.02, .19], [-.04, .29]], (0, 1), None, False),
     ("wrapS", [[.18, .18], [.72, .18], [.18, .72]], (7, 1), [-.17, 0], False),
 ], ids=["interior-u", "interior-v", "transform-into-interior", "outer-texel-center", "just-outside-center",
-        "seam", "transform-onto-seam"])
+        "near-seam-left", "outside-left", "outside-right", "outside-top", "transform-onto-left-edge",
+        "edge-texel-mixes", "transform-crosses-center"])
 def test_linear_clamp_only_with_repeat_equivalent_uvs(
     tmp_path, capsys, wrap_axis, corners, blue_texel, transform, exported
 ):
@@ -798,3 +804,11 @@ def test_linear_mirror_checks_addressed_texels(
     else:
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+
+
+def test_linear_clamp_edge_requires_representable_center():
+    from colorsplit.gltf_uv import repeat_equivalent_uv
+
+    uv = np.array([[-.08, .19], [.02, .19], [-.04, .29]])
+    faces = np.array([[0, 1, 2]])
+    assert repeat_equivalent_uv(uv, faces, (3, 8), (33071, 10497)) is None
