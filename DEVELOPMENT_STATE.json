@@ -1,11 +1,11 @@
 {
-  "base_commit": "bbdfeacbc26149bf228ff155569f40a21e834bd2",
-  "branch": "fix/conform-shared-triangle-seams",
-  "scope": "Conform unique coincident reverse chains on several sides of a coarse triangle.",
+  "base_commit": "a362c1c19639e9e32f4ebce4d95fd801e0b170ad",
+  "branch": "fix/conform-offset-exact-seam-partitions",
+  "scope": "Conform coincident boundary chains with different segment endpoints on both sides.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #99: 300 local tests passed. Candidate focused verification: 9 passed. See candidate CI for the full matrix.",
+    "full": "Base PR #100: 303 local tests passed. Candidate focused verification: 11 passed. See draft PR for the full matrix.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -84,10 +84,12 @@
     "isolated_attachment_diagnostic": "The pinned penguin reproduces zero distance at both witnesses after exact isolated joins; the full reverse p95 remains above 1.5 mm. Synthetic controls cover a qualifying join, exposed caps, failed host reconstruction and wholly internal attachments.",
     "one_to_many_seam": "A three-segment boundary welds to one opposing edge. Wide gaps and missing faces refuse. Both the complete CC0 penguin and its isolated torso still refuse exact seam welding.",
     "coincident_seam": "Synthetic zero-gap T-junction reaches exact Manifold assembly and verifies the export. Offset and missing-face controls remain refusals for this path. The pinned penguin and isolated torso still refuse exact healing.",
-    "shared_triangle_seams": "Two and three exact sides refused on the base and now export with p95 0 mm, score 1, all region witnesses and zero assembly overlap. Offset control and the pinned CC0 penguin still refuse exact repair."
+    "shared_triangle_seams": "Two and three exact sides refused on the base and now export with p95 0 mm, score 1, all region witnesses and zero assembly overlap. Offset control and the pinned CC0 penguin still refuse exact repair.",
+    "offset_seam_partitions": "The base exact path refused a four-edge coincident seam subdivided at different positions on both sides. The candidate exports both colors with sampled shape p95 0 mm and zero overlap. A non-collinear 0.002 mm control still refuses.",
+    "penguin_torso_coverage": "At 65 mm, the two-face component anchored at 106 approximates two of five separated rim segments on the 20-face component. It has no volume. The combined 74-face topology has 36 boundary edges and refuses exact repair."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Map the remaining openings of the pinned CC0 penguin torso. Use the SHA-checked GLB in benchmarks/inputs.csv, normalize to 65 mm, weld and isolate the 20- and 52-face components with the same preprocessing as _prepared. For the six rim vertices more than 1 mm from the opposing rim, report the incident boundary segments and test whether any other source component covers them. Only test a local join on an isolated reproducible contour after proving coverage. Keep the full shape, topology and texture gates.",
+  "next_step": "Reproduce the SHA-pinned original crab sampler refusal and test one bounded mipmap case whose full possible texel support is uniform. Preserve the separate refusal of genuinely varying support and the existing geometry gates.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

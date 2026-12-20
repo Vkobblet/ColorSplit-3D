@@ -147,7 +147,7 @@ def _split_boundary_faces(work, vertices, edges, face_ids, chains):
 
 
 def _repair_coincident_seams(work):
-    """Conform zero-gap boundary cycles using existing vertex indices."""
+    """Conform coincident boundary edges, including mismatched subdivisions."""
     if len(work.faces) > 50_000:
         return None
     incidence = np.bincount(work.edges_unique_inverse)
@@ -165,34 +165,28 @@ def _repair_coincident_seams(work):
     vertices, indices = np.unique(edges, return_inverse=True)
     starts, ends = indices.reshape(edges.shape).T
     points = work.vertices[vertices]
-    remaining = np.ones(len(edges), dtype=bool)
     chains = {}
-    for edge in np.argsort(-lengths_sq, kind="stable"):
-        if not remaining[edge]:
-            continue
-        direction = directions[edge]
+    for edge, direction in enumerate(directions):
         delta = points - start_points[edge]
         t = (delta @ direction) / lengths_sq[edge]
         start, end = starts[edge], ends[edge]
         t[start], t[end] = 0., 1.
-        on_segment = ((t >= 0) & (t <= 1)
-                      & (np.linalg.norm(delta - t[:, None] * direction, axis=1) <= 1e-8))
-        reverse = on_segment[starts] & on_segment[ends] & (t[starts] > t[ends])
-        remaining[edge] = False
-        interior = []
-        vertex = end
-        while vertex != start:
-            candidates = np.flatnonzero(reverse & (starts == vertex))
-            if len(candidates) != 1 or not remaining[candidates[0]]:
-                return None
-            partner = candidates[0]
-            remaining[partner] = False
-            vertex = ends[partner]
-            interior.append(vertices[vertex])
-        interior.pop()  # The coarse start is already part of the face.
-        if not len(interior):
+        collinear = np.linalg.norm(delta - t[:, None] * direction, axis=1) <= 1e-8
+        low, high = t[ends], t[starts]
+        overlaps = np.flatnonzero(collinear[starts] & collinear[ends]
+                                  & (low < high) & (low < 1) & (high > 0))
+        if not len(overlaps):
             return None
-        chains[edge] = interior[::-1]
+        ordered = overlaps[np.argsort(low[overlaps], kind="stable")]
+        if low[ordered[0]] > 0 or high[ordered[-1]] < 1:
+            return None
+        # Matching vertex indices require unique coverage without gaps or overlaps.
+        if not np.array_equal(starts[ordered[:-1]], ends[ordered[1:]]):
+            return None
+        if len(ordered) > 1:
+            chains[edge] = vertices[starts[ordered[:-1]]]
+    if not chains:
+        return None
     stitched = _split_boundary_faces(work, work.vertices, edges, work.edges_face[boundary], chains)
     return _validate_weld(stitched)
 

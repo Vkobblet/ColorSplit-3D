@@ -1,7 +1,7 @@
 # Next steps
 
-- Map the remaining openings of the pinned CC0 penguin torso. Use the SHA-checked GLB in benchmarks/inputs.csv, normalize to 65 mm, weld and isolate the 20- and 52-face components with the same preprocessing as _prepared. For the six rim vertices more than 1 mm from the opposing rim, report the incident boundary segments and test whether any other source component covers them. Only test a local join on an isolated reproducible contour after proving coverage. Keep the full shape, topology and texture gates.
-- Keep genuinely varying mipmapped UVs opaque to the nearest audit until a filter-aware proof covers them. The SHA-pinned original crab can be reproduced with `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`.
+- Reproduce the SHA-pinned original crab sampler refusal and test one bounded mipmap case whose full possible texel support is uniform. Preserve the separate refusal of genuinely varying support and the existing geometry gates. Use `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`. If the current proof already covers the proposed case, keep the varying atlas refused and take the next reproducible geometry or color gap.
+- The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
 - Use the existing SHA-pinned benchmark manifest and any authorized local character models to expand the held-out cases. Report geometry, color sampling, slicer results and physical assembly separately.
