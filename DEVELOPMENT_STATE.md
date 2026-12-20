@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Conforming one-to-many numerical seams
+
+Base `0a4be965aa9c87743091c75dcc269cbb2ade306b` ([PR #97](https://github.com/Vkobblet/ColorSplit-3D/pull/97), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50667413715)). An unmatched boundary vertex can split a unique interior point of an opposing edge within 0.01 mm. Only one side of a triangle is split. The complete conforming boundary must still pass unique opposite-winding pairing, watertightness and Manifold validation. The step adds no cap and keeps the original boundary-size limit.
+
+The subdivided two-color block now reaches paired seam welding. The wide-gap and missing-face controls refuse. Both the pinned CC0 penguin and the isolated 20/52-face torso pair refuse exact seam welding. Run `python -m pytest -q tests/test_engine.py -k 'one_to_many or seam_weld or matching_numerical'`.
+
 ## Reproducible isolated-host repair benchmark
 
 Base `5c97e4f0b5738dfa9fa823c1e363ee647a6be80b` ([PR #96](https://github.com/Vkobblet/ColorSplit-3D/pull/96), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50649669129), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50649657526/artifacts/17375558112)). The local benchmark takes source face anchors, reconstructs the remaining host and verifies each complete cap before joining. It reports both sampled p95 distances on identical seeds and fixed source witness distances. Diagnostics never export parts.

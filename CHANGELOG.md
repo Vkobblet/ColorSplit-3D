@@ -1,5 +1,6 @@
 # Changelog
 
+- Conform one-to-many numerical seams before validating every opposite edge pair.
 - Verify full attachment caps inside validated concave hosts before exact union.
 - Retry a voxel shape refusal once at a finer bounded pitch and retain the unchanged full shape limit.
 - Preserve voxel repair detail by preferring a validated fill without closing when both directed shape estimates hold or improve and at least one improves.
