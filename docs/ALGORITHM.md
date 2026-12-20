@@ -18,7 +18,7 @@ The solver can also cap convex three- or four-edge boundary loops. Each loop mus
 
 For small groups of components, repair can also join an open attachment to closed bodies. It triangulates simple planar loops, including concave ones, with a total boundary budget of 64 edges. Each new triangle must lie strictly inside one existing convex body, as checked against that body's supporting planes. The solver then unions the complete components and applies the normal shape, color and assembly checks before export.
 
-When a component has just one planar rim and lies behind its rim plane, repair can also sweep the rim outward by the smaller of 1 mm and the shape limit. The original rim must lie beyond one supporting plane of the receiving convex body and the translated cap must lie entirely inside that body. The swept sides stay within the sweep distance of the original boundary. The union still passes the existing bidirectional shape and color checks.
+When a component has just one planar rim and lies behind its rim plane, repair can sweep the rim outward by up to the smaller of 1 mm and the shape limit. The original rim must lie beyond one supporting plane of the convex receiving body. Linear constraints from all its planes give the interval where the whole translated cap lies strictly inside. This can use a shorter sweep for thin bodies. The union still passes the existing bidirectional shape and color checks.
 
 ## Experimental branch `experiment/adaptive-color-seams`
 

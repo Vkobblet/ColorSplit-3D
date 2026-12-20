@@ -381,3 +381,16 @@ def test_interface_extension_skips_rim_below_surrounding_surface():
     body = tr.creation.box([6, 6, 6]).apply_translation([0, 0, 15.2])
     work = _normalize(tr.util.concatenate([recessed, body]), 65)
     assert _buried_interface_union(work, max_extension=1.0) is None
+
+
+@pytest.mark.parametrize("distance, lateral, succeeds", [(0.2, 0, True), (1.1, 0, False), (0.2, 4, False)])
+def test_thin_interface_receiver_has_feasible_bounded_sweep(distance, lateral, succeeds):
+    from colorsplit.engine import _buried_interface_union
+
+    arm = tr.creation.box([6, 6, 8]).apply_translation([0, 0, 4])
+    arm.update_faces(arm.face_normals[:, 2] > -0.99)
+    target = tr.creation.box([10, 10, 0.2]).apply_translation([lateral, 0, -distance - 0.1])
+    result = _buried_interface_union(tr.util.concatenate([arm, target]), max_extension=1.0)
+    assert _one(result) == succeeds
+    if succeeds:
+        assert result.bounds[0, 2] == pytest.approx(-0.4, abs=1e-6)

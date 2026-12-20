@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Bounded sweeps into thin receiving solids
+
+Base `b48e7df42f36dda3a4620590ba6ff66c8a64ee82` ([PR #80](https://github.com/Vkobblet/ColorSplit-3D/pull/80), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50558077233)). A full 1 mm sweep overshot a 0.2 mm receiver despite a feasible shorter sweep. The repair now intersects supporting-plane constraints along the existing sweep direction and checks full cap containment at the selected distance. Partial coverage and out-of-budget controls still skip extension. Run `python -m pytest -q tests/test_engine.py -k thin_interface`.
+
+The thin-receiver GLB exported via the CLI and reopened in the independent audit with both colors, score 1.0, zero overlap and p95 shape deviation 0.3571 mm. On both remaining crab contours, 19/30 samples reached the nearby body within 1 mm, with farthest first hits at 3.06107 mm. The unrelated checksum-pinned CC0 penguin refused at `texture_sampling_unavailable` on its original atlas. Use that held-out case for the next inspection.
+
 ## Bounded attachment extension
 
 Base `f29612fa4cf4aba2e156c5753eb238cc0e45911b` ([PR #79](https://github.com/Vkobblet/ColorSplit-3D/pull/79), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50552123969)). A separated synthetic attachment previously used voxel repair. The candidate opts into a bounded outward sweep when every cap vertex can enter one convex solid and the source component lies behind its rim plane. The shape limit still governs export. Reproduce with `python -m pytest -q tests/test_engine.py -k 'extends_complete or extension_requires or skips_rim'`.
