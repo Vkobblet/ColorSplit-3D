@@ -640,8 +640,15 @@ def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range
     ([[.10, .10], [1.11, 1.11], [1.10, 1.11]], (5, 1), (0, 0), True),
     ([[.10, .10], [1.11, 1.11], [1.10, 1.11]], (5, 1), (-2, -3), True),
     ([[.10, .10], [1.11, 1.11], [1.10, 1.11]], (5, 1), (0, .32), False),
-], ids=["diagonal", "diagonal-offset", "bilinear-only-color", "repeat", "repeat-offset", "repeat-blend"])
-def test_linear_glb_checks_support_against_diagonal_triangle(
+    ([[.25, .25], [.875, .25], [.25, .875]], (5, 5), (0, 0), True),
+    ([[.25, .25], [.875 + 2**-12, .25], [.25, .875 + 2**-12]], (5, 5), (0, 0), False),
+    ([[.5625, .61], [.5625, .79], [.5625, .70]], (5, 5), (0, 0), True),
+    ([[.5625, .61], [.5625, .79], [.5625, .70]], (5, 5), (2**-12, 0), False),
+    ([[.5625, .6875]] * 3, (5, 5), (0, 0), True),
+    ([[.5625, .6875]] * 3, (5, 5), (2**-12, 0), False),
+], ids=["diagonal", "diagonal-offset", "bilinear-only-color", "repeat", "repeat-offset", "repeat-blend",
+        "corner-contact", "corner-interior", "line-contact", "line-interior", "point-contact", "point-interior"])
+def test_linear_glb_checks_support_against_uv_triangle(
     tmp_path, capsys, corners, blue_texel, offset, exported
 ):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
@@ -702,3 +709,16 @@ def test_linear_repeat_support_bounds_expansion_before_allocation(monkeypatch):
 
     monkeypatch.setattr(texture_samples.np, "arange", bounded_arange)
     assert not texture_samples.linear_neighborhoods_uniform([span])
+
+
+def test_linear_zero_weight_exact_checks_share_budget(monkeypatch):
+    from colorsplit import texture_samples
+
+    pixels = np.full((8, 8, 3), [255, 0, 0], dtype=np.uint8)
+    pixels[5, 5] = [0, 0, 255]
+    uv = np.array([[[.25, .25], [.875, .25], [.25, .875]]])
+    first = texture_samples.TextureSpan(0, 1, uv, Image.fromarray(pixels), np.ones(3), None, top_left=True)
+    second = texture_samples.TextureSpan(1, 2, uv, first.image, first.factor, None, top_left=True)
+    monkeypatch.setattr(texture_samples, "_EXACT_BILINEAR_CHECK_LIMIT", 1)
+    assert texture_samples.linear_neighborhoods_uniform([first])
+    assert not texture_samples.linear_neighborhoods_uniform([first, second])

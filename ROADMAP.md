@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The bounded exact linear sampler proof covers zero-weight triangle, line and point contacts. Varying atlases with other wrap modes remain a separate case.
 - Non-mipmapped bilinear verification checks repeated texel copies within its work limit. Zero-weight boundary contacts remain a separate case.
 - Non-mipmapped linear filtering can pass when each triangle has uniform bilinear contributors. Diagonal support, actual color mixing and repeat seams have regression coverage.
 - Fixed glTF UVs at exact texel centers have coverage for nearest and linear magnification. Varying mipmapped UVs remain a separate case.
