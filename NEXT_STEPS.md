@@ -1,6 +1,6 @@
 # Next steps
 
-- Reproduce a zero-gap T-junction on the synthetic two-color block. Subdivide one side of one seam edge, leave its opposite coarse, set both seam planes to Z=0 and run the existing vertex weld. The remaining three open edges are already in one edge-connected component. Test a strictly collinear conforming split followed by the existing Manifold validation. Keep genuine holes, ambiguous competing edges and the incomplete CC0 penguin torso seam as refusals.
+- Reproduce two exact T-junctions sharing a coarse triangle. Start from trimesh.creation.box([24,24,24]), pick face 0, and subdivide the two neighboring faces along the first and second sides of face 0 at their edge midpoints. The resulting six boundary edges meet at a degree-four vertex. Explore pairing only fully collinear opposite chains and retriangulating both sides of the same coarse triangle without moving vertices. Keep ambiguous branches, noncollinear openings and the incomplete CC0 penguin torso as refusals.
 - Keep genuinely varying mipmapped UVs opaque to the nearest audit until a filter-aware proof covers them. The SHA-pinned original crab can be reproduced with `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

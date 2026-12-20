@@ -116,24 +116,78 @@ def _conform_boundary_edges(work, edges, face_ids, vertices):
         edge = int(candidates[0])
         splits.setdefault(edge, []).append(float(t[edge]))
 
-    affected = face_ids[list(splits)]
-    if len(np.unique(affected)) != len(affected):
-        return None  # This bounded case splits only one side of any face.
     vertices = work.vertices.tolist()
-    faces = work.faces.tolist()
+    chains = {}
     for edge, offsets in splits.items():
-        start, end = edges[edge]
-        face = face_ids[edge]
-        tip = next(index for index in work.faces[face] if index not in edges[edge])
-        chain = [start]
+        chain = []
         for t in sorted(offsets):
             chain.append(len(vertices))
             vertices.append((starts[edge] + t * direction[edge]).tolist())
-        chain.append(end)
+        chains[edge] = chain
+    return _split_boundary_faces(work, vertices, edges, face_ids, chains)
+
+
+def _split_boundary_faces(work, vertices, edges, face_ids, chains):
+    affected = face_ids[list(chains)]
+    if len(np.unique(affected)) != len(affected):
+        return None  # Split only one side of any face.
+    faces = work.faces.tolist()
+    for edge, interior in chains.items():
+        start, end = edges[edge]
+        face = face_ids[edge]
+        tip = next(index for index in work.faces[face] if index not in edges[edge])
+        chain = [start, *interior, end]
         fan = [(a, b, tip) for a, b in zip(chain, chain[1:])]
         faces[face] = fan[0]
         faces.extend(fan[1:])
     return tr.Trimesh(vertices, faces, process=False)
+
+
+def _repair_coincident_seams(work):
+    """Conform zero-gap boundary cycles using existing vertex indices."""
+    if len(work.faces) > 50_000:
+        return None
+    incidence = np.bincount(work.edges_unique_inverse)
+    if np.any(incidence > 2):
+        return None
+    boundary = incidence[work.edges_unique_inverse] == 1
+    edges = work.edges[boundary]
+    if not 3 <= len(edges) <= 64:
+        return None
+    starts, ends = edges.T
+    edge_at = {start: i for i, start in enumerate(starts)}
+    if len(edge_at) != len(edges) or set(starts) != set(ends):
+        return None
+    remaining = set(edge_at)
+    chains = {}
+    while remaining:
+        vertex = min(remaining)
+        loop = []
+        while vertex in remaining:
+            remaining.remove(vertex)
+            loop.append(edge_at[vertex])
+            vertex = ends[loop[-1]]
+        coarse = int(np.argmax(np.linalg.norm(work.vertices[edges[loop, 1]] -
+                                             work.vertices[edges[loop, 0]], axis=1)))
+        loop = np.roll(loop, -coarse)
+        edge = loop[0]
+        interior = starts[loop[:1:-1]]  # Follow the other side against its winding.
+        if not len(interior):
+            return None
+        start, end = work.vertices[edges[edge]]
+        direction = end - start
+        length_sq = direction @ direction
+        if length_sq == 0:
+            return None
+        delta = work.vertices[interior] - start
+        t = (delta @ direction) / length_sq
+        if np.any(np.diff(np.r_[0., t, 1.]) <= 0):
+            return None
+        if np.any(np.linalg.norm(delta - t[:, None] * direction, axis=1) > 1e-8):
+            return None
+        chains[edge] = interior
+    stitched = _split_boundary_faces(work, work.vertices, edges, work.edges_face[boundary], chains)
+    return _validate_weld(stitched) if stitched is not None else None
 
 
 def _repair_weld_seams(work, *, conform=True):
@@ -177,6 +231,10 @@ def _repair_weld_seams(work, *, conform=True):
     stitched.vertices[vertices] = (positions + positions[partner_indices]) * 0.5
     stitched.faces = np.minimum(np.arange(len(work.vertices)), mates)[work.faces]
     stitched.remove_unreferenced_vertices()
+    return _validate_weld(stitched)
+
+
+def _validate_weld(stitched):
     if not np.all(stitched.nondegenerate_faces() & stitched.unique_faces()) or not _one(stitched):
         return None
     try:
@@ -514,6 +572,9 @@ def _prepared(source, c):
     stitched = _repair_weld_seams(work)
     if stitched is not None:
         return stitched, "paired_seam_weld"
+    stitched = _repair_coincident_seams(work)
+    if stitched is not None:
+        return stitched, "coincident_seam_weld"
     pitch = c.repair_pitch_mm
     capped = _local_planar_cap(work, 2 * pitch)
     if capped is not None:

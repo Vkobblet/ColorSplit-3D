@@ -486,12 +486,7 @@ def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, 
         assert result is None
 
 
-@pytest.mark.parametrize("gap,missing_face,expected", [
-    (.004, False, True), (.02, False, False), (.004, True, False),
-])
-def test_seam_weld_conforms_one_to_many_boundary(gap, missing_face, expected, tmp_path):
-    from colorsplit.engine import _normalize, _repair_weld_seams
-
+def _subdivided_seam_block(gap, missing_face, offset=0.):
     model = _block_with_split_seam(gap, missing_face)
     mesh = model.mesh
     seam = np.isclose(mesh.vertices[:, 2], gap / 2)
@@ -499,7 +494,11 @@ def test_seam_weld_conforms_one_to_many_boundary(gap, missing_face, expected, tm
     face = mesh.faces[face_id]
     start = next(i for i in range(3) if seam[face[i]] and seam[face[(i+1) % 3]])
     a, b, tip = np.roll(face, -start)
-    new_vertices = (2*mesh.vertices[a]+mesh.vertices[b])/3, (mesh.vertices[a]+2*mesh.vertices[b])/3
+    new_vertices = np.array([(2*mesh.vertices[a]+mesh.vertices[b])/3,
+                             (mesh.vertices[a]+2*mesh.vertices[b])/3])
+    if offset:
+        across = np.cross(mesh.vertices[b] - mesh.vertices[a], [0, 0, 1])
+        new_vertices += offset * across / np.linalg.norm(across)
     i = len(mesh.vertices)
     model.mesh = tr.Trimesh(np.vstack((mesh.vertices, new_vertices)),
                             np.vstack((np.delete(mesh.faces, face_id, axis=0),
@@ -507,6 +506,16 @@ def test_seam_weld_conforms_one_to_many_boundary(gap, missing_face, expected, tm
                             process=False)
     model.face_rgb = np.vstack((np.delete(model.face_rgb, face_id, axis=0),
                                 np.repeat(model.face_rgb[face_id:face_id+1], 3, axis=0)))
+    return model
+
+
+@pytest.mark.parametrize("gap,missing_face,expected", [
+    (.004, False, True), (.02, False, False), (.004, True, False),
+])
+def test_seam_weld_conforms_one_to_many_boundary(gap, missing_face, expected, tmp_path):
+    from colorsplit.engine import _normalize, _repair_weld_seams
+
+    model = _subdivided_seam_block(gap, missing_face)
     repaired = _repair_weld_seams(_normalize(model.mesh, 65))
     if expected:
         assert repaired is not None and _one(repaired)
@@ -520,3 +529,24 @@ def test_seam_weld_conforms_one_to_many_boundary(gap, missing_face, expected, tm
             assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
     else:
         assert repaired is None
+
+
+@pytest.mark.parametrize("offset,missing_face", [(0., False), (.002, False), (0., True)])
+def test_coincident_seam_conforms_without_closing_real_holes(offset, missing_face, tmp_path):
+    model = _subdivided_seam_block(0., missing_face, offset)
+    if offset or missing_face:
+        from colorsplit.engine import _normalize, _repair_coincident_seams
+
+        work = _normalize(model.mesh, 65)
+        work.merge_vertices(merge_tex=True, merge_norm=True)
+        assert _repair_coincident_seams(work) is None
+        return
+    result = split(model, Config(repair=True, samples=1024))
+    assert result.report["normalization_method"] == "coincident_seam_weld", result.report
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["shape_p95_mm"] < 1e-5
+    output = tmp_path / "coincident-seam.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        report = json.loads(bundle.read("report.json"))
+    assert report["assembly_roundtrip"]["overlap_mm3"] == 0

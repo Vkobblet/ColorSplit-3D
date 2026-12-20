@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Conforming coincident boundary cycles
+
+Base `41669cafc1329fa123ccd69accd4a898536fec49` ([PR #98](https://github.com/Vkobblet/ColorSplit-3D/pull/98), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50674707627), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50674697382/artifacts/17385756435)). After the ordinary weld, a zero-gap boundary cycle can consist of a single coarse edge and a complete reversed collinear chain. Split the existing face at the chain vertices, with no movement, and require a single Manifold volume. The path refuses genuine holes and branches, and the existing sampled shape and color checks still gate export.
+
+The two-color block passes the new repair with sampled p95 0 mm and zero assembled overlap. A 0.002 mm source offset and a missing face fail the exact check. The pinned CC0 penguin and isolated torso still refuse. Run `python -m pytest -q tests/test_engine.py -k 'coincident_seam or one_to_many'`.
+
 ## Conforming one-to-many numerical seams
 
 Base `0a4be965aa9c87743091c75dcc269cbb2ade306b` ([PR #97](https://github.com/Vkobblet/ColorSplit-3D/pull/97), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50667413715)). An unmatched boundary vertex can split a unique interior point of an opposing edge within 0.01 mm. Only one side of a triangle is split. The complete conforming boundary must still pass unique opposite-winding pairing, watertightness and Manifold validation. The step adds no cap and keeps the original boundary-size limit.
