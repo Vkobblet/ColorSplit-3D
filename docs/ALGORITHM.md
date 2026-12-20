@@ -18,6 +18,8 @@ The solver can also cap convex three- or four-edge boundary loops. Each loop mus
 
 For small groups of components, repair can also join an open attachment to closed bodies. It triangulates simple planar loops, including concave ones, with a total boundary budget of 64 edges. Each new triangle must lie strictly inside one existing convex body, as checked against that body's supporting planes. The solver then unions the complete components and applies the normal shape, color and assembly checks before export.
 
+When a component has just one planar rim and lies behind its rim plane, repair can also sweep the rim outward by the smaller of 1 mm and the shape limit. The original rim must lie beyond one supporting plane of the receiving convex body and the translated cap must lie entirely inside that body. The swept sides stay within the sweep distance of the original boundary. The union still passes the existing bidirectional shape and color checks.
+
 ## Experimental branch `experiment/adaptive-color-seams`
 
 Proposes additional cut planes from near-axis shared edges between differently colored faces, prioritized by edge length. Keeps the same guarded booleans and no-loss behavior. A specific test uses a coarse 3 mm candidate grid and verifies recovery of the true 32.5 mm seam at a 99.9% threshold. Useful for broad planar seams; not arbitrary local patches or curves. This branch is separate until the fixed public corpus is rerun. Does not change the main benchmark.

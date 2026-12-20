@@ -229,7 +229,41 @@ def _planar_cap_triangles(vertices):
     return faces
 
 
-def _buried_interface_union(work):
+def _extend_planar_rim(part, loop, containers, distance):
+    rim = part.vertices[loop]
+    cap = _planar_cap_triangles(rim)
+    if cap is None:
+        return False
+    origin = rim[0]
+    edges = rim - origin
+    normal = np.cross(edges, np.roll(edges, -1, axis=0)).sum(axis=0)
+    length = np.linalg.norm(normal)
+    if length <= 1e-10:
+        return False
+    normal /= length
+    if np.any(np.abs(edges @ normal) > 1e-5) or np.any((part.vertices - origin) @ normal > 1e-5):
+        return False
+    moved = rim + distance * normal
+    if not any(
+        np.all(moved @ normals.T < offsets - 1e-5)
+        and np.any(np.all(rim @ normals.T > offsets + 1e-5, axis=0))
+        for _, normals, offsets in containers
+    ):
+        return False
+
+    # A point on a side wall is displaced from its source edge by at most
+    # the sweep distance. The cap lies entirely inside one convex body.
+    end = np.arange(len(part.vertices), len(part.vertices) + len(loop))
+    next_rim = np.roll(loop, -1)
+    next_end = np.roll(end, -1)
+    sides = np.vstack((np.column_stack((loop, next_rim, next_end)),
+                       np.column_stack((loop, next_end, end))))
+    part.vertices = np.vstack((part.vertices, moved))
+    part.faces = np.vstack((part.faces, sides, end[cap]))
+    return True
+
+
+def _buried_interface_union(work, max_extension=0.0):
     """Close and join open components whose new faces are inside existing solids."""
     if work.is_watertight or len(work.faces) > 50_000:
         return None
@@ -276,17 +310,17 @@ def _buried_interface_union(work):
                 if faces is None:
                     return None
                 caps.extend(indices[faces])
-        for cap in part.vertices[caps]:
-            # A triangle lies strictly inside the convex solid if every vertex
-            # lies inside all its supporting planes. Use the same solid for
-            # all three vertices so a cap cannot bridge space between solids.
-            if not any(
+        if all(
+            any(
                 np.all(cap > bounds[0]) and np.all(cap < bounds[1])
                 and np.all(cap @ normals.T < offsets - 1e-5)
                 for bounds, normals, offsets in containers
-            ):
-                return None
-        part.faces = np.vstack((part.faces, caps))
+            ) for cap in part.vertices[caps]
+        ):
+            part.faces = np.vstack((part.faces, caps))
+        elif (max_extension <= 0 or len(indices) != len(boundary)
+              or not _extend_planar_rim(part, indices, containers, max_extension)):
+            return None
         part.fix_normals()
         if not _positive(part):
             return None
@@ -352,6 +386,9 @@ def _prepared(source, c):
     joined = _buried_interface_union(work)
     if joined is not None:
         return joined, "buried_interface_union"
+    joined = _buried_interface_union(work, max_extension=min(1.0, c.max_shape_error_mm))
+    if joined is not None:
+        return joined, "bounded_interface_extension"
     if int(np.prod(np.ceil(work.extents/pitch)+7)) > 1_600_000:
         return None, "repair_grid_limit"
     grid = work.voxelized(pitch=pitch)

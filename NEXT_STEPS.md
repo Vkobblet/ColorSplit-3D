@@ -1,6 +1,6 @@
 # Next steps
 
-- Prototype a bounded extension on closed-surface and partial-contact controls before integrating any rim movement. The isolated nearest-only crab pair passed a 1 mm +Y sweep experiment; see the latest checkpoint for the containment margin and directional samples. Reproduce from the 14- and 92-face components in `$(cat /tmp/colorsplit-crab-last-run)/crab-nearest-diagnostic.glb` after normalization to 65 mm and welding. The two larger 15-edge loops still need independent evidence. Keep the 1.5 mm limit and verify the visible-recess control.
+- Diagnose the two remaining 15-edge open crab components independently. Use `$(cat /tmp/colorsplit-crab-last-run)/crab-nearest-diagnostic.glb` at 65 mm, weld and split with `repair=False`. Inspect first-hit distances from all rim vertices and edge midpoints toward the neighboring 60-face body, then test both supporting-plane separation and full cap containment within the existing 1 mm bound. If contact remains partial, record that result before moving to the next held-out asset. Keep the visible-recess and partial-contact controls.
 - Keep genuinely varying mipmapped UVs opaque to the nearest audit until a filter-aware proof covers them. The SHA-pinned original crab can be reproduced with `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
