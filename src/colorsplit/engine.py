@@ -94,7 +94,49 @@ def _normalize(mesh, size):
     return m.apply_scale(size/limit)
 
 
-def _repair_weld_seams(work):
+def _conform_boundary_edges(work, edges, face_ids, vertices):
+    """Insert unmatched boundary vertices on a unique opposing edge."""
+    starts, ends = work.vertices[edges].transpose(1, 0, 2)
+    direction = ends - starts
+    length_sq = np.sum(direction**2, axis=1)
+    if np.any(length_sq == 0) or len(edges) + len(vertices) > 64:
+        return None
+    labels = tr.graph.connected_component_labels(work.face_adjacency, node_count=len(work.faces))
+    edge_labels = labels[face_ids]
+    vertex_labels = dict(zip(edges.ravel(), np.repeat(edge_labels, 2)))
+    splits = {}
+    for vertex in vertices:
+        delta = work.vertices[vertex] - starts
+        t = np.einsum("ij,ij->i", delta, direction) / length_sq
+        offset = np.linalg.norm(delta - t[:, None] * direction, axis=1)
+        candidates = np.flatnonzero((edge_labels != vertex_labels[vertex])
+                                    & (t > 0) & (t < 1) & (offset <= 0.01))
+        if len(candidates) != 1:
+            return None
+        edge = int(candidates[0])
+        splits.setdefault(edge, []).append(float(t[edge]))
+
+    affected = face_ids[list(splits)]
+    if len(np.unique(affected)) != len(affected):
+        return None  # This bounded case splits only one side of any face.
+    vertices = work.vertices.tolist()
+    faces = work.faces.tolist()
+    for edge, offsets in splits.items():
+        start, end = edges[edge]
+        face = face_ids[edge]
+        tip = next(index for index in work.faces[face] if index not in edges[edge])
+        chain = [start]
+        for t in sorted(offsets):
+            chain.append(len(vertices))
+            vertices.append((starts[edge] + t * direction[edge]).tolist())
+        chain.append(end)
+        fan = [(a, b, tip) for a, b in zip(chain, chain[1:])]
+        faces[face] = fan[0]
+        faces.extend(fan[1:])
+    return tr.Trimesh(vertices, faces, process=False)
+
+
+def _repair_weld_seams(work, *, conform=True):
     """Weld matching open edges across components within 0.01 mm."""
     if len(work.faces) > 50_000:
         return None
@@ -113,8 +155,14 @@ def _repair_weld_seams(work):
     distances = np.linalg.norm(positions[:, None] - positions, axis=2)
     np.fill_diagonal(distances, np.inf)
     nearby = distances <= 0.01
-    if np.any(nearby.sum(axis=1) != 1):
+    counts = nearby.sum(axis=1)
+    if np.any(counts > 1):
         return None
+    if np.any(counts == 0):
+        if not conform:
+            return None
+        subdivided = _conform_boundary_edges(work, edges, work.edges_face[boundary], vertices[counts == 0])
+        return None if subdivided is None else _repair_weld_seams(subdivided, conform=False)
     mates = np.arange(len(work.vertices))
     partner_indices = nearby.argmax(axis=1)
     mates[vertices] = vertices[partner_indices]

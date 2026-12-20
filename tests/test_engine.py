@@ -484,3 +484,39 @@ def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, 
         assert not result.contains([[1.6, .25, 29.5]])[0]
     else:
         assert result is None
+
+
+@pytest.mark.parametrize("gap,missing_face,expected", [
+    (.004, False, True), (.02, False, False), (.004, True, False),
+])
+def test_seam_weld_conforms_one_to_many_boundary(gap, missing_face, expected, tmp_path):
+    from colorsplit.engine import _normalize, _repair_weld_seams
+
+    model = _block_with_split_seam(gap, missing_face)
+    mesh = model.mesh
+    seam = np.isclose(mesh.vertices[:, 2], gap / 2)
+    face_id = np.flatnonzero(seam[mesh.faces].sum(axis=1) == 2)[0]
+    face = mesh.faces[face_id]
+    start = next(i for i in range(3) if seam[face[i]] and seam[face[(i+1) % 3]])
+    a, b, tip = np.roll(face, -start)
+    new_vertices = (2*mesh.vertices[a]+mesh.vertices[b])/3, (mesh.vertices[a]+2*mesh.vertices[b])/3
+    i = len(mesh.vertices)
+    model.mesh = tr.Trimesh(np.vstack((mesh.vertices, new_vertices)),
+                            np.vstack((np.delete(mesh.faces, face_id, axis=0),
+                                       [[a, i, tip], [i, i+1, tip], [i+1, b, tip]])),
+                            process=False)
+    model.face_rgb = np.vstack((np.delete(model.face_rgb, face_id, axis=0),
+                                np.repeat(model.face_rgb[face_id:face_id+1], 3, axis=0)))
+    repaired = _repair_weld_seams(_normalize(model.mesh, 65))
+    if expected:
+        assert repaired is not None and _one(repaired)
+        result = split(model, Config(repair=True, samples=1024))
+        assert result.report["status"] == "accepted", result.report
+        assert result.report["normalization_method"] == "paired_seam_weld"
+        assert result.report["shape_p95_mm"] < .004
+        destination = tmp_path / "conformed-seam.zip"
+        write_bundle(result, destination)
+        with zipfile.ZipFile(destination) as bundle:
+            assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+    else:
+        assert repaired is None
