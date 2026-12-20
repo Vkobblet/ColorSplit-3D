@@ -147,17 +147,24 @@ def transformed_uv(uv, plan, *, top_left=False):
     return uv @ np.array([[c, s], [-s, c]]) + plan.offset
 
 
-def clamp_matches_repeat(uv, faces, size, wrap):
-    """Prove identical linear and nearest addressing on the clamped axes."""
+def repeat_equivalent_uv(uv, faces, size, wrap):
+    """Map a verified clamp or mirror interior to repeat UVs, or return None."""
+    mapped = uv
     for axis, (length, mode) in enumerate(zip(size, wrap)):
-        if mode != 33071:
+        if mode == 10497:
             continue
         corners = uv[faces, axis]
         if not np.isfinite(corners).all():
-            return False
+            return None
+        lo, hi = (Fraction(float(value)) for value in (corners.min(), corners.max()))
+        tile = math.floor(lo) if mode == 33648 else 0
         edge = Fraction(1, 2 * length)
-        # Linear filtering inside the outer texel centers never samples a
-        # nonzero-weight wrapped texel. Nearest uses the same interior too.
-        if Fraction(float(corners.min())) < edge or Fraction(float(corners.max())) > 1 - edge:
-            return False
-    return True
+        # Between outer texel centers all nonzero taps stay inside one
+        # tile. Odd mirrored tiles reverse both texel order and weights.
+        if lo < tile + edge or hi > tile + 1 - edge:
+            return None
+        if tile % 2:
+            if mapped is uv:
+                mapped = uv.copy()
+            mapped[:, axis] = (tile + 1) - uv[:, axis]
+    return mapped

@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Mirror inside one signed tile
+
+Base `08266106c42a2133335f9f9d75d0e6936545f296` ([PR #88](https://github.com/Vkobblet/ColorSplit-3D/pull/88), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50601100633), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50601087511/artifacts/17355497920)). Explicit non-mipmapped linear MIRRORED_REPEAT now passes the wrap gate when every transformed corner of the primitive lies between the outer texel centers of one signed tile on the mirrored axis. Odd tiles undergo affine reflection before the repeat-based audit. Seven synthetic cases change from refusal to export. A genuinely contributing texel after reflection and a tile crossing still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'linear_mirror or linear_clamp'`.
+
+The independent ZIP audit reopened two watertight STL parts, red and blue 3MF objects and zero assembled overlap for each accepted control. The CC BY BoxTextured repaint also passed with its varying 8×2 atlas after a UV transform placed it in a mirrored odd tile. Its print STL bytes match the inputs sliced in Bambu Studio for PR #88.
+
 ## Clamp inside the outer texel centers
 
 Base `9388e01e8789228133093189f36185e6851e92d9` ([PR #87](https://github.com/Vkobblet/ColorSplit-3D/pull/87), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50594876023), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50594868075/artifacts/17353611422)). The GLB wrap gate used to refuse varying atlases even where explicit non-mipmapped linear clamp and repeat address identical texels. The proof checks the actual transformed face corners per clamped axis, using the decoded image dimensions and exact endpoints. Seam footprints and offsets into them still refuse. The earlier RGBA footprint and export gates still apply. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k linear_clamp`.
