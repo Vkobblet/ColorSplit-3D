@@ -6,7 +6,7 @@ coaxial, straight cylindrical joints and a verified approach along that normal.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import time
 
 import numpy as np
@@ -654,18 +654,38 @@ def split(model, config: Config = Config()) -> Result:
     report["normalization_method"] = method
     if work is None:
         return finish(orig,method)
-    pts,_ = _sample(work,c.samples,288)
-    dist,ix = _closest(orig,pts)
-    reverse,_ = _sample(orig,max(1024,c.samples//2),289)
-    back,_ = _closest(work,reverse)
+    reverse, _ = _sample(orig, max(1024, c.samples // 2), 289)
+
+    def measure_shape(candidate):
+        points, _ = _sample(candidate, c.samples, 288)
+        forward, face_ids = _closest(orig, points)
+        backward, _ = _closest(candidate, reverse)
+        errors = np.array([np.percentile(forward, 95), np.percentile(backward, 95)])
+        return points, face_ids, forward, backward, errors
+
+    pts, ix, dist, back, errors = measure_shape(work)
+    fine_pitch = max(0.4, c.repair_pitch_mm * 2 / 3)
+    if (c.repair and method in ("voxel_close_fill", "voxel_fill")
+            and errors.max() > c.max_shape_error_mm and fine_pitch < c.repair_pitch_mm):
+        finer, finer_method = _prepared(orig, replace(c, repair_pitch_mm=fine_pitch))
+        refinement = {"pitch_mm": round(fine_pitch, 6), "initial_shape_p95_mm": round(float(errors.max()), 4),
+                      "method": finer_method, "used": False}
+        report["voxel_refinement"] = refinement
+        if finer is not None:
+            measured = measure_shape(finer)
+            finer_errors = measured[-1]
+            refinement["shape_p95_mm"] = round(float(finer_errors.max()), 4)
+            if np.all(finer_errors <= errors) and np.any(finer_errors < errors):
+                work, method = finer, finer_method
+                pts, ix, dist, back, errors = measured
+                report["normalization_method"] = method
+                refinement["used"] = True
     shape_directions = {}
-    shape_p95 = 0.0
-    for direction, distances in (("prepared_to_source", dist), ("source_to_prepared", back)):
-        p95 = float(np.percentile(distances, 95))
-        shape_p95 = max(shape_p95, p95)
+    shape_p95 = float(errors.max())
+    for direction, distances, p95 in zip(("prepared_to_source", "source_to_prepared"), (dist, back), errors):
         shape_directions[direction] = {
             "sample_count": len(distances),
-            "p95_mm": round(p95, 4),
+            "p95_mm": round(float(p95), 4),
             "max_mm": round(float(distances.max()), 4),
             "samples_above_limit": int(np.count_nonzero(distances > c.max_shape_error_mm)),
         }

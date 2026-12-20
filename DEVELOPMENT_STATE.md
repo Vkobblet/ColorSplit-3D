@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## One finer retry after a voxel shape refusal
+
+Base `34531b295c288a2514033e29be7f3f463d27a6f0` ([PR #94](https://github.com/Vkobblet/ColorSplit-3D/pull/94), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50636461842), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50636449939/artifacts/17370661510)). A voxel candidate exceeding the shape limit now gets one attempt at two-thirds of the original pitch, with the existing 0.4 mm minimum and grid cap. The original source samples are reused, and the finer result replaces the first only if neither directed p95 worsens and one improves. The full geometry, color and assembly gates remain in force. Run `python -m pytest -q tests/test_engine.py -k 'voxel_shape_retry or shape_refusal'`.
+
+A grooved two-color control changes from shape refusal to verified export at the same 0.65 mm test limit. On the nearest-only CC0 penguin at 65 mm, the retry improves reverse p95 from 3.9663 to 3.8141 mm and lowers the two recorded visible witness distances from 2.0534/1.7920 to 1.3570/1.3490 mm. The penguin still refuses the 1.5 mm full shape limit. Both 38-face source components have eight-edge planar rims, with all rim vertices inside the coarse reconstruction. Full cap containment by a verified host remains open.
+
 ## Preserve surface detail in voxel repair
 
 Base `c284b5c18d3a0c4a9087e850c2f2b9f7797f46b8` ([PR #93](https://github.com/Vkobblet/ColorSplit-3D/pull/93), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50629654575), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50629642963/artifacts/17367532951)). In the opt-in voxel fallback, a raster that already encloses a region can yield a valid filled solid without morphological closing. Select it only when neither directed sampled p95 worsens and at least one improves in the 1,024-point screen. The normal shape, color, assembly and export checks still apply. Run `python -m pytest -q tests/test_engine.py -k 'voxel_fill_preserves_groove or raw_shell_leaks'`.

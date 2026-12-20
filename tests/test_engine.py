@@ -142,6 +142,7 @@ def test_shape_refusal_reports_which_direction_exceeded_limit(monkeypatch):
     report = result.report
     assert report["reason"] == "shape_error_threshold"
     assert not result.parts
+    assert report["voxel_refinement"]["used"] is False
     assert report["shape_limit_mm"] == config.max_shape_error_mm
     directions = report["shape_directions"]
     assert directions["source_to_prepared"] == {
@@ -396,7 +397,7 @@ def test_thin_interface_receiver_has_feasible_bounded_sweep(distance, lateral, s
         assert result.bounds[0, 2] == pytest.approx(-0.4, abs=1e-6)
 
 
-def test_voxel_fill_preserves_groove_when_raster_already_encloses_body(tmp_path):
+def _grooved_block_with_open_corner():
     from colorsplit.engine import _bool, _box_cut
 
     body = tr.creation.box([24, 24, 32]).apply_translation([0, 0, 16])
@@ -413,13 +414,18 @@ def test_voxel_fill_preserves_groove_when_raster_already_encloses_body(tmp_path)
     mesh.remove_unreferenced_vertices()
     assert not mesh.is_watertight
     colors = np.where(mesh.triangles_center[:, 2, None] > 16, [248, 61, 72], [62, 102, 220])
-    model = SimpleNamespace(mesh=mesh, face_rgb=colors, warnings=[])
+    return SimpleNamespace(mesh=mesh, face_rgb=colors, warnings=[])
+
+
+def test_voxel_fill_preserves_groove_when_raster_already_encloses_body(tmp_path):
+    model = _grooved_block_with_open_corner()
     strict = split(model, Config(target_mm=32, samples=1024))
     assert strict.report["reason"] == "single_volume_required"
 
     result = split(model, Config(target_mm=32, samples=1024, repair=True))
     assert result.report["normalization_method"] == "voxel_fill", result.report
     assert result.report["status"] == "accepted", result.report
+    assert "voxel_refinement" not in result.report
     assert result.report["shape_directions"]["source_to_prepared"]["p95_mm"] < .8
     hits, _, _ = result.source.ray.intersects_location([[0, 0, 34]], [[0, 0, -1]], multiple_hits=False)
     assert len(hits) == 1 and hits[0, 2] < 29.0
@@ -438,3 +444,20 @@ def test_voxel_repair_keeps_closing_when_raw_shell_leaks():
     volume, method = _prepared(_normalize(model.mesh, cfg.target_mm), cfg)
     assert method == "voxel_close_fill"
     assert _one(volume)
+
+
+def test_voxel_shape_retry_keeps_the_full_limit_and_exports_a_finer_body(tmp_path):
+    model = _grooved_block_with_open_corner()
+    config = Config(target_mm=32, samples=1024, repair=True, max_shape_error_mm=.65)
+    result = split(model, config)
+    assert result.report["status"] == "accepted", result.report
+    refinement = result.report["voxel_refinement"]
+    assert refinement["used"]
+    assert refinement["initial_shape_p95_mm"] > config.max_shape_error_mm
+    assert refinement["pitch_mm"] < config.repair_pitch_mm
+    assert result.report["shape_limit_mm"] == config.max_shape_error_mm
+    assert result.report["shape_p95_mm"] <= config.max_shape_error_mm
+    destination = tmp_path / "refined-groove.zip"
+    write_bundle(result, destination)
+    with zipfile.ZipFile(destination) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
