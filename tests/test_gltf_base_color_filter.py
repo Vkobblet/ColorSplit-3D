@@ -879,3 +879,38 @@ def test_linear_mirror_rejects_shared_vertex_across_tiles():
     uv = np.array([[.19, .19], [.29, .19], [.19, .29], [1.71, .19], [1.81, .29]])
     faces = np.array([[0, 1, 2], [0, 3, 4]])
     assert repeat_equivalent_uv(uv, faces, (8, 8), (33648, 10497)) is None
+
+
+@pytest.mark.parametrize("regions,blue_texel,exported", [
+    (([-.04, .02, -.04], [.19, .29, .19]), (7, 1), True),
+    (([.97, 1.01, .97], [.19, .29, .19]), (4, 1), True),
+    (([-.04, .02, -.04], [.97, 1.01, .97]), (4, 1), True),
+    (([-.04, .02, -.04], [.01, .29, .19]), (7, 1), False),
+    (([-.04, .02, -.04], [.19, .29, .19]), (1, 1), False),
+], ids=["left-and-interior", "right-and-interior", "opposing-edges", "crosses-center", "interior-mixes"])
+def test_linear_clamp_separate_regions_in_one_primitive(tmp_path, capsys, regions, blue_texel, exported):
+    corners = [np.column_stack((u, [.19, .19, .29])) for u in regions]
+    sampler = _sampler(9729, 9729)
+    sampler["wrapS"] = 33071
+    asset = _linear_atlas_asset(tmp_path, corners, blue_texel, sampler)
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if exported:
+        assert code == 0, (report.get("reason"), report.get("warnings"))
+        assert report["base_color_filter"] == "linear_uniform_neighborhood"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    else:
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"
+
+
+def test_linear_clamp_regions_agree_on_shared_center_vertex():
+    from colorsplit.gltf_uv import repeat_equivalent_uv
+
+    uv = np.array([[.0625, .19], [-.04, .19], [.02, .29], [.19, .19], [.29, .29]])
+    faces = np.array([[0, 1, 2], [0, 3, 4]])
+    equivalent = repeat_equivalent_uv(uv, faces, (8, 8), (33071, 10497))
+    expected = uv.copy()
+    expected[:3, 0] = .0625
+    np.testing.assert_array_equal(equivalent, expected)

@@ -1,5 +1,13 @@
 # Development checkpoint — 12 December 2026
 
+## Separate clamp regions in one primitive
+
+Base `5ba884f5c18130103b6f202170dd31335b62709c` ([PR #92](https://github.com/Vkobblet/ColorSplit-3D/pull/92), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50623660902), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50623649351/artifacts/17364904145)). A primitive can contain exterior edge regions and interior CLAMP_TO_EDGE regions on separate faces. Each triangle is verified against the two outer centers before applying the pointwise clamp to its corners. Shared vertices at a center agree exactly. A triangle crossing an outer center, a nonrepresentable replacement center or an unlike contributing color still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'clamp_separate_regions or shared_center_vertex'`.
+
+The three accepted synthetic exports reopened two watertight STL parts, red and blue 3MF objects and zero overlap. A CC BY BoxTextured repaint with both clamped edges in one primitive also changes from refusal to verified export. Its print STLs match the inputs sliced for the A1 in PR #88 byte for byte.
+
+The next geometry-only replay on the original CC0 penguin reproduces 4.4324 mm reverse p95 after voxel repair. Two closed flippers contribute 98 of 369 samples above 1.5 mm. Exterior visibility is still unverified. See NEXT_STEPS.md.
+
 ## Separate mirrored tiles in one primitive
 
 Base `a64c47971de6ecdd11db37508885e4a9f718f92c` ([PR #91](https://github.com/Vkobblet/ColorSplit-3D/pull/91), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50618171964), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50618161219/artifacts/17362604266)). Each triangle independently maps its mirrored coordinates inside the outer centers of its one tile. Positive odd, negative odd and even secondary tiles no longer cause a primitive-wide refusal. A shared vertex has the same mapping in each passing incident triangle. Crossings and unlike contributing colors still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'separate_tiles or shared_vertex'`.

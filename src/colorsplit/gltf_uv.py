@@ -173,19 +173,21 @@ def repeat_equivalent_uv(uv, faces, size, wrap):
                 return None
         else:
             lo, hi = (Fraction(float(value)) for value in (corners.min(), corners.max()))
-            if hi <= edge or lo >= 1 - edge:
-                # Preserve the exact center so repeat adds zero opposite-edge weight.
-                center = edge if hi <= edge else 1 - edge
-                replacement = float(center)
-                if Fraction(replacement) != center:
-                    return None
-            elif lo < edge or hi > 1 - edge:
-                return None
-            else:
+            if lo >= edge and hi <= 1 - edge:
                 continue
+            first, last = float(edge), float(1 - edge)
+            if Fraction(first) != edge or Fraction(last) != 1 - edge:
+                return None
+            face_lo, face_hi = corners.min(axis=1), corners.max(axis=1)
+            # Vertex clamping preserves interpolation only while each face
+            # stays in one affine region of the clamp function.
+            crosses_first = (face_lo < first) & (face_hi > first)
+            crosses_last = (face_lo < last) & (face_hi > last)
+            if np.any(crosses_first | crosses_last):
+                return None
+            replacement = np.clip(corners, first, last)
         if mapped is uv:
             mapped = uv.copy()
-        # A shared vertex has one tile coordinate and therefore one result
-        # in every incident face that passed the bounds check.
+        # All incident faces use the same addressed UV for a shared vertex.
         mapped[faces, axis] = replacement
     return mapped
