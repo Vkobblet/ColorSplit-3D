@@ -156,25 +156,36 @@ def repeat_equivalent_uv(uv, faces, size, wrap):
         corners = uv[faces, axis]
         if not np.isfinite(corners).all():
             return None
-        lo, hi = (Fraction(float(value)) for value in (corners.min(), corners.max()))
-        tile = math.floor(lo) if mode == 33648 else 0
         edge = Fraction(1, 2 * length)
-        if length == 1 or (mode == 33071 and (hi <= edge or lo >= 1 - edge)):
+        if length == 1:
             # Every tap on a singleton axis addresses its only texel.
-            # For a clamped edge, preserve the exact center so repeat
-            # adds zero opposite-edge weight.
-            center = edge if hi <= edge else 1 - edge
-            replacement = float(center)
-            if Fraction(replacement) != center:
+            replacement = 0.5
+        elif mode == 33648:
+            tiles = np.floor(corners)
+            if np.any(tiles != tiles[:, :1]):
                 return None
-        elif lo < tile + edge or hi > tile + 1 - edge:
-            return None
-        elif tile % 2:
-            # Inside an odd mirror tile the tap order and weights reverse.
-            replacement = (tile + 1) - uv[:, axis]
+            # Measure each corner from the edge that maps to zero. The
+            # subtraction is exact within a tile (or a negation in tile -1).
+            replacement = np.where(tiles % 2 == 0, corners - tiles, (tiles + 1) - corners)
+            lo = Fraction(float(replacement.min()))
+            hi = Fraction(float(replacement.max()))
+            if lo < edge or hi > 1 - edge:
+                return None
         else:
-            continue
+            lo, hi = (Fraction(float(value)) for value in (corners.min(), corners.max()))
+            if hi <= edge or lo >= 1 - edge:
+                # Preserve the exact center so repeat adds zero opposite-edge weight.
+                center = edge if hi <= edge else 1 - edge
+                replacement = float(center)
+                if Fraction(replacement) != center:
+                    return None
+            elif lo < edge or hi > 1 - edge:
+                return None
+            else:
+                continue
         if mapped is uv:
             mapped = uv.copy()
-        mapped[:, axis] = replacement
+        # A shared vertex has one tile coordinate and therefore one result
+        # in every incident face that passed the bounds check.
+        mapped[faces, axis] = replacement
     return mapped

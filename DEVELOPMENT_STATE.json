@@ -1,11 +1,11 @@
 {
-  "base_commit": "8cb59b1bad0001430de262af33b7ff98baed5c00",
-  "branch": "fix/audit-single-texel-uv-axes",
-  "scope": "Canonicalize a clamped or mirrored single-texel axis while auditing the full varying axis.",
+  "base_commit": "a64c47971de6ecdd11db37508885e4a9f718f92c",
+  "branch": "fix/audit-disjoint-mirror-tile-islands",
+  "scope": "Canonicalize mirrored UVs per triangle while preserving shared-vertex consistency and refusing tile crossings.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "273 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "279 passed, Debian 13 / Python 3.12, Qt offscreen",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -74,10 +74,11 @@
     "linear_interior_clamp": "Clamp on U or V and a transform into the interior now export, preserving both colors and zero overlap. Exact outer-center endpoints pass; just outside the interval and transforms onto a seam still refuse.",
     "linear_interior_mirror": "Seven formerly refused varying-atlas controls export, including positive and negative tiles, vertical reflection and a transformed negative tile. The reflected color footprint and a tile crossing still refuse.",
     "linear_clamp_edge_centers": "Five formerly refused controls export, covering both U edges, the V edge and an authored transform. Edge-center crossings, a different color on the sampled edge and a nonrepresentable center still refuse.",
-    "linear_single_texel_axis": "Four previously refused row/column GLB controls export under clamp and mirror. The four unlike-row or unlike-column variants still refuse. Independent ZIP re-import confirms both colors, two watertight STL print parts and zero assembled overlap."
+    "linear_single_texel_axis": "Four previously refused row/column GLB controls export under clamp and mirror. The four unlike-row or unlike-column variants still refuse. Independent ZIP re-import confirms both colors, two watertight STL print parts and zero assembled overlap.",
+    "linear_mirror_multiple_islands": "Three formerly refused GLBs export (positive odd, negative odd and even secondary tiles). The model with a contributing unlike texel, a cross-tile triangle and a shared vertex that forces a crossing still refuse."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce a MIRRORED_REPEAT primitive with disjoint UV islands in different signed tiles. Use one triangle at U=(0.19, 0.29, 0.19) and another at U=(1.81, 1.71, 1.81), with the same V coordinates and separate vertex indices. Both triangles pass independently; the current primitive-wide test refuses them together. Compare per-island affine mapping against the two independent proofs. Keep triangles crossing a tile boundary and incompatible shared UV vertices as refusal controls.",
+  "next_step": "Reproduce one CLAMP_TO_EDGE primitive with disjoint UV islands in an exterior edge plateau and in the interior. Use U corners (-0.04, 0.02, -0.04) on one triangle and (0.19, 0.29, 0.19) on another with an 8-wide varying atlas. Each passes individually and the primitive-wide proof refuses the pair. Check the affine or constant map per triangle, including a shared vertex exactly at the first texel center. Keep a single triangle crossing the clamped center as a refusal control.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -85,9 +86,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 90,
-    "commit": "8cb59b1bad0001430de262af33b7ff98baed5c00",
-    "pr_ci": 50612456455,
-    "windows_artifact": 17361030441
+    "pull_request": 91,
+    "commit": "a64c47971de6ecdd11db37508885e4a9f718f92c",
+    "pr_ci": 50618171964,
+    "windows_artifact": 17362604266
   }
 }
