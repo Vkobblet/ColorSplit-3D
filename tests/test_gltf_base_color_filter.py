@@ -642,16 +642,16 @@ def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, 
     atlas = np.full((height, width, 3), [255, 0, 0], dtype=np.uint8)
     col, row = blue_texel
     atlas[row, col] = [0, 0, 255]
-    triangle = np.array(corners)
+    triangles = np.array(corners).reshape(-1, 3, 2)
     # Trimesh exports V-up visual UVs to top-left glTF coordinates.
-    triangle[:, 1] = 1 - triangle[:, 1]
+    triangles[:, :, 1] = 1 - triangles[:, :, 1]
     scene = trimesh.Scene()
     for mask, name, image in ((lower, "red", Image.fromarray(atlas)),
                               (~lower, "blue", Image.new("RGB", (1, 1), "blue"))):
         vertices = source.triangles[mask].reshape(-1, 3)
         mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
         mesh.visual = TextureVisuals(
-            uv=np.tile(triangle, (mask.sum(), 1)),
+            uv=triangles[np.arange(mask.sum()) % len(triangles)].reshape(-1, 2),
             material=PBRMaterial(name=name, baseColorTexture=image),
         )
         scene.add_geometry(mesh)
@@ -839,3 +839,43 @@ def test_linear_wrap_on_single_texel_axis(tmp_path, capsys, wrap, singleton_axis
         assert code == 0, (report.get("reason"), report.get("warnings"))
         assert report["base_color_filter"] == "linear_uniform_neighborhood"
         assert _material_colors(output) == {"#FF0000", "#0000FF"}
+
+
+@pytest.mark.parametrize("tile,variant,exported", [
+    (1, "solid", True),
+    (-1, "solid", True),
+    (2, "solid", True),
+    (1, "crosses", False),
+    (1, "mixed", False),
+], ids=["positive-odd", "negative-odd", "even", "crosses-tile", "reflected-color"])
+def test_linear_mirror_separate_tiles_in_one_primitive(tmp_path, capsys, tile, variant, exported):
+    first = np.array([[.19, .19], [.29, .19], [.19, .29]])
+    second = first.copy()
+    if variant == "mixed":
+        second[:, 0] += .40
+    if tile % 2:
+        second[:, 0] = 1 - second[:, 0]
+    second[:, 0] += tile
+    if variant == "crosses":
+        second[0, 0] = tile - .10
+    sampler = _sampler(9729, 9729)
+    sampler["wrapS"] = 33648
+    asset = _linear_atlas_asset(tmp_path, [first, second], (5, 1), sampler)
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if exported:
+        assert code == 0, (report.get("reason"), report.get("warnings"))
+        assert report["base_color_filter"] == "linear_uniform_neighborhood"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    else:
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"
+
+
+def test_linear_mirror_rejects_shared_vertex_across_tiles():
+    from colorsplit.gltf_uv import repeat_equivalent_uv
+
+    uv = np.array([[.19, .19], [.29, .19], [.19, .29], [1.71, .19], [1.81, .29]])
+    faces = np.array([[0, 1, 2], [0, 3, 4]])
+    assert repeat_equivalent_uv(uv, faces, (8, 8), (33648, 10497)) is None

@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Mirror verification handles different tiles within a primitive when each triangle stays in its verified tile. Clamp regions in one primitive are the next control.
 - The linear sampler audit can canonicalize a single-texel axis under clamp or mirror. Verify disjoint islands in multiple mirror tiles next.
 - The linear sampler audit covers fully clamped edge regions with exactly representable centers. Center crossings and single-texel axes that span address boundaries remain separate cases.
 - The linear sampler audit handles interior mirror tiles with reflection on odd tiles. Boundary-crossing mirror and clamped edge plateaus remain separate cases.

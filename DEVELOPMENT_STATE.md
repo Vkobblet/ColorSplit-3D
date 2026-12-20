@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Separate mirrored tiles in one primitive
+
+Base `a64c47971de6ecdd11db37508885e4a9f718f92c` ([PR #91](https://github.com/Vkobblet/ColorSplit-3D/pull/91), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50618171964), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50618161219/artifacts/17362604266)). Each triangle independently maps its mirrored coordinates inside the outer centers of its one tile. Positive odd, negative odd and even secondary tiles no longer cause a primitive-wide refusal. A shared vertex has the same mapping in each passing incident triangle. Crossings and unlike contributing colors still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'separate_tiles or shared_vertex'`.
+
+The three accepted synthetic exports reopened both colors, two watertight STL parts and zero assembled overlap. A CC BY BoxTextured repaint with two mirror tiles in a single primitive also changes from refusal to a verified red/blue export and retains byte-identical print STLs to the control sliced on the A1 in PR #88.
+
 ## Linear sampling on a single-texel axis
 
 Base `8cb59b1bad0001430de262af33b7ff98baed5c00` ([PR #90](https://github.com/Vkobblet/ColorSplit-3D/pull/90), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50612456455), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50612446549/artifacts/17361030441)). Varying 1×8 and 8×1 atlases used to refuse under clamp or mirror when the singleton coordinate spanned tile boundaries. Every tap on that axis addresses the same texel, so the proof now maps it to 1/2. Four GLBs change from refusal to export with both colors, watertight STL parts and zero assembled overlap on independent re-import. Four controls where the other axis reaches an unlike texel still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k linear_wrap_on_single_texel_axis`.

@@ -1,5 +1,6 @@
 # Changelog
 
+- Verify disjoint mirrored UV tiles within one GLB primitive under explicit non-mipmapped linear filtering.
 - Verify linear clamp and mirror on a single-texel axis of a varying atlas, including UVs spanning multiple tiles.
 - Verify linear glTF clamping when a primitive on one clamped axis samples only a single outer texel coordinate.
 - Verify non-mipmapped glTF mirrored sampling between the outer texel centers of a single signed tile.
