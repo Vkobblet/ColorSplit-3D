@@ -1,11 +1,12 @@
 {
-  "base_commit": "b48e7df42f36dda3a4620590ba6ff66c8a64ee82",
-  "branch": "fix/repair-thin-attachment-targets",
-  "scope": "Find a feasible bounded extension into a thin convex receiving body.",
+  "base_commit": "436fbaf7ef37cc6f6f531140cd9cbb24323bda8d",
+  "branch": "fix/audit-larger-constant-glb-textures",
+  "scope": "Verify exact material invariance on single-frame GLB textures up to 262,144 pixels.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "218 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "222 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
     "thin_attachment_target": "Synthetic thin-receiver GLB exported with score 1, p95 0.3571 mm and zero overlap. Each remaining crab contour has 19/30 samples entering the host within 1 mm. The original CC0 penguin refused on its texture sampler.",
     "bounded_interface_extension": "Synthetic GLB exported both colors with score 1 and zero overlap. Partial-contact, excess-distance and recessed openings skip extension. The production helper united the isolated crab pair. The full nearest-only crab still refused at p95 5.9861 mm.",
     "concave_buried_caps": "Synthetic concave GLB exported both colors with score 1 and zero measured overlap. Partial coverage and self-crossing contours refuse local closure. Isolated crab geometry experiment produced one solid after a 1 mm +Y sweep, with directional maxima 0.1879 and 0.3203 mm.",
@@ -67,7 +68,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Inspect the pinned CC0 penguin's base-color sampler and isolate geometry separately if needed.",
+  "next_step": "Probe level-zero bilinear versus nearest color on unchanged CC0 penguin UVs and a two-color control before proposing varying-texture support.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -75,9 +76,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 80,
-    "commit": "b48e7df42f36dda3a4620590ba6ff66c8a64ee82",
-    "pr_ci": 50558077233,
-    "windows_artifact": 17337608414
+    "pull_request": 81,
+    "commit": "436fbaf7ef37cc6f6f531140cd9cbb24323bda8d",
+    "pr_ci": 50563496452,
+    "windows_artifact": 17340566026
   }
 }

@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Uniform 512 × 512 glTF swatches can pass exact color verification with mipmapped filters. A differing visible texel still blocks that proof.
 - Attachment repair checks the feasible sweep interval for thin convex receiving parts.
 - Bounded rim extension passes complete-contact controls and rejects partial contact, budget violations and recessed rims.
 - Buried interface repair supports simple concave planar contours. Exposed extensions still require their own geometry checks.

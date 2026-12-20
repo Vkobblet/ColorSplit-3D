@@ -428,6 +428,8 @@ def test_diagonal_uv_strip_skips_outside_rows(monkeypatch):
     (9729, 33071, 4, True, False, 1, 0), (9729, 33071, 4, True, True, 1, 2),
     (9987, 33071, 4, True, True, 0, 0), (9987, 10497, 4, True, True, 0, 0),
     (9987, 33071, 4, True, True, 0.00001, 2), (9987, 33071, 4, True, True, 1, 2),
+    (9987, 33071, 512, True, False, 1, 0), (9987, 33071, 512, True, True, 1, 2),
+    (9987, 33071, 513, True, False, 1, 2),
 ])
 def test_constant_texture_sampling(
         tmp_path, capsys, filter_value, wrap_mode, width, wide_uv, varying, green_factor, expected_code):
@@ -439,9 +441,10 @@ def test_constant_texture_sampling(
     for mask, rgb in ((lower, (255, 0, 0)), (~lower, (0, 0, 255))):
         mesh = source.submesh([mask], append=True)
         uv = mesh.vertices[:, [0, 2]] * 64 if wide_uv else np.tile([-1.25, 2.25], (len(mesh.vertices), 1))
-        image = Image.new("RGB", (width, 1), rgb)
+        height = width if width >= 512 else 1
+        image = Image.new("RGB", (width, height), rgb)
         if varying and rgb[0]:
-            image.putpixel((1, 0), (rgb[0], 8, rgb[2]))
+            image.putpixel((width - 1, height - 1), (rgb[0], 8, rgb[2]))
         mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
         scene.add_geometry(mesh)
     raw = scene.export(file_type="glb")
@@ -465,6 +468,15 @@ def test_constant_texture_sampling(
             assert report["texture_probe"]["unavailable"] == "texel_budget"
         assert report["reason"] == "texture_sampling_unavailable"
         assert not output.exists()
+
+
+def test_rgb_transparent_key_keeps_alpha_variation_in_uniform_proof():
+    from colorsplit.texture_samples import constant_image_scope, small_image_extrema
+
+    image = Image.new("RGB", (512, 512), (255, 0, 0))
+    image.putpixel((511, 511), (255, 8, 0))
+    image.info["transparency"] = (255, 8, 0)
+    assert constant_image_scope(small_image_extrema(image), (1, 0, 1)) is None
 
 
 @pytest.mark.parametrize("varying_filter,invalid_view", [

@@ -43,11 +43,17 @@ def active_triangle_materials(document):
     return [materials[index] for index in sorted(indices)]
 
 
+_CONSTANT_TEXTURE_PIXEL_LIMIT = 512 * 512
+
+
 def small_image_extrema(image):
     """Measure each channel separately so different materials can share this evidence."""
-    if getattr(image, "n_frames", 1) != 1 or image.width * image.height > 4096:
+    if getattr(image, "n_frames", 1) != 1 or image.width * image.height > _CONSTANT_TEXTURE_PIXEL_LIMIT:
         return None
-    return image.size, image.convert("RGBA").getextrema()
+    if image.mode == "RGB" and "transparency" not in image.info:
+        return image.size, (*image.getextrema(), (255, 255))
+    rgba = image if image.mode == "RGBA" else image.convert("RGBA")
+    return image.size, rgba.getextrema()
 
 
 def constant_image_scope(stats, rgb_factor):
