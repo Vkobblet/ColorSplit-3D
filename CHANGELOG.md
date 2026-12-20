@@ -1,5 +1,6 @@
 # Changelog
 
+- Repair can stop a bounded rim extension inside a thin convex receiver when the maximum sweep would pass through it.
 - Allow opt-in repair to extend a planar attachment rim into a convex solid within a 1 mm sweep bound and the current shape limit.
 - Triangulate simple concave planar caps when repairing fully buried attachments.
 - With repair enabled, join two closed shells directly when their interiors overlap and each contributes material outside the other.

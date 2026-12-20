@@ -229,6 +229,31 @@ def _planar_cap_triangles(vertices):
     return faces
 
 
+def _rim_sweep_distance(rim, normal, containers, limit):
+    """Intersect the allowed sweep interval with each host's supporting planes."""
+    shorter = None
+    for _, normals, offsets in containers:
+        gaps = offsets - rim @ normals.T
+        if not np.any(np.all(gaps < -1e-5, axis=0)):
+            continue
+        speed = normals @ normal
+        clearance = gaps.min(axis=0) - 1e-5
+        if np.all(limit * speed < clearance):
+            return limit
+        if shorter is not None or np.any(clearance[speed == 0] <= 0):
+            continue
+        entering = speed < 0
+        leaving = speed > 0
+        with np.errstate(over="ignore"):
+            low = np.max(clearance[entering] / speed[entering], initial=0.0)
+            high = np.min(clearance[leaving] / speed[leaving], initial=limit)
+        if low < high:
+            distance = (low + high) * 0.5
+            if np.all((rim + distance * normal) @ normals.T < offsets - 1e-5):
+                shorter = distance
+    return shorter
+
+
 def _extend_planar_rim(part, loop, containers, distance):
     rim = part.vertices[loop]
     cap = _planar_cap_triangles(rim)
@@ -243,13 +268,10 @@ def _extend_planar_rim(part, loop, containers, distance):
     normal /= length
     if np.any(np.abs(edges @ normal) > 1e-5) or np.any((part.vertices - origin) @ normal > 1e-5):
         return False
-    moved = rim + distance * normal
-    if not any(
-        np.all(moved @ normals.T < offsets - 1e-5)
-        and np.any(np.all(rim @ normals.T > offsets + 1e-5, axis=0))
-        for _, normals, offsets in containers
-    ):
+    distance = _rim_sweep_distance(rim, normal, containers, distance)
+    if distance is None:
         return False
+    moved = rim + distance * normal
 
     # A point on a side wall is displaced from its source edge by at most
     # the sweep distance. The cap lies entirely inside one convex body.
