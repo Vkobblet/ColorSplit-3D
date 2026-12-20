@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Bounded attachment extension
+
+Base `f29612fa4cf4aba2e156c5753eb238cc0e45911b` ([PR #79](https://github.com/Vkobblet/ColorSplit-3D/pull/79), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50552123969)). A separated synthetic attachment previously used voxel repair. The candidate opts into a bounded outward sweep when every cap vertex can enter one convex solid and the source component lies behind its rim plane. The shape limit still governs export. Reproduce with `python -m pytest -q tests/test_engine.py -k 'extends_complete or extension_requires or skips_rim'`.
+
+The synthetic GLB exported through `bounded_interface_extension` with p95 zero, score 1, two reopened colors and zero assembly overlap. The production helper united the isolated 14- and 92-face crab components. The entire nearest-only crab still refused after voxel repair at p95 5.9861 mm.
+
 ## Concave caps at buried interfaces
 
 Base `dc01615d4be7762e668fe4777abda6bbda31dce7` ([PR #78](https://github.com/Vkobblet/ColorSplit-3D/pull/78), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50546389209)). A buried six-edge concave attachment previously failed local cap creation. The repair now triangulates simple planar loops and retains strict convex-body containment of every new triangle. The regression rejects partial coverage and self-crossing contours.

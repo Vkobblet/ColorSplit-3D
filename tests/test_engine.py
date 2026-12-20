@@ -349,3 +349,35 @@ def test_planar_cap_rejects_self_crossing_loop():
 
     loop = np.array([[0, 0, 0], [3, 2, 0], [0, 3, 0], [2, 0, 0]], float)
     assert _planar_cap_triangles(loop) is None
+
+
+def test_repair_extends_complete_interface_within_shape_budget(tmp_path):
+    model = _block_with_open_attachment(18.2)
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "bounded_interface_extension"
+    assert result.report["shape_directions"]["prepared_to_source"]["max_mm"] < 1.0
+    assert result.report["shape_p95_mm"] < result.report["shape_limit_mm"]
+    assert result.report["score"] == 1.0
+    path = tmp_path / "extended.zip"
+    write_bundle(result, path)
+    with zipfile.ZipFile(path) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("base_z,offset,limit", [(18.2, 11, 1), (19, 0, 1), (18.2, 0, 0.2)])
+def test_interface_extension_requires_full_contact_within_bound(base_z, offset, limit):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    model = _block_with_open_attachment(base_z)
+    model.mesh.vertices[len(color_block().mesh.vertices):, 0] += offset
+    assert _buried_interface_union(_normalize(model.mesh, 65), max_extension=limit) is None
+
+
+def test_interface_extension_skips_rim_below_surrounding_surface():
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    recessed = _block_with_open_patch(depth=6).mesh
+    body = tr.creation.box([6, 6, 6]).apply_translation([0, 0, 15.2])
+    work = _normalize(tr.util.concatenate([recessed, body]), 65)
+    assert _buried_interface_union(work, max_extension=1.0) is None

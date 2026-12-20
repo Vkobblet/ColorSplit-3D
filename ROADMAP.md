@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- Bounded rim extension passes complete-contact controls and rejects partial contact, budget violations and recessed rims.
 - Buried interface repair supports simple concave planar contours. Exposed extensions still require their own geometry checks.
 - Opt-in repair handles two overlapping closed shells through Manifold union. Nested and merely touching shells skip this path.
 - Opt-in repair welds numerical seams between open components without creating triangles. Larger gaps and incomplete boundary matches remain separate cases.
