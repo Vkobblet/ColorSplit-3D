@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Linear sampling on a single-texel axis
+
+Base `8cb59b1bad0001430de262af33b7ff98baed5c00` ([PR #90](https://github.com/Vkobblet/ColorSplit-3D/pull/90), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50612456455), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50612446549/artifacts/17361030441)). Varying 1×8 and 8×1 atlases used to refuse under clamp or mirror when the singleton coordinate spanned tile boundaries. Every tap on that axis addresses the same texel, so the proof now maps it to 1/2. Four GLBs change from refusal to export with both colors, watertight STL parts and zero assembled overlap on independent re-import. Four controls where the other axis reaches an unlike texel still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k linear_wrap_on_single_texel_axis`.
+
+The CC BY BoxTextured repaint with a varying 1×8 atlas and U spanning −3 to +3 also exports under both modes. Both 3MF colors and zero overlap reopen independently. Its print STL bytes match the files sliced on the A1 in PR #88.
+
 ## Clamp beyond the outer texel centers
 
 Base `ef4e8bb00b07af1cb6bc15788097735127b2e657` ([PR #89](https://github.com/Vkobblet/ColorSplit-3D/pull/89), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50606353546), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50606339922/artifacts/17358301868)). Explicit non-mipmapped linear clamp now passes when every transformed triangle corner of a primitive lies on the same outer side of one texel center on the clamped axis. A representable canonical center keeps the opposite-edge weight exactly zero when reusing the repeat proof. A primitive crossing the center, a nonrepresentable center and an actually sampled unlike color still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k linear_clamp`.

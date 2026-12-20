@@ -1,6 +1,6 @@
 # Next steps
 
-- Reproduce the remaining wrap refusal on a single-texel axis of a varying 1×8 atlas. Use wrapS=CLAMP_TO_EDGE and then MIRRORED_REPEAT, and move the U corners from below zero to above one while keeping V inside one uniform color band. Compare against U=1/2: every tap maps to the single column regardless of U, while the other axis remains subject to the full audit. Add a paired triangle that reaches an unlike row, and keep multi-column center crossings as refusal controls.
+- Reproduce a MIRRORED_REPEAT primitive with disjoint UV islands in different signed tiles. Use one triangle at U=(0.19, 0.29, 0.19) and another at U=(1.81, 1.71, 1.81), with the same V coordinates and separate vertex indices. Both triangles pass independently; the current primitive-wide test refuses them together. Compare per-island affine mapping against the two independent proofs. Keep triangles crossing a tile boundary and incompatible shared UV vertices as refusal controls.
 - Keep genuinely varying mipmapped UVs opaque to the nearest audit until a filter-aware proof covers them. The SHA-pinned original crab can be reproduced with `python benchmarks/run.py --output /tmp/colorsplit-crab-strict --filter fresh__animal-crab --strict-only --download`.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

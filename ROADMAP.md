@@ -1,5 +1,6 @@
 # ColorSplit 3D roadmap
 
+- The linear sampler audit can canonicalize a single-texel axis under clamp or mirror. Verify disjoint islands in multiple mirror tiles next.
 - The linear sampler audit covers fully clamped edge regions with exactly representable centers. Center crossings and single-texel axes that span address boundaries remain separate cases.
 - The linear sampler audit handles interior mirror tiles with reflection on odd tiles. Boundary-crossing mirror and clamped edge plateaus remain separate cases.
 - The linear sampler audit covers repeat-equivalent clamp on varying atlases, including transformed UVs. General clamp and mirror sampling remain separate cases.

@@ -633,12 +633,13 @@ def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range
         assert report["reason"] == "texture_sampling_unavailable"
 
 
-def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None):
+def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, *, atlas_size=(8, 8)):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path / "control__stacked-two.glb").mesh
     lower = source.triangles_center[:, 1] < -17
-    atlas = np.full((8, 8, 3), [255, 0, 0], dtype=np.uint8)
+    width, height = atlas_size
+    atlas = np.full((height, width, 3), [255, 0, 0], dtype=np.uint8)
     col, row = blue_texel
     atlas[row, col] = [0, 0, 255]
     triangle = np.array(corners)
@@ -812,3 +813,29 @@ def test_linear_clamp_edge_requires_representable_center():
     uv = np.array([[-.08, .19], [.02, .19], [-.04, .29]])
     faces = np.array([[0, 1, 2]])
     assert repeat_equivalent_uv(uv, faces, (3, 8), (33071, 10497)) is None
+
+
+@pytest.mark.parametrize("wrap", [33071, 33648], ids=["clamp", "mirror"])
+@pytest.mark.parametrize("singleton_axis", [0, 1], ids=["one-column", "one-row"])
+@pytest.mark.parametrize("crosses_color", [False, True], ids=["solid-band", "mixed-band"])
+def test_linear_wrap_on_single_texel_axis(tmp_path, capsys, wrap, singleton_axis, crosses_color):
+    corners = np.array([[-.33, .16], [1.33, .16], [-.10, .22]])
+    atlas_size = (1, 8)
+    blue_texel = (0, 2 if crosses_color else 5)
+    if singleton_axis == 1:
+        corners = corners[:, ::-1]
+        atlas_size = atlas_size[::-1]
+        blue_texel = blue_texel[::-1]
+    sampler = _sampler(9729, 9729)
+    sampler[("wrapS", "wrapT")[singleton_axis]] = wrap
+    asset = _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, atlas_size=atlas_size)
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if crosses_color:
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"
+    else:
+        assert code == 0, (report.get("reason"), report.get("warnings"))
+        assert report["base_color_filter"] == "linear_uniform_neighborhood"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}

@@ -159,9 +159,10 @@ def repeat_equivalent_uv(uv, faces, size, wrap):
         lo, hi = (Fraction(float(value)) for value in (corners.min(), corners.max()))
         tile = math.floor(lo) if mode == 33648 else 0
         edge = Fraction(1, 2 * length)
-        if mode == 33071 and (hi <= edge or lo >= 1 - edge):
-            # Every point selects the same edge texel along this axis.
-            # Preserve its exact center so repeat adds zero opposite-edge weight.
+        if length == 1 or (mode == 33071 and (hi <= edge or lo >= 1 - edge)):
+            # Every tap on a singleton axis addresses its only texel.
+            # For a clamped edge, preserve the exact center so repeat
+            # adds zero opposite-edge weight.
             center = edge if hi <= edge else 1 - edge
             replacement = float(center)
             if Fraction(replacement) != center:
