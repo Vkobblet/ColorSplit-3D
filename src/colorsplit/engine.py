@@ -285,6 +285,33 @@ def _extend_planar_rim(part, loop, containers, distance):
     return True
 
 
+def _cap_inside_concave_host(cap, host):
+    """Certify the full cap using interior balls clear of the host surface."""
+    pending = cap[None]
+    for depth in range(5):
+        centers = pending.mean(axis=1)
+        try:
+            if not host.contains(centers).all():
+                return False
+            distances, _ = _closest(host, centers)
+        except (ValueError, RuntimeError):
+            return False
+        radius = np.linalg.norm(pending - centers[:, None], axis=2).max(axis=1)
+        uncertain = ~(distances > radius + 1e-5)
+        pending = pending[uncertain]
+        if not len(pending):
+            return True
+        if depth == 4:
+            break
+        # Split only triangles whose enclosing balls lack boundary clearance.
+        a, b, c = pending.transpose(1, 0, 2)
+        ab, bc, ca = (a+b)*.5, (b+c)*.5, (c+a)*.5
+        pending = np.concatenate([np.stack(corners, axis=1) for corners in (
+            (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca),
+        )])
+    return False
+
+
 def _buried_interface_union(work, max_extension=0.0):
     """Close and join open components whose new faces are inside existing solids."""
     if work.is_watertight or len(work.faces) > 50_000:
@@ -296,12 +323,20 @@ def _buried_interface_union(work, max_extension=0.0):
         return None
 
     containers = []
+    concave_hosts = []
     for part in closed:
         if part.is_convex:
             normals = part.face_normals
             offsets = np.einsum("ij,ij->i", part.triangles[:, 0], normals)
             containers.append((part.bounds, normals, offsets))
-    if not containers:
+        else:
+            try:
+                host = _bool("union", part, part)
+            except (ValueError, RuntimeError):
+                continue
+            if _one(host):
+                concave_hosts.append(host)
+    if not containers and not concave_hosts:
         return None
 
     remaining_edges = 64
@@ -337,7 +372,12 @@ def _buried_interface_union(work, max_extension=0.0):
                 np.all(cap > bounds[0]) and np.all(cap < bounds[1])
                 and np.all(cap @ normals.T < offsets - 1e-5)
                 for bounds, normals, offsets in containers
-            ) for cap in part.vertices[caps]
+            ) or any(
+                np.all(cap > host.bounds[0]) and np.all(cap < host.bounds[1])
+                and _cap_inside_concave_host(cap, host)
+                for host in concave_hosts
+            )
+            for cap in part.vertices[caps]
         ):
             part.faces = np.vstack((part.faces, caps))
         elif (max_extension <= 0 or len(indices) != len(boundary)
