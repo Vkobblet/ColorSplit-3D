@@ -593,3 +593,41 @@ def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filt
     else:
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+
+
+@pytest.mark.parametrize("u_range,min_filter,exported", [
+    ((.18, .22), 9729, True),
+    ((1.18, 1.22), 9729, True),
+    ((.44, .49), 9729, False),
+    ((.98, 1.02), 9729, False),
+    ((.18, .22), 9987, False),
+])
+def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range, min_filter, exported):
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    source = load_model(tmp_path / "control__stacked-two.glb").mesh
+    vertices = source.triangles.reshape(-1, 3)
+    mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
+    lower = source.triangles_center[:, 1] < -17
+    u = np.where(lower[:, None], [u_range[0], u_range[0], u_range[1]], [.68, .68, .72])
+    uv = np.column_stack((u.ravel(), np.tile([.25, .75, .25], len(lower))))
+    rgb = np.empty((2, 8, 3), dtype=np.uint8)
+    rgb[:, :4], rgb[:, 4:] = [255, 0, 0], [0, 0, 255]
+    mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=Image.fromarray(rgb)))
+    raw = trimesh.Scene(mesh).export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    header["samplers"] = [_sampler(min_filter, 9729)]
+    header["textures"][0]["sampler"] = 0
+    asset = _write(tmp_path / "linear.glb", header, raw[20+size:])
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if exported:
+        assert code == 0, report
+        assert report["base_color_filter"] == "linear_uniform_neighborhood"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        assert report["texture_probe"]["texel_cells"] > 0
+    else:
+        assert code == 2 and not output.exists()
+        assert report["reason"] == "texture_sampling_unavailable"

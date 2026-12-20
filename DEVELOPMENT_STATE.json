@@ -1,11 +1,12 @@
 {
-  "base_commit": "a3dd7cd684c82426ec3f84752db2755f9b595fa1",
-  "branch": "fix/gltf-fixed-texel-center-magnification",
-  "scope": "Verify fixed texel centers for linear or unspecified glTF magnification.",
+  "base_commit": "4c5ba8b1fdb95a26e7905c8095d731c111831f49",
+  "branch": "fix/audit-uniform-linear-neighborhoods",
+  "scope": "Verify all possible bilinear contributors in UV triangle bounds for explicit non-mipmapped linear filters.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "224 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "full": "229 passed, Debian 13 / Python 3.12, Qt offscreen",
+    "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
     "thin_attachment_target": "Synthetic thin-receiver GLB exported with score 1, p95 0.3571 mm and zero overlap. Each remaining crab contour has 19/30 samples entering the host within 1 mm. The original CC0 penguin refused on its texture sampler.",
@@ -69,7 +70,7 @@
     "licensed_boxtextured": "CC BY 4.0 repainted source exports at -2.600 mm with 20 audited footprints, both intended colors, verified STLs and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check non-mipmapped linear UV neighborhoods on a synthetic closed two-color atlas with nonzero derivative controls.",
+  "next_step": "Measure conservative false refusals on a diagonal UV triangle whose rectangle includes unrelated colors before refining bilinear coverage.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -77,9 +78,9 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 82,
-    "commit": "a3dd7cd684c82426ec3f84752db2755f9b595fa1",
-    "pr_ci": 50569134239,
-    "windows_artifact": 17341983760
+    "pull_request": 83,
+    "commit": "4c5ba8b1fdb95a26e7905c8095d731c111831f49",
+    "pr_ci": 50574216290,
+    "windows_artifact": 17344223414
   }
 }

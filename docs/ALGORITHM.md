@@ -10,6 +10,8 @@
 
 The constant-color filter proof checks all pixels in a single-frame image up to 262,144 pixels. Native RGB or RGBA extrema avoid unnecessary conversion. Color-key transparency is included in the alpha check. An authored glTF texture transform with both UV scale components zero fixes the sample point across a primitive. The audit accepts nearest magnification with a valid minification filter. For linear or unspecified magnification, it also requires an exactly representable texel center, where nearest and linear sampling yield the same color.
 
+For explicit linear minification and magnification without mipmaps, the audit checks all bilinear contributors in each UV triangle's bounding rectangle, including repeat wrapping. The rectangle can include extra cells beyond the triangle. Those cells must also have identical RGBA for this conservative proof. The check is bounded to 250,000 texels across the model.
+
 Reports include `shape_directions` with the sample count, p95, maximum and count above `shape_limit_mm` for each direction. When source-to-prepared distances dominate, some original surface samples are far from the resulting boundary. Those samples still need a visibility check to distinguish exterior features from internal surfaces.
 
 With repair enabled, the solver can unite two closed positive shells directly if their interiors overlap and each contributes positive volume outside the other. It also welds complete numerical seams between open components. Boundary vertices must have unique partners within 0.01 mm, and each boundary edge must match an oppositely directed edge on another component. The weld moves each paired vertex to its midpoint and creates no new triangles.
