@@ -1,5 +1,6 @@
 # Changelog
 
+- Check each periodic copy of an unlike bilinear texel when a UV triangle spans repeated tiles.
 - Verify explicit non-mipmapped linear sampling using texel support over each UV triangle, excluding proven disjoint neighbors on diagonal faces.
 - Verify linear or unspecified glTF magnification when a zero-scale UV transform selects an exact texel center.
 - Check exact texture constancy for single-frame glTF images up to 262,144 pixels, including 512 × 512 swatches.
