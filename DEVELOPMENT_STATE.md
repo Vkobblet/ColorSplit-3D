@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Bounded exact scans for larger glTF swatches
+
+Base `436fbaf7ef37cc6f6f531140cd9cbb24323bda8d` ([PR #81](https://github.com/Vkobblet/ColorSplit-3D/pull/81), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50563496452)). The former 4,096-pixel ceiling refused otherwise constant 512 × 512 mipmapped swatches. The exact RGBA proof now scans up to 262,144 single-frame pixels, with native extrema for opaque RGB and RGBA. Tests check a changed last texel, a 513 × 513 budget refusal and color-key alpha. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'constant_texture_sampling or transparent_key'`.
+
+The checksum-pinned penguin has a genuinely varying 512 × 512 atlas, with minFilter 9987 and no explicit magnification filter. Its original GLB still refuses on texture sampling. Keep its separate nearest-only geometry refusal at p95 4.4324 mm independent of the original texture.
+
 ## Bounded sweeps into thin receiving solids
 
 Base `b48e7df42f36dda3a4620590ba6ff66c8a64ee82` ([PR #80](https://github.com/Vkobblet/ColorSplit-3D/pull/80), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50558077233)). A full 1 mm sweep overshot a 0.2 mm receiver despite a feasible shorter sweep. The repair now intersects supporting-plane constraints along the existing sweep direction and checks full cap containment at the selected distance. Partial coverage and out-of-budget controls still skip extension. Run `python -m pytest -q tests/test_engine.py -k thin_interface`.
