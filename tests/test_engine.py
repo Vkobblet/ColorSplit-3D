@@ -394,3 +394,47 @@ def test_thin_interface_receiver_has_feasible_bounded_sweep(distance, lateral, s
     assert _one(result) == succeeds
     if succeeds:
         assert result.bounds[0, 2] == pytest.approx(-0.4, abs=1e-6)
+
+
+def test_voxel_fill_preserves_groove_when_raster_already_encloses_body(tmp_path):
+    from colorsplit.engine import _bool, _box_cut
+
+    body = tr.creation.box([24, 24, 32]).apply_translation([0, 0, 16])
+    groove = tr.creation.box([1.9, 26, 9]).apply_translation([0, 0, 31.5])
+    nick = tr.creation.box([.6, .6, .6]).apply_translation([11.9, 11.9, 31.9])
+    solid = _bool("difference", body, groove, nick)
+    bands = [_box_cut(solid, 16, lower=lower) for lower in (True, False)]
+    for band in bands:
+        band.update_faces(~np.all(np.isclose(band.triangles[:, :, 2], 16), axis=1))
+    mesh = tr.util.concatenate(bands)
+    centers = mesh.triangles_center
+    # Open a small nonplanar corner defect without removing the groove.
+    mesh.update_faces(~np.all(centers > [11.5, 11.5, 31.5], axis=1))
+    mesh.remove_unreferenced_vertices()
+    assert not mesh.is_watertight
+    colors = np.where(mesh.triangles_center[:, 2, None] > 16, [248, 61, 72], [62, 102, 220])
+    model = SimpleNamespace(mesh=mesh, face_rgb=colors, warnings=[])
+    strict = split(model, Config(target_mm=32, samples=1024))
+    assert strict.report["reason"] == "single_volume_required"
+
+    result = split(model, Config(target_mm=32, samples=1024, repair=True))
+    assert result.report["normalization_method"] == "voxel_fill", result.report
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["shape_directions"]["source_to_prepared"]["p95_mm"] < .8
+    hits, _, _ = result.source.ray.intersects_location([[0, 0, 34]], [[0, 0, -1]], multiple_hits=False)
+    assert len(hits) == 1 and hits[0, 2] < 29.0
+    destination = tmp_path / "retained-groove.zip"
+    write_bundle(result, destination)
+    with zipfile.ZipFile(destination) as bundle:
+        report = json.loads(bundle.read("report.json"))
+    assert report["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+def test_voxel_repair_keeps_closing_when_raw_shell_leaks():
+    from colorsplit.engine import _normalize, _prepared
+
+    model = _block_with_open_patch(depth=4, half_width=.6)
+    cfg = Config(samples=1024, repair=True)
+    volume, method = _prepared(_normalize(model.mesh, cfg.target_mm), cfg)
+    assert method == "voxel_close_fill"
+    assert _one(volume)

@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Preserve surface detail in voxel repair
+
+Base `c284b5c18d3a0c4a9087e850c2f2b9f7797f46b8` ([PR #93](https://github.com/Vkobblet/ColorSplit-3D/pull/93), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50629654575), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50629642963/artifacts/17367532951)). In the opt-in voxel fallback, a raster that already encloses a region can yield a valid filled solid without morphological closing. Select it only when neither directed sampled p95 worsens and at least one improves in the 1,024-point screen. The normal shape, color, assembly and export checks still apply. Run `python -m pytest -q tests/test_engine.py -k 'voxel_fill_preserves_groove or raw_shell_leaks'`.
+
+The synthetic 1.9 mm groove first hits at Z = 27.625 mm after repair, compared with Z = 31.875 mm on the close-and-fill baseline. Reverse p95 drops from 1.0071 to 0.7250 mm. The CLI round trip verifies both colored print parts and zero overlap. The leaking-raster control retains close-and-fill. At 0.85 mm the nearest-only CC0 penguin improves from 4.4324 to 3.9663 mm reverse p95 and from 369 to 307 samples above 1.5 mm. The two visible wing witnesses go from 1.5586 and 1.8981 mm to 0.9575 and 1.0605 mm. Two of the original 18 visible witnesses remain above the limit, on separate 38-face components. The penguin still refuses the full 1.5 mm geometry gate. The original mipmapped input still uses the existing sampler refusal.
+
 ## Separate clamp regions in one primitive
 
 Base `5ba884f5c18130103b6f202170dd31335b62709c` ([PR #92](https://github.com/Vkobblet/ColorSplit-3D/pull/92), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50623660902), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50623649351/artifacts/17364904145)). A primitive can contain exterior edge regions and interior CLAMP_TO_EDGE regions on separate faces. Each triangle is verified against the two outer centers before applying the pointwise clamp to its corners. Shared vertices at a center agree exactly. A triangle crossing an outer center, a nonrepresentable replacement center or an unlike contributing color still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'clamp_separate_regions or shared_center_vertex'`.

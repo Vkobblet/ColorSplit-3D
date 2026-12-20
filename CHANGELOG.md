@@ -1,5 +1,6 @@
 # Changelog
 
+- Preserve voxel repair detail by preferring a validated fill without closing when both directed shape estimates hold or improve and at least one improves.
 - Verify separate clamped edge and interior UV regions in a single GLB primitive under explicit non-mipmapped linear filtering.
 - Verify disjoint mirrored UV tiles within one GLB primitive under explicit non-mipmapped linear filtering.
 - Verify linear clamp and mirror on a single-texel axis of a varying atlas, including UVs spanning multiple tiles.

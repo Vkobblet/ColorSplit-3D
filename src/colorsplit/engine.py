@@ -374,6 +374,36 @@ def _overlapping_shell_union(work):
     return joined if _one(joined) else None
 
 
+def _voxel_volume(filled, pitch, origin):
+    if np.count_nonzero(filled) < 2:
+        return None
+    repaired = tr.voxel.ops.matrix_to_marching_cubes(filled, pitch=pitch)
+    repaired.apply_translation(origin)
+    repaired.fix_normals(multibody=True)
+    if _one(repaired):
+        try:
+            validated = _bool("union", repaired, repaired)
+            if _one(validated):
+                return validated
+        except (ValueError, RuntimeError):
+            pass
+    return None
+
+
+def _voxel_fill_is_closer(source, direct, closed):
+    # Screen both directions with a fixed sample budget. The selected
+    # surface still goes through the normal full shape and color checks.
+    reverse, _ = _sample(source, 1024, 289)
+    scores = []
+    for candidate in (direct, closed):
+        forward, _ = _sample(candidate, 1024, 288)
+        distances, _ = _closest(source, forward)
+        back, _ = _closest(candidate, reverse)
+        scores.append(np.round([np.percentile(distances, 95), np.percentile(back, 95)], 4))
+    filled, reference = scores
+    return np.all(filled <= reference) and np.any(filled < reference)
+
+
 def _prepared(source, c):
     work = source.copy()
     work.merge_vertices(merge_tex=True, merge_norm=True)
@@ -414,22 +444,22 @@ def _prepared(source, c):
     if int(np.prod(np.ceil(work.extents/pitch)+7)) > 1_600_000:
         return None, "repair_grid_limit"
     grid = work.voxelized(pitch=pitch)
-    mask = ndimage.binary_closing(np.pad(grid.matrix, 2), iterations=1)
+    shell = np.pad(grid.matrix, 2)
+    mask = ndimage.binary_closing(shell, iterations=1)
     filled = ndimage.binary_fill_holes(mask)
     if int(filled.sum()) < 2:
         return None, "repair_empty"
     # Marching cubes is a deliberately bounded, opt-in fallback. Measure its distortion.
-    repaired = tr.voxel.ops.matrix_to_marching_cubes(filled, pitch=pitch)
-    repaired.apply_translation(grid.transform[:3, 3]-2*pitch)
-    repaired.fix_normals(multibody=True)
-    if _one(repaired):
-        try:
-            validated = _bool("union", repaired, repaired)
-            if _one(validated):
-                return validated, "voxel_close_fill"
-        except (ValueError, RuntimeError):
-            pass
-    return None, "repair_not_single_solid"
+    origin = grid.transform[:3, 3] - 2*pitch
+    closed = _voxel_volume(filled, pitch, origin)
+    if closed is None:
+        return None, "repair_not_single_solid"
+    direct_fill = ndimage.binary_fill_holes(shell)
+    if np.any(direct_fill & ~shell) and not np.array_equal(direct_fill, filled):
+        direct = _voxel_volume(direct_fill, pitch, origin)
+        if direct is not None and _voxel_fill_is_closer(source, direct, closed):
+            return direct, "voxel_fill"
+    return closed, "voxel_close_fill"
 
 
 def _sample(m, count, seed):
@@ -645,7 +675,7 @@ def split(model, config: Config = Config()) -> Result:
                   volume_check="positive watertight oriented volume; not exhaustive self-intersection enumeration")
     if shape_p95 > c.max_shape_error_mm:
         return finish(work,"shape_error_threshold")
-    if method=="voxel_close_fill":
+    if method in ("voxel_close_fill", "voxel_fill"):
         report["warnings"].append("Voxel repair may stair-step the surface and change small features. Check the preview.")
     rgb = face_rgb[ix]
     spans = getattr(model, "texture_spans", ())
