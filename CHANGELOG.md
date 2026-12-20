@@ -1,5 +1,6 @@
 # Changelog
 
+- Verify explicit non-mipmapped linear sampling when all contributing texels within each UV triangle's bounds have the same RGBA.
 - Verify linear or unspecified glTF magnification when a zero-scale UV transform selects an exact texel center.
 - Check exact texture constancy for single-frame glTF images up to 262,144 pixels, including 512 × 512 swatches.
 - Repair can stop a bounded rim extension inside a thin convex receiver when the maximum sweep would pass through it.

@@ -416,7 +416,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     uv_compatible = True
     from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, transformed_uv
     from .texture_samples import (active_triangle_materials, base_color_filter_scope,
-                                  constant_texture_scope, small_image_extrema)
+                                  constant_texture_scope, linear_neighborhoods_uniform,
+                                  small_image_extrema)
     materials = [] if geometry_only else active_triangle_materials(gl)
     checked_images = set()
     image_stats = {}
@@ -571,6 +572,13 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         # Sort by geometry so report indices are stable across reads.
         meshes.sort(key=lambda m:(tuple(m.bounds.ravel()),len(m.faces),len(m.vertices)))
         return meshes, joined.warnings
+    if base_color_filter == "linear_uniform_neighborhood" and (
+        not uv_compatible or unchecked_texture or not linear_neighborhoods_uniform(spans)
+    ):
+        base_color_filter = "unsupported"
+        warnings.append("The nearest-only audit could not prove uniform glTF bilinear neighborhoods. Export stopped.")
+        spans = []
+        unchecked_texture = True
     result=_assemble(meshes,colors,warnings)
     result.texture_spans=spans
     result.unchecked_texture=unchecked_texture

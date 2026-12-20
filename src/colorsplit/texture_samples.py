@@ -97,6 +97,7 @@ def base_color_filter_scope(document, materials, image_stats):
     textures = document.get("textures", [])
     samplers = document.get("samplers", [])
     scope = None
+    verify_linear = False
     for material in materials:
         pbr = material.get("pbrMetallicRoughness", {})
         ref = pbr.get("baseColorTexture")
@@ -134,12 +135,17 @@ def base_color_filter_scope(document, materials, image_stats):
                 if scope != "nearest_assumed":
                     scope = "texel_center_magnification"
                 continue
+        if filters == (9729, 9729) and not texture.get("extensions"):
+            verify_linear = True
+            continue
         if any(f is not None and f != 9728 for f in filters):
             return "unsupported"
         if None in filters:
             scope = "nearest_assumed"
         elif scope in (None, "single_texel", "uniform_color"):
             scope = "nearest_declared"
+    if verify_linear:
+        return "unsupported" if scope == "nearest_assumed" else "linear_uniform_neighborhood"
     return scope
 
 
@@ -182,6 +188,40 @@ def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, li
         if not np.issubdtype(colors.dtype,np.floating) or vertex.max(initial=0)>1:
             vertex/=255.
     return TextureSpan(start, start+len(faces), uv, image, factor, vertex, top_left=uv_override is not None)
+
+
+def linear_neighborhoods_uniform(spans):
+    """Conservatively prove identical bilinear contributors over each UV triangle."""
+    remaining = 250_000
+    for span in spans:
+        width, height = span.image.size
+        if getattr(span.image, "n_frames", 1) != 1 or width * height > _CONSTANT_TEXTURE_PIXEL_LIMIT:
+            return False
+        pixels = np.asarray(span.image.convert("RGBA"))
+        if not span.top_left:
+            pixels = pixels[::-1]
+        if np.all(pixels == pixels[0, 0]):
+            continue
+        size = np.array([width, height])
+        coords = span.uv_at_corners * size - 0.5
+        if np.max(np.abs(coords), initial=0.0) >= 2**40:
+            return False
+        # A bilinear sample uses floor(uv * size - 0.5) and its next
+        # neighbor on each axis. The corner bounds enclose the entire UV
+        # triangle. Include additional neighbors at exact boundaries.
+        lo = np.floor(np.nextafter(coords.min(axis=1), -np.inf)).astype(np.int64)
+        hi = np.floor(np.nextafter(coords.max(axis=1), np.inf)).astype(np.int64) + 1
+        lengths = np.minimum(hi - lo + 1, size)
+        remaining -= int(np.prod(lengths, axis=1).sum())
+        if remaining < 0:
+            return False
+        for (x, y), (nx, ny) in zip(lo, lengths):
+            rows = np.arange(y, y+ny) % height
+            cols = np.arange(x, x+nx) % width
+            neighborhood = pixels[np.ix_(rows, cols)]
+            if not np.all(neighborhood == neighborhood[0, 0]):
+                return False
+    return bool(spans)
 
 
 def gather(model,ids,weights,pixels, *, spans=None):

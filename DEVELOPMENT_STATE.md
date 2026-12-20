@@ -1,5 +1,11 @@
 # Development checkpoint — 12 December 2026
 
+## Uniform neighborhoods for non-mipmapped linear filtering
+
+Base `4c5ba8b1fdb95a26e7905c8095d731c111831f49` ([PR #83](https://github.com/Vkobblet/ColorSplit-3D/pull/83), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50574216290)). A varying-UV two-color model with explicit linear minification and magnification previously refused even when all bilinear contributors within each face's UV bounds agreed. The candidate verifies those bounded neighborhoods before reusing the nearest audit. The color boundary, repeat seam and mipmap controls still refuse.
+
+The CC BY BoxTextured repaint with nonconstant UVs passed strict CLI export and independent re-import with both intended colors, 32 audited footprints and zero assembly overlap. The original penguin's mipmapped filter remains unsupported.
+
 ## Exact texel-center magnification
 
 Base `a3dd7cd684c82426ec3f84752db2755f9b595fa1` ([PR #82](https://github.com/Vkobblet/ColorSplit-3D/pull/82), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50569134239)). Zero-scale glTF UVs fixed at texel centers used to refuse linear or unspecified magnification on a varying atlas. Both magnification filters evaluate to the same texel at these exact centers. The new proof checks float32 representability and exact half-texel coordinates. Off-center and nonzero-scale controls still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k min_filter_on_constant`.
