@@ -404,19 +404,21 @@ def _footprints(model, source):
     corners = np.eye(3)
     channels = np.arange(3)
     for span in model.texture_spans:
-        vertex = span.vertex_at_corners
-        if vertex is not None:
-            face_factors = vertex[:, 0]
-            # Only an exact zero material factor cancels vertex interpolation.
-            masked = span.factor == 0
-            if not np.all((vertex >= 0) & (vertex <= 1)) or not np.all(
-                (vertex == vertex[:, :1]) | masked
-            ):
-                raise TextureAuditUnavailable("interpolated_vertex_color")
-            face_factors = np.where(masked, 1, face_factors)
         image = np.asarray(span.image.convert("RGB"))
         height, width = image.shape[:2]
         extrema = small_image_extrema(span.image)
+        vertex = span.vertex_at_corners
+        if vertex is not None:
+            if not np.all((vertex >= 0) & (vertex <= 1)):
+                raise TextureAuditUnavailable("interpolated_vertex_color")
+            masked = span.factor == 0
+            varying = np.any(vertex != vertex[:, :1], axis=(0, 1))
+            if np.any(varying & ~masked) and extrema is not None:
+                # A channel that is zero at every texel stays zero under filtering.
+                masked |= ~image.any(axis=(0, 1))
+            if np.any(varying & ~masked):
+                raise TextureAuditUnavailable("interpolated_vertex_color")
+            face_factors = np.where(masked, 1, vertex[:, 0])
         if vertex is None:
             color_table = _texel_color_table(span.factor)
             constant_color = constant_image_scope(extrema, span.factor) is not None

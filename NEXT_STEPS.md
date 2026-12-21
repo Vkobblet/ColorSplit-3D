@@ -1,6 +1,6 @@
 # Next steps
 
-- Extend the one-changed-red-vertex control with baseColorFactor [1,1,1,1] and an atlas whose entire decoded red channel is exactly zero. Reproduce the interpolation refusal, then check whether a bounded texture proof can mask it while a single contributing nonzero red texel still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`.
+- Extend the black-red-channel regression with one red texel at column 0, row 0 outside the sampled columns 15 and 16. Prove that an active varying vertex channel is masked over each covered footprint, while the existing contributing-red control still refuses. Start with python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
