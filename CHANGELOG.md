@@ -1,5 +1,7 @@
 # Changelog
 
+- Audit textured glTF faces with exactly constant RGB at each triangle’s corners, even when multipliers differ between faces.
+
 - Audit textured GLB colors when all vertices in a texture span share the same RGB multiplier.
 
 - Normalize unsigned glTF vertex RGB multipliers by their component width when sampling textures.
