@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Texel audit for a constant vertex multiplier
+
+Base `6b0e75d7bf0ea6629ffda58f9782a64f7b831788` ([PR #110](https://github.com/Vkobblet/ColorSplit-3D/pull/110), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50758616198), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50758638601/artifacts/17419342467)). A textured GLB with normalized UNSIGNED_SHORT COLOR_0 had correct decoded preview colors but refused the texel audit. If all RGB corners in a textured span have exactly the same finite multiplier from 0 to 1, the candidate multiplies the material factor by that RGB in both preview and texture sampling. The existing coverage audit can then verify the result. A single changed corner and a separate face with a different constant multiplier remain explicit refusal controls. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`.
+
+The original synthetic GLB now exports with score 1 and 320 audited texel cells. Independent ZIP/STL/3MF re-import confirms both colors and 0 mm³ overlap. A repainted Cesium BoxTextured control (CC BY 4.0) with a constant vertex tint and proven linear magnification audits 20 cells and reopens colors #0000E1 and #BC0000 with zero overlap. The focused suite passed 15 tests.
+
 ## Linear glTF vertex color multipliers on textured faces
 
 Base `f8c0623e744f8d197afa0cebe855250eb2beec82` ([PR #109](https://github.com/Vkobblet/ColorSplit-3D/pull/109), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50749783234), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50749803174/artifacts/17414909344)). A normalized UNSIGNED_SHORT COLOR_0 accessor multiplied the texture by the raw RGB divided by 255, saturating both colors to white. The textured preview and texture span now share one conversion. Unsigned RGB is divided by the component maximum while valid linear FLOAT remains unchanged. The candidate matches FLOAT for face RGB, decoded corner factors and per-hit sampling. The 8-bit control continues to match, and the existing CLI proof still refuses at `interpolated_vertex_color`. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k normalizes_vertex_rgb_factors`.

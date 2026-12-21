@@ -1,6 +1,6 @@
 # Next steps
 
-- Reproduce the coverage refusal with a uniform vertex RGB multiplier across a textured span. Prove it can be folded into the material factor without changing any per-texel results. Keep genuinely varying corner colors refused and verify a two-color GLB through CLI and independent ZIP/STL/3MF re-import. Start with `test_textured_glb_normalizes_vertex_rgb_factors`.
+- Reproduce the remaining refusal when each triangle has three exactly equal RGB corners but different faces use different multipliers. Test bounded per-face color factors in the texel audit and keep genuine interpolation within a face refused. Start with the three-changed-vertex case in `test_textured_glb_normalizes_vertex_rgb_factors`. Keep work and color-table memory bounded for many distinct multipliers.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 

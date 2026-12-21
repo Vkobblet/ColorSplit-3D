@@ -1015,8 +1015,10 @@ def test_gltf_decodes_normalized_base_color_uv(tmp_path, capsys, component, norm
     np.testing.assert_allclose(corners, expected, atol=0, rtol=0)
 
 
-@pytest.mark.parametrize("component, storage", [(5121, "u1"), (5123, "<u2")])
-def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage):
+@pytest.mark.parametrize("component, storage, changed_vertices", [
+    (5121, "u1", 1), (5123, "<u2", 1), (5123, "<u2", 3), (5123, "<u2", 0),
+])
+def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage, changed_vertices):
     from copy import deepcopy
 
     from colorsplit.texture_samples import gather
@@ -1027,6 +1029,8 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
     count = header["accessors"][header["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]["count"]
     maximum = np.iinfo(storage).max
     encoded = np.rint(np.array([.5, .25, .75, 1.]) * maximum).astype(storage)
+    encoded = np.tile(encoded, (count, 1))
+    encoded[:changed_vertices, 0] += maximum // 8
     decoded = encoded.astype(np.float64) / maximum
     models = {}
     for encoding, color, color_component in (
@@ -1034,11 +1038,11 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
         ("normalized", encoded, component),
     ):
         document = deepcopy(header)
-        data = binary[8:] + np.tile(color, (count, 1)).tobytes()
+        data = binary[8:] + color.tobytes()
         document["buffers"][0]["byteLength"] = len(data)
         views = document["bufferViews"]
         views.append({"buffer": 0, "byteOffset": len(binary) - 8,
-                      "byteLength": color.nbytes * count})
+                      "byteLength": color.nbytes})
         accessors = document["accessors"]
         accessors.append({"bufferView": len(views)-1, "componentType": color_component,
                           "count": count, "type": "VEC4", "normalized": encoding == "normalized"})
@@ -1050,17 +1054,30 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
 
     reference = models["float"]
     actual = models["normalized"]
-    assert len(np.unique(reference.face_rgb, axis=0)) == 2
+    assert len(np.unique(reference.face_rgb, axis=0)) >= 2
     np.testing.assert_array_equal(actual.face_rgb, reference.face_rgb)
-    factors = actual.texture_spans[0].vertex_at_corners
-    np.testing.assert_array_equal(factors, np.broadcast_to(decoded[:3], factors.shape))
+    span = actual.texture_spans[0]
+    if changed_vertices:
+        np.testing.assert_array_equal(span.vertex_at_corners, decoded[actual.mesh.faces, :3])
+    else:
+        assert span.vertex_at_corners is None
+        np.testing.assert_array_equal(span.factor, decoded[0, :3])
     ids = np.arange(len(reference.face_rgb))
     weights = np.tile([.25, .5, .25], (len(ids), 1))
     np.testing.assert_array_equal(gather(actual, ids, weights, {}), gather(reference, ids, weights, {}))
 
-    output = tmp_path / "unsupported-textured-multiplier.zip"
-    assert main(["split", str(path), "-o", str(output)]) == 2
+    output = tmp_path / "vertex-multiplier.zip"
+    code = main(["split", str(path), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
-    assert report["reason"] == "texture_sampling_unavailable"
-    assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
-    assert not output.exists()
+    if changed_vertices:
+        assert code == 2, report
+        assert report["reason"] == "texture_sampling_unavailable"
+        assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
+        assert not output.exists()
+    else:
+        assert code == 0, report
+        assert report["score"] == 1.0
+        assert report["texture_probe"]["texel_cells"] == 320
+        assert _material_colors(output) == {"#2B33C2", "#B61C3E"}
+        with zipfile.ZipFile(output) as bundle:
+            assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
