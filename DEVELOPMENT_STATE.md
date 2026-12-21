@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Linear glTF vertex color multipliers on textured faces
+
+Base `f8c0623e744f8d197afa0cebe855250eb2beec82` ([PR #109](https://github.com/Vkobblet/ColorSplit-3D/pull/109), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50749783234), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50749803174/artifacts/17414909344)). A normalized UNSIGNED_SHORT COLOR_0 accessor multiplied the texture by the raw RGB divided by 255, saturating both colors to white. The textured preview and texture span now share one conversion. Unsigned RGB is divided by the component maximum while valid linear FLOAT remains unchanged. The candidate matches FLOAT for face RGB, decoded corner factors and per-hit sampling. The 8-bit control continues to match, and the existing CLI proof still refuses at `interpolated_vertex_color`. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k normalizes_vertex_rgb_factors`.
+
+An independent untextured FLOAT/UNSIGNED_SHORT pair imports the same face colors. The next experiment will verify that a single constant multiplier for an entire textured span can use existing texel coverage checks, with varying corner colors preserved as a refusal control.
+
 ## Normalized unsigned glTF texture coordinates
 
 Base `184855b3a7dffe974171b98b1974319bf6580633` ([PR #108](https://github.com/Vkobblet/ColorSplit-3D/pull/108), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50741702266), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50741718053/artifacts/17411594704)). The base interpreted normalized unsigned UV integers as raw values, including when the reader flipped V. A 16-bit GLB refused as monochrome while its matching FLOAT control exported two colors. The candidate preserves the authored top-left accessor, converts unsigned values to 0–1 using the storage maximum, and uses the decoded data for both face and texel checks. A declared UV transform uses the normalized values from its selected set. Invalid non-normalized integer UVs refuse explicitly.

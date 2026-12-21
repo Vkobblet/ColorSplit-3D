@@ -1,5 +1,7 @@
 # Changelog
 
+- Normalize unsigned glTF vertex RGB multipliers by their component width when sampling textures.
+
 - Decode normalized 8- and 16-bit unsigned glTF UVs before texture transforms and sampling.
 
 - Fix OBJ texture sampling when a tiny negative UV rounds to the upper repeat boundary.

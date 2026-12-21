@@ -1,6 +1,6 @@
 # Next steps
 
-- Compare FLOAT and normalized UNSIGNED_SHORT COLOR_0 on the same two-color GLB with explicit material sampling. Check both untextured vertex colors and vertex colors multiplying a base-color texture. Change decoding only after reproducing an output difference. Use the existing normalized TEXCOORD fixture as the binary-accessor construction reference.
+- Reproduce the coverage refusal with a uniform vertex RGB multiplier across a textured span. Prove it can be folded into the material factor without changing any per-texel results. Keep genuinely varying corner colors refused and verify a two-color GLB through CLI and independent ZIP/STL/3MF re-import. Start with `test_textured_glb_normalizes_vertex_rgb_factors`.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
