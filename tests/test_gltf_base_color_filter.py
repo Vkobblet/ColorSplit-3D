@@ -914,3 +914,40 @@ def test_linear_clamp_regions_agree_on_shared_center_vertex():
     expected = uv.copy()
     expected[:3, 0] = .0625
     np.testing.assert_array_equal(equivalent, expected)
+
+
+@pytest.mark.parametrize("delta, mag_filter, expected_code", [
+    (0., 9728, 0), (1 / 1024, 9728, 2), (0., 9729, 2),
+])
+def test_mipmapped_glb_nearest_magnification_on_fixed_face_uv(
+        tmp_path, capsys, delta, mag_filter, expected_code):
+    controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
+    controls["generate"](tmp_path)
+    source = load_model(tmp_path / "control__stacked-two.glb").mesh
+    vertices = source.triangles.reshape(-1, 3)
+    mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
+    lower = source.triangles_center[:, 1] < -17
+    u = np.repeat(np.where(lower, .25, .75), 3)
+    u[0] += delta
+    uv = np.column_stack((u, np.full(len(u), .25)))
+    image = Image.fromarray(np.array([[[255, 0, 0], [0, 0, 255]]], dtype=np.uint8))
+    mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
+    raw = trimesh.Scene(mesh).export(file_type="glb")
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20:20+size])
+    header["samplers"] = [_sampler(9987, mag_filter)]
+    header["textures"][0]["sampler"] = 0
+    asset = _write(tmp_path / "mipmapped-fixed-faces.glb", header, raw[20+size:])
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    assert code == expected_code, report
+    if expected_code == 0:
+        assert report["base_color_filter"] == "nearest_magnification"
+        assert report["texture_probe"]["texel_cells"] == report["input_faces"]
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        with zipfile.ZipFile(output) as bundle:
+            assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+    else:
+        assert report["reason"] == "texture_sampling_unavailable"
+        assert not output.exists()

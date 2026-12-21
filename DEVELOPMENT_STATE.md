@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Nearest magnification for fixed mipmapped face UVs
+
+Base `c42d805c1c154db9f1bf071cb451da7baa1b1ad0` ([PR #101](https://github.com/Vkobblet/ColorSplit-3D/pull/101), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50692873001), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50692865018/artifacts/17393177440)). A two-color GLB with different fixed UV points on its faces refused because its material used mipmapped minification. The existing uniform-image and declared zero-scale proofs do not apply to the fixture. The candidate decodes the authored UV accessor and requires exactly equal UV corners on every triangle of the relevant material. With explicitly nearest magnification those triangles have one reachable base-level texel each. A one-corner change and explicit linear magnification remain refusal controls for this patch. Reproduce with `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'fixed_face_uv or reported_at_export'`.
+
+The cached SHA-pinned CC0 crab declares minFilter 9987 with omitted magnification and remains refused. Its genuinely varying face UVs also refuse in a temporary comparison with explicit nearest magnification.
+
 ## Coincident seams with different subdivisions on both sides
 
 Base `a362c1c19639e9e32f4ebce4d95fd801e0b170ad` ([PR #100](https://github.com/Vkobblet/ColorSplit-3D/pull/100), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50686892295), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50686909666/artifacts/17390064282)). A synthetic block with splits at 1/4 and 1/2 on opposite sides of the same seam had four unmatched edges and refused the exact path. The new path matches every edge against unique continuous, oppositely wound collinear coverage and subdivides at existing interior vertices. On the same GLB through the CLI, sampled shape p95 falls from 0.425 mm with the base voxel fallback to 0 mm. Both archives independently reopen two colors with zero assembled overlap and the sampled score is 1. The 0.002 mm offset and older missing-face controls still refuse. Reproduce with `python -m pytest -q tests/test_engine.py -k 'coincident_seam or one_to_many'` (11 passed locally).

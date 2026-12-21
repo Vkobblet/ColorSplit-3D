@@ -1,11 +1,11 @@
 {
-  "base_commit": "a362c1c19639e9e32f4ebce4d95fd801e0b170ad",
-  "branch": "fix/conform-offset-exact-seam-partitions",
-  "scope": "Conform coincident boundary chains with different segment endpoints on both sides.",
+  "base_commit": "c42d805c1c154db9f1bf071cb451da7baa1b1ad0",
+  "branch": "fix/prove-mipmapped-constant-face-uv",
+  "scope": "Verify explicit nearest magnification on mipmapped GLB materials with fixed authored UVs per triangle.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #100: 303 local tests passed. Candidate focused verification: 11 passed. See draft PR for the full matrix.",
+    "full": "Base PR #101: 305 local tests passed. See candidate draft PR for candidate test and artifact results.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -86,10 +86,11 @@
     "coincident_seam": "Synthetic zero-gap T-junction reaches exact Manifold assembly and verifies the export. Offset and missing-face controls remain refusals for this path. The pinned penguin and isolated torso still refuse exact healing.",
     "shared_triangle_seams": "Two and three exact sides refused on the base and now export with p95 0 mm, score 1, all region witnesses and zero assembly overlap. Offset control and the pinned CC0 penguin still refuse exact repair.",
     "offset_seam_partitions": "The base exact path refused a four-edge coincident seam subdivided at different positions on both sides. The candidate exports both colors with sampled shape p95 0 mm and zero overlap. A non-collinear 0.002 mm control still refuses.",
-    "penguin_torso_coverage": "At 65 mm, the two-face component anchored at 106 approximates two of five separated rim segments on the 20-face component. It has no volume. The combined 74-face topology has 36 boundary edges and refuses exact repair."
+    "penguin_torso_coverage": "At 65 mm, the two-face component anchored at 106 approximates two of five separated rim segments on the 20-face component. It has no volume. The combined 74-face topology has 36 boundary edges and refuses exact repair.",
+    "mipmapped_fixed_face_uv": "A two-color atlas with UVs constant on each face now exports both colors with one footprint per triangle. A single varying corner still refuses. The globally uniform and authored zero-scale proofs existed at the base."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the SHA-pinned original crab sampler refusal and test one bounded mipmap case whose full possible texel support is uniform. Preserve the separate refusal of genuinely varying support and the existing geometry gates.",
+  "next_step": "Test explicit linear magnification on fixed authored face UVs using the existing bilinear neighborhood proof at each point. Preserve refusal when a fixed point mixes unlike visible texels and when any corner moves.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
