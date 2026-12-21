@@ -408,6 +408,7 @@ def _footprints(model, source):
         height, width = image.shape[:2]
         extrema = small_image_extrema(span.image)
         vertex = span.vertex_at_corners
+        face_variation = None
         if vertex is not None:
             if not np.all((vertex >= 0) & (vertex <= 1)):
                 raise TextureAuditUnavailable("interpolated_vertex_color")
@@ -417,7 +418,9 @@ def _footprints(model, source):
                 # A channel that is zero at every texel stays zero under filtering.
                 masked |= ~image.any(axis=(0, 1))
             if np.any(varying & ~masked):
-                raise TextureAuditUnavailable("interpolated_vertex_color")
+                if model.base_color_filter != "nearest_declared":
+                    raise TextureAuditUnavailable("interpolated_vertex_color")
+                face_variation = np.any(vertex != vertex[:, :1], axis=1) & ~masked
             face_factors = np.where(masked, 1, vertex[:, 0])
         if vertex is None:
             color_table = _texel_color_table(span.factor)
@@ -426,10 +429,14 @@ def _footprints(model, source):
             # Bound memory even when each face has a distinct multiplier.
             face_table = lru_cache(maxsize=64)(partial(_texel_color_table, span.factor))
         for face, uv in enumerate(span.uv_at_corners, span.start):
+            varying_channels = () if face_variation is None else np.flatnonzero(
+                face_variation[face - span.start]
+            )
             if vertex is not None:
                 vertex_factor = face_factors[face - span.start]
                 color_table = face_table(tuple(vertex_factor))
-                constant_color = constant_image_scope(extrema, span.factor * vertex_factor) is not None
+                constant_color = (not len(varying_channels)
+                                  and constant_image_scope(extrema, span.factor * vertex_factor) is not None)
             if constant_color:
                 # The entire face samples the same color.
                 if checked == budget:
@@ -467,7 +474,10 @@ def _footprints(model, source):
                         continue
                     row = y % height if span.top_left else height-1-y % height
                     column = x % width
-                    rgb = color_table[image[row, column], channels]
+                    texel = image[row, column]
+                    if len(varying_channels) and texel[varying_channels].any():
+                        raise TextureAuditUnavailable("interpolated_vertex_color")
+                    rgb = color_table[texel, channels]
                     yield face, footprint @ triangles[face], rgb, [column, y % height]
 
 
