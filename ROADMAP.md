@@ -16,7 +16,7 @@
 - Non-mipmapped linear filtering can pass when each triangle has uniform bilinear contributors. Diagonal support, actual color mixing and repeat seams have regression coverage.
 - A mipmapped GLB can pass with explicit nearest or linear magnification when authored UVs are fixed on each triangle and all positively weighted contributors have the same value. Varying face UVs still require a filter-aware proof.
 - Uniform 512 × 512 glTF swatches can pass exact color verification with mipmapped filters. A differing visible texel still blocks that proof.
-- Attachment repair checks the feasible sweep interval for thin convex receiving parts and supports a numerical inset for rims within the receiver’s plane tolerance.
+- Attachment repair checks the feasible sweep interval for thin convex receiving parts and can retry dependent buried caps once against a validated joined host.
 - Bounded rim extension passes complete-contact controls and rejects partial contact, budget violations and recessed rims.
 - Buried interface repair supports simple concave planar contours. Exposed extensions still require their own geometry checks.
 - Opt-in repair handles two overlapping closed shells through Manifold union. Nested and merely touching shells skip this path.

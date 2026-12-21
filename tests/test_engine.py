@@ -679,3 +679,34 @@ def test_interface_extension_seats_grazing_rim_with_low_clearance(bottom_z, tmp_
     with zipfile.ZipFile(output) as bundle:
         report = json.loads(bundle.read("report.json"))
     assert report["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("bottom_z, expected", [(23.5, True), (24.2, False)])
+def test_buried_interface_can_use_a_validated_repaired_host(bottom_z, expected, tmp_path):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    model = _block_with_open_attachment(17.5)
+    upper = tr.creation.box([3, 3, 6]).apply_translation([0, 0, bottom_z + 3])
+    upper.update_faces(upper.face_normals[:, 2] > -0.99)
+    model.mesh = tr.util.concatenate([model.mesh, upper])
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (len(upper.faces), 1))))
+    work = _normalize(model.mesh, 65)
+
+    repaired = _buried_interface_union(work)
+    if not expected:
+        assert repaired is None
+        return
+    assert repaired is not None and _one(repaired)
+    assert repaired.bounds[1, 2] == pytest.approx(65)
+    assert repaired.volume == pytest.approx((color_block().mesh.volume + 216 + 49.5) * (65 / 47.5)**3, rel=1e-6)
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "buried_interface_union"
+    assert result.report["shape_p95_mm"] < 1e-4
+    assert result.report["score"] == 1
+    output = tmp_path / "staged-attachments.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        roundtrip = json.loads(bundle.read("report.json"))["assembly_roundtrip"]
+    assert roundtrip["roundtrip"] == "verified"
+    assert roundtrip["overlap_mm3"] == 0

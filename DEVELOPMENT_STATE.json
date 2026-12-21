@@ -1,11 +1,11 @@
 {
-  "base_commit": "e9b25d58b16b8b1faf5ae641750f93586d0fb81a",
-  "branch": "fix/seat-numerically-straddling-rims",
-  "scope": "Seat near-contact planar attachment rims within the convex host plane tolerance.",
+  "base_commit": "1d366214c069d2156a6447e497ea9207bf2a6beb",
+  "branch": "fix/stage-buried-attachment-repair",
+  "scope": "Retry deferred buried caps once against a validated intermediate volume.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #104: 312 local tests passed. Candidate focused checks: 18 passed. See the draft PR for candidate full CI.",
+    "full": "Base PR #105: 313 local tests passed. Candidate focused checks: 20 passed. See draft PR for the exact candidate suite and CI.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -90,10 +90,11 @@
     "mipmapped_fixed_face_uv": "A two-color atlas with UVs constant on each face now exports both colors with one footprint per triangle. A single varying corner still refuses. The globally uniform and authored zero-scale proofs existed at the base.",
     "mipmapped_fixed_face_linear_uv": "Exact centers and off-center points with uniform bilinear contributors now export. A mixed-color point and a changed authored UV corner still refuse.",
     "grazing_convex_rim": "At 65 mm, isolated CC0 deer components anchored at 241 and 390 now join host 0 in one valid solid via a 0.0001 mm internal inset. Both directed sampled p95 values are 0 mm. The full deer still has open interfaces and its texture refusal remains.",
-    "straddling_rim": "Isolated anchors 0, 50, 241 and 390 on the pinned CC0 deer now close into a 312-face solid. The base produced 18,006 voxel faces. Directed shape p95 falls from 0.825039/0.842015 mm to 0.000001/0.000001 mm; reverse sampled maximum is 4.4925 mm."
+    "straddling_rim": "Isolated anchors 0, 50, 241 and 390 on the pinned CC0 deer now close into a 312-face solid. The base produced 18,006 voxel faces. Directed shape p95 falls from 0.825039/0.842015 mm to 0.000001/0.000001 mm; reverse sampled maximum is 4.4925 mm.",
+    "staged_buried_interfaces": "The six-component isolated deer geometry now forms one 432-face solid. Directed p95 falls from 0.830136/1.128707 mm to 0.000001/0.000003 mm. Sampled reverse maximum remains 3.922592 mm. Synthetic CLI comparison improved p95 from 0.4618 mm to 0 mm with both colors and zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Inspect the four remaining five-edge deer rims anchored at 228, 334, 377 and 483 for complete matching coverage on other open components. The two 15-edge rims remained incompletely covered after directional sweeps and should stay refused.",
+  "next_step": "Use the verified 432-face deer subassembly as the host for a geometry-only diagnostic of open components 228 and 334. Locate any cap triangle that fails the full interior proof and test whether it genuinely crosses the receiver surface before proposing a repair.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
