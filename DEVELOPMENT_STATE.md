@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Vertex RGB masked by a black texture channel
+
+Base `20ced6d372803a9056f6aebbeaf2d42371587f76` ([PR #113](https://github.com/Vkobblet/ColorSplit-3D/pull/113), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50789046099), [Windows portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50789448808/artifacts/17432652344)). An opaque textured GLB previously refused when its only varying vertex color channel was red and every decoded red texel was zero. The bounded proof uses the same RGB bytes as the sampler and checks every pixel before ignoring variation. A single contributing red texel of value 1 still refuses. The synthetic GLB now audits 320 texel cells, exports with score 1, and reopens colors #0033C2 and #001C3E with zero assembled overlap. Eight focused tests passed on Debian 13 and Python 3.12.14. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-black-texture-channel)
+
 ## Vertex RGB masked by an authored zero material factor
 
 Base `440affb2c24766fdd03fa392aa4dcb562652a202` ([PR #112](https://github.com/Vkobblet/ColorSplit-3D/pull/112), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50778896174), [Windows portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50778920329/artifacts/17427463935)). A two-color GLB whose red vertex multiplier varies within one triangle previously refused at `interpolated_vertex_color` despite an authored zero red material factor. The candidate preserves authored material factors in the default UV path and proves exact equality of the surviving RGB channels on each face. Every corner still needs valid RGB, and an authored red factor of 1e-12 remains a refusal even when the sampled red byte rounds to zero. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`.

@@ -1,5 +1,7 @@
 # Changelog
 
+- Audit vertex RGB variation when every texel in the affected texture channel is exactly black.
+
 - Audit textured glTF faces when an exact zero base-color factor masks the only varying vertex RGB channels. Preserve small nonzero material factors.
 
 - Audit textured glTF faces with exactly constant RGB at each triangle’s corners, even when multipliers differ between faces.

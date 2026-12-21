@@ -1015,13 +1015,17 @@ def test_gltf_decodes_normalized_base_color_uv(tmp_path, capsys, component, norm
     np.testing.assert_allclose(corners, expected, atol=0, rtol=0)
 
 
-@pytest.mark.parametrize("component, storage, changed_vertices, red_factor", [
-    (5121, "u1", 1, 1), (5123, "<u2", 1, 1), (5123, "<u2", 3, 1), (5123, "<u2", 0, 1),
-    pytest.param(5123, "<u2", 1, 0, id="zero-masked-red"),
-    pytest.param(5123, "<u2", 1, 1e-12, id="tiny-nonzero-red"),
+@pytest.mark.parametrize("component, storage, changed_vertices, red_factor, atlas_red", [
+    (5121, "u1", 1, 1, None), (5123, "<u2", 1, 1, None),
+    (5123, "<u2", 3, 1, None), (5123, "<u2", 0, 1, None),
+    pytest.param(5123, "<u2", 1, 0, None, id="zero-masked-red"),
+    pytest.param(5123, "<u2", 1, 1e-12, None, id="tiny-nonzero-red"),
+    pytest.param(5123, "<u2", 1, 1, 0, id="black-red-channel"),
+    pytest.param(5123, "<u2", 1, 1, 1, id="one-nonzero-red-texel"),
 ])
 def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage,
-                                                  changed_vertices, red_factor):
+                                                  changed_vertices, red_factor, atlas_red):
+    import base64
     from copy import deepcopy
 
     from colorsplit.texture_samples import TextureFootprints, gather
@@ -1030,6 +1034,17 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
     header["samplers"] = [_sampler()]
     header["textures"][0]["sampler"] = 0
     header["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"] = [red_factor, 1, 1, 1]
+    if atlas_red is not None:
+        image = header["images"][0]
+        view = header["bufferViews"][image.pop("bufferView")]
+        start = 8 + view.get("byteOffset", 0)
+        with Image.open(BytesIO(binary[start:start + view["byteLength"]])) as original:
+            pixels = np.array(original.convert("RGB"))
+        pixels[..., 0] = 0
+        pixels[12, 15, 0] = atlas_red
+        payload = BytesIO()
+        Image.fromarray(pixels).save(payload, format="PNG")
+        image["uri"] = "data:image/png;base64," + base64.b64encode(payload.getvalue()).decode("ascii")
     count = header["accessors"][header["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]["count"]
     maximum = np.iinfo(storage).max
     encoded = np.rint(np.array([.5, .25, .75, 1.]) * maximum).astype(storage)
@@ -1071,7 +1086,7 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
     weights = np.tile([.25, .5, .25], (len(ids), 1))
     sampled = gather(actual, ids, weights, {})
     np.testing.assert_array_equal(sampled, gather(reference, ids, weights, {}))
-    should_export = changed_vertices != 1 or red_factor == 0
+    should_export = changed_vertices != 1 or red_factor == 0 or atlas_red == 0
     if should_export:
         for face, _, rgb, _ in TextureFootprints(actual, actual.mesh):
             np.testing.assert_array_equal(rgb, sampled[face])
@@ -1089,7 +1104,7 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
         assert report["score"] == 1.0
         assert report["texture_probe"]["texel_cells"] == 320
         colors = _material_colors(output)
-        if red_factor == 0:
+        if red_factor == 0 or atlas_red == 0:
             assert colors == {"#0033C2", "#001C3E"}
         else:
             assert len(colors) == 2 and "#2B33C2" in colors
