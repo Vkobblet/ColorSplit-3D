@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Numerical inset for near-contact rims
+
+Base `e9b25d58b16b8b1faf5ae641750f93586d0fb81a` ([PR #104](https://github.com/Vkobblet/ColorSplit-3D/pull/104), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50712710301), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50712704033/artifacts/17400329270)). On the SHA-pinned CC0 deer at 65 mm, neither 15-edge rim (components 526 and 536) reaches full coverage within the 1 mm sweep limit. Nine points per edge gave 83/135 inside the best closed host at 1 mm and 113/135 at 3 mm. The eight-edge rim of component 50 has 6/8 vertices inside host 0 and falls within 0.00001 mm of every supporting half-space. A 0.0001 mm inset brings the entire cap within the original strict interior clearance. The existing shape, color and volume checks apply.
+
+For isolated components 0, 50, 241 and 390, base voxel fallback produced 18,006 faces and directed shape p95 of 0.825039/0.842015 mm. The candidate produced one 312-face solid with directed p95 of 0.000001/0.000001 mm. The maximum sampled reverse error is still 4.4925 mm. No full deer export was produced. The synthetic regression tests both sides of the receiver plane, insufficient sweep length and larger crossings. Reproduce with `python -m pytest -q tests/test_engine.py -k 'interface or buried_cap'` (18 passed locally).
+
 ## Numerical clearance for planar rims already contained in a convex host
 
 Base `9aae4d4a69ca75fbc70d0bea10b8779dd8b24db8` ([PR #103](https://github.com/Vkobblet/ColorSplit-3D/pull/103), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50706171339), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50706165547/artifacts/17397733900)). On the checksum-pinned CC0 deer, normalize to 65 mm and apply the weld and cleanup from _prepared. The five-edge rims on components anchored at faces 241 and 390 lie entirely inside convex component 0. Their least supporting-plane clearance is 0.00000647 mm, below the existing 0.00001 mm cap clearance. The base sweep also refused them because the rims are already inside. The candidate permits a sweep of at most 0.0001 mm for fully contained rims and still requires the original clearance at the translated cap. Convexity keeps the added side walls within the host.

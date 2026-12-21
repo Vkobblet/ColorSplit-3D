@@ -1,5 +1,7 @@
 # Changelog
 
+- Seat planar attachment rims that graze a convex host within its numerical plane tolerance.
+
 - Give already contained planar attachment rims a bounded numerical inset into convex hosts when cap clearance is insufficient.
 
 - Verify explicit linear magnification of mipmapped GLB textures at fixed face UVs with uniform bilinear contributors.

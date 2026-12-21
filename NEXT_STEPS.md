@@ -1,6 +1,6 @@
 # Next steps
 
-- On the same SHA-pinned deer, isolate face groups anchored at 526 and 536, each with a 15-edge planar rim. Measure rim coverage against all other components and prove a local closure only if the complete contour is supported. Load geometry only, normalize to 65 mm, run the weld and face cleanup from _prepared, and use the minimum face index of each connected component as its anchor. Keep the unrelated texture refusal.
+- Inspect the four remaining five-edge deer rims anchored at 228, 334, 377 and 483 for complete matching coverage on other open components. The two 15-edge rims remained incompletely covered after directional sweeps and should stay refused. Start with the SHA-pinned deer from benchmarks/inputs.csv, load geometry only, normalize to 65 mm, and use the minimum welded face index of each connected component as its anchor.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
