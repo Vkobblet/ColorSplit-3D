@@ -916,21 +916,27 @@ def test_linear_clamp_regions_agree_on_shared_center_vertex():
     np.testing.assert_array_equal(equivalent, expected)
 
 
-@pytest.mark.parametrize("delta, mag_filter, expected_code", [
-    (0., 9728, 0), (1 / 1024, 9728, 2), (0., 9729, 2),
+@pytest.mark.parametrize("u_red, delta, mag_filter, expected_code", [
+    (.25, 0., 9728, 0),
+    (.25, 1 / 1024, 9728, 2),
+    (7 / 16, 0., 9729, 0),  # Exact texel center next to an unlike texel.
+    (.25, 0., 9729, 0),     # Uniform off-center neighborhood.
+    (31 / 64, 0., 9729, 2),  # Positive weights on two unlike texels.
+    (.25, 1 / 1024, 9729, 2),  # Uniform neighborhood, but minification is possible.
 ])
-def test_mipmapped_glb_nearest_magnification_on_fixed_face_uv(
-        tmp_path, capsys, delta, mag_filter, expected_code):
+def test_mipmapped_glb_magnification_on_fixed_face_uv(
+        tmp_path, capsys, u_red, delta, mag_filter, expected_code):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path / "control__stacked-two.glb").mesh
     vertices = source.triangles.reshape(-1, 3)
     mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
     lower = source.triangles_center[:, 1] < -17
-    u = np.repeat(np.where(lower, .25, .75), 3)
+    u = np.repeat(np.where(lower, u_red, 13 / 16), 3)
     u[0] += delta
     uv = np.column_stack((u, np.full(len(u), .25)))
-    image = Image.fromarray(np.array([[[255, 0, 0], [0, 0, 255]]], dtype=np.uint8))
+    rgb = np.array([[[255, 0, 0]] * 4 + [[0, 0, 255]] * 4], dtype=np.uint8)
+    image = Image.fromarray(rgb)
     mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
     raw = trimesh.Scene(mesh).export(file_type="glb")
     size = struct.unpack_from("<I", raw, 12)[0]
@@ -943,7 +949,8 @@ def test_mipmapped_glb_nearest_magnification_on_fixed_face_uv(
     report = json.loads(capsys.readouterr().out)
     assert code == expected_code, report
     if expected_code == 0:
-        assert report["base_color_filter"] == "nearest_magnification"
+        expected_scope = "nearest_magnification" if mag_filter == 9728 else "linear_uniform_neighborhood"
+        assert report["base_color_filter"] == expected_scope
         assert report["texture_probe"]["texel_cells"] == report["input_faces"]
         assert _material_colors(output) == {"#FF0000", "#0000FF"}
         with zipfile.ZipFile(output) as bundle:
