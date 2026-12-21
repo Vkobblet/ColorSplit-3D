@@ -1013,3 +1013,54 @@ def test_gltf_decodes_normalized_base_color_uv(tmp_path, capsys, component, norm
     if transformed:
         expected[..., 0] += 1
     np.testing.assert_allclose(corners, expected, atol=0, rtol=0)
+
+
+@pytest.mark.parametrize("component, storage", [(5121, "u1"), (5123, "<u2")])
+def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage):
+    from copy import deepcopy
+
+    from colorsplit.texture_samples import gather
+
+    header, binary = _scene(tmp_path)
+    header["samplers"] = [_sampler()]
+    header["textures"][0]["sampler"] = 0
+    count = header["accessors"][header["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]["count"]
+    maximum = np.iinfo(storage).max
+    encoded = np.rint(np.array([.5, .25, .75, 1.]) * maximum).astype(storage)
+    decoded = encoded.astype(np.float64) / maximum
+    models = {}
+    for encoding, color, color_component in (
+        ("float", decoded.astype("<f4"), 5126),
+        ("normalized", encoded, component),
+    ):
+        document = deepcopy(header)
+        data = binary[8:] + np.tile(color, (count, 1)).tobytes()
+        document["buffers"][0]["byteLength"] = len(data)
+        views = document["bufferViews"]
+        views.append({"buffer": 0, "byteOffset": len(binary) - 8,
+                      "byteLength": color.nbytes * count})
+        accessors = document["accessors"]
+        accessors.append({"bufferView": len(views)-1, "componentType": color_component,
+                          "count": count, "type": "VEC4", "normalized": encoding == "normalized"})
+        attrs = document["meshes"][0]["primitives"][0]["attributes"]
+        attrs["COLOR_0"] = len(accessors) - 1
+        path = _write(tmp_path / f"{encoding}-color.glb", document,
+                      struct.pack("<I4s", len(data), b"BIN\x00") + data)
+        models[encoding] = load_model(path, capture_uv=True)
+
+    reference = models["float"]
+    actual = models["normalized"]
+    assert len(np.unique(reference.face_rgb, axis=0)) == 2
+    np.testing.assert_array_equal(actual.face_rgb, reference.face_rgb)
+    factors = actual.texture_spans[0].vertex_at_corners
+    np.testing.assert_array_equal(factors, np.broadcast_to(decoded[:3], factors.shape))
+    ids = np.arange(len(reference.face_rgb))
+    weights = np.tile([.25, .5, .25], (len(ids), 1))
+    np.testing.assert_array_equal(gather(actual, ids, weights, {}), gather(reference, ids, weights, {}))
+
+    output = tmp_path / "unsupported-textured-multiplier.zip"
+    assert main(["split", str(path), "-o", str(output)]) == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report["reason"] == "texture_sampling_unavailable"
+    assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
+    assert not output.exists()

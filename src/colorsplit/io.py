@@ -19,6 +19,8 @@ from defusedxml.common import DefusedXmlException
 from PIL import Image, UnidentifiedImageError
 import trimesh
 
+from .texture_samples import texture_vertex_rgb
+
 _MAX_FILE = 128 * 1024**2
 _MAX_TOTAL = 256 * 1024**2
 _MAX_VERTS = 2_000_000
@@ -219,13 +221,10 @@ def _visual(mesh, warnings, *, uv_override=None, linear_factor=None):
         factor = getattr(m, "baseColorFactor", None)
         im = getattr(m, "baseColorTexture", None)
         if im is None: im = getattr(m, "image", None)
-        attr = getattr(v, "vertex_attributes", {})
         try:
-            vc = np.asarray(attr["color"][:, :3])
-            if not np.issubdtype(vc.dtype, np.floating) or vc.max(initial=0)>1:
-                vc = vc / 255.
-            vc = vc[mesh.faces].mean(axis=1)
-        except (KeyError, AttributeError, IndexError):
+            corners = texture_vertex_rgb(v, mesh.faces)
+            vc = None if corners is None else corners.mean(axis=1)
+        except (AttributeError, IndexError):
             vc = None
         if im is not None and v.uv is not None:
             if im.width * im.height > _MAX_PIXELS:

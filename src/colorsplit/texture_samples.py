@@ -169,6 +169,20 @@ class TextureSpan:
     top_left: bool = False
 
 
+def texture_vertex_rgb(visual, faces):
+    """Read the linear RGB multipliers retained by the texture visual."""
+    colors = getattr(visual, "vertex_attributes", {}).get("color")
+    if colors is None:
+        return None
+    colors = np.asarray(colors)
+    rgb = colors[faces, :3].astype(np.float64)
+    if colors.dtype.kind == "u":
+        rgb /= np.iinfo(colors.dtype).max
+    elif colors.dtype.kind != "f" or rgb.max(initial=0) > 1:
+        rgb /= 255.
+    return rgb
+
+
 def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, linear_factor=None):
     visual=mesh.visual
     if visual.kind!="texture" or visual.uv is None:
@@ -189,13 +203,7 @@ def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, li
     factor=np.ones(3) if factor is None else np.asarray(factor[:3],dtype=float)/255.
     if linear_factor is not None:
         factor = np.asarray(linear_factor)
-    colors=getattr(visual,"vertex_attributes",{}).get("color")
-    vertex=None
-    if colors is not None:
-        colors=np.asarray(colors)
-        vertex=colors[faces,:3].astype(float)
-        if not np.issubdtype(colors.dtype,np.floating) or vertex.max(initial=0)>1:
-            vertex/=255.
+    vertex = texture_vertex_rgb(visual, faces)
     return TextureSpan(start, start+len(faces), uv, image, factor, vertex, top_left=uv_override is not None)
 
 
