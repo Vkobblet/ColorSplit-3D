@@ -1,5 +1,7 @@
 # ColorSplit 3D roadmap
 
+- Base-color UV import supports dense normalized 8- and 16-bit unsigned glTF accessors.
+
 - OBJ repeat addressing preserves the correct edge texel for tiny negative UVs on both axes.
 
 - Exact seams can have unequal subdivisions on both sides. The pinned penguin torso still has uncovered rim segments and needs a separate reconstruction study.

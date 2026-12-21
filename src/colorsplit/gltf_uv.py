@@ -45,6 +45,13 @@ def _entry(values, index, label):
     return values[index]
 
 
+def _normalized_unsigned_uv(accessor):
+    return (accessor.get("type") == "VEC2"
+            and accessor.get("componentType") in (5121, 5123)
+            and accessor.get("normalized") is True
+            and "bufferView" in accessor and "sparse" not in accessor)
+
+
 def adapt_base_uv(gl, selected_materials, force_plan=()):
     """Select the source UV accessor and tag the material for post-load math."""
     plans = {}
@@ -103,12 +110,11 @@ def adapt_base_uv(gl, selected_materials, force_plan=()):
             source = attrs.get(f"TEXCOORD_{pending[index]}")
             uv = _entry(access, source, "base-color UV accessor")
             xyz = _entry(access, attrs.get("POSITION"), "position accessor")
-            # Trimesh exposes this exact float data through TextureVisuals.
-            # Do not reinterpret integer or sparse accessors as if they were floats.
-            if (uv.get("type") != "VEC2" or uv.get("componentType") != 5126
-                    or uv.get("normalized", False) or "sparse" in uv or "bufferView" not in uv
-                    or uv.get("count") != xyz.get("count")):
-                raise ValueError(f"{EXT}: expected dense FLOAT VEC2 base-color UVs")
+            dense_float = (uv.get("type") == "VEC2" and uv.get("componentType") == 5126
+                           and not uv.get("normalized", False)
+                           and "sparse" not in uv and "bufferView" in uv)
+            if not (dense_float or _normalized_unsigned_uv(uv)) or uv.get("count") != xyz.get("count"):
+                raise ValueError(f"{EXT}: expected dense FLOAT or normalized unsigned VEC2 base-color UVs")
             attrs["TEXCOORD_0"] = source
     return plans
 
@@ -130,10 +136,14 @@ def preserve_base_uv(gl, selected_materials):
         attrs = primitive.get("attributes", {})
         if (material is not None and id(materials[material]) in selected
                 and primitive.get("mode", 4) in (4, 5) and "TEXCOORD_0" in attrs):
-            accessor = gl["accessors"][attrs["TEXCOORD_0"]]
-            if accessor.get("componentType") == 5126 and accessor.get("type") == "VEC2":
-                attrs[name] = attrs["TEXCOORD_0"]
-                used = True
+            accessors = gl["accessors"]
+            accessor = _entry(accessors, attrs["TEXCOORD_0"], "base-color UV accessor")
+            if accessor.get("componentType") != 5126 or accessor.get("type") != "VEC2":
+                position = _entry(accessors, attrs.get("POSITION"), "position accessor")
+                if not _normalized_unsigned_uv(accessor) or accessor.get("count") != position.get("count"):
+                    raise ValueError("glTF base color: expected FLOAT or normalized unsigned VEC2 UVs")
+            attrs[name] = attrs["TEXCOORD_0"]
+            used = True
     return name if used else None
 
 
