@@ -958,3 +958,58 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
     else:
         assert report["reason"] == "texture_sampling_unavailable"
         assert not output.exists()
+
+
+@pytest.mark.parametrize("component, normalized, transformed, expected_code", [
+    (5123, True, False, 0),
+    (5121, True, False, 0),
+    (5123, True, True, 0),
+    (5123, False, False, 1),
+])
+def test_gltf_decodes_normalized_base_color_uv(tmp_path, capsys, component, normalized, transformed, expected_code):
+    header, binary = _scene(tmp_path)
+    header["samplers"] = [_sampler()]
+    header["textures"][0]["sampler"] = 0
+    reference = _write(tmp_path / "float-uv.glb", header, binary)
+    attrs = header["meshes"][0]["primitives"][0]["attributes"]
+    accessor = header["accessors"][attrs["TEXCOORD_0"]]
+    view = header["bufferViews"][accessor["bufferView"]]
+    offset = 8 + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+    uv = np.frombuffer(binary, dtype="<f4", count=2 * accessor["count"], offset=offset).reshape(-1, 2)
+    dtype = np.dtype("u1" if component == 5121 else "<u2")
+    maximum = np.iinfo(dtype).max
+    encoded = np.rint(uv * maximum).astype(dtype)
+    # Each vertex attribute element starts on a four-byte boundary.
+    packed = np.zeros((len(uv), 4), dtype=np.uint8)
+    packed[:, :2 * dtype.itemsize] = encoded.view(np.uint8).reshape(len(uv), -1)
+    blob = bytearray(binary)
+    blob[offset:offset+packed.nbytes] = packed.tobytes()
+    view.update(byteLength=packed.nbytes, byteStride=4)
+    accessor.update(componentType=component, normalized=normalized)
+    for key in ("min", "max"):
+        accessor.pop(key, None)
+    if transformed:
+        attrs["TEXCOORD_1"] = attrs.pop("TEXCOORD_0")
+        header["extensionsUsed"] = ["KHR_texture_transform"]
+        ref = header["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]
+        ref["extensions"] = {"KHR_texture_transform": {"texCoord": 1, "offset": [1, 0]}}
+    asset = _write(tmp_path / "integer-uv.glb", header, blob)
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    captured = capsys.readouterr()
+    report = json.loads(captured.out or captured.err)
+    assert code == expected_code, report
+    if expected_code == 1:
+        assert "normalized" in report["reason"]
+        assert not output.exists()
+        return
+
+    assert report["score"] == 1
+    assert _material_colors(output) == {"#3E66DC", "#F83D48"}
+    source = load_model(asset)
+    np.testing.assert_array_equal(source.face_rgb, load_model(reference).face_rgb)
+    corners = source.texture_spans[0].uv_at_corners
+    expected = encoded.astype(float).reshape(corners.shape) / maximum
+    if transformed:
+        expected[..., 0] += 1
+    np.testing.assert_allclose(corners, expected, atol=0, rtol=0)

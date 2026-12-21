@@ -551,6 +551,9 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         material_name = getattr(material, "name", None)
         plan = plans.get(material_name)
         authored = g.vertex_attributes.get(uv_attribute)
+        if authored is not None and authored.dtype.kind == "u":
+            # The preserved accessor is raw and still uses glTF's top-left origin.
+            authored = authored.astype(np.float64) / np.iinfo(authored.dtype).max
         uv = None
         if plan is not None:
             if getattr(g.visual, "uv", None) is None or getattr(material, "baseColorTexture", None) is None:

@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Normalized unsigned glTF texture coordinates
+
+Base `184855b3a7dffe974171b98b1974319bf6580633` ([PR #108](https://github.com/Vkobblet/ColorSplit-3D/pull/108), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50741702266), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50741718053/artifacts/17411594704)). The base interpreted normalized unsigned UV integers as raw values, including when the reader flipped V. A 16-bit GLB refused as monochrome while its matching FLOAT control exported two colors. The candidate preserves the authored top-left accessor, converts unsigned values to 0–1 using the storage maximum, and uses the decoded data for both face and texel checks. A declared UV transform uses the normalized values from its selected set. Invalid non-normalized integer UVs refuse explicitly.
+
+The cached 16-bit GLB now exports red and blue with score 1, sampled p95 0 mm and zero overlap on independent ZIP/STL/3MF re-import. The SHA-pinned original crab still refuses on its sampler. Focused verification passed 24 checks. Reproduce the 8- and 16-bit, transformed UV1 and malformed controls with `python -m pytest -q tests/test_gltf_base_color_filter.py -k decodes_normalized`.
+
 ## OBJ repeat texture indices at floating-point seams
 
 Base `9d872f039b12a509ff90f0f3f20dff764e088a81` ([PR #107](https://github.com/Vkobblet/ColorSplit-3D/pull/107), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50733191936), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50733207542/artifacts/17409212833)). The remainder of a tiny negative OBJ UV can round to 1. On U it indexed beyond the atlas, and on V the resulting negative row selected the opposite edge. The sampler now limits each index to the last texel before restoring OBJ's V-up orientation. Exact integer seams still wrap to zero. The base failed three of four repeat controls. The candidate passes all 21 import tests. Two closed OBJ controls reproduced a monochrome refusal for negative V and a load error for negative U plus V. Both now export blue and red with score 1, sampled shape p95 0 mm and zero assembled overlap after independent re-import. Reproduce with `python -m pytest -q tests/test_io.py -k repeat_uv_just_below`.
