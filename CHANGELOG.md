@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify explicit linear magnification of mipmapped GLB textures at fixed face UVs with uniform bilinear contributors.
+
 - Verify nearest magnification on mipmapped GLB materials whose authored UVs are fixed on every triangle.
 
 - Conform coincident seams when the two sides subdivide the same line at different positions.

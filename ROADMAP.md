@@ -14,7 +14,7 @@
 - The bounded exact linear sampler proof covers zero-weight triangle, line and point contacts. Varying atlases with other wrap modes remain a separate case.
 - Non-mipmapped bilinear verification checks repeated texel copies within its work limit. Zero-weight boundary contacts remain a separate case.
 - Non-mipmapped linear filtering can pass when each triangle has uniform bilinear contributors. Diagonal support, actual color mixing and repeat seams have regression coverage.
-- A mipmapped GLB can pass with explicit nearest magnification when the authored UV is exactly constant on each triangle. Varying face UVs still require a filter-aware proof.
+- A mipmapped GLB can pass with explicit nearest or linear magnification when authored UVs are fixed on each triangle and all positively weighted contributors have the same value. Varying face UVs still require a filter-aware proof.
 - Uniform 512 × 512 glTF swatches can pass exact color verification with mipmapped filters. A differing visible texel still blocks that proof.
 - Attachment repair checks the feasible sweep interval for thin convex receiving parts.
 - Bounded rim extension passes complete-contact controls and rejects partial contact, budget violations and recessed rims.

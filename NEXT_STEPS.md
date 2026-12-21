@@ -1,6 +1,6 @@
 # Next steps
 
-- Test explicit linear magnification on fixed authored face UVs using the existing bilinear neighborhood proof at each point. Preserve refusal when a fixed point mixes unlike visible texels and when any corner moves. Start from the synthetic atlas in `test_mipmapped_glb_nearest_magnification_on_fixed_face_uv` and compare exact centers, uniform off-center neighborhoods and an off-center color boundary. Keep the pinned original crab as a refusal control.
+- Run the strict CLI on the unchanged SHA-pinned deer, cow and lion from benchmarks/inputs.csv. Compare their refusal reasons with the existing crab and penguin results and prioritize a demonstrated color or topology defect. For each animal, use `python benchmarks/run.py --output /tmp/colorsplit-animal-<name> --filter fresh__animal-<name> --strict-only --download`. Leave unproved varying mipmapped support refused.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

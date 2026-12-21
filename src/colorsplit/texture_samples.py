@@ -138,10 +138,13 @@ def base_color_filter_scope(document, materials, image_stats, fixed_face_uv_mate
         if filters == (9729, 9729) and not texture.get("extensions"):
             verify_linear = True
             continue
-        if filters[0] in (9984, 9985, 9986, 9987) and filters[1] == 9728 and not texture.get("extensions"):
+        if (filters[0] in (9984, 9985, 9986, 9987)
+                and filters[1] in (9728, 9729) and not texture.get("extensions")):
             # Decode the authored corners before deciding whether minification can occur.
             fixed_face_uv_materials.append(material)
-            if scope not in ("nearest_assumed", "texel_center_magnification"):
+            if filters[1] == 9729:
+                verify_linear = True
+            elif scope not in ("nearest_assumed", "texel_center_magnification"):
                 scope = "nearest_magnification"
             continue
         if any(f is not None and f != 9728 for f in filters):
