@@ -487,7 +487,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         uv_compatible=(uv_compatible and mat.get("alphaMode","OPAQUE")=="OPAQUE"
                        and not set(ref.get("extensions", {})) - {EXT})
     data_buffers.clear()
-    base_color_filter = base_color_filter_scope(gl, materials, image_stats)
+    fixed_face_materials = []
+    base_color_filter = base_color_filter_scope(gl, materials, image_stats, fixed_face_materials)
     if base_color_filter == "unsupported":
         warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")
         uv_compatible = False
@@ -517,7 +518,10 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                     uv_compatible = False
                     warnings.append("Base-color texture uses an unsupported wrap mode.")
                     break
-    plans = adapt_base_uv(gl, materials) if uv_compatible else {}
+    plans = adapt_base_uv(gl, materials, {id(material) for material in fixed_face_materials}) if uv_compatible else {}
+    fixed_face_names = {material["name"] for material in fixed_face_materials} if uv_compatible else set()
+    fixed_face_pending = fixed_face_names.copy()
+    fixed_face_failed = False
     bounded_wrap_names = {material.get("name") for material in bounded_wrap_materials} if uv_compatible else set()
     wrap_pending = bounded_wrap_names.copy()
     wrap_failed = False
@@ -583,6 +587,15 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
             span=source_texture_span(g,c.faces,fcnt-len(c.faces),_MAX_PIXELS, uv_override=uv, linear_factor=factor)
             if span is not None:
                 spans.append(span)
+                if material_name in fixed_face_names:
+                    # Equal authored corners imply zero UV derivatives under interpolation
+                    # and under the same affine texture transform at all three corners.
+                    if authored is None:
+                        fixed_face_failed = True
+                    else:
+                        corners = authored[g.faces]
+                        fixed_face_failed |= not np.all(corners == corners[:, :1])
+                        fixed_face_pending.discard(material_name)
             else:
                 unchecked_texture = True
     if geometry_only:
@@ -596,6 +609,11 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     if wrap_failed or wrap_pending:
         unchecked_texture = True
         warnings.append("Base-color UVs with clamp or mirror wrapping could not be mapped to equivalent repeat UVs.")
+    if fixed_face_failed or fixed_face_pending:
+        base_color_filter = "unsupported"
+        warnings.append("The nearest-only audit could not prove fixed glTF base-color UVs on every mipmapped triangle. Export stopped.")
+        spans = []
+        unchecked_texture = True
     if base_color_filter == "linear_uniform_neighborhood" and (
         not uv_compatible or unchecked_texture or not linear_neighborhoods_uniform(spans)
     ):

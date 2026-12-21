@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify nearest magnification on mipmapped GLB materials whose authored UVs are fixed on every triangle.
+
 - Conform coincident seams when the two sides subdivide the same line at different positions.
 
 - Repair several exact T-junctions on the same triangle when each has a unique complete reverse chain.

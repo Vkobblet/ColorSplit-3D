@@ -45,7 +45,7 @@ def _entry(values, index, label):
     return values[index]
 
 
-def adapt_base_uv(gl, selected_materials):
+def adapt_base_uv(gl, selected_materials, force_plan=()):
     """Select the source UV accessor and tag the material for post-load math."""
     plans = {}
     pending = {}
@@ -77,7 +77,7 @@ def adapt_base_uv(gl, selected_materials):
         wrap = tuple(sampler.get(key, 10497) for key in ("wrapS", "wrapT"))
         if any(type(x) is not int or x not in _SAMPLER_MODES for x in wrap):
             raise ValueError("glTF base color: unsupported texture wrap mode")
-        if EXT not in extensions and wrap == (10497, 10497) and coord == 0:
+        if EXT not in extensions and wrap == (10497, 10497) and coord == 0 and id(material) not in force_plan:
             # Leave the legacy default repeat/UV0 path unchanged.
             continue
         name = f"__colorsplit_base_uv_{i}"
