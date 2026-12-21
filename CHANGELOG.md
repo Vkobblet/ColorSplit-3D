@@ -1,5 +1,7 @@
 # Changelog
 
+- Retry uncovered attachment rims once after validating the joined host from the first set of closures.
+
 - Seat planar attachment rims that graze a convex host within its numerical plane tolerance.
 
 - Give already contained planar attachment rims a bounded numerical inset into convex hosts when cap clearance is insufficient.

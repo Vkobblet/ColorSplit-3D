@@ -426,15 +426,32 @@ def _cap_inside_concave_host(cap, host):
 
 
 def _buried_interface_union(work, max_extension=0.0):
-    """Close and join open components whose new faces are inside existing solids."""
+    """Join covered attachments, then retry against the validated result once."""
     if work.is_watertight or len(work.faces) > 50_000:
         return None
     components = work.split(only_watertight=False, repair=False)
-    closed = [part for part in components if part.is_watertight]
-    opened = [part for part in components if not part.is_watertight]
-    if not opened or not closed or len(components) > 16 or not all(_positive(part) for part in closed):
+    if len(components) > 16:
         return None
 
+    for extension in (max_extension, 0.0):
+        batch = _buried_interface_batch(components, extension)
+        if batch is None:
+            return None
+        joined, opened = batch
+        if not opened:
+            return joined
+        if len(joined.faces) + sum(len(part.faces) for part in opened) > 50_000:
+            return None
+        components = [joined, *opened]
+    return None
+
+
+def _buried_interface_batch(components, max_extension):
+    """Join one batch against the same set of validated supporting bodies."""
+    closed = [part for part in components if part.is_watertight]
+    opened = [part for part in components if not part.is_watertight]
+    if not opened or not closed or not all(_positive(part) for part in closed):
+        return None
     containers = []
     concave_hosts = []
     for part in closed:
@@ -453,6 +470,7 @@ def _buried_interface_union(work, max_extension=0.0):
         return None
 
     remaining_edges = 64
+    pending = []
     for part in opened:
         incidence = np.bincount(part.edges_unique_inverse)
         boundary = part.edges[incidence[part.edges_unique_inverse] == 1]
@@ -495,16 +513,20 @@ def _buried_interface_union(work, max_extension=0.0):
             part.faces = np.vstack((part.faces, caps))
         elif (max_extension <= 0 or len(indices) != len(boundary)
               or not _extend_planar_rim(part, indices, containers, max_extension)):
-            return None
+            pending.append(part)
+            continue
         part.fix_normals()
         if not _positive(part):
             return None
 
+    if len(pending) == len(opened):
+        return None
+    pending_ids = {id(part) for part in pending}
     try:
-        joined = _bool("union", *components)
+        joined = _bool("union", *(part for part in components if id(part) not in pending_ids))
     except (ValueError, RuntimeError):
         return None
-    return joined if _one(joined) else None
+    return (joined, pending) if _one(joined) else None
 
 
 def _overlapping_shell_union(work):

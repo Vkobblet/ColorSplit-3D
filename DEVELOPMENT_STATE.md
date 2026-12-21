@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## One retry for dependent attachment rims
+
+Base `1d366214c069d2156a6447e497ea9207bf2a6beb` ([PR #105](https://github.com/Vkobblet/ColorSplit-3D/pull/105), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50719418383), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50719958589/artifacts/17403938166)). In a synthetic two-color block, an open upper attachment receives support only after the lower attachment closes and joins the body. The solver can defer such a rim and test it once against a validated joined host. The second pass requires full cap containment. Geometry with unsupported remaining parts still refuses this route. The same GLB went from voxel fill at p95 0.4618 mm to staged closure at 0 mm. Independent ZIP/STL/3MF re-import verified both colors and zero overlap. Run `python -m pytest -q tests/test_engine.py -k 'interface or buried_cap'` (20 focused checks passed).
+
+For the checksum-pinned CC0 deer, normalize to 65 mm and weld and clean as in _prepared. The isolated group with anchors 0, 50, 241, 390, 377 and 483 had 18,572 faces after the base voxel fallback. One staged repair yields a 432-face solid. Directed sampled p95 falls from 0.830136/1.128707 mm to 0.000001/0.000003 mm. The sampled reverse maximum is 3.922592 mm. The entire deer still refuses local repair and independently fails its texture check.
+
 ## Numerical inset for near-contact rims
 
 Base `e9b25d58b16b8b1faf5ae641750f93586d0fb81a` ([PR #104](https://github.com/Vkobblet/ColorSplit-3D/pull/104), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50712710301), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50712704033/artifacts/17400329270)). On the SHA-pinned CC0 deer at 65 mm, neither 15-edge rim (components 526 and 536) reaches full coverage within the 1 mm sweep limit. Nine points per edge gave 83/135 inside the best closed host at 1 mm and 113/135 at 3 mm. The eight-edge rim of component 50 has 6/8 vertices inside host 0 and falls within 0.00001 mm of every supporting half-space. A 0.0001 mm inset brings the entire cap within the original strict interior clearance. The existing shape, color and volume checks apply.
