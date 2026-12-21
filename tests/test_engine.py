@@ -653,12 +653,13 @@ def test_coincident_seam_subdivided_on_both_sides(offset, tmp_path):
     assert roundtrip["overlap_mm3"] == 0
 
 
-def test_interface_extension_seats_already_inside_rim_with_low_clearance(tmp_path):
+@pytest.mark.parametrize("bottom_z", [17.999996, 18.000004])
+def test_interface_extension_seats_grazing_rim_with_low_clearance(bottom_z, tmp_path):
     from colorsplit.engine import _buried_interface_union, _normalize
 
-    model = _block_with_open_attachment(17.999996)
+    model = _block_with_open_attachment(bottom_z)
     vertices = model.mesh.vertices[len(color_block().mesh.vertices):]
-    # One side of the sloped rim nearly touches the convex receiver's roof.
+    # One side of the sloped rim grazes the receiver, from either side of its roof.
     vertices[:, 2] -= (vertices[:, 0] + 3) / 24
     work = _normalize(model.mesh, 65)
     assert _buried_interface_union(work) is None

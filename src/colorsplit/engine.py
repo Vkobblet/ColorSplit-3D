@@ -344,9 +344,9 @@ def _rim_sweep_distance(rim, normal, containers, limit):
         gaps = offsets - rim @ normals.T
         host_limit = limit
         if not np.any(np.all(gaps < -margin, axis=0)):
-            # A rim already in the convex host can gain clearance with a
-            # numerical inset. The entire swept strip stays inside that host.
-            if not (np.all(gaps >= 0) and np.any(gaps <= margin)):
+            # A numerical inset can seat a rim that grazes the host within
+            # its plane tolerance. The cap still needs full interior clearance.
+            if not (np.all(gaps >= -margin) and np.any(gaps <= margin)):
                 continue
             host_limit = min(limit, 10 * margin)
         speed = normals @ normal
