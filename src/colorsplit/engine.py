@@ -339,24 +339,30 @@ def _planar_cap_triangles(vertices):
 def _rim_sweep_distance(rim, normal, containers, limit):
     """Intersect the allowed sweep interval with each host's supporting planes."""
     shorter = None
+    margin = 1e-5
     for _, normals, offsets in containers:
         gaps = offsets - rim @ normals.T
-        if not np.any(np.all(gaps < -1e-5, axis=0)):
-            continue
+        host_limit = limit
+        if not np.any(np.all(gaps < -margin, axis=0)):
+            # A rim already in the convex host can gain clearance with a
+            # numerical inset. The entire swept strip stays inside that host.
+            if not (np.all(gaps >= 0) and np.any(gaps <= margin)):
+                continue
+            host_limit = min(limit, 10 * margin)
         speed = normals @ normal
-        clearance = gaps.min(axis=0) - 1e-5
-        if np.all(limit * speed < clearance):
-            return limit
+        clearance = gaps.min(axis=0) - margin
+        if np.all(host_limit * speed < clearance):
+            return host_limit
         if shorter is not None or np.any(clearance[speed == 0] <= 0):
             continue
         entering = speed < 0
         leaving = speed > 0
         with np.errstate(over="ignore"):
             low = np.max(clearance[entering] / speed[entering], initial=0.0)
-            high = np.min(clearance[leaving] / speed[leaving], initial=limit)
+            high = np.min(clearance[leaving] / speed[leaving], initial=host_limit)
         if low < high:
             distance = (low + high) * 0.5
-            if np.all((rim + distance * normal) @ normals.T < offsets - 1e-5):
+            if np.all((rim + distance * normal) @ normals.T < offsets - margin):
                 shorter = distance
     return shorter
 

@@ -1,11 +1,11 @@
 {
-  "base_commit": "8dd73e0ed0dcf7da82b31337ab527a643d15989c",
-  "branch": "fix/prove-linear-mipmapped-face-uv",
-  "scope": "Verify uniform bilinear contributors on fixed authored face UVs with explicit linear magnification.",
+  "base_commit": "9aae4d4a69ca75fbc70d0bea10b8779dd8b24db8",
+  "branch": "fix/seat-grazing-attachment-rims",
+  "scope": "Seat planar attachment rims already inside a convex host when the cap lacks numerical clearance.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #102: 308 local tests passed. Candidate focused verification: 20 passed. Full results are attached to the draft PR.",
+    "full": "Base PR #103: 311 local tests passed. Candidate focused checks and full CI are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -88,10 +88,11 @@
     "offset_seam_partitions": "The base exact path refused a four-edge coincident seam subdivided at different positions on both sides. The candidate exports both colors with sampled shape p95 0 mm and zero overlap. A non-collinear 0.002 mm control still refuses.",
     "penguin_torso_coverage": "At 65 mm, the two-face component anchored at 106 approximates two of five separated rim segments on the 20-face component. It has no volume. The combined 74-face topology has 36 boundary edges and refuses exact repair.",
     "mipmapped_fixed_face_uv": "A two-color atlas with UVs constant on each face now exports both colors with one footprint per triangle. A single varying corner still refuses. The globally uniform and authored zero-scale proofs existed at the base.",
-    "mipmapped_fixed_face_linear_uv": "Exact centers and off-center points with uniform bilinear contributors now export. A mixed-color point and a changed authored UV corner still refuse."
+    "mipmapped_fixed_face_linear_uv": "Exact centers and off-center points with uniform bilinear contributors now export. A mixed-color point and a changed authored UV corner still refuse.",
+    "grazing_convex_rim": "At 65 mm, isolated CC0 deer components anchored at 241 and 390 now join host 0 in one valid solid via a 0.0001 mm internal inset. Both directed sampled p95 values are 0 mm. The full deer still has open interfaces and its texture refusal remains."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Run the strict CLI on the unchanged SHA-pinned deer, cow and lion from benchmarks/inputs.csv. Compare their refusal reasons with the existing crab and penguin results and prioritize a demonstrated color or topology defect.",
+  "next_step": "On the same SHA-pinned deer, isolate face groups anchored at 526 and 536, each with a 15-edge planar rim. Measure rim coverage against all other components and prove a local closure only if the complete contour is supported.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

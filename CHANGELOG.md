@@ -1,5 +1,7 @@
 # Changelog
 
+- Give already contained planar attachment rims a bounded numerical inset into convex hosts when cap clearance is insufficient.
+
 - Verify explicit linear magnification of mipmapped GLB textures at fixed face UVs with uniform bilinear contributors.
 
 - Verify nearest magnification on mipmapped GLB materials whose authored UVs are fixed on every triangle.
