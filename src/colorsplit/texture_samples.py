@@ -1,6 +1,7 @@
 """Experimental glTF base color sampling at projected surface points."""
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache, partial
 
 import numpy as np
 
@@ -321,7 +322,9 @@ def gather(model,ids,weights,pixels, *, spans=None):
         linear=np.where(u<=.04045,u/12.92,((u+.055)/1.055)**2.4)*span.factor
         if span.vertex_at_corners is not None:
             v=span.vertex_at_corners[ids[use]-span.start]
-            linear*=np.einsum("ni,nij->nj",weights[use],v)
+            # Anchoring at a corner preserves an exactly constant face factor.
+            origin = v[:, 0]
+            linear *= origin + np.einsum("ni,nij->nj", weights[use, 1:], v[:, 1:] - origin[:, None])
         linear=np.clip(linear,0,1)
         rgb[use]=np.rint(255*np.where(linear<=.0031308,12.92*linear,1.055*linear**(1/2.4)-.055)).astype(np.uint8)
     return rgb
@@ -382,11 +385,14 @@ class TextureAuditUnavailable(ValueError):
     pass
 
 
-def _texel_color_table(factor):
+def _texel_color_table(factor, vertex_factor=None):
     """Map the 256 byte values in each color channel through the material factor."""
     srgb = np.arange(256, dtype=float)[:, None] / 255
     linear = np.where(srgb <= .04045, srgb / 12.92, ((srgb + .055) / 1.055)**2.4)
-    linear = np.clip(linear * factor, 0, 1)
+    linear = linear * factor
+    if vertex_factor is not None:
+        linear *= vertex_factor
+    linear = np.clip(linear, 0, 1)
     return np.rint(255*np.where(linear <= .0031308, 12.92*linear,
                                 1.055*linear**(1/2.4)-.055)).astype(int)
 
@@ -398,13 +404,25 @@ def _footprints(model, source):
     corners = np.eye(3)
     channels = np.arange(3)
     for span in model.texture_spans:
-        if span.vertex_at_corners is not None:
-            raise TextureAuditUnavailable("interpolated_vertex_color")
+        vertex = span.vertex_at_corners
+        if vertex is not None:
+            face_factors = vertex[:, 0]
+            if not (np.all(vertex == vertex[:, :1]) and np.all((face_factors >= 0) & (face_factors <= 1))):
+                raise TextureAuditUnavailable("interpolated_vertex_color")
         image = np.asarray(span.image.convert("RGB"))
         height, width = image.shape[:2]
-        color_table = _texel_color_table(span.factor)
-        constant_color = constant_image_scope(small_image_extrema(span.image), span.factor) is not None
+        extrema = small_image_extrema(span.image)
+        if vertex is None:
+            color_table = _texel_color_table(span.factor)
+            constant_color = constant_image_scope(extrema, span.factor) is not None
+        else:
+            # Bound memory even when each face has a distinct multiplier.
+            face_table = lru_cache(maxsize=64)(partial(_texel_color_table, span.factor))
         for face, uv in enumerate(span.uv_at_corners, span.start):
+            if vertex is not None:
+                vertex_factor = face_factors[face - span.start]
+                color_table = face_table(tuple(vertex_factor))
+                constant_color = constant_image_scope(extrema, span.factor * vertex_factor) is not None
             if constant_color:
                 # The entire face samples the same color.
                 if checked == budget:

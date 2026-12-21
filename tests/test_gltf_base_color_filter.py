@@ -1021,7 +1021,7 @@ def test_gltf_decodes_normalized_base_color_uv(tmp_path, capsys, component, norm
 def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage, changed_vertices):
     from copy import deepcopy
 
-    from colorsplit.texture_samples import gather
+    from colorsplit.texture_samples import TextureFootprints, gather
 
     header, binary = _scene(tmp_path)
     header["samplers"] = [_sampler()]
@@ -1064,12 +1064,16 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
         np.testing.assert_array_equal(span.factor, decoded[0, :3])
     ids = np.arange(len(reference.face_rgb))
     weights = np.tile([.25, .5, .25], (len(ids), 1))
-    np.testing.assert_array_equal(gather(actual, ids, weights, {}), gather(reference, ids, weights, {}))
+    sampled = gather(actual, ids, weights, {})
+    np.testing.assert_array_equal(sampled, gather(reference, ids, weights, {}))
+    if changed_vertices != 1:
+        for face, _, rgb, _ in TextureFootprints(actual, actual.mesh):
+            np.testing.assert_array_equal(rgb, sampled[face])
 
     output = tmp_path / "vertex-multiplier.zip"
     code = main(["split", str(path), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
-    if changed_vertices:
+    if changed_vertices == 1:
         assert code == 2, report
         assert report["reason"] == "texture_sampling_unavailable"
         assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
@@ -1078,6 +1082,9 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
         assert code == 0, report
         assert report["score"] == 1.0
         assert report["texture_probe"]["texel_cells"] == 320
-        assert _material_colors(output) == {"#2B33C2", "#B61C3E"}
+        colors = _material_colors(output)
+        assert len(colors) == 2 and "#2B33C2" in colors
+        if changed_vertices == 0:
+            assert "#B61C3E" in colors
         with zipfile.ZipFile(output) as bundle:
             assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0

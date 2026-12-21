@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Exact per-face vertex RGB in the texel audit
+
+Base `141b3a26615c3998d6e5f45a9360ea4f7904cd3e` ([PR #111](https://github.com/Vkobblet/ColorSplit-3D/pull/111), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50766934534), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50766965604/artifacts/17423876037)). A textured span with two multipliers across faces previously refused the audit, even though each face had exactly equal RGB corners. The candidate proves equality and valid range on each face, uses its own multiplier in the color table and keeps a 64-table cache for each span. Existing filter and coverage checks remain active. Both normalized 8- and 16-bit controls with an altered single corner still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`.
+
+The normalized 16-bit control now exports with score 1 and 320 audited cells, verified RGB #2B33C2 and #B91C3E, and 0 mm³ overlap after independent ZIP/STL/3MF re-import. A local Cesium BoxTextured repaint with one face using a distinct tint and explicit linear magnification audits 20 cells and reopens both colors with zero overlap.
+
 ## Texel audit for a constant vertex multiplier
 
 Base `6b0e75d7bf0ea6629ffda58f9782a64f7b831788` ([PR #110](https://github.com/Vkobblet/ColorSplit-3D/pull/110), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50758616198), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50758638601/artifacts/17419342467)). A textured GLB with normalized UNSIGNED_SHORT COLOR_0 had correct decoded preview colors but refused the texel audit. If all RGB corners in a textured span have exactly the same finite multiplier from 0 to 1, the candidate multiplies the material factor by that RGB in both preview and texture sampling. The existing coverage audit can then verify the result. A single changed corner and a separate face with a different constant multiplier remain explicit refusal controls. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`.
