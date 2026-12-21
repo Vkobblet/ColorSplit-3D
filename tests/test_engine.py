@@ -651,3 +651,30 @@ def test_coincident_seam_subdivided_on_both_sides(offset, tmp_path):
         roundtrip = json.loads(bundle.read("report.json"))["assembly_roundtrip"]
     assert roundtrip["roundtrip"] == "verified"
     assert roundtrip["overlap_mm3"] == 0
+
+
+def test_interface_extension_seats_already_inside_rim_with_low_clearance(tmp_path):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    model = _block_with_open_attachment(17.999996)
+    vertices = model.mesh.vertices[len(color_block().mesh.vertices):]
+    # One side of the sloped rim nearly touches the convex receiver's roof.
+    vertices[:, 2] -= (vertices[:, 0] + 3) / 24
+    work = _normalize(model.mesh, 65)
+    assert _buried_interface_union(work) is None
+    assert _buried_interface_union(work, max_extension=1e-6) is None
+    assert _one(_buried_interface_union(work, max_extension=1.0))
+    crossing = work.copy()
+    crossing.vertices[len(color_block().mesh.vertices):, 2] += 2e-5
+    assert _buried_interface_union(crossing, max_extension=1.0) is None
+
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "bounded_interface_extension"
+    assert result.report["shape_directions"]["prepared_to_source"]["p95_mm"] < 1e-4
+    assert result.report["score"] == 1
+    output = tmp_path / "grazing-interface.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        report = json.loads(bundle.read("report.json"))
+    assert report["assembly_roundtrip"]["overlap_mm3"] == 0

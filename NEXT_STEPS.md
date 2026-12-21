@@ -1,6 +1,6 @@
 # Next steps
 
-- Run the strict CLI on the unchanged SHA-pinned deer, cow and lion from benchmarks/inputs.csv. Compare their refusal reasons with the existing crab and penguin results and prioritize a demonstrated color or topology defect. For each animal, use `python benchmarks/run.py --output /tmp/colorsplit-animal-<name> --filter fresh__animal-<name> --strict-only --download`. Leave unproved varying mipmapped support refused.
+- On the same SHA-pinned deer, isolate face groups anchored at 526 and 536, each with a 15-edge planar rim. Measure rim coverage against all other components and prove a local closure only if the complete contour is supported. Load geometry only, normalize to 65 mm, run the weld and face cleanup from _prepared, and use the minimum face index of each connected component as its anchor. Keep the unrelated texture refusal.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.
