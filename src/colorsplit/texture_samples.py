@@ -407,8 +407,13 @@ def _footprints(model, source):
         vertex = span.vertex_at_corners
         if vertex is not None:
             face_factors = vertex[:, 0]
-            if not (np.all(vertex == vertex[:, :1]) and np.all((face_factors >= 0) & (face_factors <= 1))):
+            # Only an exact zero material factor cancels vertex interpolation.
+            masked = span.factor == 0
+            if not np.all((vertex >= 0) & (vertex <= 1)) or not np.all(
+                (vertex == vertex[:, :1]) | masked
+            ):
                 raise TextureAuditUnavailable("interpolated_vertex_color")
+            face_factors = np.where(masked, 1, face_factors)
         image = np.asarray(span.image.convert("RGB"))
         height, width = image.shape[:2]
         extrema = small_image_extrema(span.image)

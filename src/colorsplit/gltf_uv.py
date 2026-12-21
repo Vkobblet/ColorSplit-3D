@@ -84,7 +84,11 @@ def adapt_base_uv(gl, selected_materials, force_plan=()):
         wrap = tuple(sampler.get(key, 10497) for key in ("wrapS", "wrapT"))
         if any(type(x) is not int or x not in _SAMPLER_MODES for x in wrap):
             raise ValueError("glTF base color: unsupported texture wrap mode")
-        if EXT not in extensions and wrap == (10497, 10497) and coord == 0 and id(material) not in force_plan:
+        # Trimesh quantizes PBR factors to bytes. Keep authored factors so
+        # a small nonzero value cannot be mistaken for an exact zero.
+        remap_uv = (EXT in extensions or wrap != (10497, 10497) or coord != 0
+                    or id(material) in force_plan)
+        if not remap_uv and "baseColorFactor" not in pbr:
             # Leave the legacy default repeat/UV0 path unchanged.
             continue
         name = f"__colorsplit_base_uv_{i}"
@@ -98,7 +102,8 @@ def adapt_base_uv(gl, selected_materials, force_plan=()):
             if not extensions:
                 ref.pop("extensions")
         ref.pop("texCoord", None)
-        pending[i] = coord
+        if remap_uv:
+            pending[i] = coord
         plans[name] = BaseUVPlan(offset, scale, angle, wrap, _color_factor(pbr))
 
     for mesh in gl.get("meshes", []):

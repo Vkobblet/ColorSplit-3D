@@ -1015,10 +1015,13 @@ def test_gltf_decodes_normalized_base_color_uv(tmp_path, capsys, component, norm
     np.testing.assert_allclose(corners, expected, atol=0, rtol=0)
 
 
-@pytest.mark.parametrize("component, storage, changed_vertices", [
-    (5121, "u1", 1), (5123, "<u2", 1), (5123, "<u2", 3), (5123, "<u2", 0),
+@pytest.mark.parametrize("component, storage, changed_vertices, red_factor", [
+    (5121, "u1", 1, 1), (5123, "<u2", 1, 1), (5123, "<u2", 3, 1), (5123, "<u2", 0, 1),
+    pytest.param(5123, "<u2", 1, 0, id="zero-masked-red"),
+    pytest.param(5123, "<u2", 1, 1e-12, id="tiny-nonzero-red"),
 ])
-def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage, changed_vertices):
+def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage,
+                                                  changed_vertices, red_factor):
     from copy import deepcopy
 
     from colorsplit.texture_samples import TextureFootprints, gather
@@ -1026,6 +1029,7 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
     header, binary = _scene(tmp_path)
     header["samplers"] = [_sampler()]
     header["textures"][0]["sampler"] = 0
+    header["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"] = [red_factor, 1, 1, 1]
     count = header["accessors"][header["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]["count"]
     maximum = np.iinfo(storage).max
     encoded = np.rint(np.array([.5, .25, .75, 1.]) * maximum).astype(storage)
@@ -1058,6 +1062,7 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
     np.testing.assert_array_equal(actual.face_rgb, reference.face_rgb)
     span = actual.texture_spans[0]
     if changed_vertices:
+        np.testing.assert_array_equal(span.factor, [red_factor, 1, 1])
         np.testing.assert_array_equal(span.vertex_at_corners, decoded[actual.mesh.faces, :3])
     else:
         assert span.vertex_at_corners is None
@@ -1066,14 +1071,15 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
     weights = np.tile([.25, .5, .25], (len(ids), 1))
     sampled = gather(actual, ids, weights, {})
     np.testing.assert_array_equal(sampled, gather(reference, ids, weights, {}))
-    if changed_vertices != 1:
+    should_export = changed_vertices != 1 or red_factor == 0
+    if should_export:
         for face, _, rgb, _ in TextureFootprints(actual, actual.mesh):
             np.testing.assert_array_equal(rgb, sampled[face])
 
     output = tmp_path / "vertex-multiplier.zip"
     code = main(["split", str(path), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
-    if changed_vertices == 1:
+    if not should_export:
         assert code == 2, report
         assert report["reason"] == "texture_sampling_unavailable"
         assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
@@ -1083,8 +1089,11 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
         assert report["score"] == 1.0
         assert report["texture_probe"]["texel_cells"] == 320
         colors = _material_colors(output)
-        assert len(colors) == 2 and "#2B33C2" in colors
-        if changed_vertices == 0:
-            assert "#B61C3E" in colors
+        if red_factor == 0:
+            assert colors == {"#0033C2", "#001C3E"}
+        else:
+            assert len(colors) == 2 and "#2B33C2" in colors
+            if changed_vertices == 0:
+                assert "#B61C3E" in colors
         with zipfile.ZipFile(output) as bundle:
             assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
