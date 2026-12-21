@@ -1,6 +1,7 @@
 # Next steps
 
-- For the remaining deer rims 526 and 536, characterize why the complete sweep fails independently of the texture gate. Against the verified 554-face host, compute the inward entry interval at the full rim and compare measured separation with the 1 mm sweep limit. Leave unsupported openings without a cap. Load the SHA-pinned deer as geometry, normalize to 65 mm, weld and clean as in _prepared, and join anchors 0, 50, 228, 241, 334, 377, 390 and 483. Anchors are minimum welded face indices.
+- Use a valid GLB with normalized UNSIGNED_SHORT TEXCOORD_0 and explicit nearest filtering to check decoding of UV values. Compare it against a FLOAT-UV control with the same seam and colors and change the importer only if the results differ. Keep the strict varying mipmapped atlas as a refusal control.
+- Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
 - Start from the latest verified Bro branch or stacked PR. See DEVELOPMENT_STATE.json for the 3MF precision result and DEVELOPMENT_STATE.md for the alpha benchmark history.

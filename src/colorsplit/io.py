@@ -76,7 +76,9 @@ def _image(data: bytes):
 def _sample(image, uv):
     h, w = image.shape[:2]
     u, v = np.mod(uv, 1)
-    return image[h - 1 - int(v * h), int(u * w)]
+    # A tiny negative UV can produce a remainder rounded up to one.
+    col, row = min(int(u * w), w - 1), min(int(v * h), h - 1)
+    return image[h - 1 - row, col]
 
 
 def _rgb(value, *, normalized=False):

@@ -1,11 +1,11 @@
 {
-  "base_commit": "f14987573b25064bc7dd5ef03f07515c3f97300c",
-  "branch": "fix/refine-near-clearance-cap-proof",
-  "scope": "Allow one additional containment level for a small unresolved cap patch.",
+  "base_commit": "9d872f039b12a509ff90f0f3f20dff764e088a81",
+  "branch": "fix/obj-repeat-seam-texel-indices",
+  "scope": "Keep OBJ repeat texture indices in range when the wrapped remainder rounds to one.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #106: 315 local tests passed. Candidate focused checks: 26 passed. See draft PR for the full test and package results.",
+    "full": "Base PR #107: 317 local tests passed. Candidate importer checks: 21 passed. See draft PR for candidate full suite.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -92,10 +92,11 @@
     "grazing_convex_rim": "At 65 mm, isolated CC0 deer components anchored at 241 and 390 now join host 0 in one valid solid via a 0.0001 mm internal inset. Both directed sampled p95 values are 0 mm. The full deer still has open interfaces and its texture refusal remains.",
     "straddling_rim": "Isolated anchors 0, 50, 241 and 390 on the pinned CC0 deer now close into a 312-face solid. The base produced 18,006 voxel faces. Directed shape p95 falls from 0.825039/0.842015 mm to 0.000001/0.000001 mm; reverse sampled maximum is 4.4925 mm.",
     "staged_buried_interfaces": "The six-component isolated deer geometry now forms one 432-face solid. Directed p95 falls from 0.830136/1.128707 mm to 0.000001/0.000003 mm. Sampled reverse maximum remains 3.922592 mm. Synthetic CLI comparison improved p95 from 0.4618 mm to 0 mm with both colors and zero overlap.",
-    "concave_cap_extra_level": "On the isolated deer host, anchors 228 and 334 certify and join into a 554-face solid. Compared against the repaired host plus the open attachments, directed p95 is 0/0 mm and reverse maximum 2.22217 mm. Through-slot and exhausted-depth controls still refuse."
+    "concave_cap_extra_level": "On the isolated deer host, anchors 228 and 334 certify and join into a 554-face solid. Compared against the repaired host plus the open attachments, directed p95 is 0/0 mm and reverse maximum 2.22217 mm. Through-slot and exhausted-depth controls still refuse.",
+    "obj_repeat_seam": "Four OBJ controls cover tiny negative U, V, both axes and exact negative integers. On the base, the tiny U causes an import error and tiny V reads the opposite edge. Candidate samples the final texel on the wrapped axis."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "For the remaining deer rims 526 and 536, characterize why the complete sweep fails independently of the texture gate. Against the verified 554-face host, compute the inward entry interval at the full rim and compare measured separation with the 1 mm sweep limit. Leave unsupported openings without a cap.",
+  "next_step": "Use a valid GLB with normalized UNSIGNED_SHORT TEXCOORD_0 and explicit nearest filtering to check decoding of UV values. Compare it against a FLOAT-UV control with the same seam and colors and change the importer only if the results differ.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

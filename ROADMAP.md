@@ -1,5 +1,7 @@
 # ColorSplit 3D roadmap
 
+- OBJ repeat addressing preserves the correct edge texel for tiny negative UVs on both axes.
+
 - Exact seams can have unequal subdivisions on both sides. The pinned penguin torso still has uncovered rim segments and needs a separate reconstruction study.
 - Numerical seam repair handles separate components with a conforming one-to-many edge split. Exact T-junctions on already connected shells remain a separate case.
 - Exact buried-interface repair supports validated concave hosts with full cap clearance and a bounded extra subdivision for small uncertain cap patches. The penguin diagnostic still exceeds the global shape limit.

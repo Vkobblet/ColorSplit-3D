@@ -44,6 +44,25 @@ def test_obj_uses_local_texture(tmp_path):
     np.testing.assert_array_equal(m.face_rgb, [[5, 50, 200]])
 
 
+@pytest.mark.parametrize("u,v,expected", [
+    (-1e-18, 0., [255, 255, 0]),
+    (0., -1e-18, [255, 0, 0]),
+    (-1e-18, -1e-18, [0, 0, 255]),
+    (-1., -1., [0, 255, 0]),
+])
+def test_obj_repeat_uv_just_below_zero_uses_last_texel(u, v, expected, tmp_path):
+    source = tmp_path / "repeat.obj"
+    source.write_text(
+        f"mtllib atlas.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nvt {u} {v}\n"
+        "usemtl atlas\nf 1/1 2/1 3/1\n"
+    )
+    (tmp_path / "atlas.mtl").write_text("newmtl atlas\nmap_Kd atlas.png\n")
+    atlas = np.array([[[255, 0, 0], [0, 0, 255]], [[0, 255, 0], [255, 255, 0]]], dtype=np.uint8)
+    Image.fromarray(atlas).save(tmp_path / "atlas.png")
+
+    np.testing.assert_array_equal(load_model(source).face_rgb, [expected])
+
+
 @pytest.mark.parametrize("filename", ["../outside.mtl", "https://example.invalid/x.mtl", "/tmp/x.mtl"])
 def test_obj_rejects_external_resources(tmp_path, filename):
     p = tmp_path / "model.obj"
