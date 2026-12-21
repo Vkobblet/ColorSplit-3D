@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Vertex RGB masking on covered nearest texels
+
+Base `dd397df9f26ca537dfcdfa38671fc496749bf8e3` ([PR #114](https://github.com/Vkobblet/ColorSplit-3D/pull/114), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50797856653), [Windows portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50797856253/artifacts/17437136501)). One nonzero red texel outside all sampled columns previously blocked export. With declared nearest filtering, the audit now checks each face's varying channels against each positive-area covered texel inside the existing scan budget. The contributing-red control still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-vertex-rgb-by-texel-footprint)
+
 ## Vertex RGB masked by a black texture channel
 
 Base `20ced6d372803a9056f6aebbeaf2d42371587f76` ([PR #113](https://github.com/Vkobblet/ColorSplit-3D/pull/113), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50789046099), [Windows portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50789448808/artifacts/17432652344)). An opaque textured GLB previously refused when its only varying vertex color channel was red and every decoded red texel was zero. The bounded proof uses the same RGB bytes as the sampler and checks every pixel before ignoring variation. A single contributing red texel of value 1 still refuses. The synthetic GLB now audits 320 texel cells, exports with score 1, and reopens colors #0033C2 and #001C3E with zero assembled overlap. Eight focused tests passed on Debian 13 and Python 3.12.14. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-black-texture-channel)

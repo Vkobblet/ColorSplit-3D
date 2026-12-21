@@ -1021,7 +1021,8 @@ def test_gltf_decodes_normalized_base_color_uv(tmp_path, capsys, component, norm
     pytest.param(5123, "<u2", 1, 0, None, id="zero-masked-red"),
     pytest.param(5123, "<u2", 1, 1e-12, None, id="tiny-nonzero-red"),
     pytest.param(5123, "<u2", 1, 1, 0, id="black-red-channel"),
-    pytest.param(5123, "<u2", 1, 1, 1, id="one-nonzero-red-texel"),
+    pytest.param(5123, "<u2", 1, 1, (12, 16), id="one-contributing-red-texel"),
+    pytest.param(5123, "<u2", 1, 1, (0, 0), id="one-uncovered-red-texel"),
 ])
 def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component, storage,
                                                   changed_vertices, red_factor, atlas_red):
@@ -1041,7 +1042,9 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
         with Image.open(BytesIO(binary[start:start + view["byteLength"]])) as original:
             pixels = np.array(original.convert("RGB"))
         pixels[..., 0] = 0
-        pixels[12, 15, 0] = atlas_red
+        if atlas_red != 0:
+            row, column = atlas_red
+            pixels[row, column, 0] = 1
         payload = BytesIO()
         Image.fromarray(pixels).save(payload, format="PNG")
         image["uri"] = "data:image/png;base64," + base64.b64encode(payload.getvalue()).decode("ascii")
@@ -1086,7 +1089,8 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
     weights = np.tile([.25, .5, .25], (len(ids), 1))
     sampled = gather(actual, ids, weights, {})
     np.testing.assert_array_equal(sampled, gather(reference, ids, weights, {}))
-    should_export = changed_vertices != 1 or red_factor == 0 or atlas_red == 0
+    black_sampled_red = atlas_red in (0, (0, 0))
+    should_export = changed_vertices != 1 or red_factor == 0 or black_sampled_red
     if should_export:
         for face, _, rgb, _ in TextureFootprints(actual, actual.mesh):
             np.testing.assert_array_equal(rgb, sampled[face])
@@ -1104,7 +1108,7 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
         assert report["score"] == 1.0
         assert report["texture_probe"]["texel_cells"] == 320
         colors = _material_colors(output)
-        if red_factor == 0 or atlas_red == 0:
+        if red_factor == 0 or black_sampled_red:
             assert colors == {"#0033C2", "#001C3E"}
         else:
             assert len(colors) == 2 and "#2B33C2" in colors

@@ -1,5 +1,7 @@
 # Changelog
 
+- Prove that covered texels mask varying vertex RGB under declared nearest filtering.
+
 - Audit vertex RGB variation when every texel in the affected texture channel is exactly black.
 
 - Audit textured glTF faces when an exact zero base-color factor masks the only varying vertex RGB channels. Preserve small nonzero material factors.
