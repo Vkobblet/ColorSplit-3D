@@ -1,11 +1,11 @@
 {
-  "base_commit": "141b3a26615c3998d6e5f45a9360ea4f7904cd3e",
-  "branch": "fix/audit-face-constant-texture-rgb",
-  "scope": "Audit textures with exact per-face vertex RGB and bounded color table caching.",
+  "base_commit": "440affb2c24766fdd03fa392aa4dcb562652a202",
+  "branch": "fix/audit-zero-masked-texture-rgb",
+  "scope": "Prove texel coverage when an exact authored zero material factor cancels vertex RGB variation.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #111: 329 local tests passed. Candidate focused checks and full CI are recorded on the draft PR.",
+    "full": "Base PR #112 passed 329 local tests. Candidate focused suite passed six tests. Full test and Windows CI results are tracked in the candidate draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -97,10 +97,11 @@
     "normalized_gltf_uv": "Normalized 16-bit GLB previously refused as monochrome. The candidate decodes the source values and exports both colors with score 1 and zero assembled overlap. Tests cover interleaved 8-bit UV, 16-bit UV, transformed UV1 and invalid non-normalized input. The original crab remains a sampler refusal.",
     "normalized_textured_vertex_rgb": "The 16-bit textured control now matches FLOAT for face RGB and per-hit sampling. The 8-bit and untextured behavior were checked. Export still refuses interpolated vertex color coverage explicitly.",
     "constant_textured_vertex_rgb": "A two-color GLB with normalized ushort COLOR_0 now exports with score 1, 320 audited texel cells and verified colors #2B33C2 and #B61C3E. A changed corner or a single face with a different constant multiplier still refuses.",
-    "face_constant_textured_vertex_rgb": "The 16-bit per-face normalized RGB control now exports both colors with score 1, 320 audited cells and zero overlap. A one-corner change still refuses. The BoxTextured repaint under linear magnification also exports with 20 audited cells."
+    "face_constant_textured_vertex_rgb": "The 16-bit per-face normalized RGB control now exports both colors with score 1, 320 audited cells and zero overlap. A one-corner change still refuses. The BoxTextured repaint under linear magnification also exports with 20 audited cells.",
+    "zero_masked_vertex_rgb": "The zero-red material GLB now exports both colors with score 1 and 320 audited texel cells. A red factor of 1e-12 still refuses."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce a textured GLB whose vertex RGB varies only in a channel masked by an exact zero linear material factor. Prove that the effective color does not vary within each triangle before accepting it, and test a small nonzero material factor as a refusal control.",
+  "next_step": "Extend the one-changed-red-vertex control with baseColorFactor [1,1,1,1] and an atlas whose entire decoded red channel is exactly zero. Reproduce the interpolation refusal, then check whether a bounded texture proof can mask it while a single contributing nonzero red texel still refuses.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -108,9 +109,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 98,
-    "commit": "41669cafc1329fa123ccd69accd4a898536fec49",
-    "pr_ci": 50674707627,
-    "windows_artifact": 17385756435
+    "pull_request": 112,
+    "commit": "440affb2c24766fdd03fa392aa4dcb562652a202",
+    "pr_ci": 50778896174,
+    "windows_ci": 50778920329,
+    "windows_artifact": 17427463935
   }
 }
