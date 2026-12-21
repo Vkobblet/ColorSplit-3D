@@ -1,5 +1,7 @@
 # Changelog
 
+- Add one bounded containment subdivision for small unresolved patches of a buried attachment cap.
+
 - Retry uncovered attachment rims once after validating the joined host from the first set of closures.
 
 - Seat planar attachment rims that graze a convex host within its numerical plane tolerance.

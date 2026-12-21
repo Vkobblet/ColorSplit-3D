@@ -2,7 +2,7 @@
 
 - Exact seams can have unequal subdivisions on both sides. The pinned penguin torso still has uncovered rim segments and needs a separate reconstruction study.
 - Numerical seam repair handles separate components with a conforming one-to-many edge split. Exact T-junctions on already connected shells remain a separate case.
-- Exact buried-interface repair now supports validated concave hosts with full cap clearance. The penguin diagnostic still exceeds the global shape limit.
+- Exact buried-interface repair supports validated concave hosts with full cap clearance and a bounded extra subdivision for small uncertain cap patches. The penguin diagnostic still exceeds the global shape limit.
 - Voxel shape refusals can recover on one bounded finer grid. The CC0 penguin still exceeds the full shape limit, and its attachment boundaries remain a local-repair diagnostic.
 - Opt-in voxel repair can preserve real grooves and wing features when a fill without closing encloses a body and improves its shape screen. The CC0 penguin still exceeds the full shape limit.
 - Clamp verification supports separate regions within a primitive when no triangle crosses an outer texel center. The next geometry diagnostic targets the penguin flippers.
