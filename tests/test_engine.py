@@ -463,12 +463,17 @@ def test_voxel_shape_retry_keeps_the_full_limit_and_exports_a_finer_body(tmp_pat
         assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
 
 
-@pytest.mark.parametrize("attachment_x,expect_union", [(-5., True), (0., False)])
-def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, expect_union):
+@pytest.mark.parametrize("attachment_x,slot_xy,expect_union", [
+    (-5., (1.6, .25), True),
+    (0., (1.6, .25), False),  # The pocket crosses the cap.
+    (0., (3.75, 3.75), True),  # One small corner needs deeper certification.
+    (0., (3.72, 3.72), False),  # A closer pocket exhausts the added depth.
+])
+def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, slot_xy, expect_union):
     from colorsplit.engine import _bool, _buried_interface_union, _one
 
     body = tr.creation.box([24, 24, 30]).apply_translation([0, 0, 15])
-    slot = tr.creation.box([1.4, 1.4, 32]).apply_translation([1.6, .25, 15])
+    slot = tr.creation.box([1.4, 1.4, 32]).apply_translation([*slot_xy, 15])
     host = _bool("difference", body, slot)
     assert host.is_volume and not host.is_convex
     attachment = tr.creation.box([6, 6, 8]).apply_translation([attachment_x, 0, 32])
@@ -481,7 +486,7 @@ def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, 
     if expect_union:
         assert result is not None and _one(result)
         assert result.bounds[1, 2] == pytest.approx(36)
-        assert not result.contains([[1.6, .25, 29.5]])[0]
+        assert not result.contains([[*slot_xy, 29.5]])[0]
     else:
         assert result is None
 

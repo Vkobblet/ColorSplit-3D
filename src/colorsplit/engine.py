@@ -401,7 +401,8 @@ def _extend_planar_rim(part, loop, containers, distance):
 def _cap_inside_concave_host(cap, host):
     """Certify the full cap using interior balls clear of the host surface."""
     pending = cap[None]
-    for depth in range(5):
+    max_depth = 5
+    for depth in range(max_depth + 1):
         centers = pending.mean(axis=1)
         try:
             if not host.contains(centers).all():
@@ -414,7 +415,9 @@ def _cap_inside_concave_host(cap, host):
         pending = pending[uncertain]
         if not len(pending):
             return True
-        if depth == 4:
+        # Spend one extra subdivision on a small unresolved patch only.
+        # Four remaining triangles cost at most 16 more clearance checks.
+        if depth == max_depth or (depth == max_depth - 1 and len(pending) > 4):
             break
         # Split only triangles whose enclosing balls lack boundary clearance.
         a, b, c = pending.transpose(1, 0, 2)
