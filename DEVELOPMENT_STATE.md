@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## OBJ repeat texture indices at floating-point seams
+
+Base `9d872f039b12a509ff90f0f3f20dff764e088a81` ([PR #107](https://github.com/Vkobblet/ColorSplit-3D/pull/107), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50733191936), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50733207542/artifacts/17409212833)). The remainder of a tiny negative OBJ UV can round to 1. On U it indexed beyond the atlas, and on V the resulting negative row selected the opposite edge. The sampler now limits each index to the last texel before restoring OBJ's V-up orientation. Exact integer seams still wrap to zero. The base failed three of four repeat controls. The candidate passes all 21 import tests. Two closed OBJ controls reproduced a monochrome refusal for negative V and a load error for negative U plus V. Both now export blue and red with score 1, sampled shape p95 0 mm and zero assembled overlap after independent re-import. Reproduce with `python -m pytest -q tests/test_io.py -k repeat_uv_just_below`.
+
+The geometry-only deer check held on the 554-face host. At 65 mm scale the exterior witnesses for anchors 526 and 536 are 2.985337 mm from its surface. A ray along each cap axis first enters at 3.587929 mm. The allowed 1 mm sweep cannot support those rims.
+
 ## Bounded extra subdivision for concave cap clearance
 
 Base `f14987573b25064bc7dd5ef03f07515c3f97300c` ([PR #106](https://github.com/Vkobblet/ColorSplit-3D/pull/106), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50726244269), [portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50726304054/artifacts/17407200126)). A cap with at most four triangles still uncertain after level four gets one extra subdivision and at most 16 additional interior-ball checks. The 0.00001 mm clearance and complete coverage requirements still apply. The same synthetic two-color GLB goes from voxel fill at sampled p95 0.6583 mm to exact local closure at 0 mm. Both print bundles independently reopen with two colors and zero overlap. Reproduce the near-slot positive and the through-slot and exhausted-depth negatives with `python -m pytest -q tests/test_engine.py -k clearance_from_concave`.

@@ -1,5 +1,7 @@
 # Changelog
 
+- Fix OBJ texture sampling when a tiny negative UV rounds to the upper repeat boundary.
+
 - Add one bounded containment subdivision for small unresolved patches of a buried attachment cap.
 
 - Retry uncovered attachment rims once after validating the joined host from the first set of closures.
