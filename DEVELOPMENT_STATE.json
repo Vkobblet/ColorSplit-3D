@@ -1,11 +1,11 @@
 {
-  "base_commit": "f8c0623e744f8d197afa0cebe855250eb2beec82",
-  "branch": "fix/normalize-textured-gltf-vertex-colors",
-  "scope": "Decode unsigned glTF vertex RGB multipliers consistently for textured preview and surface sampling.",
+  "base_commit": "6b0e75d7bf0ea6629ffda58f9782a64f7b831788",
+  "branch": "fix/audit-constant-textured-vertex-rgb",
+  "scope": "Fold exactly uniform linear vertex RGB over an entire texture span into its material factor.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #109: 325 local tests passed. Candidate focused checks: 8 passed. See draft PR for candidate full tests and packaging.",
+    "full": "Base PR #110: 327 local tests passed. Candidate focused checks: 15 passed. See the draft PR for candidate full tests.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -95,10 +95,11 @@
     "concave_cap_extra_level": "On the isolated deer host, anchors 228 and 334 certify and join into a 554-face solid. Compared against the repaired host plus the open attachments, directed p95 is 0/0 mm and reverse maximum 2.22217 mm. Through-slot and exhausted-depth controls still refuse.",
     "obj_repeat_seam": "Four OBJ controls cover tiny negative U, V, both axes and exact negative integers. On the base, the tiny U causes an import error and tiny V reads the opposite edge. Candidate samples the final texel on the wrapped axis.",
     "normalized_gltf_uv": "Normalized 16-bit GLB previously refused as monochrome. The candidate decodes the source values and exports both colors with score 1 and zero assembled overlap. Tests cover interleaved 8-bit UV, 16-bit UV, transformed UV1 and invalid non-normalized input. The original crab remains a sampler refusal.",
-    "normalized_textured_vertex_rgb": "The 16-bit textured control now matches FLOAT for face RGB and per-hit sampling. The 8-bit and untextured behavior were checked. Export still refuses interpolated vertex color coverage explicitly."
+    "normalized_textured_vertex_rgb": "The 16-bit textured control now matches FLOAT for face RGB and per-hit sampling. The 8-bit and untextured behavior were checked. Export still refuses interpolated vertex color coverage explicitly.",
+    "constant_textured_vertex_rgb": "A two-color GLB with normalized ushort COLOR_0 now exports with score 1, 320 audited texel cells and verified colors #2B33C2 and #B61C3E. A changed corner or a single face with a different constant multiplier still refuses."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the coverage refusal with a uniform vertex RGB multiplier across a textured span. Prove it can be folded into the material factor without changing any per-texel results. Keep genuinely varying corner colors refused and verify a two-color GLB through CLI and independent ZIP/STL/3MF re-import.",
+  "next_step": "Reproduce the remaining refusal when each triangle has three exactly equal RGB corners but different faces use different multipliers. Test bounded per-face color factors in the texel audit and keep genuine interpolation within a face refused.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

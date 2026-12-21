@@ -19,7 +19,7 @@ from defusedxml.common import DefusedXmlException
 from PIL import Image, UnidentifiedImageError
 import trimesh
 
-from .texture_samples import texture_vertex_rgb
+from .texture_samples import fold_constant_vertex_rgb, texture_vertex_rgb
 
 _MAX_FILE = 128 * 1024**2
 _MAX_TOTAL = 256 * 1024**2
@@ -223,9 +223,8 @@ def _visual(mesh, warnings, *, uv_override=None, linear_factor=None):
         if im is None: im = getattr(m, "image", None)
         try:
             corners = texture_vertex_rgb(v, mesh.faces)
-            vc = None if corners is None else corners.mean(axis=1)
         except (AttributeError, IndexError):
-            vc = None
+            corners = None
         if im is not None and v.uv is not None:
             if im.width * im.height > _MAX_PIXELS:
                 raise ValueError("Material texture exceeds the pixel limit")
@@ -240,14 +239,21 @@ def _visual(mesh, warnings, *, uv_override=None, linear_factor=None):
             srgb = pix[row,j].astype(float)/255.
             c = np.where(srgb<=.04045,srgb/12.92,((srgb+.055)/1.055)**2.4)
             warnings.append("Texture color uses the UV centroid of each triangle; texture details smaller than a triangle can be lost.")
-        elif factor is not None or vc is not None:
+        elif factor is not None or corners is not None:
             c = np.ones((len(mesh.faces),3))
             if im is not None: warnings.append("Material image has no supported texture coordinates.")
         else:
             return np.full((len(mesh.faces),3),-1,dtype=np.int16)
-        if linear_factor is not None: c = c * np.asarray(linear_factor)
+        if corners is not None:
+            material_rgb = np.ones(3) if factor is None else np.asarray(factor[:3], dtype=float) / 255.
+            if linear_factor is not None:
+                material_rgb = np.asarray(linear_factor)
+            material_rgb, corners = fold_constant_vertex_rgb(material_rgb, corners)
+            c = c * material_rgb
+            if corners is not None:
+                c = c * corners.mean(axis=1)
+        elif linear_factor is not None: c = c * np.asarray(linear_factor)
         elif factor is not None: c = c*np.asarray(factor[:3],dtype=float)/255.
-        if vc is not None: c = c*vc
         c = np.clip(c,0,1)
         return np.rint(255*np.where(c<=.0031308,12.92*c,1.055*c**(1/2.4)-.055)).astype(np.uint8)
     return np.full((len(mesh.faces),3),-1,dtype=np.int16)

@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- Base-color UV import supports dense normalized 8- and 16-bit unsigned glTF accessors. Textured vertex RGB previews and coverage sampling use the same decoded multipliers.
+- Base-color UV import supports dense normalized 8- and 16-bit unsigned glTF accessors. The texture audit accepts exactly uniform vertex RGB across a texture span.
 
 - OBJ repeat addressing preserves the correct edge texel for tiny negative UVs on both axes.
 

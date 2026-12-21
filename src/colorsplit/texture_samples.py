@@ -183,6 +183,15 @@ def texture_vertex_rgb(visual, faces):
     return rgb
 
 
+def fold_constant_vertex_rgb(factor, corners):
+    """Fold an exactly constant RGB multiplier over the whole texture span."""
+    if corners is not None and len(corners):
+        fixed = corners[0, 0]
+        if np.all((fixed >= 0) & (fixed <= 1)) and np.all(corners == fixed):
+            return factor * fixed, None
+    return factor, corners
+
+
 def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, linear_factor=None):
     visual=mesh.visual
     if visual.kind!="texture" or visual.uv is None:
@@ -203,7 +212,7 @@ def source_texture_span(mesh, faces, start, pixel_limit, *, uv_override=None, li
     factor=np.ones(3) if factor is None else np.asarray(factor[:3],dtype=float)/255.
     if linear_factor is not None:
         factor = np.asarray(linear_factor)
-    vertex = texture_vertex_rgb(visual, faces)
+    factor, vertex = fold_constant_vertex_rgb(factor, texture_vertex_rgb(visual, faces))
     return TextureSpan(start, start+len(faces), uv, image, factor, vertex, top_left=uv_override is not None)
 
 

@@ -1,5 +1,7 @@
 # Changelog
 
+- Audit textured GLB colors when all vertices in a texture span share the same RGB multiplier.
+
 - Normalize unsigned glTF vertex RGB multipliers by their component width when sampling textures.
 
 - Decode normalized 8- and 16-bit unsigned glTF UVs before texture transforms and sampling.
