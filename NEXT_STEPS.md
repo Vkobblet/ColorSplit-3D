@@ -1,6 +1,6 @@
 # Next steps
 
-- Check an isolated nonzero texture texel outside all contributors under proven linear magnification. Use a local BoxTextured repaint with a varying red vertex multiplier and explicit linear filtering. Require the existing linear-filter proof and a contributing-red refusal before extending the footprint audit.
+- Reproduce the nearest_magnification refusal with the local BoxTextured repaint from the linear proof. Set magFilter=9728 and minFilter=9987, retain fixed UV corners, and compare against a non-fixed face that can use mipmaps. Run python -m pytest -q tests/test_gltf_base_color_filter.py -k mipmapped_glb_magnification_on_fixed_face_uv.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 

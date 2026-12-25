@@ -916,16 +916,19 @@ def test_linear_clamp_regions_agree_on_shared_center_vertex():
     np.testing.assert_array_equal(equivalent, expected)
 
 
-@pytest.mark.parametrize("u_red, delta, mag_filter, expected_code", [
-    (.25, 0., 9728, 0),
-    (.25, 1 / 1024, 9728, 2),
-    (7 / 16, 0., 9729, 0),  # Exact texel center next to an unlike texel.
-    (.25, 0., 9729, 0),     # Uniform off-center neighborhood.
-    (31 / 64, 0., 9729, 2),  # Positive weights on two unlike texels.
-    (.25, 1 / 1024, 9729, 2),  # Uniform neighborhood, but minification is possible.
+@pytest.mark.parametrize("u_red, delta, mag_filter, expected_code, vertex_case", [
+    (.25, 0., 9728, 0, None),
+    (.25, 1 / 1024, 9728, 2, None),
+    (7 / 16, 0., 9729, 0, None),  # Exact texel center next to an unlike texel.
+    (.25, 0., 9729, 0, None),     # Uniform off-center neighborhood.
+    (31 / 64, 0., 9729, 2, None),  # Positive weights on two unlike texels.
+    (.25, 1 / 1024, 9729, 2, None),  # Uniform neighborhood, but minification is possible.
+    pytest.param(5 / 16, 0., 9729, 0, "outside", id="vertex-red-outside-linear-support"),
+    pytest.param(5 / 16, 0., 9729, 2, "center", id="vertex-red-at-linear-center"),
+    pytest.param(5 / 16, 0., 9729, 2, "mixed", id="vertex-red-in-mixed-linear-support"),
 ])
 def test_mipmapped_glb_magnification_on_fixed_face_uv(
-        tmp_path, capsys, u_red, delta, mag_filter, expected_code):
+        tmp_path, capsys, u_red, delta, mag_filter, expected_code, vertex_case):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path / "control__stacked-two.glb").mesh
@@ -936,6 +939,12 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
     u[0] += delta
     uv = np.column_stack((u, np.full(len(u), .25)))
     rgb = np.array([[[255, 0, 0]] * 4 + [[0, 0, 255]] * 4], dtype=np.uint8)
+    if vertex_case:
+        rgb[0, :4] = [0, 255, 0]
+        center = int(u[0] * rgb.shape[1])
+        rgb[0, center if vertex_case == "center" else center - 1, 0] = 1
+        if vertex_case == "mixed":
+            uv[:3, 0] -= 1 / 32
     image = Image.fromarray(rgb)
     mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
     raw = trimesh.Scene(mesh).export(file_type="glb")
@@ -943,7 +952,20 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
     header = json.loads(raw[20:20+size])
     header["samplers"] = [_sampler(9987, mag_filter)]
     header["textures"][0]["sampler"] = 0
-    asset = _write(tmp_path / "mipmapped-fixed-faces.glb", header, raw[20+size:])
+    binary = raw[20 + size:]
+    if vertex_case:
+        color = np.ones((len(vertices), 3), dtype="<f4")
+        color[0, 0] = .5
+        data = binary[8:] + color.tobytes()
+        header["buffers"][0]["byteLength"] = len(data)
+        views = header["bufferViews"]
+        views.append({"buffer": 0, "byteOffset": len(binary) - 8, "byteLength": color.nbytes})
+        accessors = header["accessors"]
+        accessors.append({"bufferView": len(views) - 1, "componentType": 5126,
+                          "count": len(color), "type": "VEC3"})
+        header["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"] = len(accessors) - 1
+        binary = struct.pack("<I4s", len(data), b"BIN\0") + data
+    asset = _write(tmp_path / "mipmapped-fixed-faces.glb", header, binary)
     output = tmp_path / "print.zip"
     code = main(["split", str(asset), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
@@ -952,12 +974,17 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
         expected_scope = "nearest_magnification" if mag_filter == 9728 else "linear_uniform_neighborhood"
         assert report["base_color_filter"] == expected_scope
         assert report["texture_probe"]["texel_cells"] == report["input_faces"]
-        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        assert _material_colors(output) == ({"#00FF00", "#0000FF"} if vertex_case else {"#FF0000", "#0000FF"})
         with zipfile.ZipFile(output) as bundle:
             assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
     else:
         assert report["reason"] == "texture_sampling_unavailable"
         assert not output.exists()
+        if vertex_case == "center":
+            assert report["base_color_filter"] == "linear_uniform_neighborhood"
+            assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
+        if vertex_case == "mixed":
+            assert report["base_color_filter"] == "unsupported"
 
 
 @pytest.mark.parametrize("component, normalized, transformed, expected_code", [

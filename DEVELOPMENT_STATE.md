@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Vertex RGB masking with proven linear neighborhoods
+
+Base `edfb86e96603a33ca8d0470d02c0afe22f393c0c` ([PR #115](https://github.com/Vkobblet/ColorSplit-3D/pull/115), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50809389546), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50809375093/artifacts/17439579960)). A GLB with a red texel outside bilinear support previously failed the vertex audit after passing the uniform-neighborhood proof. The existing proof permits reuse of the budgeted texel scan. A nonzero red contributor still blocks the vertex audit, and a mixed neighborhood still fails import. The local Cesium BoxTextured repaint (CC BY 4.0) now exports with score 1 across 20 footprints. Re-import verifies #0100E1 and #008900 and zero overlap. Eighteen focused tests passed. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'mipmapped_glb_magnification_on_fixed_face_uv or vertex_rgb_factors'`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-linear-vertex-rgb-footprints)
+
 ## Vertex RGB masking on covered nearest texels
 
 Base `dd397df9f26ca537dfcdfa38671fc496749bf8e3` ([PR #114](https://github.com/Vkobblet/ColorSplit-3D/pull/114), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50797856653), [Windows portable ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/50797856253/artifacts/17437136501)). One nonzero red texel outside all sampled columns previously blocked export. With declared nearest filtering, the audit now checks each face's varying channels against each positive-area covered texel inside the existing scan budget. The contributing-red control still refuses. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex_rgb_factors`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-vertex-rgb-by-texel-footprint)
