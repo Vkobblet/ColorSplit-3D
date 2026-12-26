@@ -1,11 +1,11 @@
 {
-  "base_commit": "97d2ad8a85c29ba61f7463063d6efcf75630a7cd",
-  "branch": "fix/verify-concave-rim-extension",
-  "scope": "Certify a bounded rim extension against a validated concave host.",
+  "base_commit": "a1876e2dfd86e18ee733603dc0a8e23c6491212c",
+  "branch": "fix/benchmark-module-entrypoint",
+  "scope": "Restore module execution of the benchmark runner and replay the SHA-pinned cow.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #126 passed 458 local tests. Candidate CI evidence is linked from the draft PR.",
+    "full": "Base PR #127 passed 461 local tests. Candidate CI evidence is linked from the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -112,10 +112,11 @@
     "mixed_material_texture_wraps": "The mixed-sampler BoxTextured repaint exports with both expected colors, score 1 and zero overlap. Missing minification and clamp-center crossings still refuse.",
     "declared_nearest_wraps": "The declared-nearest BoxTextured clamp repaint exports with score 1 and zero re-imported overlap. Alongside bounded mapping, the complete bilinear proof guards against nearest ties after mirroring.",
     "mixed_scene_declared_nearest_wrap": "The BoxTextured scene with NEAREST clamp and another mixed-filter material exports with score 1 and zero re-imported overlap. Missing minification and crossing the clamp center still refuse.",
-    "concave_rim_extension": "Synthetic GLB changes from voxel_close_fill to bounded_interface_extension. Both sampled shape p95 values change from 0.6821 to 0 mm, and the reverse maximum changes from 5.8426 to 2.7797 mm. The ZIP independently reimports two watertight STLs and both 3MF colors with zero overlap. The beyond-limit and pocket-crossing controls skip the local repair. Deer rims 526 and 536 still lack support from the original closed bodies or the 554-face joined host within 1 mm."
+    "concave_rim_extension": "Synthetic GLB changes from voxel_close_fill to bounded_interface_extension. Both sampled shape p95 values change from 0.6821 to 0 mm, and the reverse maximum changes from 5.8426 to 2.7797 mm. The ZIP independently reimports two watertight STLs and both 3MF colors with zero overlap. The beyond-limit and pocket-crossing controls skip the local repair. Deer rims 526 and 536 still lack support from the original closed bodies or the 554-face joined host within 1 mm.",
+    "benchmark_module_entrypoint": "The module launcher raised ModuleNotFoundError before running a model. Both CLI forms now work. The pinned CC0 cow refuses strict and repair-lossy at texture_sampling_unavailable before geometry. Its mipmapped 512x512 material omits magnification and 510 of 578 faces have varying UV corners. The synthetic stacked-two strict module run exports and independently verifies two closed print solids."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Re-run the SHA-pinned CC0 cow from the latest checked branch with `python -m benchmarks.run --filter animal-cow --size 65 --timeout 80 --output ../colorsplit-verification/cow-followup --input-root ../colorsplit-verification/mipmap-linear-face-uv/strict-cow/inputs --download`. Record the strict refusal or verified ZIP and identify whether geometry or the texture sampler is the first blocker.",
+  "next_step": "Run the geometry-only cow diagnostic at 65 mm using the same SHA-pinned local input. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-cow/inputs/fresh__animal-cow.glb --size 65 --repair-pitch 0.85` from the repository root. Record open edges, connected shells and sampled shape error before investigating geometry in isolation. Keep the original textured cow as a strict refusal control.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -123,10 +124,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 126,
-    "commit": "97d2ad8a85c29ba61f7463063d6efcf75630a7cd",
-    "pr_ci": 51946393656,
-    "windows_ci": 51946404894,
-    "windows_artifact": 17912065493
+    "pull_request": 127,
+    "commit": "a1876e2dfd86e18ee733603dc0a8e23c6491212c",
+    "pr_ci": 51952273016,
+    "windows_ci": 51952272547,
+    "windows_artifact": 17913622648
   }
 }

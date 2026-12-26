@@ -1,5 +1,7 @@
 # ColorSplit 3D roadmap
 
+- The pinned CC0 cow first refuses its mipmapped sampler. Use the geometry-only diagnostic to measure repair independently.
+
 - Base-color UV import supports dense normalized 8- and 16-bit unsigned glTF accessors. The texture audit accepts exactly uniform vertex RGB on each face, including different RGB multipliers across faces of one texture span. Channels masked by an exact zero material factor or an entirely black decoded texture channel may vary within a face. Declared nearest filtering, proven nearest or exact-center magnification, and proven uniform linear neighborhoods also permit variation when every covered texel of that face masks the affected channel. A complete uniform-neighborhood proof can also certify omitted magnification with declared nearest or linear minification.
 
 - OBJ repeat addressing preserves the correct edge texel for tiny negative UVs on both axes.
