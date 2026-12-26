@@ -1,5 +1,7 @@
 # Changelog
 
+- Preserve coincident seam repair when shorter segments differ by less than the tolerance from the longer supporting line.
+
 - Check the sweep midpoint for a fully supported cap in a thin concave host.
 
 - Apply bounded rim extension on the retry against a validated joined host.

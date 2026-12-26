@@ -165,16 +165,19 @@ def _repair_coincident_seams(work):
     vertices, indices = np.unique(edges, return_inverse=True)
     starts, ends = indices.reshape(edges.shape).T
     points = work.vertices[vertices]
+    delta = points[None] - start_points[:, None]
+    positions = np.einsum("evj,ej->ev", delta, directions) / lengths_sq[:, None]
+    rows = np.arange(len(edges))
+    positions[rows, starts], positions[rows, ends] = 0., 1.
+    near_line = np.linalg.norm(delta - positions[..., None] * directions[:, None], axis=2) <= 1e-8
+    covers = near_line[:, starts] & near_line[:, ends]
+    # Measure the shorter segment against the longer line. Extrapolating
+    # the shorter segment can magnify offsets outside the shared span.
+    collinear = np.where(lengths_sq[:, None] >= lengths_sq[None, :], covers, covers.T)
     chains = {}
-    for edge, direction in enumerate(directions):
-        delta = points - start_points[edge]
-        t = (delta @ direction) / lengths_sq[edge]
-        start, end = starts[edge], ends[edge]
-        t[start], t[end] = 0., 1.
-        collinear = np.linalg.norm(delta - t[:, None] * direction, axis=1) <= 1e-8
+    for edge, t in enumerate(positions):
         low, high = t[ends], t[starts]
-        overlaps = np.flatnonzero(collinear[starts] & collinear[ends]
-                                  & (low < high) & (low < 1) & (high > 0))
+        overlaps = np.flatnonzero(collinear[edge] & (low < high) & (low < 1) & (high > 0))
         if not len(overlaps):
             return None
         ordered = overlaps[np.argsort(low[overlaps], kind="stable")]

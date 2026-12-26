@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Coincident seams measured against the longer edge
+
+Base `be5f120decafbdfd9abeb21b0cc503bc4950705a` ([PR #130](https://github.com/Vkobblet/ColorSplit-3D/pull/130), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51973837014), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51973836081/artifacts/17922476141)). Comparing the shorter segment to the longer supporting line avoids amplifying tiny discrepancies outside the seam. Opposite winding, continuous coverage and the 1e-8 mm tolerance apply. A synthetic two-color GLB changes from voxel closure to coincident seam weld and improves sampled p95 from 0.4417 mm to 0 mm. Independent re-import verifies both closed STLs, colors #FC8691 and #87AAEF, and zero overlap. Run `python -m pytest -q tests/test_engine.py -k seam`.
+
+On the SHA-pinned CC0 lion at 65 mm, group 4 has three boundary edges and repairs to a 206-face solid. Its directional sampled p95 goes from 0.7393/0.7966 mm to below 0.000002 mm in both directions. Group 1 still relies on voxel fill with 69 open edges in the source, and the original textured model refuses its sampler before export. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fcoincident-seam-long-edge)
+
 ## Bounded midpoint check for thin concave support
 
 Base `36c9ad9ca4cf7e7465575d13bb40631265d57579` ([PR #129](https://github.com/Vkobblet/ColorSplit-3D/pull/129), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51966292089), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51966290786/artifacts/17918908161)). A thin roof over a tunnel can support a planar cap at the sweep midpoint even when the endpoint enters the tunnel. The synthetic GLB now uses bounded extension in place of voxel closure and moves both sampled p95 values from 0.6821 to 0 mm. Independent re-import verifies two closed STL solids, colors #FC8691 and #87AAEF, and zero overlap. An excessive gap and a pocket through part of the cap still preclude the local repair. Run `python -m pytest -q tests/test_engine.py -k thin_concave_support`.

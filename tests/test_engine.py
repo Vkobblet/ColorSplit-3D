@@ -661,6 +661,21 @@ def test_coincident_seams_share_coarse_triangle(side_count, offset, tmp_path, mo
     assert report["assembly_roundtrip"]["overlap_mm3"] == 0
 
 
+@pytest.mark.parametrize("offset,expected", [(4e-9, True), (1e-8, False)])
+def test_coincident_seam_measures_short_edge_against_long_edge(offset, expected):
+    from colorsplit.engine import _normalize, _repair_coincident_seams
+
+    model = _block_with_shared_triangle_seams(1, offset)
+    work = _normalize(model.mesh, 65)
+    repaired = _repair_coincident_seams(work)
+    assert _one(repaired) == expected
+    if expected:
+        result = split(model, Config(repair=True, samples=1024))
+        assert result.report["status"] == "accepted", result.report
+        assert result.report["normalization_method"] == "coincident_seam_weld"
+        assert result.report["shape_p95_mm"] < 1e-5
+
+
 @pytest.mark.parametrize("offset", [0., .002])
 def test_coincident_seam_subdivided_on_both_sides(offset, tmp_path):
     from colorsplit.engine import _normalize, _repair_coincident_seams
