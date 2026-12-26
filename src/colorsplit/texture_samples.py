@@ -93,6 +93,13 @@ def _is_fixed_texel_center(offset, stats):
     return True
 
 
+def requires_base_level_bilinear_proof(sampler):
+    """Recognize base-level filter pairs whose equivalence needs a bilinear proof."""
+    filters = (sampler.get("minFilter"), sampler.get("magFilter"))
+    return (filters in ((9728, 9729), (9729, 9728), (9729, 9729))
+            or (filters[0] == 9729 and "magFilter" not in sampler))
+
+
 def base_color_filter_scope(document, materials, image_stats, fixed_face_uv_materials):
     """Classify filters for the selected triangle materials."""
     textures = document.get("textures", [])
@@ -137,10 +144,7 @@ def base_color_filter_scope(document, materials, image_stats, fixed_face_uv_mate
                 if scope != "nearest_assumed":
                     scope = "texel_center_magnification"
                 continue
-        # Linear minification requires the bilinear proof even when
-        # magnification is omitted and a renderer may choose nearest.
-        if (filters[0] == 9729 and (filters[1] == 9729 or "magFilter" not in sampler)
-                and not texture.get("extensions")):
+        if requires_base_level_bilinear_proof(sampler) and not texture.get("extensions"):
             verify_linear = True
             continue
         if filters[0] == 9728 and "magFilter" not in sampler and not texture.get("extensions"):

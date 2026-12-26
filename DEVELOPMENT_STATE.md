@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Explicit mixed base-level texture filters
+
+Base `cbff0c977ae41fea8fdd78ebc74d8a0cdc38206a` ([PR #122](https://github.com/Vkobblet/ColorSplit-3D/pull/122), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51907302676), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51907297079/artifacts/17895879711)). Declared NEAREST and LINEAR filters in either order now require the complete bilinear equivalence proof and existing bounded clamp and mirror mapping when applicable. The BoxTextured repaint now exports with score 1 across 20 audited cells and reimports #0100E1 and #008900 with zero assembled overlap. Unlike contributors and unproven wrap crossings still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'linear_clamp or linear_mirror'`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-mixed-texture-filters)
+
 ## Wrapped nearest minification with omitted magnification
 
 Base `3d2b8adc2a4fba55bd96258b363e09120d7f76f0` ([PR #121](https://github.com/Vkobblet/ColorSplit-3D/pull/121), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51901660866), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51901655279/artifacts/17894500473)). Bounded clamp and mirror addressing now require the complete bilinear proof before certifying omitted magnification with authored NEAREST minification. The BoxTextured clamp repaint now exports with score 1 across 20 audited cells and reimports #0100E1 and #008900 with zero overlap. Mixed neighborhoods and boundary crossings still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'linear_clamp or linear_mirror or vertex-omitted'`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-nearest-wrap-omitted-mag)
