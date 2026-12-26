@@ -757,7 +757,9 @@ def test_linear_zero_weight_exact_checks_share_budget(monkeypatch):
     assert not texture_samples.linear_neighborhoods_uniform([first, second])
 
 
-@pytest.mark.parametrize("mag_filter", [9729, None], ids=["explicit-mag", "omitted-mag"])
+@pytest.mark.parametrize("min_filter,mag_filter", [
+    (9729, 9729), (9729, None), (9728, None),
+], ids=["explicit-linear", "linear-min-omitted-mag", "nearest-min-omitted-mag"])
 @pytest.mark.parametrize("wrap_axis,corners,blue_texel,transform,exported", [
     ("wrapS", [[.18, .18], [.72, .18], [.18, .72]], (5, 5), None, True),
     ("wrapT", [[.18, .18], [.72, .18], [.18, .72]], (5, 5), None, True),
@@ -775,9 +777,9 @@ def test_linear_zero_weight_exact_checks_share_budget(monkeypatch):
         "near-seam-left", "outside-left", "outside-right", "outside-top", "transform-onto-left-edge",
         "edge-texel-mixes", "transform-crosses-center"])
 def test_linear_clamp_only_with_repeat_equivalent_uvs(
-    tmp_path, capsys, wrap_axis, corners, blue_texel, transform, exported, mag_filter
+    tmp_path, capsys, wrap_axis, corners, blue_texel, transform, exported, min_filter, mag_filter
 ):
-    sampler = _sampler(9729, mag_filter)
+    sampler = _sampler(min_filter, mag_filter)
     sampler[wrap_axis] = 33071
     asset = _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform)
     output = tmp_path / "print.zip"
@@ -790,9 +792,13 @@ def test_linear_clamp_only_with_repeat_equivalent_uvs(
     else:
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+        if min_filter == 9728:
+            assert report["base_color_filter"] == "unsupported"
 
 
-@pytest.mark.parametrize("mag_filter", [9729, None], ids=["explicit-mag", "omitted-mag"])
+@pytest.mark.parametrize("min_filter,mag_filter", [
+    (9729, 9729), (9729, None), (9728, None),
+], ids=["explicit-linear", "linear-min-omitted-mag", "nearest-min-omitted-mag"])
 @pytest.mark.parametrize("axis,tile,blue_texel,crosses,transform,exported", [
     (0, 0, (6, 1), False, None, True),
     (0, 2, (6, 1), False, None, True),
@@ -806,7 +812,7 @@ def test_linear_clamp_only_with_repeat_equivalent_uvs(
 ], ids=["tile-zero", "positive-even", "positive-odd", "negative-odd", "negative-even",
         "vertical-odd", "transformed-negative-odd", "reflected-color", "crossing"])
 def test_linear_mirror_checks_addressed_texels(
-    tmp_path, capsys, axis, tile, blue_texel, crosses, transform, exported, mag_filter
+    tmp_path, capsys, axis, tile, blue_texel, crosses, transform, exported, min_filter, mag_filter
 ):
     corners = np.array([[.19, .19], [.29, .19], [.19, .29]])
     if tile % 2:
@@ -816,7 +822,7 @@ def test_linear_mirror_checks_addressed_texels(
         corners[0, axis] = tile + 1.01
     if transform is not None:
         corners -= transform
-    sampler = _sampler(9729, mag_filter)
+    sampler = _sampler(min_filter, mag_filter)
     sampler[("wrapS", "wrapT")[axis]] = 33648
     asset = _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform)
     output = tmp_path / "print.zip"
@@ -829,6 +835,8 @@ def test_linear_mirror_checks_addressed_texels(
     else:
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+        if min_filter == 9728:
+            assert report["base_color_filter"] == "unsupported"
 
 
 def test_linear_clamp_edge_requires_representable_center():
