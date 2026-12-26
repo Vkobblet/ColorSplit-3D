@@ -1,9 +1,24 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 import zipfile
 
 import pytest
+
+
+@pytest.mark.parametrize("entry_point", [("-m", "benchmarks.run"), ("benchmarks/run.py",)])
+def test_benchmark_cli_entry_point(entry_point):
+    result = subprocess.run(
+        [sys.executable, *entry_point, "--help"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "--input-root" in result.stdout
 
 
 @pytest.mark.parametrize("evidence", ["missing", "invalid", "no_plate", "empty_toolpath", "valid"])

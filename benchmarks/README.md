@@ -11,7 +11,7 @@ This is a fixed-SHA **software benchmark**, not a print or physical joint-fit te
 
 Source attribution and SHA-256 commitments are in `inputs.csv`. The 30 sources include Kenney (CC0), Khronos ToyCar (CC0), CesiumMan (CC BY 4.0, logos excluded), RobotExpressive (CC0), and Seed-san (VRM Public License 1.0; VirtualCast, Inc., attribution required). The runner uses Seed-san’s byte-identical binary glTF container under a local `.glb` alias; it does not claim full VRM/MToon rendering support. The three original hand-built controls are reproducible through `controls.py`.
 
-Install the project first, then from its root:
+Install the project first, then from its root run `python -m benchmarks.run` or invoke the script directly:
 
 ```sh
 python benchmarks/run.py --output /tmp/colorsplit-benchmark --download --jobs 2

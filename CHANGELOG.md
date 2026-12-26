@@ -1,5 +1,7 @@
 # Changelog
 
+- Restore `python -m benchmarks.run` alongside the existing benchmark script command.
+
 - Verify bounded planar rim extension into concave hosts with complete cap clearance.
 
 - Verify wrapped NEAREST materials in GLB scenes where other samplers already require the bilinear proof.

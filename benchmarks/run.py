@@ -5,7 +5,11 @@ import time, threading, urllib.request, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
-from controls import generate, CONTROLS
+
+if __package__:
+    from .controls import CONTROLS, generate
+else:
+    from controls import CONTROLS, generate
 
 HERE=Path(__file__).resolve().parent
 FIELDS=['filename','partition','mode','source_sha256','status','reason','seconds','peak_rss_mib',
