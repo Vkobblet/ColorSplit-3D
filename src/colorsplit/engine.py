@@ -367,7 +367,7 @@ def _rim_sweep_distance(rim, normal, containers, limit):
     return shorter
 
 
-def _extend_planar_rim(part, loop, containers, distance):
+def _extend_planar_rim(part, loop, containers, concave_hosts, limit):
     rim = part.vertices[loop]
     cap = _planar_cap_triangles(rim)
     if cap is None:
@@ -381,13 +381,28 @@ def _extend_planar_rim(part, loop, containers, distance):
     normal /= length
     if np.any(np.abs(edges @ normal) > 1e-5) or np.any((part.vertices - origin) @ normal > 1e-5):
         return False
-    distance = _rim_sweep_distance(rim, normal, containers, distance)
-    if distance is None:
-        return False
-    moved = rim + distance * normal
+    distance = _rim_sweep_distance(rim, normal, containers, limit)
+    if distance is not None:
+        moved = rim + distance * normal
+    else:
+        moved = rim + limit * normal
+        # Concave hosts have no single supporting-plane interval. Check the
+        # endpoint once and certify the whole cap against the same host.
+        for host in concave_hosts:
+            if not (np.all(moved > host.bounds[0]) and np.all(moved < host.bounds[1])):
+                continue
+            try:
+                if host.contains(rim).any():
+                    continue
+            except (ValueError, RuntimeError):
+                continue
+            if all(_cap_inside_concave_host(triangle, host) for triangle in moved[cap]):
+                break
+        else:
+            return False
 
     # A point on a side wall is displaced from its source edge by at most
-    # the sweep distance. The cap lies entirely inside one convex body.
+    # the sweep distance. The cap lies entirely inside one validated body.
     end = np.arange(len(part.vertices), len(part.vertices) + len(loop))
     next_rim = np.roll(loop, -1)
     next_end = np.roll(end, -1)
@@ -515,7 +530,7 @@ def _buried_interface_batch(components, max_extension):
         ):
             part.faces = np.vstack((part.faces, caps))
         elif (max_extension <= 0 or len(indices) != len(boundary)
-              or not _extend_planar_rim(part, indices, containers, max_extension)):
+              or not _extend_planar_rim(part, indices, containers, concave_hosts, max_extension)):
             pending.append(part)
             continue
         part.fix_normals()

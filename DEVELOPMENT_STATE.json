@@ -1,11 +1,11 @@
 {
-  "base_commit": "b9638c45e1b1a32064640ee76f8c6c8b571a31ee",
-  "branch": "fix/prove-mixed-scene-nearest-wrap",
-  "scope": "Prove explicit nearest texture wrapping in a scene with a mandatory bilinear audit.",
+  "base_commit": "97d2ad8a85c29ba61f7463063d6efcf75630a7cd",
+  "branch": "fix/verify-concave-rim-extension",
+  "scope": "Certify a bounded rim extension against a validated concave host.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #125 passed 456 local tests. Candidate CI evidence is linked from the draft PR.",
+    "full": "Base PR #126 passed 458 local tests. Candidate CI evidence is linked from the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -111,10 +111,11 @@
     "mixed_base_level_filters": "Both authored filter orders use the complete bilinear and bounded wrap proofs. Mixed contributing texels and unproven wrap crossings still refuse.",
     "mixed_material_texture_wraps": "The mixed-sampler BoxTextured repaint exports with both expected colors, score 1 and zero overlap. Missing minification and clamp-center crossings still refuse.",
     "declared_nearest_wraps": "The declared-nearest BoxTextured clamp repaint exports with score 1 and zero re-imported overlap. Alongside bounded mapping, the complete bilinear proof guards against nearest ties after mirroring.",
-    "mixed_scene_declared_nearest_wrap": "The BoxTextured scene with NEAREST clamp and another mixed-filter material exports with score 1 and zero re-imported overlap. Missing minification and crossing the clamp center still refuse."
+    "mixed_scene_declared_nearest_wrap": "The BoxTextured scene with NEAREST clamp and another mixed-filter material exports with score 1 and zero re-imported overlap. Missing minification and crossing the clamp center still refuse.",
+    "concave_rim_extension": "Synthetic GLB changes from voxel_close_fill to bounded_interface_extension. Both sampled shape p95 values change from 0.6821 to 0 mm, and the reverse maximum changes from 5.8426 to 2.7797 mm. The ZIP independently reimports two watertight STLs and both 3MF colors with zero overlap. The beyond-limit and pocket-crossing controls skip the local repair. Deer rims 526 and 536 still lack support from the original closed bodies or the 554-face joined host within 1 mm."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "On the SHA-pinned CC0 deer, use the geometry-only component and rim audit at 65 mm. In the existing workspace, run `.venv/bin/python /workspace/colorsplit-verification/deer-contours/diagnose.py` from the repository root. Compare the rims at anchors 526 and 536 against the other closed components and the verified 554-face host (anchors 0, 50, 241, 390, 377, 483, 228 and 334). Record complete rim coverage within the 1 mm sweep limit before attempting another repair.",
+  "next_step": "Re-run the SHA-pinned CC0 cow from the latest checked branch with `python -m benchmarks.run --filter animal-cow --size 65 --timeout 80 --output ../colorsplit-verification/cow-followup --input-root ../colorsplit-verification/mipmap-linear-face-uv/strict-cow/inputs --download`. Record the strict refusal or verified ZIP and identify whether geometry or the texture sampler is the first blocker.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -122,10 +123,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 125,
-    "commit": "b9638c45e1b1a32064640ee76f8c6c8b571a31ee",
-    "pr_ci": 51938883235,
-    "windows_ci": 51938875313,
-    "windows_artifact": 17909265042
+    "pull_request": 126,
+    "commit": "97d2ad8a85c29ba61f7463063d6efcf75630a7cd",
+    "pr_ci": 51946393656,
+    "windows_ci": 51946404894,
+    "windows_artifact": 17912065493
   }
 }
