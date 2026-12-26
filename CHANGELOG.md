@@ -1,5 +1,7 @@
 # Changelog
 
+- Run bounded UV wrapping before the mandatory bilinear proof on GLB scenes with mixed material samplers.
+
 - Verify explicit mixed NEAREST and LINEAR GLB filters in either order through the base-level bilinear proof.
 
 - Require both UV mapping and bilinear equivalence for clamp and mirror textures with NEAREST minification and omitted magnification.
