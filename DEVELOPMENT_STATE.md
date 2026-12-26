@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Exact union of three overlapping closed shells
+
+Base `a1b0465e591b778dc838d427280050de242607bb` ([PR #134](https://github.com/Vkobblet/ColorSplit-3D/pull/134), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52002577948), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52002576661/artifacts/17933226771)). A three-shell synthetic GLB only used voxel closure on the base. All three shells now join by Manifold when connected by positive overlaps and each contributes volume outside the others. The sampled p95 goes from 0.425 to 0 mm. Independent re-import verifies two closed STL solids, both 3MF colors and zero overlap. Touching, disjoint, contained and collectively covered shells skip the exact repair. Run `python -m pytest -q tests/test_engine.py -k 'overlapping_closed_shells or closed_shell_union or three_shell_union'`.
+
+The 65 mm lion at 0.55 mm pitch has zero first hits for the 156 component-0 samples above 1.5 mm across 26 axial and diagonal views. The isolated CC0 lion components at face anchors 64, 146 and 228 join as a single 268-face solid. The full textured model remains a separate sampler refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Funion-three-overlapping-shells)
+
 ## Local caps with straight boundary subdivisions
 
 Base `4a7e4114c71828ed5706274eac976b32bbc4a946` ([PR #133](https://github.com/Vkobblet/ColorSplit-3D/pull/133), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51995296714), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51995295687/artifacts/17929464338)). A GLB with a straight rim side divided by an existing vertex now uses a local cap. The rim normal is measured across the complete loop, and a straight subdivision must continue forward. Triangulation preserves the boundary vertices. The same control with a concave turn skips the local cap. CLI sampled p95 decreases from 0.4417 mm to 0 mm. Independent re-import verifies two closed STL solids, colors #FC8691 and #87AAEF, and zero overlap. Run `python -m pytest -q tests/test_engine.py -k pentagonal_gap`.
