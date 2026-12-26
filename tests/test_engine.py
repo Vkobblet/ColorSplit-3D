@@ -463,6 +463,29 @@ def test_voxel_shape_retry_keeps_the_full_limit_and_exports_a_finer_body(tmp_pat
         assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
 
 
+@pytest.mark.parametrize("limit,accepts", [(.45, True), (.35, False)])
+def test_voxel_refinement_can_trade_error_between_directions(limit, accepts, tmp_path):
+    model = _grooved_block_with_open_corner()
+    config = Config(target_mm=28, samples=1024, repair=True,
+                    repair_pitch_mm=.65, max_shape_error_mm=limit)
+    result = split(model, config)
+    refinement = result.report["voxel_refinement"]
+    assert refinement["initial_shape_p95_mm"] > limit
+    assert refinement["shape_p95_mm"] == pytest.approx(.3833, abs=.001)
+    assert refinement["used"] is accepts
+    if not accepts:
+        assert result.report["reason"] == "shape_error_threshold"
+        assert not result.parts
+        return
+
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["shape_p95_mm"] <= config.max_shape_error_mm
+    destination = tmp_path / "refinement-tradeoff.zip"
+    write_bundle(result, destination)
+    with zipfile.ZipFile(destination) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
 @pytest.mark.parametrize("attachment_x,slot_xy,expect_union", [
     (-5., (1.6, .25), True),
     (0., (1.6, .25), False),  # The pocket crosses the cap.

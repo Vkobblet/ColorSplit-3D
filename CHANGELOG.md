@@ -1,5 +1,7 @@
 # Changelog
 
+- Accept the bounded finer voxel candidate when both shape errors meet the configured limit.
+
 - Preserve coincident seam repair when shorter segments differ by less than the tolerance from the longer supporting line.
 
 - Check the sweep midpoint for a fully supported cap in a thin concave host.

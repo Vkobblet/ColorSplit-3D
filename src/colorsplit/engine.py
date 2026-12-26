@@ -876,8 +876,10 @@ def split(model, config: Config = Config()) -> Result:
         if finer is not None:
             measured = measure_shape(finer)
             finer_errors = measured[-1]
-            refinement["shape_p95_mm"] = round(float(finer_errors.max()), 4)
-            if np.all(finer_errors <= errors) and np.any(finer_errors < errors):
+            finer_p95 = float(finer_errors.max())
+            refinement["shape_p95_mm"] = round(finer_p95, 4)
+            if (finer_p95 <= c.max_shape_error_mm
+                    or (np.all(finer_errors <= errors) and np.any(finer_errors < errors))):
                 work, method = finer, finer_method
                 pts, ix, dist, back, errors = measured
                 report["normalization_method"] = method
