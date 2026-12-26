@@ -114,7 +114,7 @@
     "mixed_scene_declared_nearest_wrap": "The BoxTextured scene with NEAREST clamp and another mixed-filter material exports with score 1 and zero re-imported overlap. Missing minification and crossing the clamp center still refuse."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "On the SHA-pinned CC0 deer, run the isolated geometry audit at 65 mm with the known eight-component group and anchors 526 and 536. Record which existing closed components could support the two rims before attempting another bounded repair. Keep the 1 mm sweep limit. Run python -m benchmarks.isolated_attachments <deer.glb> --face 0 --face 50 --face 228 --face 241 --face 334 --face 390 --face 483 --face 526 --face 536.",
+  "next_step": "On the SHA-pinned CC0 deer, use the geometry-only component and rim audit at 65 mm. In the existing workspace, run `.venv/bin/python /workspace/colorsplit-verification/deer-contours/diagnose.py` from the repository root. Compare the rims at anchors 526 and 536 against the other closed components and the verified 554-face host (anchors 0, 50, 241, 390, 377, 483, 228 and 334). Record complete rim coverage within the 1 mm sweep limit before attempting another repair.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",

@@ -1,6 +1,6 @@
 # Next steps
 
-- On the SHA-pinned CC0 deer, run the isolated geometry audit at 65 mm with the known eight-component group and anchors 526 and 536. Record which existing closed components could support the two rims before attempting another bounded repair. Keep the 1 mm sweep limit. Run python -m benchmarks.isolated_attachments <deer.glb> --face 0 --face 50 --face 228 --face 241 --face 334 --face 390 --face 483 --face 526 --face 536.
+- On the SHA-pinned CC0 deer, use the geometry-only component and rim audit at 65 mm. In the existing workspace, run `.venv/bin/python /workspace/colorsplit-verification/deer-contours/diagnose.py` from the repository root. Compare the rims at anchors 526 and 536 against the other closed components and the verified 554-face host (anchors 0, 50, 241, 390, 377, 483, 228 and 334). Record complete rim coverage within the 1 mm sweep limit before attempting another repair.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
