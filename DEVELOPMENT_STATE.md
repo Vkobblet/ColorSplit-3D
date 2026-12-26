@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Finer voxel candidate within both shape limits
+
+Base `3078dbe38ddc6319bac139e5366a1d3b5f1648e7` ([PR #131](https://github.com/Vkobblet/ColorSplit-3D/pull/131), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51980990296), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51980988483/artifacts/17924654588)). The 28 mm grooved synthetic control has coarse directed p95 of 0.3250/0.5526 mm and finer p95 of 0.3833/0.3833 mm. The base refuses at a 0.45 mm limit because one direction worsens. The candidate selects the finer repair and exports; the 0.35 mm control refuses. Run `python -m pytest -q tests/test_engine.py -k trade_error`.
+
+At 65 mm the SHA-pinned CC0 lion main group still has 69 open edges. At 0.55 mm pitch, source-to-candidate p95 decreases from 7.924573 to 7.612343 mm and candidate-to-source from 0.800061 to 0.511925 mm. The sampled error remains above the default 1.5 mm budget. The original GLB sampler outcome is separate. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faccept-voxel-refinement-within-shape-limit)
+
 ## Coincident seams measured against the longer edge
 
 Base `be5f120decafbdfd9abeb21b0cc503bc4950705a` ([PR #130](https://github.com/Vkobblet/ColorSplit-3D/pull/130), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51973837014), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51973836081/artifacts/17922476141)). Comparing the shorter segment to the longer supporting line avoids amplifying tiny discrepancies outside the seam. Opposite winding, continuous coverage and the 1e-8 mm tolerance apply. A synthetic two-color GLB changes from voxel closure to coincident seam weld and improves sampled p95 from 0.4417 mm to 0 mm. Independent re-import verifies both closed STLs, colors #FC8691 and #87AAEF, and zero overlap. Run `python -m pytest -q tests/test_engine.py -k seam`.
