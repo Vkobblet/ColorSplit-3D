@@ -424,7 +424,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, repeat_equivalent_uv, transformed_uv
     from .texture_samples import (active_triangle_materials, base_color_filter_scope,
                                   constant_texture_scope, linear_neighborhoods_uniform,
-                                  small_image_extrema)
+                                  requires_base_level_bilinear_proof, small_image_extrema)
     materials = [] if geometry_only else active_triangle_materials(gl)
     checked_images = set()
     image_stats = {}
@@ -515,7 +515,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 if constant_texture_scope(texture, image_stats, pbr):
                     allowed_wraps = (10497, 33071, 33648)
                 elif ((base_color_filter == "linear_uniform_neighborhood"
-                       and sampler.get("minFilter") == 9729 and sampler.get("magFilter", 9729) == 9729)
+                       and requires_base_level_bilinear_proof(sampler))
                       or (base_color_filter == "optional_magnification_proof"
                           and sampler.get("minFilter") == 9728 and "magFilter" not in sampler)):
                     allowed_wraps = (10497, 33071, 33648)
