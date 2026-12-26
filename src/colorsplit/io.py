@@ -516,7 +516,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                     allowed_wraps = (10497, 33071, 33648)
                 elif ((base_color_filter == "linear_uniform_neighborhood"
                        and requires_base_level_bilinear_proof(sampler))
-                      or (base_color_filter == "optional_magnification_proof"
+                      or (base_color_filter in ("optional_magnification_proof", "linear_uniform_neighborhood")
                           and sampler.get("minFilter") == 9728 and "magFilter" not in sampler)):
                     allowed_wraps = (10497, 33071, 33648)
                     if wraps != (10497, 10497):

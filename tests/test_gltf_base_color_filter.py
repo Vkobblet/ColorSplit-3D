@@ -655,7 +655,7 @@ def test_linear_glb_checks_every_contributing_neighbor(tmp_path, capsys, u_range
         assert report["reason"] == "texture_sampling_unavailable"
 
 
-def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, *, atlas_size=(8, 8)):
+def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, *, atlas_size=(8, 8), blue_sampler=None):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path / "control__stacked-two.glb").mesh
@@ -667,13 +667,18 @@ def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, 
     triangles = np.array(corners).reshape(-1, 3, 2)
     # Trimesh exports V-up visual UVs to top-left glTF coordinates.
     triangles[:, :, 1] = 1 - triangles[:, :, 1]
+    blue_image = Image.new("RGB", (1, 1), "blue")
+    if blue_sampler is not None:
+        blue_image = Image.new("RGB", (8, 8), "blue")
+        blue_image.putpixel((7, 7), (255, 0, 0))
     scene = trimesh.Scene()
-    for mask, name, image in ((lower, "red", Image.fromarray(atlas)),
-                              (~lower, "blue", Image.new("RGB", (1, 1), "blue"))):
+    for mask, name, image in ((lower, "red", Image.fromarray(atlas)), (~lower, "blue", blue_image)):
         vertices = source.triangles[mask].reshape(-1, 3)
         mesh = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3), process=False)
+        uv = (np.full((len(vertices), 2), 5 / 16) if name == "blue" and blue_sampler is not None
+              else triangles[np.arange(mask.sum()) % len(triangles)].reshape(-1, 2))
         mesh.visual = TextureVisuals(
-            uv=triangles[np.arange(mask.sum()) % len(triangles)].reshape(-1, 2),
+            uv=uv,
             material=PBRMaterial(name=name, baseColorTexture=image),
         )
         scene.add_geometry(mesh)
@@ -683,6 +688,11 @@ def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, 
     header["samplers"] = [sampler]
     for texture in header["textures"]:
         texture["sampler"] = 0
+    if blue_sampler is not None:
+        header["samplers"].append(blue_sampler)
+        blue_material = next(m for m in header["materials"] if m["name"] == "blue")
+        ref = blue_material["pbrMetallicRoughness"]["baseColorTexture"]
+        header["textures"][ref["index"]]["sampler"] = 1
     if transform is not None:
         header["extensionsUsed"] = ["KHR_texture_transform"]
         for material in header["materials"]:
@@ -690,6 +700,31 @@ def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, 
                 ref = material["pbrMetallicRoughness"]["baseColorTexture"]
                 ref["extensions"] = {"KHR_texture_transform": {"offset": transform}}
     return _write(tmp_path / "diagonal-linear.glb", header, raw[20+size:])
+
+
+@pytest.mark.parametrize("min_filter,crossing,exported", [
+    (9728, False, True),
+    (None, False, False),
+    (9728, True, False),
+])
+def test_mixed_material_filter_proof_includes_clamp_mapping(tmp_path, capsys, min_filter, crossing, exported):
+    clamp = {**_sampler(min_filter, None), "wrapS": 33071}
+    left = .04 if crossing else .18
+    corners = [[left, .18], [.25, .18], [left, .31]]
+    asset = _linear_atlas_asset(tmp_path, corners, (7, 7), clamp, blue_sampler=_sampler(9728, 9729))
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if exported:
+        assert code == 0, report
+        assert report["base_color_filter"] == "linear_uniform_neighborhood"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+    else:
+        assert code == 2 and not output.exists()
+        assert report["base_color_filter"] == "unsupported"
+        assert report["reason"] == "texture_sampling_unavailable"
+        if crossing:
+            assert any("could not be mapped" in w for w in report["warnings"])
 
 
 @pytest.mark.parametrize("corners,blue_texel,offset,exported", [
