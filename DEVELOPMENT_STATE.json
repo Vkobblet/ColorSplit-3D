@@ -1,11 +1,11 @@
 {
-  "base_commit": "4d09b09886da1e0dc709a9a424de21ba56da81b3",
-  "branch": "fix/retry-bounded-rim-extension",
-  "scope": "Retry a pending rim with the existing sweep bound after validating its new support.",
+  "base_commit": "36c9ad9ca4cf7e7465575d13bb40631265d57579",
+  "branch": "fix/check-thin-concave-rim-support",
+  "scope": "Check the sweep midpoint to catch a thin concave host.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #128 passed 463 local tests. Candidate CI evidence is linked from the draft PR.",
+    "full": "Base PR #129 passed 466 local tests. Candidate CI evidence is linked from the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -115,10 +115,12 @@
     "concave_rim_extension": "Synthetic GLB changes from voxel_close_fill to bounded_interface_extension. Both sampled shape p95 values change from 0.6821 to 0 mm, and the reverse maximum changes from 5.8426 to 2.7797 mm. The ZIP independently reimports two watertight STLs and both 3MF colors with zero overlap. The beyond-limit and pocket-crossing controls skip the local repair. Deer rims 526 and 536 still lack support from the original closed bodies or the 554-face joined host within 1 mm.",
     "benchmark_module_entrypoint": "The module launcher raised ModuleNotFoundError before running a model. Both CLI forms now work. The pinned CC0 cow refuses strict and repair-lossy at texture_sampling_unavailable before geometry. Its mipmapped 512x512 material omits magnification and 510 of 578 faces have varying UV corners. The synthetic stacked-two strict module run exports and independently verifies two closed print solids.",
     "staged_bounded_rim_extension": "Synthetic GLB changes from voxel_close_fill to bounded_interface_extension. Both directed p95 estimates change from 0.5273 to 0 mm. Reverse sampled maximum is 2.9948 mm, down from 4.0184 mm. Re-import verifies two watertight STL parts, both assembly colors, and zero overlap. Out-of-range and partly supported rims still skip the local repair.",
-    "cow_geometry": "At 65 mm and 0.85 mm pitch, the 334-face source group has 11 islands, three watertight islands and 78 open edges, and has no single-solid candidate. The other five groups are closed with directional sampled p95 below 0.000001 mm. A geometry-only subset (anchors 44, 98, 152, 0, 10, 258, 296) joins as a 396-face solid. The complete file still refuses the texture sampler."
+    "cow_geometry": "At 65 mm and 0.85 mm pitch, the 334-face source group has 11 islands, three watertight islands and 78 open edges, and has no single-solid candidate. The other five groups are closed with directional sampled p95 below 0.000001 mm. A geometry-only subset (anchors 44, 98, 152, 0, 10, 258, 296) joins as a 396-face solid. The complete file still refuses the texture sampler.",
+    "thin_concave_rim_support": "The CLI synthetic GLB changes from voxel_close_fill to bounded_interface_extension, with both sampled p95 values improving from 0.6821 to 0 mm. Independent re-import verifies two closed STLs, both 3MF colors and zero overlap. Too-large gaps and partial cap support skip the local path.",
+    "cow_finer_pitch": "Cow group 1 still has no single-solid candidate at 0.55 mm. Neither four-edge rim is covered by the 396-face host at original position, 0.5 mm or 1 mm. At 1 mm the other two measured caps each have only seven of 13 certified triangles."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Compare the cow geometry diagnostic with a finer voxel pitch. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-cow/inputs/fresh__animal-cow.glb --size 65 --repair-pitch 0.55` and compare group 1 against the saved 0.85 mm result. If no single solid forms, isolate the two four-edge patches (face anchors 20 and 22) and measure their rim coverage against the verified 396-face host. Keep the textured input as a separate refusal control.",
+  "next_step": "Inspect the SHA-pinned CC0 lion as an independent geometry control. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-lion/inputs/fresh__animal-lion.glb --size 65 --repair-pitch 0.85`. Record open edges, one-solid candidates and directed shape errors. Keep its original sampler outcome separate.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -126,11 +128,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 128,
-    "commit": "4d09b09886da1e0dc709a9a424de21ba56da81b3",
-    "pr_ci": 51959930270,
-    "windows_ci": 51952272547,
-    "windows_artifact": 17913622648,
-    "windows_artifact_commit": "a1876e2dfd86e18ee733603dc0a8e23c6491212c"
+    "pull_request": 129,
+    "commit": "36c9ad9ca4cf7e7465575d13bb40631265d57579",
+    "pr_ci": 51966292089,
+    "windows_ci": 51966290786,
+    "windows_artifact": 17918908161
   }
 }

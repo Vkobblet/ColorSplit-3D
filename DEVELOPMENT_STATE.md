@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Bounded midpoint check for thin concave support
+
+Base `36c9ad9ca4cf7e7465575d13bb40631265d57579` ([PR #129](https://github.com/Vkobblet/ColorSplit-3D/pull/129), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51966292089), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51966290786/artifacts/17918908161)). A thin roof over a tunnel can support a planar cap at the sweep midpoint even when the endpoint enters the tunnel. The synthetic GLB now uses bounded extension in place of voxel closure and moves both sampled p95 values from 0.6821 to 0 mm. Independent re-import verifies two closed STL solids, colors #FC8691 and #87AAEF, and zero overlap. An excessive gap and a pocket through part of the cap still preclude the local repair. Run `python -m pytest -q tests/test_engine.py -k thin_concave_support`.
+
+On the SHA-pinned CC0 cow at 65 mm, the 334-face main group still has 78 open edges and no single-solid candidate at 0.55 mm pitch. The 396-face host contains no sampled boundary points of either four-edge rim at 0, 0.5 or 1 mm. At 1 mm it can certify only 7/13 cap triangles for each of rims 24 and 34. The original textured GLB remains a texture refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fcheck-thin-concave-rim-support)
+
 ## Bounded rim extension against a newly joined host
 
 Base `4d09b09886da1e0dc709a9a424de21ba56da81b3` ([PR #128](https://github.com/Vkobblet/ColorSplit-3D/pull/128), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51959930270)). A pending rim can now use the same displacement limit on the single retry against the newly validated host. On the synthetic GLB, the base used voxel closure and the candidate uses bounded extension. Both sampled p95 values move from 0.5273 to 0 mm. The reverse sampled maximum moves from 4.0184 to 2.9948 mm. Independent re-import verifies both STL solids, both 3MF colors and zero overlap. Beyond-limit and partial-support controls still skip the exact repair. Run `python -m pytest -q tests/test_engine.py -k staged_bounded_extension`.
