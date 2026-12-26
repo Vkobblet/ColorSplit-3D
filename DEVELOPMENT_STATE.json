@@ -1,11 +1,11 @@
 {
-  "base_commit": "36c9ad9ca4cf7e7465575d13bb40631265d57579",
-  "branch": "fix/check-thin-concave-rim-support",
-  "scope": "Check the sweep midpoint to catch a thin concave host.",
+  "base_commit": "be5f120decafbdfd9abeb21b0cc503bc4950705a",
+  "branch": "fix/coincident-seam-long-edge",
+  "scope": "Verify short seam edges against the longer reference line.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #129 passed 466 local tests. Candidate CI evidence is linked from the draft PR.",
+    "full": "Base PR #130 passed 469 local tests. Candidate test results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -117,10 +117,12 @@
     "staged_bounded_rim_extension": "Synthetic GLB changes from voxel_close_fill to bounded_interface_extension. Both directed p95 estimates change from 0.5273 to 0 mm. Reverse sampled maximum is 2.9948 mm, down from 4.0184 mm. Re-import verifies two watertight STL parts, both assembly colors, and zero overlap. Out-of-range and partly supported rims still skip the local repair.",
     "cow_geometry": "At 65 mm and 0.85 mm pitch, the 334-face source group has 11 islands, three watertight islands and 78 open edges, and has no single-solid candidate. The other five groups are closed with directional sampled p95 below 0.000001 mm. A geometry-only subset (anchors 44, 98, 152, 0, 10, 258, 296) joins as a 396-face solid. The complete file still refuses the texture sampler.",
     "thin_concave_rim_support": "The CLI synthetic GLB changes from voxel_close_fill to bounded_interface_extension, with both sampled p95 values improving from 0.6821 to 0 mm. Independent re-import verifies two closed STLs, both 3MF colors and zero overlap. Too-large gaps and partial cap support skip the local path.",
-    "cow_finer_pitch": "Cow group 1 still has no single-solid candidate at 0.55 mm. Neither four-edge rim is covered by the 396-face host at original position, 0.5 mm or 1 mm. At 1 mm the other two measured caps each have only seven of 13 certified triangles."
+    "cow_finer_pitch": "Cow group 1 still has no single-solid candidate at 0.55 mm. Neither four-edge rim is covered by the 396-face host at original position, 0.5 mm or 1 mm. At 1 mm the other two measured caps each have only seven of 13 certified triangles.",
+    "coincident_seam_long_edge": "A synthetic two-color GLB switches from voxel_close_fill to coincident_seam_weld with sampled p95 0.4417 to 0 mm. Independent STL/3MF re-import verifies both colors and zero overlap. The beyond-tolerance control still refuses the seam path.",
+    "lion_geometry": "At 65 mm and 0.85 mm pitch, source group 4 has three boundary edges. Its long edge missed a short-edge extension by 1.97e-8 mm, while the subdividing point is 7.68e-9 mm from the long line. The repaired patch closes via coincident_seam_weld; sampled directional p95 changes from 0.7393/0.7966 mm to below 0.000002 mm. Group 1 has 69 open edges and voxel_fill p95 7.924573/0.800061 mm. The original GLB still refuses texture_sampling_unavailable."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Inspect the SHA-pinned CC0 lion as an independent geometry control. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-lion/inputs/fresh__animal-lion.glb --size 65 --repair-pitch 0.85`. Record open edges, one-solid candidates and directed shape errors. Keep its original sampler outcome separate.",
+  "next_step": "Measure the lion main group at a finer pitch. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-lion/inputs/fresh__animal-lion.glb --size 65 --repair-pitch 0.55` and compare group 1 with the 0.85 mm report. The coarse result has 69 open edges and directional p95 of 7.924573 mm source-to-candidate and 0.800061 mm in reverse. Keep the original sampler refusal separate.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -128,10 +130,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 129,
-    "commit": "36c9ad9ca4cf7e7465575d13bb40631265d57579",
-    "pr_ci": 51966292089,
-    "windows_ci": 51966290786,
-    "windows_artifact": 17918908161
+    "pull_request": 130,
+    "commit": "be5f120decafbdfd9abeb21b0cc503bc4950705a",
+    "pr_ci": 51973837014,
+    "windows_ci": 51973836081,
+    "windows_artifact": 17922476141
   }
 }
