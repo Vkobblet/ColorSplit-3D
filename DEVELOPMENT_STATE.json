@@ -1,11 +1,11 @@
 {
-  "base_commit": "d7dfbb8308fe9ea0b4a106a47ba98544352b59e8",
-  "branch": "fix/prove-linear-minification-omitted-mag",
-  "scope": "Require bilinear equivalence for authored linear minification with omitted magnification.",
+  "base_commit": "050ba04e8d97cee49362dd155caa75c3b04801c5",
+  "branch": "fix/prove-linear-wrap-omitted-mag",
+  "scope": "Reuse bounded clamp and mirror mapping for authored linear minification and omitted magnification.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #119 passed 346 local tests. Candidate CI evidence is linked from the draft PR.",
+    "full": "Base PR #120 passed 348 local tests. Candidate CI evidence is linked from the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -105,10 +105,11 @@
     "nearest_magnification_vertex_rgb": "Fixed UVs with an unused red texel export after the filter proof. A sampled nonzero red channel and a face with possible minification still refuse.",
     "texel_center_vertex_rgb": "Exact texture centers with a zero sampled channel now pass the vertex audit. A nonzero sampled channel and an off-center transform still refuse.",
     "omitted_magnification": "BoxTextured with nearest minification and omitted magnification exports after the complete bilinear proof. The mixed-neighborhood and missing-minification vertex controls still refuse.",
-    "linear_minification_omitted_magnification": "The synthetic and BoxTextured controls export after the complete bilinear proof. Mixed neighbors still fail the filter proof and omitted minification still cannot certify vertex masking."
+    "linear_minification_omitted_magnification": "The synthetic and BoxTextured controls export after the complete bilinear proof. Mixed neighbors still fail the filter proof and omitted minification still cannot certify vertex masking.",
+    "linear_wrap_omitted_magnification": "The clamp-wrapped BoxTextured repaint exports after both proofs. Clamp-center crossings, mixed contributors, and mirror tile crossings still refuse."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce clamp wrapping on the covered BoxTextured fixture with explicit LINEAR minification and omitted magnification. Check the bounded clamp-to-repeat proof already used for explicit LINEAR filters. Require equal contributing texels and retain a clamp-center crossing refusal. Run python -m pytest -q tests/test_gltf_base_color_filter.py -k \"linear_clamp or vertex-omitted\".",
+  "next_step": "Replay the confirmed clamp refusal with authored nearest minification (9728) and omitted magnification. Require the bounded clamp-to-repeat mapping and uniform bilinear proof, including a mixed-neighborhood refusal before allowing vertex masking. Run python -m pytest -q tests/test_gltf_base_color_filter.py -k \"linear_clamp or vertex-omitted\".",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -116,10 +117,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 119,
-    "commit": "d7dfbb8308fe9ea0b4a106a47ba98544352b59e8",
-    "pr_ci": 51881832285,
-    "windows_ci": 51881824639,
-    "windows_artifact": 17886138178
+    "pull_request": 120,
+    "commit": "050ba04e8d97cee49362dd155caa75c3b04801c5",
+    "pr_ci": 51889186973,
+    "windows_ci": 51889181897,
+    "windows_artifact": 17888928423
   }
 }

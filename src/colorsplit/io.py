@@ -515,7 +515,8 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 if constant_texture_scope(texture, image_stats, pbr):
                     allowed_wraps = (10497, 33071, 33648)
                 elif (base_color_filter == "linear_uniform_neighborhood" and
-                      (sampler.get("minFilter"), sampler.get("magFilter")) == (9729, 9729)):
+                      sampler.get("minFilter") == 9729 and sampler.get("magFilter", 9729) == 9729):
+                    # The mandatory bilinear proof also covers omitted magnification.
                     allowed_wraps = (10497, 33071, 33648)
                     if wraps != (10497, 10497):
                         bounded_wrap_materials.append(material)

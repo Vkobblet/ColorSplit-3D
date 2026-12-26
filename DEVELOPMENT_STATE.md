@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Bounded texture wrapping with omitted magnification
+
+Base `050ba04e8d97cee49362dd155caa75c3b04801c5` ([PR #120](https://github.com/Vkobblet/ColorSplit-3D/pull/120), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51889186973), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51889181897/artifacts/17888928423)). With authored LINEAR minification and omitted magnification, the bounded clamp and mirror UV mapping can now run before the mandatory bilinear proof. Clamp-center and mirror-tile crossings and mixed contributors still refuse. The clamp-wrapped BoxTextured repaint now exports with score 1 across 20 audited cells and reimports #0100E1 and #008900 with zero assembled overlap. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'linear_clamp or linear_mirror or vertex-omitted'`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-linear-wrap-omitted-mag)
+
 ## Proven linear minification with omitted magnification
 
 Base `d7dfbb8308fe9ea0b4a106a47ba98544352b59e8` ([PR #119](https://github.com/Vkobblet/ColorSplit-3D/pull/119), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51881832285), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51881824639/artifacts/17886138178)). Declared LINEAR minification with omitted magnification now uses the mandatory bilinear equivalence proof. A mixed neighborhood still fails the filter proof, and omitted minification grants no new certification. BoxTextured goes from refusal to score 1 across 20 audited cells with #0100E1 and #008900 and zero re-imported overlap. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex-omitted`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-linear-minification-omitted-mag)
