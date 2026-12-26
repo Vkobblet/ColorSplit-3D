@@ -753,3 +753,38 @@ def test_buried_interface_can_use_a_validated_repaired_host(bottom_z, expected, 
         roundtrip = json.loads(bundle.read("report.json"))["assembly_roundtrip"]
     assert roundtrip["roundtrip"] == "verified"
     assert roundtrip["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("bottom_z,offset,expected", [
+    (24.2, 0, True),
+    (25.0, 0, False),
+    (24.2, 2, False),
+])
+def test_staged_bounded_extension_requires_verified_support(bottom_z, offset, expected, tmp_path):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    model = _block_with_open_attachment(17.5)
+    upper = tr.creation.box([3, 3, 6]).apply_translation([offset, 0, bottom_z + 3])
+    upper.update_faces(upper.face_normals[:, 2] > -0.99)
+    model.mesh = tr.util.concatenate([model.mesh, upper])
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (len(upper.faces), 1))))
+    work = _normalize(model.mesh, 65)
+
+    assert _buried_interface_union(work) is None
+    repaired = _buried_interface_union(work, max_extension=1.0)
+    if not expected:
+        assert repaired is None
+        return
+
+    assert _one(repaired)
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "bounded_interface_extension"
+    assert result.report["shape_directions"]["prepared_to_source"]["max_mm"] < 1.0
+    assert result.report["score"] == 1
+    output = tmp_path / "staged-bounded-extension.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        roundtrip = json.loads(bundle.read("report.json"))["assembly_roundtrip"]
+    assert roundtrip["roundtrip"] == "verified"
+    assert roundtrip["overlap_mm3"] == 0

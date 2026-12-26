@@ -451,8 +451,8 @@ def _buried_interface_union(work, max_extension=0.0):
     if len(components) > 16:
         return None
 
-    for extension in (max_extension, 0.0):
-        batch = _buried_interface_batch(components, extension)
+    for _ in range(2):
+        batch = _buried_interface_batch(components, max_extension)
         if batch is None:
             return None
         joined, opened = batch

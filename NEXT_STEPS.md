@@ -1,6 +1,6 @@
 # Next steps
 
-- Run the geometry-only cow diagnostic at 65 mm using the same SHA-pinned local input. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-cow/inputs/fresh__animal-cow.glb --size 65 --repair-pitch 0.85` from the repository root. Record open edges, connected shells and sampled shape error before investigating geometry in isolation. Keep the original textured cow as a strict refusal control.
+- Compare the cow geometry diagnostic with a finer voxel pitch. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-cow/inputs/fresh__animal-cow.glb --size 65 --repair-pitch 0.55` and compare group 1 against the saved 0.85 mm result. If no single solid forms, isolate the two four-edge patches (face anchors 20 and 22) and measure their rim coverage against the verified 396-face host. Keep the textured input as a separate refusal control.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
