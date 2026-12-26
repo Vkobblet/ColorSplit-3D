@@ -517,7 +517,9 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
                 elif ((base_color_filter == "linear_uniform_neighborhood"
                        and requires_base_level_bilinear_proof(sampler))
                       or (base_color_filter in ("optional_magnification_proof", "linear_uniform_neighborhood")
-                          and sampler.get("minFilter") == 9728 and "magFilter" not in sampler)):
+                          and sampler.get("minFilter") == 9728 and "magFilter" not in sampler)
+                      or (base_color_filter == "nearest_declared"
+                          and (sampler.get("minFilter"), sampler.get("magFilter")) == (9728, 9728))):
                     allowed_wraps = (10497, 33071, 33648)
                     if wraps != (10497, 10497):
                         bounded_wrap_materials.append(material)
@@ -624,9 +626,9 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         warnings.append("The nearest-only audit could not prove fixed glTF base-color UVs on every mipmapped triangle. Export stopped.")
         spans = []
         unchecked_texture = True
-    if base_color_filter == "optional_magnification_proof" and bounded_wrap_materials:
-        # Non-repeat addressing relies on both proofs. There is no assumed
-        # nearest fallback when the model needs this UV mapping.
+    if base_color_filter in ("optional_magnification_proof", "nearest_declared") and bounded_wrap_materials:
+        # Require equal bilinear contributors after mapping, including ties
+        # where reflection can change which neighbor a nearest lookup selects.
         base_color_filter = "linear_uniform_neighborhood"
     if base_color_filter == "linear_uniform_neighborhood" and (
         not uv_compatible or unchecked_texture or not linear_neighborhoods_uniform(spans)

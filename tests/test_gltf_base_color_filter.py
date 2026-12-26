@@ -793,9 +793,9 @@ def test_linear_zero_weight_exact_checks_share_budget(monkeypatch):
 
 
 @pytest.mark.parametrize("min_filter,mag_filter", [
-    (9729, 9729), (9729, None), (9728, None), (9728, 9729), (9729, 9728),
+    (9729, 9729), (9729, None), (9728, None), (9728, 9729), (9729, 9728), (9728, 9728),
 ], ids=["explicit-linear", "linear-min-omitted-mag", "nearest-min-omitted-mag",
-        "nearest-min-linear-mag", "linear-min-nearest-mag"])
+        "nearest-min-linear-mag", "linear-min-nearest-mag", "explicit-nearest"])
 @pytest.mark.parametrize("wrap_axis,corners,blue_texel,transform,exported", [
     ("wrapS", [[.18, .18], [.72, .18], [.18, .72]], (5, 5), None, True),
     ("wrapT", [[.18, .18], [.72, .18], [.18, .72]], (5, 5), None, True),
@@ -833,9 +833,9 @@ def test_linear_clamp_only_with_repeat_equivalent_uvs(
 
 
 @pytest.mark.parametrize("min_filter,mag_filter", [
-    (9729, 9729), (9729, None), (9728, None), (9728, 9729), (9729, 9728),
+    (9729, 9729), (9729, None), (9728, None), (9728, 9729), (9729, 9728), (9728, 9728),
 ], ids=["explicit-linear", "linear-min-omitted-mag", "nearest-min-omitted-mag",
-        "nearest-min-linear-mag", "linear-min-nearest-mag"])
+        "nearest-min-linear-mag", "linear-min-nearest-mag", "explicit-nearest"])
 @pytest.mark.parametrize("axis,tile,blue_texel,crosses,transform,exported", [
     (0, 0, (6, 1), False, None, True),
     (0, 2, (6, 1), False, None, True),
