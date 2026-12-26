@@ -1,5 +1,7 @@
 # Changelog
 
+- Certify omitted glTF magnification through uniform bilinear contributors when minification is declared nearest.
+
 - Audit vertex RGB masking at verified GLB texel-center magnification coordinates.
 
 - Audit vertex RGB masking under proven nearest magnification on GLB textures.

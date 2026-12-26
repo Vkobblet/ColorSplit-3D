@@ -500,8 +500,6 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         warnings.append("glTF base-color filter is not supported by the nearest-only audit. Export stopped.")
         uv_compatible = False
         unchecked_texture = True
-    elif base_color_filter == "nearest_assumed":
-        warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
     bounded_wrap_materials = []
     if uv_compatible:
         for material in materials:
@@ -631,6 +629,15 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         warnings.append("The nearest-only audit could not prove uniform glTF bilinear neighborhoods. Export stopped.")
         spans = []
         unchecked_texture = True
+    if base_color_filter == "optional_magnification_proof":
+        # Minification is explicitly nearest. Prove that either possible
+        # magnification filter also yields the nearest sample on every face.
+        if uv_compatible and not unchecked_texture and linear_neighborhoods_uniform(spans):
+            base_color_filter = "linear_uniform_neighborhood"
+        else:
+            base_color_filter = "nearest_assumed"
+    if base_color_filter == "nearest_assumed":
+        warnings.append("glTF base-color min/mag filter is unspecified; color matching assumes nearest filtering.")
     result=_assemble(meshes,colors,warnings)
     result.texture_spans=spans
     result.unchecked_texture=unchecked_texture

@@ -951,6 +951,9 @@ def test_linear_clamp_regions_agree_on_shared_center_vertex():
     pytest.param(5 / 16, 0., 9729, 0, "outside", id="vertex-red-outside-linear-support"),
     pytest.param(5 / 16, 0., 9729, 2, "center", id="vertex-red-at-linear-center"),
     pytest.param(5 / 16, 0., 9729, 2, "mixed", id="vertex-red-in-mixed-linear-support"),
+    pytest.param(5 / 16, 0., None, 0, "omitted-mag", id="vertex-omitted-mag-proven"),
+    pytest.param(5 / 16, 0., None, 2, "omitted-mag-mixed", id="vertex-omitted-mag-mixed"),
+    pytest.param(5 / 16, 0., None, 2, "omitted-both", id="vertex-omitted-both"),
 ])
 def test_mipmapped_glb_magnification_on_fixed_face_uv(
         tmp_path, capsys, u_red, delta, mag_filter, expected_code, vertex_case):
@@ -968,14 +971,19 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
         rgb[0, :4] = [0, 255, 0]
         center = int(u[0] * rgb.shape[1])
         rgb[0, center if vertex_case == "center" else center - 1, 0] = 1
-        if vertex_case == "mixed":
+        if vertex_case in ("mixed", "omitted-mag-mixed"):
             uv[:3, 0] -= 1 / 32
     image = Image.fromarray(rgb)
     mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
     raw = trimesh.Scene(mesh).export(file_type="glb")
     size = struct.unpack_from("<I", raw, 12)[0]
     header = json.loads(raw[20:20+size])
-    header["samplers"] = [_sampler(9987, mag_filter)]
+    min_filter = 9987
+    if vertex_case in ("omitted-mag", "omitted-mag-mixed"):
+        min_filter = 9728
+    elif vertex_case == "omitted-both":
+        min_filter = None
+    header["samplers"] = [_sampler(min_filter, mag_filter)]
     header["textures"][0]["sampler"] = 0
     binary = raw[20 + size:]
     if vertex_case:
@@ -998,6 +1006,8 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
     if expected_code == 0:
         expected_scope = "nearest_magnification" if mag_filter == 9728 else "linear_uniform_neighborhood"
         assert report["base_color_filter"] == expected_scope
+        if vertex_case == "omitted-mag":
+            assert all("assumes nearest" not in warning for warning in report["warnings"])
         assert report["texture_probe"]["texel_cells"] == report["input_faces"]
         assert _material_colors(output) == ({"#00FF00", "#0000FF"} if vertex_case else {"#FF0000", "#0000FF"})
         with zipfile.ZipFile(output) as bundle:
@@ -1008,6 +1018,9 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
         if vertex_case == "center":
             expected_scope = "nearest_magnification" if mag_filter == 9728 else "linear_uniform_neighborhood"
             assert report["base_color_filter"] == expected_scope
+            assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
+        if vertex_case in ("omitted-mag-mixed", "omitted-both"):
+            assert report["base_color_filter"] == "nearest_assumed"
             assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
         if vertex_case == "mixed" or delta:
             assert report["base_color_filter"] == "unsupported"
