@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify repeat-equivalent clamp and mirror wrapping with GLB LINEAR minification and omitted magnification.
+
 - Verify uniform bilinear contributors for declared glTF LINEAR minification with omitted magnification.
 
 - Certify omitted glTF magnification through uniform bilinear contributors when minification is declared nearest.
