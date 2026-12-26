@@ -954,6 +954,8 @@ def test_linear_clamp_regions_agree_on_shared_center_vertex():
     pytest.param(5 / 16, 0., None, 0, "omitted-mag", id="vertex-omitted-mag-proven"),
     pytest.param(5 / 16, 0., None, 2, "omitted-mag-mixed", id="vertex-omitted-mag-mixed"),
     pytest.param(5 / 16, 0., None, 2, "omitted-both", id="vertex-omitted-both"),
+    pytest.param(5 / 16, 0., None, 0, "omitted-mag-linear-min", id="vertex-omitted-mag-linear-min-proven"),
+    pytest.param(5 / 16, 0., None, 2, "omitted-mag-linear-min-mixed", id="vertex-omitted-mag-linear-min-mixed"),
 ])
 def test_mipmapped_glb_magnification_on_fixed_face_uv(
         tmp_path, capsys, u_red, delta, mag_filter, expected_code, vertex_case):
@@ -971,7 +973,7 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
         rgb[0, :4] = [0, 255, 0]
         center = int(u[0] * rgb.shape[1])
         rgb[0, center if vertex_case == "center" else center - 1, 0] = 1
-        if vertex_case in ("mixed", "omitted-mag-mixed"):
+        if vertex_case in ("mixed", "omitted-mag-mixed", "omitted-mag-linear-min-mixed"):
             uv[:3, 0] -= 1 / 32
     image = Image.fromarray(rgb)
     mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=image))
@@ -981,6 +983,8 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
     min_filter = 9987
     if vertex_case in ("omitted-mag", "omitted-mag-mixed"):
         min_filter = 9728
+    elif vertex_case in ("omitted-mag-linear-min", "omitted-mag-linear-min-mixed"):
+        min_filter = 9729
     elif vertex_case == "omitted-both":
         min_filter = None
     header["samplers"] = [_sampler(min_filter, mag_filter)]
@@ -1006,7 +1010,7 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
     if expected_code == 0:
         expected_scope = "nearest_magnification" if mag_filter == 9728 else "linear_uniform_neighborhood"
         assert report["base_color_filter"] == expected_scope
-        if vertex_case == "omitted-mag":
+        if vertex_case in ("omitted-mag", "omitted-mag-linear-min"):
             assert all("assumes nearest" not in warning for warning in report["warnings"])
         assert report["texture_probe"]["texel_cells"] == report["input_faces"]
         assert _material_colors(output) == ({"#00FF00", "#0000FF"} if vertex_case else {"#FF0000", "#0000FF"})
@@ -1022,7 +1026,7 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
         if vertex_case in ("omitted-mag-mixed", "omitted-both"):
             assert report["base_color_filter"] == "nearest_assumed"
             assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
-        if vertex_case == "mixed" or delta:
+        if vertex_case in ("mixed", "omitted-mag-linear-min-mixed") or delta:
             assert report["base_color_filter"] == "unsupported"
 
 

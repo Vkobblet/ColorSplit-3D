@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Proven linear minification with omitted magnification
+
+Base `d7dfbb8308fe9ea0b4a106a47ba98544352b59e8` ([PR #119](https://github.com/Vkobblet/ColorSplit-3D/pull/119), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51881832285), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51881824639/artifacts/17886138178)). Declared LINEAR minification with omitted magnification now uses the mandatory bilinear equivalence proof. A mixed neighborhood still fails the filter proof, and omitted minification grants no new certification. BoxTextured goes from refusal to score 1 across 20 audited cells with #0100E1 and #008900 and zero re-imported overlap. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex-omitted`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-linear-minification-omitted-mag)
+
 ## Proven equivalence when magnification is omitted
 
 Base `92388dde59f26dff81bf3c0b0906438354c250de` ([PR #118](https://github.com/Vkobblet/ColorSplit-3D/pull/118), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51875460889), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51875455658/artifacts/17883217137)). With declared nearest minification and absent magnification, the importer can now certify uniform bilinear contributors and enable the exact vertex-color masking audit. If the optional proof fails, the existing nearest assumption still cannot certify varying vertex RGB. Missing minification remains excluded from this proof. The BoxTextured repaint now exports with score 1, 20 audited cells, #0100E1 and #008900, and zero re-imported overlap. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex-omitted`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-omitted-magnification)

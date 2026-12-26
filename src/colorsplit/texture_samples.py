@@ -137,7 +137,10 @@ def base_color_filter_scope(document, materials, image_stats, fixed_face_uv_mate
                 if scope != "nearest_assumed":
                     scope = "texel_center_magnification"
                 continue
-        if filters == (9729, 9729) and not texture.get("extensions"):
+        # Linear minification requires the bilinear proof even when
+        # magnification is omitted and a renderer may choose nearest.
+        if (filters[0] == 9729 and (filters[1] == 9729 or "magFilter" not in sampler)
+                and not texture.get("extensions")):
             verify_linear = True
             continue
         if filters[0] == 9728 and "magFilter" not in sampler and not texture.get("extensions"):
