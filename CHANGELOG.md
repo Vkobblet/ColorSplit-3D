@@ -1,5 +1,7 @@
 # Changelog
 
+- Audit vertex RGB masking under proven nearest magnification on GLB textures.
+
 - Audit vertex RGB masking on GLB textures with proven uniform linear neighborhoods.
 
 - Prove that covered texels mask varying vertex RGB under declared nearest filtering.
