@@ -1,5 +1,7 @@
 # Changelog
 
+- Require both UV mapping and bilinear equivalence for clamp and mirror textures with NEAREST minification and omitted magnification.
+
 - Verify repeat-equivalent clamp and mirror wrapping with GLB LINEAR minification and omitted magnification.
 
 - Verify uniform bilinear contributors for declared glTF LINEAR minification with omitted magnification.

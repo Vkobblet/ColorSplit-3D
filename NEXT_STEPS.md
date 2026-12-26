@@ -1,6 +1,6 @@
 # Next steps
 
-- Replay the confirmed clamp refusal with authored nearest minification (9728) and omitted magnification. Require the bounded clamp-to-repeat mapping and uniform bilinear proof, including a mixed-neighborhood refusal before allowing vertex masking. Run python -m pytest -q tests/test_gltf_base_color_filter.py -k "linear_clamp or vertex-omitted".
+- Replay BoxTextured with explicitly mixed non-mipmapped filters (NEAREST minification and LINEAR magnification). Require the complete bilinear proof and bounded clamp mapping, and retain the refusal with unlike contributing texels. Run python -m pytest -q tests/test_gltf_base_color_filter.py -k "linear_clamp or vertex-omitted".
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
 
