@@ -278,17 +278,21 @@ def _local_planar_cap(work, max_span):
         side = b - a
         if np.linalg.norm(a[:, None] - a, axis=2).max() > max_span:
             return None
-        turns = np.cross(side, np.roll(side, -1, axis=0))
-        length = np.linalg.norm(turns[0])
+        area = np.cross(a - a[0], b - a[0]).sum(axis=0)
+        length = np.linalg.norm(area)
         if length < 1e-10:
             return None
-        normal = turns[0] / length
+        normal = area / length
+        following = np.roll(side, -1, axis=0)
+        turns = np.cross(side, following) @ normal
+        straight = np.abs(turns) <= 1e-10
         neighbors = work.triangles[face_ids[loop]]
-        if (np.any(turns @ normal <= 1e-10)
+        if (np.any(turns < -1e-10)
+                or np.any(straight & (np.einsum("ij,ij->i", side, following) <= 0))
                 or np.any(np.abs((neighbors - a[:, None]) @ normal) > 1e-5)
                 or np.any((np.cross(side[:, None], neighbors - a[:, None]) @ normal).min(axis=1) >= -1e-10)):
             return None
-        if len(loop) > 4:
+        if len(loop) > 4 or np.any(straight):
             rim = starts[loop][::-1]
             triangles = _planar_cap_triangles(work.vertices[rim])
             if triangles is None:

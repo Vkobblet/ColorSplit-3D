@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep straight edge subdivisions when capping small convex coplanar gaps.
+
 - Close bounded convex coplanar gaps with more than four edges.
 
 - Accept the bounded finer voxel candidate when both shape errors meet the configured limit.
