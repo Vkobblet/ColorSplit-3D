@@ -491,6 +491,44 @@ def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, 
         assert result is None
 
 
+
+@pytest.mark.parametrize("bottom_z,slot_x,expected", [
+    (18.2, 6, True),
+    (19.0, 6, False),
+    (18.2, 1.2, False),
+])
+def test_bounded_rim_extension_requires_full_concave_host_coverage(bottom_z, slot_x, expected, tmp_path):
+    from colorsplit.engine import _bool, _buried_interface_union, _normalize
+
+    model = _block_with_open_attachment(bottom_z)
+    original = color_block().mesh
+    pocket = tr.creation.box([1.4, 1.4, 10]).apply_translation([slot_x, 0, 18])
+    host = _bool("difference", original, pocket)
+    assert _one(host) and not host.is_convex
+    attachment = model.mesh.submesh([np.arange(len(original.faces), len(model.mesh.faces))], append=True)
+    model.mesh = tr.util.concatenate([host, attachment])
+    model.face_rgb = np.where(model.mesh.triangles_center[:, 2, None] > 0,
+                              [248, 61, 72], [62, 102, 220]).astype("uint8")
+    work = _normalize(model.mesh, 65)
+    assert _buried_interface_union(work) is None
+
+    repaired = _buried_interface_union(work, max_extension=1.0)
+    if not expected:
+        assert repaired is None
+        return
+
+    assert repaired is not None and _one(repaired)
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "bounded_interface_extension"
+    assert result.report["shape_directions"]["prepared_to_source"]["max_mm"] < 1.0
+    assert result.report["score"] == 1
+    output = tmp_path / "concave-extension.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
 def _subdivided_seam_block(gap, missing_face, offset=0.):
     model = _block_with_split_seam(gap, missing_face)
     mesh = model.mesh

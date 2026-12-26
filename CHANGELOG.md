@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify bounded planar rim extension into concave hosts with complete cap clearance.
+
 - Verify wrapped NEAREST materials in GLB scenes where other samplers already require the bilinear proof.
 
 - Verify repeat-equivalent clamp and mirror wrapping for GLB scenes with both filters declared NEAREST.
