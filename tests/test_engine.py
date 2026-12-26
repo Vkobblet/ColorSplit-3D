@@ -217,6 +217,41 @@ def test_local_cap_skips_recess_and_large_loop(depth, half_width):
     assert _local_planar_cap(work, 1.7) is None
 
 
+@pytest.mark.parametrize("radius,depth,expected", [(.36, 0., True), (1., 0., False), (.36, .2, False)])
+def test_local_cap_for_small_pentagonal_gap(radius, depth, expected, tmp_path):
+    from manifold3d import triangulate
+    from colorsplit.engine import _local_planar_cap, _normalize
+
+    model = color_block()
+    mesh = model.mesh
+    outer = np.array([[-12., -12.], [12., -12.], [12., 12.], [-12., 12.]])
+    angles = np.arange(5) * (-2 * np.pi / 5)
+    inner = radius * np.column_stack([np.cos(angles), np.sin(angles)])
+    ring_faces = triangulate([outer, inner])
+    ring_vertices = np.column_stack([np.vstack([outer, inner]), [18.] * 4 + [18. - depth] * 5])
+    ring = tr.Trimesh(ring_vertices, ring_faces, process=False)
+    mesh.update_faces(mesh.face_normals[:, 2] < .99)
+    model.mesh = tr.util.concatenate([mesh, ring])
+    model.face_rgb = np.where(model.mesh.triangles_center[:, 2, None] > 0,
+                              [248, 61, 72], [62, 102, 220]).astype("uint8")
+
+    work = _normalize(model.mesh, 65)
+    work.merge_vertices()
+    assert np.count_nonzero(np.bincount(work.edges_unique_inverse) == 1) == 5
+    assert _one(_local_planar_cap(work, 1.7)) == expected
+    if not expected:
+        return
+
+    result = split(model, Config(repair=True, samples=1024))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "local_planar_cap"
+    assert result.report["score"] == 1
+    output = tmp_path / "pentagonal-gap.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
 def _block_with_open_attachment(bottom_z):
     model = color_block()
     attachment = tr.creation.box([6, 6, 24 - bottom_z])
