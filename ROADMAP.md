@@ -14,7 +14,7 @@
 - The linear sampler audit can canonicalize a single-texel axis under clamp or mirror. Verify disjoint islands in multiple mirror tiles next.
 - The linear sampler audit covers fully clamped edge regions with exactly representable centers. Center crossings and single-texel axes that span address boundaries remain separate cases.
 - The linear sampler audit handles interior mirror tiles with reflection on odd tiles. Boundary-crossing mirror and clamped edge plateaus remain separate cases.
-- The linear sampler audit covers repeat-equivalent clamp on varying atlases, including transformed UVs and omitted magnification with authored LINEAR or NEAREST minification, explicit mixed non-mipmapped filters across active materials, and scenes with both filters declared NEAREST. General clamp and mirror sampling remain separate cases.
+- The linear sampler audit covers repeat-equivalent clamp on varying atlases, including transformed UVs and omitted magnification with authored LINEAR or NEAREST minification, explicit mixed non-mipmapped filters across active materials, and scenes with both filters declared NEAREST on one or more materials. General clamp and mirror sampling remain separate cases.
 - The bounded exact linear sampler proof covers zero-weight triangle, line and point contacts. Varying atlases with other wrap modes remain a separate case.
 - Non-mipmapped bilinear verification checks repeated texel copies within its work limit. Zero-weight boundary contacts remain a separate case.
 - Non-mipmapped linear filtering can pass when each triangle has uniform bilinear contributors. Diagonal support, actual color mixing and repeat seams have regression coverage.

@@ -702,13 +702,16 @@ def _linear_atlas_asset(tmp_path, corners, blue_texel, sampler, transform=None, 
     return _write(tmp_path / "diagonal-linear.glb", header, raw[20+size:])
 
 
-@pytest.mark.parametrize("min_filter,crossing,exported", [
-    (9728, False, True),
-    (None, False, False),
-    (9728, True, False),
+@pytest.mark.parametrize("min_filter,mag_filter,crossing,exported", [
+    (9728, None, False, True),
+    (None, None, False, False),
+    (9728, None, True, False),
+    (9728, 9728, False, True),
+    (9728, 9728, True, False),
 ])
-def test_mixed_material_filter_proof_includes_clamp_mapping(tmp_path, capsys, min_filter, crossing, exported):
-    clamp = {**_sampler(min_filter, None), "wrapS": 33071}
+def test_mixed_material_filter_proof_includes_clamp_mapping(
+        tmp_path, capsys, min_filter, mag_filter, crossing, exported):
+    clamp = {**_sampler(min_filter, mag_filter), "wrapS": 33071}
     left = .04 if crossing else .18
     corners = [[left, .18], [.25, .18], [left, .31]]
     asset = _linear_atlas_asset(tmp_path, corners, (7, 7), clamp, blue_sampler=_sampler(9728, 9729))

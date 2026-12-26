@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify wrapped NEAREST materials in GLB scenes where other samplers already require the bilinear proof.
+
 - Verify repeat-equivalent clamp and mirror wrapping for GLB scenes with both filters declared NEAREST.
 
 - Run bounded UV wrapping before the mandatory bilinear proof on GLB scenes with mixed material samplers.
