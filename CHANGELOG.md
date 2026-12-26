@@ -1,5 +1,7 @@
 # Changelog
 
+- Audit vertex RGB masking at verified GLB texel-center magnification coordinates.
+
 - Audit vertex RGB masking under proven nearest magnification on GLB textures.
 
 - Audit vertex RGB masking on GLB textures with proven uniform linear neighborhoods.
