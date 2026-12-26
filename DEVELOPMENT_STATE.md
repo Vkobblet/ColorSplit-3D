@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Vertex RGB masking at exact texel centers
+
+Base `a41400311985a132b0547afb760f5ff36b437583` ([PR #117](https://github.com/Vkobblet/ColorSplit-3D/pull/117), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51868647961), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51868641260/artifacts/17880916373)). An authored zero-scale transform with an exact texel center previously passed the filter proof but refused harmless vertex RGB variation. The existing footprint audit now runs in this scope. The contributing red channel and off-center transform still refuse. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k vertex-texel-center`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-texel-center-vertex-rgb)
+
 ## Vertex RGB masking with proven nearest magnification
 
 Base `2dbad9383f1c2141e7d3543d872db56d51b25294` ([PR #116](https://github.com/Vkobblet/ColorSplit-3D/pull/116), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51862966315), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51862959088/artifacts/17878882324)). Mipmapped GLB faces with verified fixed UVs and declared nearest magnification may now use the texel footprint audit for varying vertex RGB. A nonzero red texel at the sampled coordinate still refuses, and changing one UV corner prevents the filter proof. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k mipmapped_glb_magnification_on_fixed_face_uv`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-nearest-magnification-vertex-rgb)

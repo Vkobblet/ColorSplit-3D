@@ -545,22 +545,25 @@ def test_mixed_samplers_with_uniform_image_in_data_buffer(tmp_path, capsys, vary
         assert report["base_color_filter"] == "unsupported"
 
 
-@pytest.mark.parametrize("scale, mag_filter, min_filter, offset_delta, scope", [
-    ([0, 0], 9728, 9987, 0, "nearest_magnification"),
-    ([0, 0], 9728, 9729, 0, "nearest_magnification"),
-    ([0, 0.001], 9728, 9987, 0, "unsupported"),
-    ([0, 0], 9729, 9987, 0, "texel_center_magnification"),
-    ([0, 0], None, 9987, 0, "texel_center_magnification"),
-    ([0, 0], 9729, 9987, 0.125, "unsupported"),
-    ([0, 0], None, 9987, 0.125, "unsupported"),
-    ([0, 0], 9728, 12345, 0, "unsupported"),
+@pytest.mark.parametrize("scale, mag_filter, min_filter, offset_delta, scope, blue_red", [
+    ([0, 0], 9728, 9987, 0, "nearest_magnification", None),
+    ([0, 0], 9728, 9729, 0, "nearest_magnification", None),
+    ([0, 0.001], 9728, 9987, 0, "unsupported", None),
+    ([0, 0], 9729, 9987, 0, "texel_center_magnification", None),
+    ([0, 0], None, 9987, 0, "texel_center_magnification", None),
+    ([0, 0], 9729, 9987, 0.125, "unsupported", None),
+    ([0, 0], None, 9987, 0.125, "unsupported", None),
+    ([0, 0], 9728, 12345, 0, "unsupported", None),
+    pytest.param([0, 0], 9729, 9987, 0, "texel_center_magnification", 0, id="vertex-texel-center-masked"),
+    pytest.param([0, 0], 9729, 9987, 0, "texel_center_magnification", 1, id="vertex-texel-center-active"),
+    pytest.param([0, 0], 9729, 9987, .125, "unsupported", 0, id="vertex-texel-center-offset"),
 ])
-def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filter, min_filter, offset_delta, scope):
+def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filter, min_filter, offset_delta, scope, blue_red):
     controls = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/controls.py"))
     controls["generate"](tmp_path)
     source = load_model(tmp_path / "control__stacked-two.glb").mesh
     lower = source.triangles_center[:, 1] < -17
-    image = Image.fromarray(np.array([[[255, 0, 0], [0, 0, 255]]], dtype=np.uint8))
+    image = Image.fromarray(np.array([[[255, 0, 0], [blue_red or 0, 0, 255]]], dtype=np.uint8))
     scene = trimesh.Scene()
     for mask, name in ((lower, "red"), (~lower, "blue")):
         piece = source.submesh([mask], append=True)
@@ -581,18 +584,37 @@ def test_min_filter_on_constant_transformed_uv(tmp_path, capsys, scale, mag_filt
             "scale": scale,
             "offset": [(0.25 if material["name"] == "red" else 0.75) + offset_delta, 0.5],
         }}
-    asset = _write(tmp_path / "constant-uv.glb", header, raw[20+size:])
+    binary = raw[20 + size:]
+    if blue_red is not None:
+        primitive = next(p for mesh in header["meshes"] for p in mesh["primitives"]
+                         if header["materials"][p["material"]]["name"] == "blue")
+        attrs = primitive["attributes"]
+        count = header["accessors"][attrs["POSITION"]]["count"]
+        color = np.ones((count, 3), dtype="<f4")
+        color[0, 0] = .5
+        data = binary[8:] + color.tobytes()
+        header["buffers"][0]["byteLength"] = len(data)
+        views = header["bufferViews"]
+        views.append({"buffer": 0, "byteOffset": len(binary) - 8, "byteLength": color.nbytes})
+        accessors = header["accessors"]
+        accessors.append({"bufferView": len(views) - 1, "componentType": 5126,
+                          "count": count, "type": "VEC3"})
+        attrs["COLOR_0"] = len(accessors) - 1
+        binary = struct.pack("<I4s", len(data), b"BIN\0") + data
+    asset = _write(tmp_path / "constant-uv.glb", header, binary)
     output = tmp_path / "print.zip"
     code = main(["split", str(asset), "-o", str(output)])
     report = json.loads(capsys.readouterr().out)
     assert report["base_color_filter"] == scope
-    if scope != "unsupported":
+    if scope != "unsupported" and blue_red != 1:
         assert code == 0, report
         assert report["texture_probe"]["texel_cells"] == report["input_faces"]
         assert _material_colors(output) == {"#FF0000", "#0000FF"}
     else:
         assert code == 2 and not output.exists()
         assert report["reason"] == "texture_sampling_unavailable"
+        if blue_red == 1:
+            assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
 
 
 @pytest.mark.parametrize("u_range,min_filter,exported", [

@@ -418,10 +418,11 @@ def _footprints(model, source):
                 # A channel that is zero at every texel stays zero under filtering.
                 masked |= ~image.any(axis=(0, 1))
             if np.any(varying & ~masked):
-                # The importer proves fixed UVs for nearest magnification
-                # and equal contributing texels for uniform linear filtering.
+                # Each of these importer scopes guarantees that the nearest
+                # footprint represents the source filter on the face.
                 if model.base_color_filter not in (
-                    "nearest_declared", "nearest_magnification", "linear_uniform_neighborhood"
+                    "nearest_declared", "nearest_magnification", "texel_center_magnification",
+                    "linear_uniform_neighborhood",
                 ):
                     raise TextureAuditUnavailable("interpolated_vertex_color")
                 face_variation = np.any(vertex != vertex[:, :1], axis=1) & ~masked
