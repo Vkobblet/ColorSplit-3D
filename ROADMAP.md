@@ -25,7 +25,7 @@
 - Attachment repair checks the feasible sweep interval for thin convex hosts. For validated concave hosts it tests the endpoint and, if needed, the midpoint of the bounded sweep and certifies the full cap. Dependent caps can retry once against a validated joined host under the same per-rim sweep bound.
 - Bounded rim extension passes complete-contact controls and rejects partial contact, budget violations and recessed rims.
 - Buried interface repair supports simple concave planar contours. Exposed extensions still require their own geometry checks.
-- Opt-in repair unites two or three closed shells connected by volume overlap through Manifold. Nested shells, shells covered by their neighbors and merely touching shells skip this path.
+- Opt-in repair unites up to four closed shells connected by volume overlap through Manifold. Nested shells, shells covered by their neighbors and merely touching shells skip this path.
 - Opt-in repair welds numerical seams between open components without creating triangles. Larger gaps and incomplete boundary matches remain separate cases.
 - Opt-in interface repair can join an open attachment inside a convex body. Exposed and partially covered boundaries are refusal controls for this path.
 - Opt-in repair closes small convex coplanar polygonal gaps within the existing span and boundary limits, including straight sides subdivided by existing vertices. Recessed rims skip the local cap.

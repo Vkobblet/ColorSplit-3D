@@ -1,11 +1,11 @@
 {
-  "base_commit": "a1b0465e591b778dc838d427280050de242607bb",
-  "branch": "fix/union-three-overlapping-shells",
-  "scope": "Unite three connected overlapping closed shells with verified exterior contribution.",
+  "base_commit": "331f41ea1664071683243af36c0027fcf7a6b401",
+  "branch": "fix/union-four-connected-shells",
+  "scope": "Repair four closed shells with a connected positive-overlap graph.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #134 passed 478 local tests. Candidate verification details are recorded with the branch.",
+    "full": "Base PR #135 passed 483 tests. Candidate verification details are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -123,12 +123,14 @@
     "voxel_refinement_within_limit": "On the synthetic grooved control, both fine p95 values are 0.3833 mm. The coarse scores are 0.3250 mm and 0.5526 mm, so the previous selection refused at 0.45 mm despite a qualifying fine candidate. The 0.35 mm negative control still refuses.",
     "lion_finer_pitch": "At 65 mm the main group still has 69 open edges. At pitch 0.55 mm, voxel fill yields p95 of 7.612343 mm source-to-candidate and 0.511925 mm in reverse. The 0.85 mm result was 7.924573/0.800061 mm. The independent original GLB sampler refusal remains.",
     "small_polygonal_caps": "The synthetic pentagonal-gap GLB switches from voxel_close_fill to local_planar_cap and improves sampled p95 from 0.4417 to 0 mm. Independent re-import verifies both closed STLs, colors #FC8691 and #87AAEF, and zero assembled overlap. Oversize and recessed gaps still skip the local cap.",
-    "lion_component_visibility": "In the 65 mm lion main group at 0.55 mm pitch, none of the 156 misses above 1.5 mm for anchor 0 was a first hit in 26 axis and diagonal views. A separate isolated subset at anchors 64, 146 and 228 joins as a 268-face solid. The full GLB sampler outcome is separate.",
+    "lion_component_visibility": "At 65 mm and 0.55 mm pitch, none of the 156 misses on component 0 or 187 misses on component 228 above 1.5 mm was a first hit in any of the 26 tested axial and diagonal views.",
     "collinear_rim_caps": "The synthetic GLB with a subdivided straight rim switches from voxel_close_fill to local_planar_cap. Sampled p95 decreases from 0.4417 to 0 mm. Independent re-import verifies both colors and zero assembly overlap. A concave turn still skips the local cap.",
-    "three_overlapping_shells": "The synthetic three-shell GLB switches from voxel_close_fill to overlapping_shell_union, with sampled p95 improving from 0.425 to 0 mm. Independent STL/3MF re-import verifies both colors and zero overlap. Touching, separated, nested and collectively covered shells skip the exact repair."
+    "three_overlapping_shells": "The synthetic three-shell GLB switches from voxel_close_fill to overlapping_shell_union, with sampled p95 improving from 0.425 to 0 mm. Independent STL/3MF re-import verifies both colors and zero overlap. Touching, separated, nested and collectively covered shells skip the exact repair.",
+    "four_connected_shells": "The synthetic GLB switches from voxel closure to exact union, with sampled p95 improving from 0.7121 to 0 mm. Independent STL/3MF re-import verifies two closed parts, both colors and zero overlap. Three mutually overlapping shells plus a fourth touching shell skip this repair.",
+    "cow_closed_shell_subset": "At 65 mm the isolated CC0 cow anchors 44, 98, 152 and 334 join as a 242-face solid instead of a 26,168-face voxel result. Source-to-prepared p95 improves from 1.732152 to 0.926139 mm. The reverse direction improves from 0.789615 mm to below 0.000001 mm. The full model remains a sampler refusal."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check oblique visibility for the lion component anchored at face 228. From the repository root run `python ../colorsplit-verification/lion-geometry/visibility-witness.py 228 --diagonal` and compare the 26 first-hit views with the recorded six axial views. Keep shape acceptance and the original sampler refusal separate.",
+  "next_step": "Test remaining lion rims against the validated 268-face host made from anchors 64, 146 and 228. From the repository root run `python ../colorsplit-verification/lion-geometry/lion-closed-support.py` to record which isolated attachments join within the existing 1 mm limit.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -136,10 +138,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 134,
-    "commit": "a1b0465e591b778dc838d427280050de242607bb",
-    "pr_ci": 52002577948,
-    "windows_ci": 52002576661,
-    "windows_artifact": 17933226771
+    "pull_request": 135,
+    "commit": "331f41ea1664071683243af36c0027fcf7a6b401",
+    "pr_ci": 52016062581,
+    "windows_ci": 52016060496,
+    "windows_artifact": 17937848745
   }
 }

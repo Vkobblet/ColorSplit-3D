@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Connected volume overlaps for four closed shells
+
+Base `331f41ea1664071683243af36c0027fcf7a6b401` ([PR #135](https://github.com/Vkobblet/ColorSplit-3D/pull/135), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52016062581), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52016060496/artifacts/17937848745)). The four-shell synthetic GLB changes from voxel closure to exact union, with p95 moving from 0.7121 to 0 mm. Independent re-import verifies two closed STL parts, both 3MF colors and zero assembly overlap. A mutually overlapping trio and a fourth touching shell fail the connected positive-overlap check. Run `python -m pytest -q tests/test_engine.py -k 'four_closed_shells or four_shell_union'`.
+
+The four-shell CC0 cow subset at face anchors 44, 98, 152 and 334 moves from 26,168 voxel faces to 242 exact faces. The 65 mm subset's directed sampled p95 moves from 1.732152/0.789615 mm to 0.926139/below 0.000001 mm. On the lion, none of the 187 misses for component 228 was a first hit across 26 axial and diagonal views. Both original textured assets retain their sampler refusals. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Funion-four-connected-shells)
+
 ## Exact union of three overlapping closed shells
 
 Base `a1b0465e591b778dc838d427280050de242607bb` ([PR #134](https://github.com/Vkobblet/ColorSplit-3D/pull/134), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52002577948), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52002576661/artifacts/17933226771)). A three-shell synthetic GLB only used voxel closure on the base. All three shells now join by Manifold when connected by positive overlaps and each contributes volume outside the others. The sampled p95 goes from 0.425 to 0 mm. Independent re-import verifies two closed STL solids, both 3MF colors and zero overlap. Touching, disjoint, contained and collectively covered shells skip the exact repair. Run `python -m pytest -q tests/test_engine.py -k 'overlapping_closed_shells or closed_shell_union or three_shell_union'`.

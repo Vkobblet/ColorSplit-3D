@@ -1,6 +1,6 @@
 # Next steps
 
-- Check oblique visibility for the lion component anchored at face 228. From the repository root run `python ../colorsplit-verification/lion-geometry/visibility-witness.py 228 --diagonal` and compare the 26 first-hit views with the recorded six axial views. Keep shape acceptance and the original sampler refusal separate.
+- Test remaining lion rims against the validated 268-face host made from anchors 64, 146 and 228. From the repository root run `python ../colorsplit-verification/lion-geometry/lion-closed-support.py` to record which isolated attachments join within the existing 1 mm limit.
 - Cow group 1 has no single solid at 0.85 or 0.55 mm voxel pitch. At 1 mm the four-edge rims 20 and 22 have 0/36 samples inside the 396-face host, and their farthest sampled points are 7.465768 mm away. Rims 24 and 34 have 7/13 cap triangles certified at the same offset. Resume with separately verified support.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.

@@ -404,6 +404,37 @@ def test_three_shell_union_requires_exterior_volume_against_all_other_shells():
     assert _overlapping_shell_union(tr.util.concatenate(shells)) is None
 
 
+def test_repair_four_closed_shells_with_connected_volume_overlap(tmp_path):
+    model = color_block()
+    extensions = [
+        tr.creation.box([width, width, 4]).apply_translation([0, 0, z])
+        for width, z in ((6, 19.5), (5, 23), (4, 26.5))
+    ]
+    model.mesh = tr.util.concatenate([model.mesh, *extensions])
+    extra_faces = sum(len(mesh.faces) for mesh in extensions)
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (extra_faces, 1))))
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "overlapping_shell_union"
+    assert result.report["score"] == 1
+    output = tmp_path / "four-shells.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+def test_four_shell_union_rejects_isolated_touching_shell():
+    from colorsplit.engine import _bool, _intersect, _overlapping_shell_union
+
+    overlapping = [tr.creation.box([6, 6, 6]).apply_translation(center)
+                   for center in ((0, 0, 0), (2, 0, 0), (1, 2, 0))]
+    touching = tr.creation.box([2, 2, 2]).apply_translation([0, 0, -4])
+    assert all(_intersect(overlapping[i], overlapping[j]) > 0 for i, j in ((0, 1), (0, 2), (1, 2)))
+    assert all(_intersect(shell, touching) == 0 for shell in overlapping)
+    assert _one(_bool("union", *overlapping, touching))
+    assert _overlapping_shell_union(tr.util.concatenate([*overlapping, touching])) is None
+
+
 @pytest.mark.parametrize("offset, repaired", [(0, True), (11, False)])
 def test_concave_buried_cap_requires_complete_coverage(offset, repaired):
     from colorsplit.engine import _buried_interface_union, _normalize
