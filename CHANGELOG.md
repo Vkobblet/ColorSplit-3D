@@ -1,5 +1,7 @@
 # Changelog
 
+- Repair up to four closed shells with a connected graph of positive volume overlaps.
+
 - Join three closed shells connected by volume overlaps when all contribute exterior volume.
 
 - Keep straight edge subdivisions when capping small convex coplanar gaps.

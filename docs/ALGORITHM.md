@@ -24,7 +24,7 @@ With repair enabled, the solver can unite two closed positive shells directly if
 
 The solver can also cap convex three- or four-edge boundary loops. Each loop must fit within twice the repair pitch in diameter. Adjacent faces must lie on the same plane and outside the loop. A cap must still produce one positive watertight Manifold solid and pass the existing shape and color checks.
 
-The closed-shell repair handles two or three volumes joined by positive overlaps. Each shell needs exterior volume beyond the union of its neighbors. The boolean result must be a single validated solid.
+The closed-shell repair handles up to four volumes whose positive-overlap graph is connected. Each shell needs exterior volume beyond the union of its neighbors. The boolean result must be a single validated solid.
 
 For small groups of components, repair can also join an open attachment to closed bodies. It triangulates simple planar loops, including concave ones, with a total boundary budget of 64 edges. Each new triangle must lie strictly inside one existing convex body, as checked against that body's supporting planes. The solver then unions the complete components and applies the normal shape, color and assembly checks before export.
 

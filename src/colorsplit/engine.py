@@ -568,23 +568,25 @@ def _buried_interface_batch(components, max_extension):
 
 
 def _overlapping_shell_union(work):
-    """Unite two or three closed shells with connected volume overlap."""
+    """Unite up to four closed shells with connected volume overlap."""
     if not work.is_watertight or len(work.faces) > 50_000:
         return None
     components = work.split(only_watertight=False, repair=False)
-    if not 2 <= len(components) <= 3 or not all(_positive(part) for part in components):
+    count = len(components)
+    if not 2 <= count <= 4 or not all(_positive(part) for part in components):
         return None
     try:
-        connected_pairs = 0
-        for a, b in combinations(components, 2):
+        links = []
+        for i, j in combinations(range(count), 2):
+            a, b = components[i], components[j]
             overlap = _intersect(a, b)
             if overlap >= min(a.volume, b.volume) - OVERLAP_TOL_MM3:
                 return None
-            connected_pairs += overlap > OVERLAP_TOL_MM3
-        # For two or three shells this many overlapping pairs implies connectivity.
-        if connected_pairs < len(components) - 1:
+            if overlap > OVERLAP_TOL_MM3:
+                links.append((i, j))
+        if len(links) < count - 1 or len(tr.graph.connected_components(links, nodes=np.arange(count))) != 1:
             return None
-        if len(components) == 3:
+        if count > 2:
             for index, part in enumerate(components):
                 others = components[:index] + components[index + 1:]
                 exterior = _bool("difference", part, *others)
