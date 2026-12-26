@@ -788,3 +788,44 @@ def test_staged_bounded_extension_requires_verified_support(bottom_z, offset, ex
         roundtrip = json.loads(bundle.read("report.json"))["assembly_roundtrip"]
     assert roundtrip["roundtrip"] == "verified"
     assert roundtrip["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("bottom_z,offset,expected", [
+    (18.2, 0, True),
+    (19.0, 0, False),
+    (18.2, 3, False),
+])
+def test_extension_can_land_on_thin_concave_support(bottom_z, offset, expected, tmp_path):
+    from colorsplit.engine import _bool, _buried_interface_union, _normalize
+
+    original = color_block().mesh
+    tunnel = tr.creation.box([26, 8, 3]).apply_translation([0, 0, 16.2])
+    host = _bool("difference", original, tunnel)
+    # A gap in the thin roof only affects the offset negative control.
+    opening = tr.creation.box([2, 2, 3]).apply_translation([0, 4.0, 18])
+    host = _bool("difference", host, opening)
+    assert _one(host) and not host.is_convex
+    attachment = tr.creation.box([2, 2, 24 - bottom_z]).apply_translation(
+        [0, offset, (24 + bottom_z) / 2]
+    )
+    attachment.update_faces(attachment.face_normals[:, 2] > -0.99)
+    mesh = tr.util.concatenate([host, attachment])
+    rgb = np.where(mesh.triangles_center[:, 2, None] > 0, [248, 61, 72], [62, 102, 220])
+    model = SimpleNamespace(mesh=mesh, face_rgb=rgb.astype("uint8"), warnings=[])
+
+    work = _normalize(mesh, 65)
+    assert _buried_interface_union(work) is None
+    result = _buried_interface_union(work, max_extension=1)
+    if not expected:
+        assert result is None
+        return
+
+    assert _one(result)
+    split_result = split(model, Config(samples=1024, repair=True))
+    assert split_result.report["status"] == "accepted", split_result.report
+    assert split_result.report["normalization_method"] == "bounded_interface_extension"
+    assert split_result.report["score"] == 1
+    output = tmp_path / "thin-concave-extension.zip"
+    write_bundle(split_result, output)
+    with zipfile.ZipFile(output) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0

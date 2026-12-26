@@ -385,18 +385,10 @@ def _extend_planar_rim(part, loop, containers, concave_hosts, limit):
     if distance is not None:
         moved = rim + distance * normal
     else:
-        moved = rim + limit * normal
-        # Concave hosts have no single supporting-plane interval. Check the
-        # endpoint once and certify the whole cap against the same host.
-        for host in concave_hosts:
-            if not (np.all(moved > host.bounds[0]) and np.all(moved < host.bounds[1])):
-                continue
-            try:
-                if host.contains(rim).any():
-                    continue
-            except (ValueError, RuntimeError):
-                continue
-            if all(_cap_inside_concave_host(triangle, host) for triangle in moved[cap]):
+        # A thin concave host may be crossed before the sweep endpoint.
+        for step in (limit, limit * 0.5):
+            moved = rim + step * normal
+            if any(_swept_cap_inside_host(rim, moved, cap, host) for host in concave_hosts):
                 break
         else:
             return False
@@ -411,6 +403,17 @@ def _extend_planar_rim(part, loop, containers, concave_hosts, limit):
     part.vertices = np.vstack((part.vertices, moved))
     part.faces = np.vstack((part.faces, sides, end[cap]))
     return True
+
+
+def _swept_cap_inside_host(rim, moved, cap, host):
+    if not (np.all(moved > host.bounds[0]) and np.all(moved < host.bounds[1])):
+        return False
+    try:
+        if host.contains(rim).any():
+            return False
+    except (ValueError, RuntimeError):
+        return False
+    return all(_cap_inside_concave_host(triangle, host) for triangle in moved[cap])
 
 
 def _cap_inside_concave_host(cap, host):

@@ -1,5 +1,7 @@
 # Changelog
 
+- Check the sweep midpoint for a fully supported cap in a thin concave host.
+
 - Apply bounded rim extension on the retry against a validated joined host.
 
 - Restore `python -m benchmarks.run` alongside the existing benchmark script command.
