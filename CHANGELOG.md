@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify uniform bilinear contributors for declared glTF LINEAR minification with omitted magnification.
+
 - Certify omitted glTF magnification through uniform bilinear contributors when minification is declared nearest.
 
 - Audit vertex RGB masking at verified GLB texel-center magnification coordinates.
