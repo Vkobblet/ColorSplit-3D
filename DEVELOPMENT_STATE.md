@@ -1,5 +1,9 @@
 # Development checkpoint
 
+## Bounded wrapping with both filters declared nearest
+
+Base `29032d3befff06e5d7fc10c57b3d775e639c44d5` ([PR #124](https://github.com/Vkobblet/ColorSplit-3D/pull/124), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51920103309), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51920096122/artifacts/17901531717)). A scene with declared NEAREST filtering can now run bounded clamp or mirror mapping and the complete bilinear equivalence proof. Equal contributors guard against nearest tie changes after reflection. Mixed contributors and unproved UV crossings still refuse. BoxTextured now exports with score 1 over 20 audited cells and reimports #0100E1 and #008900 with zero overlap. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'linear_clamp or linear_mirror or wrap_sampler'`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-declared-nearest-wraps)
+
 ## Bounded texture wrapping across mixed materials
 
 Base `841adc9419757e329aac22b7d0b6314db10169ad` ([PR #123](https://github.com/Vkobblet/ColorSplit-3D/pull/123), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51913809796), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51913804762/artifacts/17898957529)). When one material requires a mandatory bilinear proof, another with NEAREST minification and omitted magnification can now use its bounded wrap mapping before the same proof. Missing minification and clamp-center crossings still refuse. BoxTextured goes from refusal to score 1 over 20 audited cells and reimports #0100E1 and #008900 with zero assembled overlap. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k mixed_material_filter`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-mixed-material-texture-wraps)
