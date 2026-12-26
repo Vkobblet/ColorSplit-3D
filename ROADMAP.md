@@ -28,7 +28,7 @@
 - Opt-in repair handles two overlapping closed shells through Manifold union. Nested and merely touching shells skip this path.
 - Opt-in repair welds numerical seams between open components without creating triangles. Larger gaps and incomplete boundary matches remain separate cases.
 - Opt-in interface repair can join an open attachment inside a convex body. Exposed and partially covered boundaries are refusal controls for this path.
-- Opt-in repair closes bounded planar gaps and skips the local cap when adjacent faces form a recess.
+- Opt-in repair closes small convex coplanar polygonal gaps within the existing span and boundary limits. Recessed rims skip the local cap.
 - Repair reports expose both directed shape errors. The CC0 crab has verified exterior deviations after voxel repair and remains a refusal control.
 - Closed GLB controls verify nearest magnification on a varying atlas when both authored UV scales are zero.
 - The small-texture audit recognizes constant material output when exact zero factors mask varying RGB channels. It still refuses unverified varying mipmapped atlases.

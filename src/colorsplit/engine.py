@@ -249,7 +249,7 @@ def _validate_weld(stitched):
 
 
 def _local_planar_cap(work, max_span):
-    """Close bounded triangular/quad gaps in an otherwise coplanar surface."""
+    """Close bounded convex gaps in an otherwise coplanar surface."""
     incidence = np.bincount(work.edges_unique_inverse, minlength=len(work.edges_unique))
     if np.any(incidence > 2):
         return None
@@ -263,6 +263,7 @@ def _local_planar_cap(work, max_span):
         return None
     face_ids = work.edges_face[boundary]
     remaining = set(edge_at)
+    caps = []
     while remaining:
         vertex = min(remaining)
         loop = []
@@ -271,7 +272,7 @@ def _local_planar_cap(work, max_span):
             edge = edge_at[vertex]
             loop.append(edge)
             vertex = int(ends[edge])
-        if len(loop) not in (3, 4):
+        if len(loop) < 3:
             return None
         a, b = work.vertices[edges[loop]].transpose(1, 0, 2)
         side = b - a
@@ -287,7 +288,15 @@ def _local_planar_cap(work, max_span):
                 or np.any(np.abs((neighbors - a[:, None]) @ normal) > 1e-5)
                 or np.any((np.cross(side[:, None], neighbors - a[:, None]) @ normal).min(axis=1) >= -1e-10)):
             return None
+        if len(loop) > 4:
+            rim = starts[loop][::-1]
+            triangles = _planar_cap_triangles(work.vertices[rim])
+            if triangles is None:
+                return None
+            caps.extend(rim[triangles])
     repaired = work.copy()
+    if caps:
+        repaired.faces = np.vstack((repaired.faces, caps))
     if tr.repair.fill_holes(repaired) and _one(repaired):
         return repaired
     return None

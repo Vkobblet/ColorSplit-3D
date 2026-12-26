@@ -1,5 +1,7 @@
 # Changelog
 
+- Close bounded convex coplanar gaps with more than four edges.
+
 - Accept the bounded finer voxel candidate when both shape errors meet the configured limit.
 
 - Preserve coincident seam repair when shorter segments differ by less than the tolerance from the longer supporting line.

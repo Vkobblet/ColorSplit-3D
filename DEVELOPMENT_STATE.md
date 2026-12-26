@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Bounded coplanar polygon caps
+
+Base `0b5f85666432e38d1cabb9bb9eca4322678d1ac9` ([PR #132](https://github.com/Vkobblet/ColorSplit-3D/pull/132), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51987917276), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51987917167/artifacts/17928027023)). A synthetic pentagonal gap now uses the local planar cap path. The original CLI fell back to voxel closure. Sampled p95 decreases from 0.4417 to 0 mm; independent ZIP re-import verifies two closed STL volumes, both 3MF colors and zero assembled overlap. The span limit, coplanar neighbors, convexity, simple-contour check and single-solid validation apply. Run `python -m pytest -q tests/test_engine.py -k pentagonal_gap`.
+
+In the SHA-pinned CC0 lion main group, component anchors 228 and 0 account for 187 and 156 samples exceeding 1.5 mm in the 1,200-sample run at 0.55 mm pitch, respectively. The six-axis first-hit check found zero visible samples among the 187 misses for anchor 228. This sample does not establish visibility at other angles. The lion main group already has six open contours of mixed geometry. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fcap-small-polygonal-gaps)
+
 ## Finer voxel candidate within both shape limits
 
 Base `3078dbe38ddc6319bac139e5366a1d3b5f1648e7` ([PR #131](https://github.com/Vkobblet/ColorSplit-3D/pull/131), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51980990296), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51980988483/artifacts/17924654588)). The 28 mm grooved synthetic control has coarse directed p95 of 0.3250/0.5526 mm and finer p95 of 0.3833/0.3833 mm. The base refuses at a 0.45 mm limit because one direction worsens. The candidate selects the finer repair and exports; the 0.35 mm control refuses. Run `python -m pytest -q tests/test_engine.py -k trade_error`.

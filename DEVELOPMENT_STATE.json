@@ -1,11 +1,11 @@
 {
-  "base_commit": "3078dbe38ddc6319bac139e5366a1d3b5f1648e7",
-  "branch": "fix/accept-voxel-refinement-within-shape-limit",
-  "scope": "Accept a bounded finer voxel repair when both directed p95 values meet the original limit.",
+  "base_commit": "0b5f85666432e38d1cabb9bb9eca4322678d1ac9",
+  "branch": "fix/cap-small-polygonal-gaps",
+  "scope": "Close small convex coplanar gaps with more than four edges.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #131 passed 471 local tests. Candidate CI evidence is linked from the draft PR.",
+    "full": "Base PR #132 passed 473 local tests. Candidate results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -121,10 +121,12 @@
     "coincident_seam_long_edge": "A synthetic two-color GLB switches from voxel_close_fill to coincident_seam_weld with sampled p95 0.4417 to 0 mm. Independent STL/3MF re-import verifies both colors and zero overlap. The beyond-tolerance control still refuses the seam path.",
     "lion_geometry": "At 65 mm and 0.85 mm pitch, source group 4 has three boundary edges. Its long edge missed a short-edge extension by 1.97e-8 mm, while the subdividing point is 7.68e-9 mm from the long line. The repaired patch closes via coincident_seam_weld; sampled directional p95 changes from 0.7393/0.7966 mm to below 0.000002 mm. Group 1 has 69 open edges and voxel_fill p95 7.924573/0.800061 mm. The original GLB still refuses texture_sampling_unavailable.",
     "voxel_refinement_within_limit": "On the synthetic grooved control, both fine p95 values are 0.3833 mm. The coarse scores are 0.3250 mm and 0.5526 mm, so the previous selection refused at 0.45 mm despite a qualifying fine candidate. The 0.35 mm negative control still refuses.",
-    "lion_finer_pitch": "At 65 mm the main group still has 69 open edges. At pitch 0.55 mm, voxel fill yields p95 of 7.612343 mm source-to-candidate and 0.511925 mm in reverse. The 0.85 mm result was 7.924573/0.800061 mm. The independent original GLB sampler refusal remains."
+    "lion_finer_pitch": "At 65 mm the main group still has 69 open edges. At pitch 0.55 mm, voxel fill yields p95 of 7.612343 mm source-to-candidate and 0.511925 mm in reverse. The 0.85 mm result was 7.924573/0.800061 mm. The independent original GLB sampler refusal remains.",
+    "small_polygonal_caps": "The synthetic pentagonal-gap GLB switches from voxel_close_fill to local_planar_cap and improves sampled p95 from 0.4417 to 0 mm. Independent re-import verifies both closed STLs, colors #FC8691 and #87AAEF, and zero assembled overlap. Oversize and recessed gaps still skip the local cap.",
+    "lion_component_visibility": "At 0.55 mm pitch in the 65 mm lion main group, anchors 228 and 0 account for 187 and 156 of the samples over 1.5 mm, respectively. None of the 187 anchor-228 samples are first hits in six axial views. This does not cover other viewing directions."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Attribute the lion main-group shape error to source components. From the repository root run `python ../colorsplit-verification/lion-geometry/component-errors.py`. It checks the input SHA and uses the same 65 mm scale, 0.55 mm pitch and 1,200 source samples as inspect. Use the anchor, sample count, p95, maximum and count over 1.5 mm to choose one exterior witness for a visibility check.",
+  "next_step": "Check whether the large lion errors on component anchor 0 are visible. From the repository root run `python ../colorsplit-verification/lion-geometry/visibility-witness.py 0` on the SHA-pinned 65 mm lion main group with 0.55 mm pitch. Record first-hit counts in six axial views and the worst visible witness. Anchor 228 had 187 samples above 1.5 mm and zero axial first hits among them.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -132,10 +134,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 131,
-    "commit": "3078dbe38ddc6319bac139e5366a1d3b5f1648e7",
-    "pr_ci": 51980990296,
-    "windows_ci": 51980988483,
-    "windows_artifact": 17924654588
+    "pull_request": 132,
+    "commit": "0b5f85666432e38d1cabb9bb9eca4322678d1ac9",
+    "pr_ci": 51987917276,
+    "windows_ci": 51987917167,
+    "windows_artifact": 17928027023
   }
 }
