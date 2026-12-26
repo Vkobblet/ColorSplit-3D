@@ -1,5 +1,7 @@
 # Changelog
 
+- Apply bounded rim extension on the retry against a validated joined host.
+
 - Restore `python -m benchmarks.run` alongside the existing benchmark script command.
 
 - Verify bounded planar rim extension into concave hosts with complete cap clearance.
