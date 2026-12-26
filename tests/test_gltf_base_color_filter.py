@@ -923,6 +923,9 @@ def test_linear_clamp_regions_agree_on_shared_center_vertex():
     (.25, 0., 9729, 0, None),     # Uniform off-center neighborhood.
     (31 / 64, 0., 9729, 2, None),  # Positive weights on two unlike texels.
     (.25, 1 / 1024, 9729, 2, None),  # Uniform neighborhood, but minification is possible.
+    pytest.param(5 / 16, 0., 9728, 0, "outside", id="vertex-red-outside-nearest-support"),
+    pytest.param(5 / 16, 0., 9728, 2, "center", id="vertex-red-at-nearest-center"),
+    pytest.param(5 / 16, 1 / 1024, 9728, 2, "outside", id="vertex-red-possible-minification"),
     pytest.param(5 / 16, 0., 9729, 0, "outside", id="vertex-red-outside-linear-support"),
     pytest.param(5 / 16, 0., 9729, 2, "center", id="vertex-red-at-linear-center"),
     pytest.param(5 / 16, 0., 9729, 2, "mixed", id="vertex-red-in-mixed-linear-support"),
@@ -981,9 +984,10 @@ def test_mipmapped_glb_magnification_on_fixed_face_uv(
         assert report["reason"] == "texture_sampling_unavailable"
         assert not output.exists()
         if vertex_case == "center":
-            assert report["base_color_filter"] == "linear_uniform_neighborhood"
+            expected_scope = "nearest_magnification" if mag_filter == 9728 else "linear_uniform_neighborhood"
+            assert report["base_color_filter"] == expected_scope
             assert report["texture_probe"]["unavailable"] == "interpolated_vertex_color"
-        if vertex_case == "mixed":
+        if vertex_case == "mixed" or delta:
             assert report["base_color_filter"] == "unsupported"
 
 
