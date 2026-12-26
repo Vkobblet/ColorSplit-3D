@@ -99,6 +99,7 @@ def base_color_filter_scope(document, materials, image_stats, fixed_face_uv_mate
     samplers = document.get("samplers", [])
     scope = None
     verify_linear = False
+    prove_optional_magnification = False
     for material in materials:
         pbr = material.get("pbrMetallicRoughness", {})
         ref = pbr.get("baseColorTexture")
@@ -139,6 +140,9 @@ def base_color_filter_scope(document, materials, image_stats, fixed_face_uv_mate
         if filters == (9729, 9729) and not texture.get("extensions"):
             verify_linear = True
             continue
+        if filters[0] == 9728 and "magFilter" not in sampler and not texture.get("extensions"):
+            prove_optional_magnification = True
+            continue
         if (filters[0] in (9984, 9985, 9986, 9987)
                 and filters[1] in (9728, 9729) and not texture.get("extensions")):
             # Decode the authored corners before deciding whether minification can occur.
@@ -156,6 +160,8 @@ def base_color_filter_scope(document, materials, image_stats, fixed_face_uv_mate
             scope = "nearest_declared"
     if verify_linear:
         return "unsupported" if scope == "nearest_assumed" else "linear_uniform_neighborhood"
+    if prove_optional_magnification and scope != "nearest_assumed":
+        return "optional_magnification_proof"
     return scope
 
 
