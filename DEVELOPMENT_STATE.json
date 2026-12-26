@@ -1,11 +1,11 @@
 {
-  "base_commit": "0b5f85666432e38d1cabb9bb9eca4322678d1ac9",
-  "branch": "fix/cap-small-polygonal-gaps",
-  "scope": "Close small convex coplanar gaps with more than four edges.",
+  "base_commit": "4a7e4114c71828ed5706274eac976b32bbc4a946",
+  "branch": "fix/cap-collinear-rim-vertices",
+  "scope": "Preserve straight boundary subdivisions during local coplanar capping.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #132 passed 473 local tests. Candidate results are recorded in the draft PR.",
+    "full": "Base PR #133 passed 476 local tests. Candidate results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -123,10 +123,11 @@
     "voxel_refinement_within_limit": "On the synthetic grooved control, both fine p95 values are 0.3833 mm. The coarse scores are 0.3250 mm and 0.5526 mm, so the previous selection refused at 0.45 mm despite a qualifying fine candidate. The 0.35 mm negative control still refuses.",
     "lion_finer_pitch": "At 65 mm the main group still has 69 open edges. At pitch 0.55 mm, voxel fill yields p95 of 7.612343 mm source-to-candidate and 0.511925 mm in reverse. The 0.85 mm result was 7.924573/0.800061 mm. The independent original GLB sampler refusal remains.",
     "small_polygonal_caps": "The synthetic pentagonal-gap GLB switches from voxel_close_fill to local_planar_cap and improves sampled p95 from 0.4417 to 0 mm. Independent re-import verifies both closed STLs, colors #FC8691 and #87AAEF, and zero assembled overlap. Oversize and recessed gaps still skip the local cap.",
-    "lion_component_visibility": "At 0.55 mm pitch in the 65 mm lion main group, anchors 228 and 0 account for 187 and 156 of the samples over 1.5 mm, respectively. None of the 187 anchor-228 samples are first hits in six axial views. This does not cover other viewing directions."
+    "lion_component_visibility": "At 0.55 mm pitch, anchors 228 and 0 account for 187 and 156 of the lion main-group samples above 1.5 mm, respectively. In six axial views neither set produced a first hit. Visibility at other angles and the original texture refusal are separate.",
+    "collinear_rim_caps": "The synthetic GLB with a subdivided straight rim switches from voxel_close_fill to local_planar_cap. Sampled p95 decreases from 0.4417 to 0 mm. Independent re-import verifies both colors and zero assembly overlap. A concave turn still skips the local cap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check whether the large lion errors on component anchor 0 are visible. From the repository root run `python ../colorsplit-verification/lion-geometry/visibility-witness.py 0` on the SHA-pinned 65 mm lion main group with 0.55 mm pitch. Record first-hit counts in six axial views and the worst visible witness. Anchor 228 had 187 samples above 1.5 mm and zero axial first hits among them.",
+  "next_step": "Check oblique visibility for the lion component anchored at face 0. From the repository root run `python ../colorsplit-verification/lion-geometry/visibility-witness.py 0 --diagonal` with the SHA-pinned 65 mm source and 0.55 mm pitch. Record first hits across the 26 signed axis and diagonal views. The six axial views found zero first hits among the 156 misses above 1.5 mm.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -134,10 +135,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 132,
-    "commit": "0b5f85666432e38d1cabb9bb9eca4322678d1ac9",
-    "pr_ci": 51987917276,
-    "windows_ci": 51987917167,
-    "windows_artifact": 17928027023
+    "pull_request": 133,
+    "commit": "4a7e4114c71828ed5706274eac976b32bbc4a946",
+    "pr_ci": 51995296714,
+    "windows_ci": 51995295687,
+    "windows_artifact": 17929464338
   }
 }

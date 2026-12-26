@@ -217,16 +217,25 @@ def test_local_cap_skips_recess_and_large_loop(depth, half_width):
     assert _local_planar_cap(work, 1.7) is None
 
 
-@pytest.mark.parametrize("radius,depth,expected", [(.36, 0., True), (1., 0., False), (.36, .2, False)])
-def test_local_cap_for_small_pentagonal_gap(radius, depth, expected, tmp_path):
+@pytest.mark.parametrize("radius,depth,midpoint,expected", [
+    (.36, 0., None, True),
+    (1., 0., None, False),
+    (.36, .2, None, False),
+    (.30, 0., -1., True),   # An extra vertex subdivides a straight side.
+    (.30, 0., -.8, False),  # The same vertex forms a concave turn.
+])
+def test_local_cap_for_small_pentagonal_gap(radius, depth, midpoint, expected, tmp_path):
     from manifold3d import triangulate
     from colorsplit.engine import _local_planar_cap, _normalize
 
     model = color_block()
     mesh = model.mesh
     outer = np.array([[-12., -12.], [12., -12.], [12., 12.], [-12., 12.]])
-    angles = np.arange(5) * (-2 * np.pi / 5)
-    inner = radius * np.column_stack([np.cos(angles), np.sin(angles)])
+    if midpoint is None:
+        angles = np.arange(5) * (-2 * np.pi / 5)
+        inner = radius * np.column_stack([np.cos(angles), np.sin(angles)])
+    else:
+        inner = radius * np.array([[-1., -1.], [-1., 1.], [1., 1.], [1., -1.], [0., midpoint]])
     ring_faces = triangulate([outer, inner])
     ring_vertices = np.column_stack([np.vstack([outer, inner]), [18.] * 4 + [18. - depth] * 5])
     ring = tr.Trimesh(ring_vertices, ring_faces, process=False)

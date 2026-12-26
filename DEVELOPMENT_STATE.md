@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Local caps with straight boundary subdivisions
+
+Base `4a7e4114c71828ed5706274eac976b32bbc4a946` ([PR #133](https://github.com/Vkobblet/ColorSplit-3D/pull/133), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51995296714), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51995295687/artifacts/17929464338)). A GLB with a straight rim side divided by an existing vertex now uses a local cap. The rim normal is measured across the complete loop, and a straight subdivision must continue forward. Triangulation preserves the boundary vertices. The same control with a concave turn skips the local cap. CLI sampled p95 decreases from 0.4417 mm to 0 mm. Independent re-import verifies two closed STL solids, colors #FC8691 and #87AAEF, and zero overlap. Run `python -m pytest -q tests/test_engine.py -k pentagonal_gap`.
+
+At 65 mm and 0.55 mm pitch, none of the 156 samples above the lion component-0 shape threshold were first hits in six axial views. That result adds to the zero axial first hits among 187 misses for component 228. The repair acceptance and the original texture refusal are unchanged for the full asset. The next check adds oblique views. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fcap-collinear-rim-vertices)
+
 ## Bounded coplanar polygon caps
 
 Base `0b5f85666432e38d1cabb9bb9eca4322678d1ac9` ([PR #132](https://github.com/Vkobblet/ColorSplit-3D/pull/132), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51987917276), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/51987917167/artifacts/17928027023)). A synthetic pentagonal gap now uses the local planar cap path. The original CLI fell back to voxel closure. Sampled p95 decreases from 0.4417 to 0 mm; independent ZIP re-import verifies two closed STL volumes, both 3MF colors and zero assembled overlap. The span limit, coplanar neighbors, convexity, simple-contour check and single-solid validation apply. Run `python -m pytest -q tests/test_engine.py -k pentagonal_gap`.
