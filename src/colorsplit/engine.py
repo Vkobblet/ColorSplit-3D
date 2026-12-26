@@ -7,6 +7,7 @@ coaxial, straight cylindrical joints and a verified approach along that normal.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from itertools import combinations
 import time
 
 import numpy as np
@@ -567,20 +568,29 @@ def _buried_interface_batch(components, max_extension):
 
 
 def _overlapping_shell_union(work):
-    """Unite two closed solids when both overlap and contribute volume."""
+    """Unite two or three closed shells with connected volume overlap."""
     if not work.is_watertight or len(work.faces) > 50_000:
         return None
     components = work.split(only_watertight=False, repair=False)
-    if len(components) != 2 or not all(_positive(part) for part in components):
+    if not 2 <= len(components) <= 3 or not all(_positive(part) for part in components):
         return None
-    a, b = components
     try:
-        overlap = _intersect(a, b)
-        # Each shell must contribute material outside the other. A nested
-        # shell may represent an intentional cavity and is left to existing repair.
-        if not OVERLAP_TOL_MM3 < overlap < min(a.volume, b.volume) - OVERLAP_TOL_MM3:
+        connected_pairs = 0
+        for a, b in combinations(components, 2):
+            overlap = _intersect(a, b)
+            if overlap >= min(a.volume, b.volume) - OVERLAP_TOL_MM3:
+                return None
+            connected_pairs += overlap > OVERLAP_TOL_MM3
+        # For two or three shells this many overlapping pairs implies connectivity.
+        if connected_pairs < len(components) - 1:
             return None
-        joined = _bool("union", a, b)
+        if len(components) == 3:
+            for index, part in enumerate(components):
+                others = components[:index] + components[index + 1:]
+                exterior = _bool("difference", part, *others)
+                if not _positive(exterior) or exterior.volume <= OVERLAP_TOL_MM3:
+                    return None
+        joined = _bool("union", *components)
     except (ValueError, RuntimeError):
         return None
     return joined if _one(joined) else None

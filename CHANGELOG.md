@@ -1,5 +1,7 @@
 # Changelog
 
+- Join three closed shells connected by volume overlaps when all contribute exterior volume.
+
 - Keep straight edge subdivisions when capping small convex coplanar gaps.
 
 - Close bounded convex coplanar gaps with more than four edges.

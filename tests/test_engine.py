@@ -368,6 +368,42 @@ def test_closed_shell_union_requires_each_shell_to_overlap_and_contribute(size, 
     assert _overlapping_shell_union(tr.util.concatenate([block, other])) is None
 
 
+@pytest.mark.parametrize("center,expected", [
+    (25.5, True),
+    (26., False),  # The third shell only touches.
+    (26.5, False),
+    (20., False),  # The third shell is contained.
+])
+def test_repair_three_overlapping_closed_shells(center, expected, tmp_path):
+    from colorsplit.engine import _normalize, _overlapping_shell_union
+
+    model = color_block()
+    middle = tr.creation.box([6, 6, 6.5]).apply_translation([0, 0, 20.75])
+    tip = tr.creation.box([4, 4, 4]).apply_translation([0, 0, center])
+    model.mesh = tr.util.concatenate([model.mesh, middle, tip])
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (len(middle.faces) + len(tip.faces), 1))))
+    result = _overlapping_shell_union(_normalize(model.mesh, 65))
+    assert _one(result) == expected
+    if not expected:
+        return
+
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "overlapping_shell_union"
+    assert result.report["score"] == 1
+    output = tmp_path / "three-shells.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+def test_three_shell_union_requires_exterior_volume_against_all_other_shells():
+    from colorsplit.engine import _overlapping_shell_union
+
+    shells = [tr.creation.box([6, 6, 6]).apply_translation([x, 0, 0]) for x in (-2, 0, 2)]
+    assert _overlapping_shell_union(tr.util.concatenate(shells)) is None
+
+
 @pytest.mark.parametrize("offset, repaired", [(0, True), (11, False)])
 def test_concave_buried_cap_requires_complete_coverage(offset, repaired):
     from colorsplit.engine import _buried_interface_union, _normalize
