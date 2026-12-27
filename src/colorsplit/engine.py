@@ -464,7 +464,7 @@ def _cap_inside_concave_host(cap, host):
 
 
 def _buried_interface_union(work, max_extension=0.0):
-    """Join covered attachments, then retry against the validated result once."""
+    """Join covered attachments, then retry once against the resulting solids."""
     if work.is_watertight or len(work.faces) > 50_000:
         return None
     components = work.split(only_watertight=False, repair=False)
@@ -477,10 +477,13 @@ def _buried_interface_union(work, max_extension=0.0):
             return None
         joined, opened = batch
         if not opened:
-            return joined
+            return joined if _one(joined) else None
         if len(joined.faces) + sum(len(part.faces) for part in opened) > 50_000:
             return None
-        components = [joined, *opened]
+        supports = joined.split(only_watertight=False, repair=False)
+        if len(supports) + len(opened) > 16:
+            return None
+        components = [*supports, *opened]
     return None
 
 
@@ -569,7 +572,7 @@ def _buried_interface_batch(components, max_extension):
         joined = _bool("union", *(part for part in components if id(part) not in pending_ids))
     except (ValueError, RuntimeError):
         return None
-    return (joined, pending) if _one(joined) else None
+    return (joined, pending) if _positive(joined) else None
 
 
 def _overlapping_shell_union(work):

@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Pending bridge between validated closed supports
+
+Base `74bf85e85daef56c0aa48ed6859ff73c45f84e72` ([PR #137](https://github.com/Vkobblet/ColorSplit-3D/pull/137), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52029754546), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52029753014/artifacts/17944396109)). The one pending-attachment retry can now use separate intermediate closed solids as supports. Both rims must certify, and the final union must be a single validated solid. On the synthetic GLB, the local repair replaces voxel closure and reduces sampled p95 from 0.7337 to 0 mm. Re-import verifies two closed STL parts, both 3MF colors and zero assembled overlap. Touching and separated bridge rims still skip this exact path. Run `python -m pytest -q tests/test_engine.py -k pending_bridge`.
+
+On the SHA-pinned 65 mm CC0 lion, the isolated components at anchors 381 and 453 join as a 92-face secondary solid. Its volume intersection with the 268-face body is zero, and exact shell union skips the two solids. The original GLB remains a texture refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fretry-bridge-between-closed-supports)
+
 ## Attachment caps spanning overlapping supports
 
 Base `bebaee5584adb25d0df9b7a7d55b1efd23b8c650` ([PR #136](https://github.com/Vkobblet/ColorSplit-3D/pull/136), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52023748639), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52023746808/artifacts/17941917155)). When no attachment can join against the original supports, the solver can now certify the same cap against the validated exact union of overlapping supports. On the two-color synthetic GLB, p95 moves from 0.7881 to 0 mm. Independent re-import verifies two closed STL parts, colors #FC8691 and #87AAEF, and zero assembly overlap. Merely touching and separated supports skip the exact repair. Run `python -m pytest -q tests/test_engine.py -k span_overlapping_closed_hosts`.
