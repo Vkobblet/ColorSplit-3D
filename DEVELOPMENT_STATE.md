@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## One bounded rim extension on a bridge
+
+Base `43ba6dd535e0830ec8657dc90219987f66768987` ([PR #138](https://github.com/Vkobblet/ColorSplit-3D/pull/138), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52036804014), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52036804208/artifacts/17945659679)). A pending bridge may extend one rim if every other rim is already fully supported. The candidate's synthetic GLB uses bounded extension in place of the base's voxel closure, with p95 improving from 0.7337 to 0 mm. Independent ZIP re-import verifies two closed STL solids, both 3MF colors and zero assembly overlap. A gap over 1 mm and a bridge requiring two sweeps still skip the exact path. Run `python -m pytest -q tests/test_engine.py -k pending_bridge`.
+
+The 268-face and 92-face CC0 lion supports have zero overlap at 65 mm. Their nearest sampled distances to the other surface are both 4.277864 mm, and zero of 4,000 samples per body lie within 1 mm. The full textured lion retains its sampler refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fextend-one-rim-of-verified-bridge)
+
 ## Pending bridge between validated closed supports
 
 Base `74bf85e85daef56c0aa48ed6859ff73c45f84e72` ([PR #137](https://github.com/Vkobblet/ColorSplit-3D/pull/137), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52029754546), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52029753014/artifacts/17944396109)). The one pending-attachment retry can now use separate intermediate closed solids as supports. Both rims must certify, and the final union must be a single validated solid. On the synthetic GLB, the local repair replaces voxel closure and reduces sampled p95 from 0.7337 to 0 mm. Re-import verifies two closed STL parts, both 3MF colors and zero assembled overlap. Touching and separated bridge rims still skip this exact path. Run `python -m pytest -q tests/test_engine.py -k pending_bridge`.
