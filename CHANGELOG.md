@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse input checks and the original overlap across all six directions of a joint inspection.
+
 - Extend straight extraction diagnostics to assemblies of up to five solid candidates.
 
 - Add optional first-hit visibility counts for source deviations in geometry inspection.

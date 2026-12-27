@@ -88,3 +88,29 @@ def test_section_interpolates_edges_instead_of_using_only_existing_vertices():
     bands = _band_profiles(cone,_frame("+Z"),4)
     for (z,points),radius in zip(bands,(4.,3.,2.,1.)):
         assert np.max(np.linalg.norm(points,axis=1)) == pytest.approx(radius)
+
+
+def test_joint_audit_measures_original_overlap_once(tmp_path, monkeypatch):
+    from colorsplit import clearance_pocket
+    from colorsplit.body_audit import audit
+
+    base, insert = shapes()
+    path = tmp_path / "joint.glb"
+    scene = trimesh.Scene([base.apply_scale(.001), insert.apply_scale(.001)])
+    path.write_bytes(scene.export(file_type="glb"))
+    intersect = clearance_pocket._intersect
+    original_pairs = []
+
+    def count_intersection(first, second):
+        if not original_pairs or (first is original_pairs[0][0] and second is original_pairs[0][1]):
+            original_pairs.append((first, second))
+        return intersect(first, second)
+
+    monkeypatch.setattr(clearance_pocket, "_intersect", count_intersection)
+    # Find the host ID without relying on the GLB writer's node ordering.
+    groups = audit(path, target_mm=12)["source_groups"]
+    host, = [group["group"] for group in groups if max(group["extent_mm"]) > 10]
+    report = audit(path, target_mm=12, joint=(host, 3 - host))["pocket_trial"]
+    assert len(original_pairs) == 1
+    base, insert = original_pairs[0]
+    assert report["directions"] == [fit_pocket(base, insert, d)[0] for d in DIRECTIONS]

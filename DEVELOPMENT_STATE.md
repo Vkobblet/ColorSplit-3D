@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse joint preflight across six directions
+
+Base `f3ee6e87bde2b1446194b8df0c72d96c0fbef3ae` ([PR #145](https://github.com/Vkobblet/ColorSplit-3D/pull/145), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52092673118), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52092672523/artifacts/17969945274)). `inspect --joint` now validates the two input solids and measures their starting overlap once per directional audit. The regression measures six original-pair intersection calls on the base and one on the candidate. Individual direction records are identical to six standalone calls. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_face_sweep.py`.
+
+The one-band CC0 giraffe host/group 2 trial at 65 mm and 0.52 mm pitch starts with 618.053919 mm³ overlap. Five directions pass at 0.25 mm requested gap with zero measured intersection for the swept clearance envelope. The least material removal is 875.707092 mm³ (0.9873%) for -X. +Z refuses at 10072.019742 mm³ (11.3559%) against the 8% cap. The full joint report matches the base byte for byte. This evidence is for one pair. The strict textured model retains its sampler refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-joint-pair-checks)
+
 ## Straight extraction audit for five solid candidates
 
 Base `501fa89a7f12f5873c3b2a4b470ca09407c2b434` ([PR #144](https://github.com/Vkobblet/ColorSplit-3D/pull/144), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52086059365), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52086057584/artifacts/17967190456)). A five-box GLB now reaches the geometry-only assembly trial and returns ten pairs, thirty direction checks and a certified digital extraction order. A six-group control still refuses. Run `python -m pytest -q tests/test_body_audit.py tests/test_assembly_audit.py`.

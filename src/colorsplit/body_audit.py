@@ -177,14 +177,13 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             except (ValueError,RuntimeError) as e:
                 report["assembly_diagnostic_warning"] = str(e)
     if joint is not None:
-        from .clearance_pocket import DIRECTIONS, fit_pocket
+        from .clearance_pocket import fit_pocket_directions
         base, insert = joint
         if base == insert or base not in candidates or insert not in candidates:
             raise ValueError("Pocket trial requires two different reconstructed source-group IDs.")
         report["pocket_trial"] = {
             "host_group":base, "insert_group":insert, "other_groups_checked":False,
             "surface_fidelity_checked":False, "physically_printed":False,
-            "directions":[fit_pocket(candidates[base],candidates[insert],direction,gap=joint_gap,bands=joint_bands)[0]
-                          for direction in DIRECTIONS],
+            "directions":fit_pocket_directions(candidates[base], candidates[insert], gap=joint_gap, bands=joint_bands),
         }
     return report
