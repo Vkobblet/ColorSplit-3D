@@ -1,11 +1,11 @@
 {
-  "base_commit": "43ba6dd535e0830ec8657dc90219987f66768987",
-  "branch": "fix/extend-one-rim-of-verified-bridge",
-  "scope": "Extend one unsupported rim when the other rims of the same attachment are fully buried.",
+  "base_commit": "adf9c3ae890644cb0f9956f2b04abc034fd89629",
+  "branch": "fix/extend-both-verified-bridge-rims",
+  "scope": "Extend both rims of a two-rim bridge only when both caps certify.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #138 passed 491 tests. Candidate verification details are recorded in the draft PR.",
+    "full": "Base PR #139 passed 494 local tests. Candidate verification is recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -133,10 +133,12 @@
     "pending_bridge": "Synthetic GLB uses buried_interface_union instead of voxel_close_fill, with sampled p95 improving from 0.7337 to 0 mm. Re-import verifies two closed STL parts, both 3MF colors and zero overlap. The bridge with a touching or separated rim still skips the local repair.",
     "lion_secondary_support": "At 65 mm the isolated CC0 lion components at anchors 381 and 453 join as a 92-face solid, with zero volume overlap against the previously verified 268-face body. Exact closed-shell union confirms they do not join. The original textured file remains a sampler refusal.",
     "one_rim_bridge_extension": "The synthetic bridged GLB uses bounded_interface_extension instead of voxel_close_fill. Sampled p95 improves from 0.7337 to 0 mm. Independent re-import verifies two closed STL parts, both 3MF colors and zero overlap. A gap over 1 mm or two unsupported rims still skip the local repair.",
-    "lion_host_gap": "The 268-face and 92-face lion supports have zero volume overlap. At 65 mm their nearest sampled points are 4.277864 mm apart from the other surface in each direction, with zero of 4,000 samples within 1 mm on either body."
+    "lion_host_gap": "The 268-face and 92-face lion supports have zero volume overlap. At 65 mm their nearest sampled points are 4.277864 mm apart from the other surface in each direction, with zero of 4,000 samples within 1 mm on either body.",
+    "two_rim_bridge_extension": "The synthetic GLB uses bounded_interface_extension instead of voxel_close_fill. Shape p95 improves from 0.7337 to 0 mm. Independent re-import verifies two closed STL parts, both colors and zero overlap. An out-of-range second rim still prevents exact repair.",
+    "lion_rim_distances": "Lion anchors 0 and 50 have 34/36 and 80/108 rim samples within 1 mm of the primary support. Anchors 352, 433 and 443 have 33/63, 19/135 and 19/135 near the secondary support. No tested rim has samples within 1 mm of both."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure how close the remaining lion rims get to each validated support at 65 mm. From the repository root run `python ../colorsplit-verification/lion-geometry/lion-bridge-witnesses.py`. Record the nearest sampled point and the sample count within 1 mm for each host. Use the distances as a diagnostic before testing complete cap coverage.",
+  "next_step": "Check whether the remaining lion rims near different supports approach each other. Run `python ../colorsplit-verification/lion-geometry/lion-open-rim-pairs.py` from the repository root. Record minimum sampled separation and counts within the 0.01 mm seam tolerance in both directions before attempting any seam repair.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -144,10 +146,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 138,
-    "commit": "43ba6dd535e0830ec8657dc90219987f66768987",
-    "pr_ci": 52036804014,
-    "windows_ci": 52036804208,
-    "windows_artifact": 17945659679
+    "pull_request": 139,
+    "commit": "adf9c3ae890644cb0f9956f2b04abc034fd89629",
+    "pr_ci": 52042927419,
+    "windows_ci": 52042926400,
+    "windows_artifact": 17949745933
   }
 }

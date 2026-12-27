@@ -936,7 +936,8 @@ def test_buried_interface_can_use_a_validated_repaired_host(bottom_z, expected, 
     (23.5, 28., 0., False),
     (23.5, 28.25, 1., True),
     (23.5, 27.5, 1., False),  # Outside the sweep limit.
-    (24.25, 28.25, 1., False),  # Both rims would need extension.
+    (24.25, 28.25, 1., True),   # Both rims can seat within the limit.
+    (24.25, 27.5, 1., False),  # Only one of the gaps is within the limit.
 ])
 def test_pending_bridge_can_join_two_validated_supports(bottom, bridge_top, sweep, expected, tmp_path):
     from colorsplit.engine import _buried_interface_union, _normalize

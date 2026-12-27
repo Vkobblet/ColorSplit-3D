@@ -1,5 +1,7 @@
 # Changelog
 
+- Extend both open rims of a bridge when both satisfy the existing sweep and cap checks.
+
 - Permit a bounded extension on one bridge rim when every other rim is fully buried.
 
 - Keep validated intermediate solids for a pending bridge in the single local repair retry.

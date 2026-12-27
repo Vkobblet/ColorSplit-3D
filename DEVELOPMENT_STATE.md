@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Bounded extension of both bridge rims
+
+Base `adf9c3ae890644cb0f9956f2b04abc034fd89629` ([PR #139](https://github.com/Vkobblet/ColorSplit-3D/pull/139), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52042927419), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52042926400/artifacts/17949745933)). A two-rim bridge can extend both rims on a temporary copy. Each must satisfy the existing displacement and cap-clearance checks before the bridge is updated. On a synthetic GLB, sampled p95 improves from 0.7337 to 0 mm. Independent re-import verifies two closed STLs, colors #FC8691 and #87AAEF, and zero assembled overlap. The out-of-range second-rim control still skips exact repair. Run `python -m pytest -q tests/test_engine.py -k pending_bridge`.
+
+On the SHA-pinned 65 mm CC0 lion, rims 0 and 50 yield 34/36 and 80/108 samples within 1 mm of the primary support. Rims 352, 433 and 443 yield 33/63, 19/135 and 19/135 near the secondary support. No rim has samples within 1 mm of both. These samples do not certify cap coverage. The original GLB remains a sampler refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fextend-both-verified-bridge-rims)
+
 ## One bounded rim extension on a bridge
 
 Base `43ba6dd535e0830ec8657dc90219987f66768987` ([PR #138](https://github.com/Vkobblet/ColorSplit-3D/pull/138), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52036804014), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52036804208/artifacts/17945659679)). A pending bridge may extend one rim if every other rim is already fully supported. The candidate's synthetic GLB uses bounded extension in place of the base's voxel closure, with p95 improving from 0.7337 to 0 mm. Independent ZIP re-import verifies two closed STL solids, both 3MF colors and zero assembly overlap. A gap over 1 mm and a bridge requiring two sweeps still skip the exact path. Run `python -m pytest -q tests/test_engine.py -k pending_bridge`.

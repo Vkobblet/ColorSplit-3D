@@ -555,10 +555,20 @@ def _buried_interface_batch(components, max_extension):
                 caps.extend(triangles)
             else:
                 unsupported.append(indices)
-        if unsupported and (max_extension <= 0 or len(unsupported) != 1
-                            or not _extend_planar_rim(part, unsupported[0], containers, concave_hosts, max_extension)):
-            pending.append(part)
-            continue
+        if unsupported:
+            bridge = len(unsupported) == 2 and not caps
+            if max_extension <= 0 or (len(unsupported) != 1 and not bridge):
+                pending.append(part)
+                continue
+            # A failed second extension must leave the original bridge
+            # available for the next batch against the new supports.
+            trial = part.copy() if bridge else part
+            if not all(_extend_planar_rim(trial, rim, containers, concave_hosts, max_extension)
+                       for rim in unsupported):
+                pending.append(part)
+                continue
+            if bridge:
+                part.vertices, part.faces = trial.vertices, trial.faces
         if caps:
             part.faces = np.vstack((part.faces, caps))
         part.fix_normals()

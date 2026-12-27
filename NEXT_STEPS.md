@@ -1,6 +1,6 @@
 # Next steps
 
-- Measure how close the remaining lion rims get to each validated support at 65 mm. From the repository root run `python ../colorsplit-verification/lion-geometry/lion-bridge-witnesses.py`. Record the nearest sampled point and the sample count within 1 mm for each host. Use the distances as a diagnostic before testing complete cap coverage.
+- Check whether the remaining lion rims near different supports approach each other. Run `python ../colorsplit-verification/lion-geometry/lion-open-rim-pairs.py` from the repository root. Record minimum sampled separation and counts within the 0.01 mm seam tolerance in both directions before attempting any seam repair.
 - Cow group 1 has no single solid at 0.85 or 0.55 mm voxel pitch. At 1 mm the four-edge rims 20 and 22 have 0/36 samples inside the 396-face host, and their farthest sampled points are 7.465768 mm away. Rims 24 and 34 have 7/13 cap triangles certified at the same offset. Resume with separately verified support.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.
