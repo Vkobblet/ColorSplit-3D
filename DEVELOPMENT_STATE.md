@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## First-hit samples in repair diagnostics
+
+Base `84e634fe370cfa732dd04cfd2fdc20a618bb85f3` ([PR #143](https://github.com/Vkobblet/ColorSplit-3D/pull/143), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52080287885), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52080287150/artifacts/17964606550)). With `inspect --check-visible-deviation`, each sample over 1.5 mm can count once as a first hit against its cleaned source group in 26 axial and diagonal directions. A ray work limit is explicit in the report. The nested-shell CLI control reports zero first hits for nine inner-shell samples above the reference, and the exposed sample control counts a surface point once. Run `python -m pytest -q tests/test_body_audit.py`.
+
+The CC0 giraffe at 65 mm stays within the 0.52 mm grid budget. Group 1 p95 is 2.162105/0.502297 mm versus 2.177292/0.549530 mm at 0.55 mm. It retains 83/1,200 samples above 1.5 mm, with anchors 188, 346 and 324 contributing 30/66, 12/20 and 11/21. None of the 83 is a first hit in the 26 directions tested. This finite screen leaves the strict texture refusal and shape gate in effect. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Finspect-visible-repair-deviation)
+
 ## Source island deviations in geometry inspection
 
 Base `3e98bc3c59a5de61aaebfe41bfe60c094ffa5589` ([PR #142](https://github.com/Vkobblet/ColorSplit-3D/pull/142), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52073886467), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52073885044/artifacts/17962015811)). The existing source-to-candidate samples now identify up to five islands ranked by hits above the 1.5 mm reference. On nested synthetic shells the group p95 is 0.425 mm, and the diagnostic identifies nine inner-shell samples above 1.5 mm with a maximum of 29.675 mm. The separate stacked-two split still passes independent STL/3MF re-import with zero assembled overlap. Run `python -m pytest -q tests/test_body_audit.py`.

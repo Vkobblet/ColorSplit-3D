@@ -1,10 +1,17 @@
 """Private/local geometry diagnostic; never emits printable parts."""
 
+from itertools import product
+
 import numpy as np
 import trimesh
 
 from .engine import Config, _closest, _intersect, _prepared, _sample
 from .io import load_geometry_groups
+
+
+_VIEW_DIRECTIONS = np.array([d for d in product((-1, 0, 1), repeat=3) if any(d)], dtype=float)
+_VIEW_DIRECTIONS /= np.linalg.norm(_VIEW_DIRECTIONS, axis=1, keepdims=True)
+_MAX_VISIBILITY_FACE_SAMPLES = 2_000_000
 
 
 def _clean(mesh):
@@ -15,7 +22,29 @@ def _clean(mesh):
     return m
 
 
-def _source_deviation(components, face_ids, distances, limit):
+def _first_hit_samples(mesh, points):
+    visible = np.zeros(len(points), dtype=bool)
+    offset = np.linalg.norm(mesh.extents) + 1.0
+    for direction in _VIEW_DIRECTIONS:
+        pending = np.flatnonzero(~visible)
+        if not len(pending):
+            break
+        # Bound the temporary triangle/ray pairs returned by the ray index.
+        for start in range(0, len(pending), 16):
+            batch = pending[start:start + 16]
+            targets = points[batch]
+            locations, ray_ids, _ = mesh.ray.intersects_location(
+                targets - offset * direction, np.broadcast_to(direction, targets.shape),
+                multiple_hits=False,
+            )
+            if not len(ray_ids):
+                continue
+            matched = np.linalg.norm(locations - targets[ray_ids], axis=1) <= 1e-5
+            visible[batch[ray_ids[matched]]] = True
+    return visible
+
+
+def _source_deviation(mesh, components, points, face_ids, distances, limit, *, check_visibility):
     outliers = distances > limit
     report = {
         "threshold_mm": limit,
@@ -24,6 +53,17 @@ def _source_deviation(components, face_ids, distances, limit):
         "islands_with_deviation": 0,
         "islands": [],
     }
+    visible = None
+    if check_visibility:
+        if len(mesh.faces) * report["above_threshold_samples"] > _MAX_VISIBILITY_FACE_SAMPLES:
+            report["visibility"] = {"status": "ray_budget_exceeded"}
+        else:
+            visible = _first_hit_samples(mesh, points[outliers])
+            report["visibility"] = {
+                "status": "measured",
+                "directions": len(_VIEW_DIRECTIONS),
+                "first_hit_samples": int(np.count_nonzero(visible)),
+            }
     if not report["above_threshold_samples"]:
         return report
 
@@ -46,10 +86,15 @@ def _source_deviation(components, face_ids, distances, limit):
         }
         for anchor in ranked[:5]
     ]
+    if visible is not None:
+        for island in report["islands"]:
+            island["first_hit_samples"] = int(np.count_nonzero(
+                visible & (outlier_anchors == island["first_clean_face"])))
     return report
 
 
-def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, joint=None, joint_gap=.25, joint_bands=1):
+def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
+          joint=None, joint_gap=.25, joint_bands=1, check_visible_deviation=False):
     if not np.isfinite(target_mm) or not 1 <= target_mm <= 400:
         raise ValueError("Audit size must be in [1, 400] mm.")
     if repair_pitch_mm is not None and (not np.isfinite(repair_pitch_mm) or not .25 <= repair_pitch_mm <= 2):
@@ -101,7 +146,8 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, jo
                            candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)),
                            candidate_volume_mm3=float(piece.volume),
                            source_deviation=_source_deviation(
-                               components, face_ids, source_distances, cfg.max_shape_error_mm))
+                               m, components, source, face_ids, source_distances, cfg.max_shape_error_mm,
+                               check_visibility=check_visible_deviation))
                 candidates[idx] = piece
         results.append(out)
     # Positional overlap only; this deliberately does not claim an insertion path.

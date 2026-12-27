@@ -1,11 +1,11 @@
 {
-  "base_commit": "3e98bc3c59a5de61aaebfe41bfe60c094ffa5589",
-  "branch": "fix/localize-source-repair-deviation",
-  "scope": "Localize high source-to-candidate distances by cleaned source island in geometry inspection.",
+  "base_commit": "84e634fe370cfa732dd04cfd2fdc20a618bb85f3",
+  "branch": "fix/inspect-visible-repair-deviation",
+  "scope": "Measure first-hit visibility of source geometry deviations from 26 sampled directions.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Nested shells have group p95 below 1.5 mm while the localized report identifies inner-shell distances above 25 mm.",
-    "full": "502 tests passed on the verified base. Current suite results are recorded in the draft PR.",
+    "synthetic": "The nested-shell CLI reports zero first hits among nine inner-shell outliers. An exterior surface point counts once and blocked or missed points count zero.",
+    "full": "503 tests passed on the verified base. Current suite results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -140,10 +140,11 @@
     "lion_rim_pairs": "All six sampled rim pairs across the primary and secondary support groups have zero samples within the 0.01 mm seam tolerance in either direction. The closest measured pair is 4.814070 mm (anchor 0 versus 433 or 443). Keep the original textured lion refusal separate.",
     "mipmapped_fixed_face_omitted_mag": "Repainted CC BY 4.0 Cesium BoxTextured with magFilter omitted passes with 20 checked footprints. Re-import verifies two closed STL print parts, red and blue 3MF materials and zero overlap.",
     "giraffe_strict_baseline": "At 65 mm, the pinned CC0 giraffe refuses with texture_sampling_unavailable and zero attempted cuts before and after the fix. 64 of 598 triangles have constant UVs.",
-    "giraffe_geometry_inspect": "Group 1 at 65 mm has 422 faces, 12 islands, 6 closed, and 70 open edges. At 0.85 mm candidate pitch p95 is 2.386752/0.800407 mm and 92/1200 source samples exceed 1.5 mm. At 0.55 mm p95 is 2.177292/0.549530 mm and 84/1200 exceed the reference. Anchor 188 leads at both pitches."
+    "giraffe_geometry_inspect": "Group 1 at 65 mm has 422 faces, 12 islands, 6 closed, and 70 open edges. At 0.85 mm candidate pitch p95 is 2.386752/0.800407 mm and 92/1200 source samples exceed 1.5 mm. At 0.55 mm p95 is 2.177292/0.549530 mm and 84/1200 exceed the reference. Anchor 188 leads at both pitches.",
+    "giraffe_visibility_052": "At 65 mm and 0.52 mm pitch, group 1 p95 is 2.162105/0.502297 mm and 83/1200 samples exceed 1.5 mm. Anchors 188, 346, 324 contribute 30/66, 12/20 and 11/21. All 83 above-reference samples register zero first hits across 26 directions."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Test the bounded 0.52 mm voxel candidate for the CC0 giraffe. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52`. Compare group 1 in both directions with the 0.55 mm result and record the counts for cleaned face anchors 188, 346 and 324, or the grid-limit refusal. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
+  "next_step": "Measure assembly constraints for the CC0 giraffe at 65 mm. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --check-assembly`. Record limb-to-body overlap and whether any straight extraction direction survives the diagnostic trim. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -151,10 +152,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 142,
-    "commit": "3e98bc3c59a5de61aaebfe41bfe60c094ffa5589",
-    "pr_ci": 52073886467,
-    "windows_ci": 52073885044,
-    "windows_artifact": 17962015811
+    "pull_request": 143,
+    "commit": "84e634fe370cfa732dd04cfd2fdc20a618bb85f3",
+    "pr_ci": 52080287885,
+    "windows_ci": 52080287150,
+    "windows_artifact": 17964606550
   }
 }

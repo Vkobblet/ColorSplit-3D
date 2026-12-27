@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- Use source island deviation counts from geometry inspection to prioritize the giraffe body repair.
+- Check positional overlap and straight extraction of the giraffe limbs. At 0.52 mm pitch all 83 sampled body deviations above 1.5 mm were occluded or missed in the 26-direction first-hit screen.
 
 - The pinned CC0 cow first refuses its mipmapped sampler. Use the geometry-only diagnostic to measure repair independently.
 
