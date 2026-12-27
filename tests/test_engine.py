@@ -1061,3 +1061,28 @@ def test_extension_can_land_on_thin_concave_support(bottom_z, offset, expected, 
     write_bundle(split_result, output)
     with zipfile.ZipFile(output) as bundle:
         assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("reject_direct", [False, True])
+def test_voxel_repair_checks_direct_fill_after_closed_candidate_rejection(monkeypatch, reject_direct):
+    from colorsplit import engine
+
+    original = engine._voxel_volume
+    attempts = []
+
+    def reconstruct(filled, pitch, origin):
+        attempts.append(filled)
+        if len(attempts) == 1 or reject_direct:
+            return None
+        return original(filled, pitch, origin)
+
+    monkeypatch.setattr(engine, "_voxel_volume", reconstruct)
+    result = split(_grooved_block_with_open_corner(), Config(target_mm=32, samples=1024, repair=True))
+    assert len(attempts) == 2
+    assert not np.array_equal(*attempts)
+    if reject_direct:
+        assert result.report["reason"] == "repair_not_single_solid"
+    else:
+        assert result.report["normalization_method"] == "voxel_fill"
+        assert result.report["status"] == "accepted"
+        assert all(_one(part.mesh) for part in result.parts)

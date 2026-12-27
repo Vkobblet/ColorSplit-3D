@@ -700,13 +700,13 @@ def _prepared(source, c):
     # Marching cubes is a deliberately bounded, opt-in fallback. Measure its distortion.
     origin = grid.transform[:3, 3] - 2*pitch
     closed = _voxel_volume(filled, pitch, origin)
-    if closed is None:
-        return None, "repair_not_single_solid"
     direct_fill = ndimage.binary_fill_holes(shell)
     if np.any(direct_fill & ~shell) and not np.array_equal(direct_fill, filled):
         direct = _voxel_volume(direct_fill, pitch, origin)
-        if direct is not None and _voxel_fill_is_closer(source, direct, closed):
+        if direct is not None and (closed is None or _voxel_fill_is_closer(source, direct, closed)):
             return direct, "voxel_fill"
+    if closed is None:
+        return None, "repair_not_single_solid"
     return closed, "voxel_close_fill"
 
 
