@@ -60,4 +60,25 @@ def test_retries_priority_when_first_choice_severs_a_part():
     trial = audit_assembly([wall,beam])
     assert trial["priority_order"] == [2,1]
     assert len(trial["allocation_failures"]) == 1
+    assert trial["trimmed_pair_intersections"][0]["groups"] == [1, 2]
     assert trial["trimmed_pair_intersections"][0]["intersection_mm3"] < 1e-6
+
+
+def test_allocation_reuses_verified_pair_intersections(monkeypatch):
+    from colorsplit import assembly_audit
+
+    original_intersect = assembly_audit._intersect
+    measurements = []
+
+    def measure(first, second):
+        measurements.append((first, second))
+        return original_intersect(first, second)
+
+    monkeypatch.setattr(assembly_audit, "_intersect", measure)
+    base = box([10, 10, 10], [0, 0, 0])
+    insert = box([10, 10, 10], [8, 0, 0])
+    parts, pairs, order, failures = assembly_audit._allocate([base, insert])
+    assert order == (0, 1)
+    assert not failures
+    assert pairs == [{"groups": [1, 2], "intersection_mm3": 0.0}]
+    assert sum(first is parts[0] and second is parts[1] for first, second in measurements) == 1
