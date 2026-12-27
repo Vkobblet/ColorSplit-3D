@@ -139,6 +139,7 @@ def test_inspect_bounds_straight_extraction_to_five_groups(tmp_path, count):
                          check=True, capture_output=True, text=True)
     report = json.loads(run.stdout)
     assert len(report["source_groups"]) == count
+    assert report["assembly_checked"] is (count == 5)
     if count == 6:
         assert "assembly_trial" not in report
         assert "2–5 solid candidates" in report["assembly_diagnostic_warning"]

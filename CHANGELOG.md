@@ -1,5 +1,7 @@
 # Changelog
 
+- Set the assembly diagnostic status when direction testing runs.
+
 - Reject invalid joint options before loading the input mesh.
 
 - Add `inspect --joint-direction` for single-axis joint diagnostics.

@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Report completed assembly direction checks
+
+Base `271c199f134aeae8a858a182f31687f11bcf4f52` ([PR #149](https://github.com/Vkobblet/ColorSplit-3D/pull/149), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52120433652), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52120432605/artifacts/17980394264)). The five-group CLI control previously returned `assembly_checked: false` alongside 30 direction records. The flag now indicates that the diagnostic reached direction testing. A six-group skip keeps the flag false. The trial separately reports certification and physical fit. Run `python -m pytest -q tests/test_body_audit.py tests/test_assembly_audit.py`.
+
+The CC0 giraffe's group 5 pair at 65 mm, 0.52 mm pitch, six bands and 0.25 mm gap passes along -Z. It removes 739.450857 mm³ over 6.365585 mm, with zero swept and seated overlap. Independently tested groups 2–5 span 738.578234–740.702329 mm³ at the same travel. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-assembly-check-status)
+
 ## Validate joint options before mesh loading
 
 Base `6cf634607b67da4f2962745cab3abbc288439385` ([PR #148](https://github.com/Vkobblet/ColorSplit-3D/pull/148), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52114044886), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52114044509/artifacts/17978331384)). A bad signed axis, gap or band count now returns its configuration error before loading the model. The three regressions used a missing model path to prove the validation order. Run `python -m pytest -q tests/test_clearance_pocket.py`.
