@@ -114,3 +114,22 @@ def test_joint_audit_measures_original_overlap_once(tmp_path, monkeypatch):
     assert len(original_pairs) == 1
     base, insert = original_pairs[0]
     assert report["directions"] == [fit_pocket(base, insert, d)[0] for d in DIRECTIONS]
+
+
+@pytest.mark.parametrize("bands", [1, 6])
+def test_pocket_builds_each_projected_hull_once(bands, monkeypatch):
+    from colorsplit import clearance_pocket
+
+    convex_hull = clearance_pocket.ConvexHull
+    hull_calls = []
+
+    def count_hull(points):
+        hull_calls.append(len(points))
+        return convex_hull(points)
+
+    monkeypatch.setattr(clearance_pocket, "ConvexHull", count_hull)
+    base, insert = shapes()
+    report, host = fit_pocket(base, insert, "+Z", bands=bands)
+    assert report["passed"] and host.is_volume
+    assert report["swept_gap_envelope_intersection_mm3"] == 0
+    assert len(hull_calls) == 3 * bands
