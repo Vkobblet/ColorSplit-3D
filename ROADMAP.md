@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- Use the five-solid assembly diagnostic for a body with four limbs. The giraffe has four overlapping limb-to-body pairs, each between 616 and 619 mm³ at 65 mm. For the giraffe body and first limb, six bands reduce -Z removal from 921.6 to 740.1 mm³. +Z exceeds the 8% host-removal budget with either envelope. The group 3 -Z trial removes 738.6 mm³ with zero measured sweep overlap. Check group 4 at the same axis and gap.
+- Use the five-solid assembly diagnostic for a body with four limbs. The giraffe has four overlapping limb-to-body pairs, each between 616 and 619 mm³ at 65 mm. For the giraffe body and first limb, six bands reduce -Z removal from 921.6 to 740.1 mm³. +Z exceeds the 8% host-removal budget with either envelope. The group 3 -Z trial removes 738.6 mm³ with zero measured sweep overlap. Group 4 uses 740.7 mm³ for the same -Z clearance and travel. Check group 5 at the same settings.
 
 - The pinned CC0 cow first refuses its mipmapped sampler. Use the geometry-only diagnostic to measure repair independently.
 

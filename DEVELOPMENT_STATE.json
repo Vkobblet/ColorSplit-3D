@@ -1,10 +1,10 @@
 {
-  "base_commit": "56a1021e34ff4794c1aac2aa32008f7bb16aaba4",
-  "branch": "perf/select-joint-direction",
-  "scope": "Trial one specified joint direction without constructing five other directional envelopes.",
+  "base_commit": "6cf634607b67da4f2962745cab3abbc288439385",
+  "branch": "fix/validate-joint-options-before-repair",
+  "scope": "Preflight joint axis, gap and band count before loading or repairing meshes.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Selected -Z diagnostic entry equals the same entry in the six-direction CLI run. The option without a joint pair exits with an explicit error.",
+    "synthetic": "Invalid joint axis, gap and bands now report their configuration errors before inspecting a missing input.",
     "full": "509 tests passed on the verified base. Current suite results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
@@ -145,10 +145,11 @@
     "giraffe_assembly_052": "At size 65 mm, pre-trim limb-to-body overlaps range from 616.6617 to 618.5255 mm³. The first allocation leaves 0.000001131 mm³ maximum pair intersection. A sampled body-first +Z order exists with no complete continuous certificate.",
     "giraffe_joint_052": "Host 1 and limb 2 start with 618.053919 mm³ overlap. At 0.25 mm requested gap, five directions pass with zero swept intersection. -X removes 875.707092 mm³, the least. +Z removes 11.3559% and exceeds the 8% cap.",
     "giraffe_joint_six_bands_052": "For host 1 and limb 2 at 65 mm and 0.25 mm requested gap, -Z removes 740.100969 mm³ (0.8344%) with six bands and passes with zero swept and seated overlap. +Z still requires 11.3559% removal and refuses.",
-    "giraffe_joint_group3_052": "At 65 mm, 0.52 mm pitch, six bands and 0.25 mm gap, group 3 -Z removes 738.578234 mm³ with 6.365585 mm travel and zero swept or seated intersections. Five directions pass; +Z exceeds the 8% allowance."
+    "giraffe_joint_group3_052": "At 65 mm, 0.52 mm pitch, six bands and 0.25 mm gap, group 3 -Z removes 738.578234 mm³ with 6.365585 mm travel and zero swept or seated intersections. Five directions pass; +Z exceeds the 8% allowance.",
+    "giraffe_joint_group4_052": "At 65 mm, 0.52 mm repair pitch, six bands and 0.25 mm requested gap, group 4 -Z removes 740.702329 mm³ with travel 6.365585 mm and zero swept and seated overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Compare giraffe limb group 4 against groups 2 and 3 at -Z. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --joint 1 4 --joint-gap 0.25 --joint-bands 6 --joint-direction=-Z`. Record host volume removed, swept intersection and travel. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
+  "next_step": "Complete the pair-only -Z comparison for giraffe limb group 5. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --joint 1 5 --joint-gap 0.25 --joint-bands 6 --joint-direction=-Z`. Record host volume removed, swept intersection and travel. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -156,10 +157,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 147,
-    "commit": "56a1021e34ff4794c1aac2aa32008f7bb16aaba4",
-    "pr_ci": 52107325518,
-    "windows_ci": 52107324281,
-    "windows_artifact": 17975089796
+    "pull_request": 148,
+    "commit": "6cf634607b67da4f2962745cab3abbc288439385",
+    "pr_ci": 52114044886,
+    "windows_ci": 52114044509,
+    "windows_artifact": 17978331384
   }
 }

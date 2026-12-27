@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Validate joint options before mesh loading
+
+Base `6cf634607b67da4f2962745cab3abbc288439385` ([PR #148](https://github.com/Vkobblet/ColorSplit-3D/pull/148), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52114044886), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52114044509/artifacts/17978331384)). A bad signed axis, gap or band count now returns its configuration error before loading the model. The three regressions used a missing model path to prove the validation order. Run `python -m pytest -q tests/test_clearance_pocket.py`.
+
+The six-band CC0 giraffe host/group 4 joint at 65 mm, 0.52 mm repair pitch and 0.25 mm gap passes in -Z. It removes 740.702329 mm³ with 6.365585 mm travel and zero swept or seated intersection. The same pair trial for groups 2 and 3 removed 740.100969 and 738.578234 mm³, respectively. Each trial covers its own pair. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fvalidate-joint-options-before-repair)
+
 ## Run a single joint direction on demand
 
 Base `56a1021e34ff4794c1aac2aa32008f7bb16aaba4` ([PR #147](https://github.com/Vkobblet/ColorSplit-3D/pull/147), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52107325518), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52107324281/artifacts/17975089796)). For repeated joint diagnostics with a known axis, `inspect --joint-direction=-Z` performs one directional envelope trial. The default command still tests all six directions. The synthetic CLI compares the selected result with its equivalent entry in the full report and checks that the option requires a joint pair. Run `python -m pytest -q tests/test_clearance_pocket.py`.
