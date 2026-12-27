@@ -1,5 +1,7 @@
 # Changelog
 
+- Identify unreconstructed source groups and their volume methods in assembly and joint diagnostics.
+
 - Reject duplicate or out-of-range joint group IDs before reconstructing meshes.
 
 - Reuse verified pair intersections in the assembly report.

@@ -151,3 +151,22 @@ def test_inspect_bounds_straight_extraction_to_five_groups(tmp_path, count):
     assert trial["sampled_extraction_order_not_certified"] is None
     assert trial["mounting_clearance_verified"] is trial["physical_fit_verified"] is False
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_assembly_and_joint_name_the_unreconstructed_source_group(tmp_path):
+    closed = trimesh.creation.box()
+    opened = closed.copy().apply_translation([2, 0, 0])
+    opened.update_faces(np.arange(len(opened.faces)) != 0)
+    path = tmp_path / "mixed.glb"
+    path.write_bytes(trimesh.Scene([closed, opened]).export(file_type="glb"))
+
+    report = audit(path, check_assembly=True)
+    opened_group, = [g["group"] for g in report["source_groups"] if g["open_edges"]]
+    reason = f"{opened_group} (single_volume_required)"
+    assert reason in report["assembly_diagnostic_warning"]
+    assert not report["assembly_checked"]
+    assert "assembly_trial" not in report
+
+    with pytest.raises(ValueError) as error:
+        audit(path, joint=(1, 2))
+    assert reason in str(error.value)
