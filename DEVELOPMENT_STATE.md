@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse verified overlap after assembly trimming
+
+Base `45ea135155a549036ab4ab794756486657e1cc5b` ([PR #150](https://github.com/Vkobblet/ColorSplit-3D/pull/150), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52128362336), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52128362129/artifacts/17984335505)). Assembly allocation now reports the intersections already verified during trimming, mapping the pair IDs back to source group order. The regression tracks one final pair measurement instead of two. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+For the SHA-pinned CC0 giraffe at 65 mm, both 0.85 and 0.52 mm pitches trim successfully on the first order. Trimmed volume is 2583.335877 and 2470.650961 mm³, respectively. Maximum residual intersections are 0.000000428 and 0.000001131 mm³. Both report the same sampled extraction sequence starting with body +Z, with no continuous certificate. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-trimmed-pair-volumes)
+
 ## Report completed assembly direction checks
 
 Base `271c199f134aeae8a858a182f31687f11bcf4f52` ([PR #149](https://github.com/Vkobblet/ColorSplit-3D/pull/149), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52120433652), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52120432605/artifacts/17980394264)). The five-group CLI control previously returned `assembly_checked: false` alongside 30 direction records. The flag now indicates that the diagnostic reached direction testing. A six-group skip keeps the flag false. The trial separately reports certification and physical fit. Run `python -m pytest -q tests/test_body_audit.py tests/test_assembly_audit.py`.

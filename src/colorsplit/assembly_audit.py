@@ -94,13 +94,14 @@ def _allocate(meshes):
     failures = []
     for order in list(orders)[:8]:
         try:
-            pieces, _ = trim_overlaps([meshes[i] for i in order])
+            pieces, pairs = trim_overlaps([meshes[i] for i in order])
         except (ValueError,RuntimeError) as e:
             failures.append({"priority_order":[i+1 for i in order],"reason":str(e)})
             continue
         ordered = [pieces[order.index(i)] for i in indices]
-        pairs = [dict(groups=[i+1,j+1],intersection_mm3=_intersect(a,b))
-                 for i,a in enumerate(ordered) for j,b in enumerate(ordered) if i<j]
+        for pair in pairs:
+            pair["groups"] = sorted(order[position - 1] + 1 for position in pair["groups"])
+        pairs.sort(key=lambda pair: pair["groups"])
         return ordered, pairs, order, failures
     return None, [], (), failures
 

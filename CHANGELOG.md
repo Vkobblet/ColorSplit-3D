@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse verified pair intersections in the assembly report.
+
 - Set the assembly diagnostic status when direction testing runs.
 
 - Reject invalid joint options before loading the input mesh.
