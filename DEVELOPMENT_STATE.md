@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Omitted magnification with fixed face UVs
+
+Base `b93d6409dfbcd6df41205584ca2aebaf3b074c8e` ([PR #141](https://github.com/Vkobblet/ColorSplit-3D/pull/141), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52055296378), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52055296034/artifacts/17954272363)). Two new synthetic positives refused before the change and pass with the existing uniform bilinear proof. A mixed neighborhood and a varying corner still refuse. A local repainted BoxTextured derivative (geometry © 2017 Cesium, CC BY 4.0) with its magnification filter removed goes from zero cuts to one accepted cut. Independent ZIP re-import verifies two closed STL parts, red and blue assembly materials, and zero overlap. Full suite: 502 passed on Debian 13, Python 3.12.14, Qt offscreen. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'omitted-mag and mipmapped'`.
+
+The SHA-pinned CC0 giraffe at 65 mm still refuses its sampler before the first cut. It has a 512 × 512 atlas, minFilter 9987 and omitted magFilter. Only 64 of 598 faces have fixed UVs. Geometry is the next independent check. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-omitted-mag-on-fixed-mipmapped-faces)
+
 ## Numerical seam subdivision on multiple sides
 
 Base `b4e9ebd29a9897205292463a6d5e890c1020d416` ([PR #140](https://github.com/Vkobblet/ColorSplit-3D/pull/140), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52048634678), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52048633612/artifacts/17951936537)). The existing conforming subdivision now handles several sides of a coarse triangle in a numerical seam. Opposite winding, unique pairing, the 0.01 mm tolerance and single-solid validation apply. The synthetic GLB moves from voxel closure to paired seam weld, with p95 going from 0.4417 to 0.0036 mm. Independent re-import verifies closed STLs, colors #FC8691 and #87AAEF, and zero overlap. Run `python -m pytest -q tests/test_engine.py -k subdivide_multiple_sides`.
