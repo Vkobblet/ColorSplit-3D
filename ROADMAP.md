@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- Check positional overlap and straight extraction of the giraffe limbs. At 0.52 mm pitch all 83 sampled body deviations above 1.5 mm were occluded or missed in the 26-direction first-hit screen.
+- Use the five-solid assembly diagnostic for a body with four limbs. The giraffe has four overlapping limb-to-body pairs, each between 616 and 619 mm³ at 65 mm. The next joint trial measures swept clearance for one limb.
 
 - The pinned CC0 cow first refuses its mipmapped sampler. Use the geometry-only diagnostic to measure repair independently.
 
