@@ -158,3 +158,18 @@ def test_invalid_pocket_options_fail_before_model_loading(tmp_path, options, mes
     with pytest.raises(ValueError) as error:
         audit(tmp_path / "missing.glb", joint=(1, 2), **options)
     assert message in str(error.value)
+
+
+@pytest.mark.parametrize("joint", [(1, 1), (0, 2), (1, 3)])
+def test_invalid_joint_groups_fail_before_reconstruction(tmp_path, monkeypatch, joint):
+    from colorsplit import body_audit
+
+    path = tmp_path / "joint.glb"
+    path.write_bytes(trimesh.Scene(shapes()).export(file_type="glb"))
+
+    def unexpected_repair(*args):
+        pytest.fail("An invalid joint pair must be rejected before reconstruction")
+
+    monkeypatch.setattr(body_audit, "_prepared", unexpected_repair)
+    with pytest.raises(ValueError, match="source-group IDs"):
+        body_audit.audit(path, target_mm=12, repair_pitch_mm=.85, joint=joint)

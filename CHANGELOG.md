@@ -1,5 +1,7 @@
 # Changelog
 
+- Reject duplicate or out-of-range joint group IDs before reconstructing meshes.
+
 - Reuse verified pair intersections in the assembly report.
 
 - Set the assembly diagnostic status when direction testing runs.

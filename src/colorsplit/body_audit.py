@@ -108,6 +108,10 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
     groups, warnings = load_geometry_groups(path)
     if len(groups) > 24 or sum(len(m.faces) for m in groups) > 100_000:
         raise ValueError("Audit limit is 24 groups and 100,000 triangles.")
+    if joint is not None:
+        base, insert = joint
+        if base == insert or not all(1 <= group <= len(groups) for group in joint):
+            raise ValueError(f"Pocket trial requires two different source-group IDs in [1, {len(groups)}].")
     bounds = np.concatenate([m.bounds for m in groups])
     extent = np.ptp(bounds, axis=0)
     if max(extent) <= 0:
@@ -185,8 +189,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             except (ValueError,RuntimeError) as e:
                 report["assembly_diagnostic_warning"] = str(e)
     if joint is not None:
-        base, insert = joint
-        if base == insert or base not in candidates or insert not in candidates:
+        if base not in candidates or insert not in candidates:
             raise ValueError("Pocket trial requires two different reconstructed source-group IDs.")
         report["pocket_trial"] = {
             "host_group":base, "insert_group":insert, "other_groups_checked":False,
