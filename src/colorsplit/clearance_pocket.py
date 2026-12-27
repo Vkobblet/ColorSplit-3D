@@ -73,27 +73,32 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=_DEFAULT_REMO
     """Return a diagnostic result and, on pass, a non-exported host candidate."""
     if direction not in DIRECTIONS:
         raise ValueError("Choose a signed principal axis and a gap in [0.1, 0.4] mm.")
-    overlap = _measure_joint_overlap(base, insert, gap, removal_budget, bands)
+    validate_joint_options(gap=gap, bands=bands)
+    overlap = _measure_joint_overlap(base, insert, removal_budget)
     return _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex)
 
 
 def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None):
     """Report the requested axial trials for a validated starting pair."""
-    if direction is not None and direction not in DIRECTIONS:
-        raise ValueError("Choose a signed principal axis for --joint-direction.")
+    validate_joint_options(gap=gap, bands=bands, direction=direction)
     directions = DIRECTIONS if direction is None else (direction,)
-    overlap = _measure_joint_overlap(base, insert, gap, _DEFAULT_REMOVAL_BUDGET, bands)
+    overlap = _measure_joint_overlap(base, insert, _DEFAULT_REMOVAL_BUDGET)
     return [
         _fit_direction(base, insert, direction, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)[0]
         for direction in directions
     ]
 
 
-def _measure_joint_overlap(base, insert, gap, removal_budget, bands):
+def validate_joint_options(*, gap, bands, direction=None):
+    if direction is not None and direction not in DIRECTIONS:
+        raise ValueError("Choose a signed principal axis for --joint-direction.")
     if not np.isfinite(gap) or not .1 <= gap <= .4:
         raise ValueError("Choose a signed principal axis and a gap in [0.1, 0.4] mm.")
     if type(bands) is not int or not 1 <= bands <= 8:
         raise ValueError("Choose 1–8 envelope bands.")
+
+
+def _measure_joint_overlap(base, insert, removal_budget):
     if not np.isfinite(removal_budget) or not 0 < removal_budget <= .20:
         raise ValueError("Removal budget must be positive and at most 20%.")
     if len(base.faces)+len(insert.faces)>160_000 or not _one(base) or not _one(insert):

@@ -145,3 +145,16 @@ def test_pocket_builds_each_projected_hull_once(bands, monkeypatch):
     assert report["passed"] and host.is_volume
     assert report["swept_gap_envelope_intersection_mm3"] == 0
     assert len(hull_calls) == 3 * bands
+
+
+@pytest.mark.parametrize(("options", "message"), [
+    ({"joint_direction": "-Q"}, "signed principal axis"),
+    ({"joint_gap": .5}, "gap in [0.1, 0.4]"),
+    ({"joint_bands": 9}, "1–8 envelope bands"),
+])
+def test_invalid_pocket_options_fail_before_model_loading(tmp_path, options, message):
+    from colorsplit.body_audit import audit
+
+    with pytest.raises(ValueError) as error:
+        audit(tmp_path / "missing.glb", joint=(1, 2), **options)
+    assert message in str(error.value)

@@ -1,5 +1,7 @@
 # Changelog
 
+- Reject invalid joint options before loading the input mesh.
+
 - Add `inspect --joint-direction` for single-axis joint diagnostics.
 
 - Reuse each convex projected band outline across the cut and verification envelopes in joint diagnostics.

@@ -101,6 +101,10 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
         raise ValueError("Audit repair pitch must be in [0.25, 2] mm.")
     if joint_direction is not None and joint is None:
         raise ValueError("--joint-direction requires --joint.")
+    if joint is not None:
+        from .clearance_pocket import fit_pocket_directions, validate_joint_options
+
+        validate_joint_options(gap=joint_gap, bands=joint_bands, direction=joint_direction)
     groups, warnings = load_geometry_groups(path)
     if len(groups) > 24 or sum(len(m.faces) for m in groups) > 100_000:
         raise ValueError("Audit limit is 24 groups and 100,000 triangles.")
@@ -179,7 +183,6 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             except (ValueError,RuntimeError) as e:
                 report["assembly_diagnostic_warning"] = str(e)
     if joint is not None:
-        from .clearance_pocket import fit_pocket_directions
         base, insert = joint
         if base == insert or base not in candidates or insert not in candidates:
             raise ValueError("Pocket trial requires two different reconstructed source-group IDs.")
