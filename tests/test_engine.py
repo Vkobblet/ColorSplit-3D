@@ -930,6 +930,36 @@ def test_buried_interface_can_use_a_validated_repaired_host(bottom_z, expected, 
     assert roundtrip["overlap_mm3"] == 0
 
 
+@pytest.mark.parametrize("bridge_top,expected", [(29.5, True), (28.5, False), (28., False)])
+def test_pending_bridge_can_join_two_validated_supports(bridge_top, expected, tmp_path):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    model = _block_with_open_attachment(17.5)
+    upper = tr.creation.box([9, 9, 5]).apply_translation([0, 0, 31])
+    bottom = 23.5
+    bridge = tr.creation.box([3, 3, bridge_top - bottom]).apply_translation(
+        [0, 0, (bridge_top + bottom) / 2]
+    )
+    bridge.update_faces(np.abs(bridge.face_normals[:, 2]) < .99)
+    model.mesh = tr.util.concatenate([model.mesh, upper, bridge])
+    extra_faces = len(upper.faces) + len(bridge.faces)
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (extra_faces, 1))))
+
+    repaired = _buried_interface_union(_normalize(model.mesh, 65))
+    assert _one(repaired) == expected
+    if not expected:
+        return
+
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "buried_interface_union"
+    assert result.report["score"] == 1
+    output = tmp_path / "pending-bridge.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
 @pytest.mark.parametrize("bottom_z,offset,expected", [
     (24.2, 0, True),
     (25.0, 0, False),

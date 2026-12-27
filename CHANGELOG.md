@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep validated intermediate solids for a pending bridge in the single local repair retry.
+
 - Retry a pending attachment cap against the exact union of overlapping closed supports.
 
 - Repair up to four closed shells with a connected graph of positive volume overlaps.
