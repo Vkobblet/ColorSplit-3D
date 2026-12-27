@@ -31,6 +31,8 @@ def test_audit_glb_distinguishes_scene_instances_and_reports_overlap(tmp_path):
         assert g["volume_method"] == "weld_manifold"
         assert g["extent_mm"] == pytest.approx([10,10,10])
         assert g["source_to_candidate_p95_mm"] < 1e-5
+        assert g["source_deviation"]["above_threshold_samples"] == 0
+        assert g["source_deviation"]["islands"] == []
     assert rep["candidate_pair_intersections"] == [
         {"groups":[1,2],"intersection_mm3":pytest.approx(500.,rel=1e-5)}]
     assert list(tmp_path.iterdir()) == [path]
@@ -83,3 +85,27 @@ def test_multi_primitive_glb_keeps_one_source_group(tmp_path):
     g, = audit(path)["source_groups"]
     assert g["faces"] == 12 and g["islands"] == 1
     assert g["volume_method"] == "weld_manifold"
+
+
+def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
+    outer = trimesh.creation.box(extents=[.01] * 3)
+    inner = trimesh.creation.box(extents=[.001] * 3)
+    path = tmp_path / "nested-shells.stl"
+    trimesh.util.concatenate([outer, inner]).export(path)
+
+    run = subprocess.run([sys.executable, "-m", "colorsplit", "inspect", str(path),
+                          "--size", "65", "--repair-pitch", "0.85"],
+                         check=True, capture_output=True, text=True)
+    group, = json.loads(run.stdout)["source_groups"]
+    assert group["islands"] == group["watertight_islands"] == 2
+    assert group["source_to_candidate_p95_mm"] < 1.5
+    deviation = group["source_deviation"]
+    assert deviation["threshold_mm"] == 1.5
+    assert deviation["sample_count"] == 1200
+    assert deviation["islands_with_deviation"] == 1
+    island, = deviation["islands"]
+    assert island["first_clean_face"] == 12
+    assert island["above_threshold_samples"] == island["sample_count"] > 0
+    assert deviation["above_threshold_samples"] == island["above_threshold_samples"]
+    assert island["max_distance_mm"] > 25
+    assert list(tmp_path.iterdir()) == [path]

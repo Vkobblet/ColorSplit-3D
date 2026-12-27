@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Source island deviations in geometry inspection
+
+Base `3e98bc3c59a5de61aaebfe41bfe60c094ffa5589` ([PR #142](https://github.com/Vkobblet/ColorSplit-3D/pull/142), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52073886467), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52073885044/artifacts/17962015811)). The existing source-to-candidate samples now identify up to five islands ranked by hits above the 1.5 mm reference. On nested synthetic shells the group p95 is 0.425 mm, and the diagnostic identifies nine inner-shell samples above 1.5 mm with a maximum of 29.675 mm. The separate stacked-two split still passes independent STL/3MF re-import with zero assembled overlap. Run `python -m pytest -q tests/test_body_audit.py`.
+
+At 65 mm, the pinned CC0 giraffe's 422-face group has 12 islands, 6 closed, and 70 open edges. The two directed p95 values are 2.386752/0.800407 mm at 0.85 mm and 2.177292/0.549530 mm at 0.55 mm. Sample counts above 1.5 mm are 92/1,200 and 84/1,200. Cleaned face 188 is the leading island at both pitches (30/66 and 29/66). All other existing report fields match the base, and the strict textured export is still a sampler refusal. These samples include internal surfaces. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Flocalize-source-repair-deviation)
+
 ## Omitted magnification with fixed face UVs
 
 Base `b93d6409dfbcd6df41205584ca2aebaf3b074c8e` ([PR #141](https://github.com/Vkobblet/ColorSplit-3D/pull/141), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52055296378), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52055296034/artifacts/17954272363)). Two new synthetic positives refused before the change and pass with the existing uniform bilinear proof. A mixed neighborhood and a varying corner still refuse. A local repainted BoxTextured derivative (geometry © 2017 Cesium, CC BY 4.0) with its magnification filter removed goes from zero cuts to one accepted cut. Independent ZIP re-import verifies two closed STL parts, red and blue assembly materials, and zero overlap. Full suite: 502 passed on Debian 13, Python 3.12.14, Qt offscreen. Run `python -m pytest -q tests/test_gltf_base_color_filter.py -k 'omitted-mag and mipmapped'`.

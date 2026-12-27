@@ -1,5 +1,7 @@
 # Changelog
 
+- Localize high source-to-candidate distances by connected source island in geometry inspection.
+
 - Verify omitted GLB magnification with mipmapped minification when every triangle has fixed UVs and nearest and linear sampling agree.
 
 - Conform a numerical seam with subdivisions on several sides of the same triangle.
