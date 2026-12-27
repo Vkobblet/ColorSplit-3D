@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse projected hulls in pocket envelopes
+
+Base `1abc8c0ccad8242785a03e1e8ce1b1245f3bd9b1` ([PR #146](https://github.com/Vkobblet/ColorSplit-3D/pull/146), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52100107264), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52100107171/artifacts/17971893667)). The clearance check shares each convex projected band outline between the cut and verification envelopes. The synthetic passing control uses 18 convex hull calls with six bands, down from 30. One band uses three calls, down from four. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py tests/test_face_sweep.py`.
+
+At 65 mm, 0.52 mm repair pitch and requested gap 0.25 mm, the CC0 giraffe's host/group 2 joint passes in five directions with six bands. -Z removes 740.100969 mm³ (0.8344%) versus 921.596254 mm³ (1.0391%) with one band. Swept and seated intersections measure zero for that pair. +Z still refuses at 11.3559% against the 8% cap. The candidate matches all six baseline outcomes with a 0.000020 mm³ change in the +Y removed-volume reading. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-pocket-band-hulls)
+
 ## Reuse joint preflight across six directions
 
 Base `f3ee6e87bde2b1446194b8df0c72d96c0fbef3ae` ([PR #145](https://github.com/Vkobblet/ColorSplit-3D/pull/145), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52092673118), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52092672523/artifacts/17969945274)). `inspect --joint` now validates the two input solids and measures their starting overlap once per directional audit. The regression measures six original-pair intersection calls on the base and one on the candidate. Individual direction records are identical to six standalone calls. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_face_sweep.py`.

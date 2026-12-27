@@ -20,8 +20,7 @@ def _frame(direction):
     return axes
 
 
-def _section(xy, gap):
-    vertices = xy[ConvexHull(xy).vertices]
+def _section(vertices, gap):
     # Minkowski sum with a square. The square contains the radius-gap disc,
     # including at convex corners, so every path point keeps the full gap.
     corners = gap * np.array([[-1,-1],[-1,1],[1,-1],[1,1]])
@@ -45,7 +44,8 @@ def _band_profiles(insert, axes, bands):
     """Convex projected bounds for clipped slabs, accounting for crossing edges."""
     v = insert.vertices @ axes
     if bands == 1:
-        return [(float(v[:,2].min()),v[:,:2])]
+        xy = v[:, :2]
+        return [(float(v[:, 2].min()), xy[ConvexHull(xy).vertices])]
     z = v[:,2]
     levels = np.linspace(z.min(),z.max(),bands+1)
     a,b = np.moveaxis(v[insert.edges_unique],1,0)

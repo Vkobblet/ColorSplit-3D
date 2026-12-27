@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse each convex projected band outline across the cut and verification envelopes in joint diagnostics.
+
 - Reuse input checks and the original overlap across all six directions of a joint inspection.
 
 - Extend straight extraction diagnostics to assemblies of up to five solid candidates.
