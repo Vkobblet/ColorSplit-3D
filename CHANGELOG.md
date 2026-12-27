@@ -1,5 +1,7 @@
 # Changelog
 
+- Permit a bounded extension on one bridge rim when every other rim is fully buried.
+
 - Keep validated intermediate solids for a pending bridge in the single local repair retry.
 
 - Retry a pending attachment cap against the exact union of overlapping closed supports.

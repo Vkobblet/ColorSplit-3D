@@ -23,7 +23,7 @@
 - A mipmapped GLB can pass with explicit nearest or linear magnification when authored UVs are fixed on each triangle and all positively weighted contributors have the same value. Varying face UVs still require a filter-aware proof.
 - Uniform 512 × 512 glTF swatches can pass exact color verification with mipmapped filters. A differing visible texel still blocks that proof.
 - Attachment repair checks the feasible sweep interval for thin convex hosts. For validated concave hosts it tests the endpoint and, if needed, the midpoint of the bounded sweep and certifies the full cap. Dependent caps can retry once against a validated joined host under the same per-rim sweep bound. A cap spanning overlapping closed supports can also be checked against their exact union. A remaining bridge can use separate validated supports on the retry if the final result is one solid.
-- Bounded rim extension passes complete-contact controls and rejects partial contact, budget violations and recessed rims.
+- Bounded rim extension can seat one unsupported rim on a bridge whose other rims are fully buried. Partial contact, budget violations and recessed rims skip the exact path.
 - Buried interface repair supports simple concave planar contours. Exposed extensions still require their own geometry checks.
 - Opt-in repair unites up to four closed shells connected by volume overlap through Manifold. Nested shells, shells covered by their neighbors and merely touching shells skip this path.
 - Opt-in repair welds numerical seams between open components without creating triangles. Larger gaps and incomplete boundary matches remain separate cases.

@@ -463,6 +463,18 @@ def _cap_inside_concave_host(cap, host):
     return False
 
 
+def _cap_triangle_is_buried(cap, containers, concave_hosts):
+    return any(
+        np.all(cap > bounds[0]) and np.all(cap < bounds[1])
+        and np.all(cap @ normals.T < offsets - 1e-5)
+        for bounds, normals, offsets in containers
+    ) or any(
+        np.all(cap > host.bounds[0]) and np.all(cap < host.bounds[1])
+        and _cap_inside_concave_host(cap, host)
+        for host in concave_hosts
+    )
+
+
 def _buried_interface_union(work, max_extension=0.0):
     """Join covered attachments, then retry once against the resulting solids."""
     if work.is_watertight or len(work.faces) > 50_000:
@@ -523,7 +535,7 @@ def _buried_interface_batch(components, max_extension):
         if len(successors) != len(boundary) or set(successors) != set(successors.values()):
             return None
         remaining = set(successors)
-        caps = []
+        caps, unsupported = [], []
         while remaining:
             vertex = min(remaining)
             loop = []
@@ -533,29 +545,22 @@ def _buried_interface_batch(components, max_extension):
                 vertex = successors[vertex]
             indices = np.asarray(loop[::-1])
             if len(indices) <= 4:
-                caps.extend(tr.repair.triangulate_quads([indices], use_fan=False))
+                triangles = tr.repair.triangulate_quads([indices], use_fan=False)
             else:
                 faces = _planar_cap_triangles(part.vertices[indices])
                 if faces is None:
                     return None
-                caps.extend(indices[faces])
-        if all(
-            any(
-                np.all(cap > bounds[0]) and np.all(cap < bounds[1])
-                and np.all(cap @ normals.T < offsets - 1e-5)
-                for bounds, normals, offsets in containers
-            ) or any(
-                np.all(cap > host.bounds[0]) and np.all(cap < host.bounds[1])
-                and _cap_inside_concave_host(cap, host)
-                for host in concave_hosts
-            )
-            for cap in part.vertices[caps]
-        ):
-            part.faces = np.vstack((part.faces, caps))
-        elif (max_extension <= 0 or len(indices) != len(boundary)
-              or not _extend_planar_rim(part, indices, containers, concave_hosts, max_extension)):
+                triangles = indices[faces]
+            if all(_cap_triangle_is_buried(cap, containers, concave_hosts) for cap in part.vertices[triangles]):
+                caps.extend(triangles)
+            else:
+                unsupported.append(indices)
+        if unsupported and (max_extension <= 0 or len(unsupported) != 1
+                            or not _extend_planar_rim(part, unsupported[0], containers, concave_hosts, max_extension)):
             pending.append(part)
             continue
+        if caps:
+            part.faces = np.vstack((part.faces, caps))
         part.fix_normals()
         if not _positive(part):
             return None
