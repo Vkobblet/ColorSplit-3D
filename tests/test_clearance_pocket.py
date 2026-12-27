@@ -56,13 +56,25 @@ def test_scene_pocket_is_diagnostic_and_does_not_write_parts(tmp_path):
     scene = trimesh.Scene([a.apply_scale(.001),b.apply_scale(.001)])
     path = tmp_path / "synthetic.glb"
     path.write_bytes(scene.export(file_type="glb"))
-    run = subprocess.run([sys.executable,"-m","colorsplit","inspect",str(path),"--size","12",
-                          "--joint","1","2"],check=True,capture_output=True,text=True)
+    command = [sys.executable, "-m", "colorsplit", "inspect", str(path), "--size", "12"]
+    joint_command = [*command, "--joint", "1", "2"]
+    run = subprocess.run(joint_command, check=True, capture_output=True, text=True)
     rep = json.loads(run.stdout)
     assert rep["status"] == "diagnostic_only"
     assert not rep["print_files_exported"]
     assert not rep["pocket_trial"]["other_groups_checked"]
-    assert any(d["passed"] for d in rep["pocket_trial"]["directions"])
+    directions = rep["pocket_trial"]["directions"]
+    assert [result["direction"] for result in directions] == list(DIRECTIONS)
+    assert any(result["passed"] for result in directions)
+
+    selected = subprocess.run([*joint_command, "--joint-direction=-Z"],
+                              check=True, capture_output=True, text=True)
+    selected_trial = json.loads(selected.stdout)["pocket_trial"]
+    assert selected_trial["directions"] == [result for result in directions if result["direction"] == "-Z"]
+
+    unused = subprocess.run([*command, "--joint-direction=-Z"], capture_output=True, text=True)
+    assert unused.returncode != 0
+    assert "--joint-direction requires --joint" in unused.stderr
     assert list(tmp_path.iterdir()) == [path]
 
 

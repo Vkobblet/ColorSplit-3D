@@ -1,5 +1,7 @@
 # Changelog
 
+- Add `inspect --joint-direction` for single-axis joint diagnostics.
+
 - Reuse each convex projected band outline across the cut and verification envelopes in joint diagnostics.
 
 - Reuse input checks and the original overlap across all six directions of a joint inspection.

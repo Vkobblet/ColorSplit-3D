@@ -77,12 +77,15 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=_DEFAULT_REMO
     return _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex)
 
 
-def fit_pocket_directions(base, insert, *, gap=.25, bands=1):
-    """Report each axial direction using the same validated starting pair."""
+def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None):
+    """Report the requested axial trials for a validated starting pair."""
+    if direction is not None and direction not in DIRECTIONS:
+        raise ValueError("Choose a signed principal axis for --joint-direction.")
+    directions = DIRECTIONS if direction is None else (direction,)
     overlap = _measure_joint_overlap(base, insert, gap, _DEFAULT_REMOVAL_BUDGET, bands)
     return [
         _fit_direction(base, insert, direction, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)[0]
-        for direction in DIRECTIONS
+        for direction in directions
     ]
 
 

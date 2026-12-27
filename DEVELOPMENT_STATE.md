@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Run a single joint direction on demand
+
+Base `56a1021e34ff4794c1aac2aa32008f7bb16aaba4` ([PR #147](https://github.com/Vkobblet/ColorSplit-3D/pull/147), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52107325518), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52107324281/artifacts/17975089796)). For repeated joint diagnostics with a known axis, `inspect --joint-direction=-Z` performs one directional envelope trial. The default command still tests all six directions. The synthetic CLI compares the selected result with its equivalent entry in the full report and checks that the option requires a joint pair. Run `python -m pytest -q tests/test_clearance_pocket.py`.
+
+The six-band CC0 giraffe host/group 3 trial at 65 mm, 0.52 mm pitch and requested gap 0.25 mm passes five directions. -Z removes 738.578234 mm³ and travels 6.365585 mm, with zero swept and seated intersections. Group 2 removes 740.100969 mm³ over the same travel. Group 3 +Z exceeds the 8% removal cap at 10.7448%. This is pair-only evidence. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Fselect-joint-direction)
+
 ## Reuse projected hulls in pocket envelopes
 
 Base `1abc8c0ccad8242785a03e1e8ce1b1245f3bd9b1` ([PR #146](https://github.com/Vkobblet/ColorSplit-3D/pull/146), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52100107264), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52100107171/artifacts/17971893667)). The clearance check shares each convex projected band outline between the cut and verification envelopes. The synthetic passing control uses 18 convex hull calls with six bands, down from 30. One band uses three calls, down from four. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py tests/test_face_sweep.py`.
