@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Identify unreconstructed groups in assembly diagnostics
+
+Base `ec37cbe88cea8aef20ede82f562baa370f97a91f` ([PR #152](https://github.com/Vkobblet/ColorSplit-3D/pull/152), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52172733907), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52172732817/artifacts/18000943552)). Assembly and joint diagnostics report the source-group IDs and volume methods when a required group has no solid. The synthetic open/closed GLB reproduces the generic baseline warning. Run `python -m pytest -q tests/test_body_audit.py tests/test_clearance_pocket.py`.
+
+The SHA-pinned CC0 cow at 65 mm and 0.65 mm repair pitch has 334 faces, 11 islands, 3 closed islands and 78 open edges in group 1. It reports `repair_not_single_solid` without p95 values for that group. Groups 2–6 reconstruct through `weld_manifold`. The report now names group 1 and its volume method when assembly is requested. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-unreconstructed-group-reasons)
+
 ## Validate joint group IDs before reconstruction
 
 Base `75e8207928df22aea08a1b63b4cca386e8854045` ([PR #151](https://github.com/Vkobblet/ColorSplit-3D/pull/151), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52135847726), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52135846426/artifacts/17987126567)). After loading source groups, `inspect --joint` now rejects duplicate and out-of-range IDs before reconstruction. The later candidate check still verifies that both selected groups yielded solids. Run `python -m pytest -q tests/test_clearance_pocket.py`.

@@ -177,10 +177,16 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
         "source_groups": results, "candidate_pair_intersections": overlaps, "warnings": warnings,
     }
 
+    unavailable = {
+        row["group"]: f'{row["group"]} ({row["volume_method"]})'
+        for row in results if row["group"] not in candidates
+    }
     if check_assembly:
         from .assembly_audit import audit_assembly
-        if len(candidates) != len(groups):
-            report["assembly_diagnostic_warning"] = "At least one source group has no single solid candidate."
+        if unavailable:
+            report["assembly_diagnostic_warning"] = (
+                "No single solid candidate for source groups: " + ", ".join(unavailable.values()) + "."
+            )
         else:
             try:
                 trial = audit_assembly(list(candidates.values()))
@@ -189,8 +195,9 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             except (ValueError,RuntimeError) as e:
                 report["assembly_diagnostic_warning"] = str(e)
     if joint is not None:
-        if base not in candidates or insert not in candidates:
-            raise ValueError("Pocket trial requires two different reconstructed source-group IDs.")
+        missing = [unavailable[group] for group in joint if group in unavailable]
+        if missing:
+            raise ValueError("No single solid candidate for joint source groups: " + ", ".join(missing) + ".")
         report["pocket_trial"] = {
             "host_group":base, "insert_group":insert, "other_groups_checked":False,
             "surface_fidelity_checked":False, "physically_printed":False,
