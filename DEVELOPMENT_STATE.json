@@ -1,11 +1,11 @@
 {
-  "base_commit": "331f41ea1664071683243af36c0027fcf7a6b401",
-  "branch": "fix/union-four-connected-shells",
-  "scope": "Repair four closed shells with a connected positive-overlap graph.",
+  "base_commit": "bebaee5584adb25d0df9b7a7d55b1efd23b8c650",
+  "branch": "fix/retry-against-overlapping-closed-hosts",
+  "scope": "Certify a pending cap against the exact union of overlapping closed supports.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #135 passed 483 tests. Candidate verification details are recorded in the draft PR.",
+    "full": "Base PR #136 passed 485 tests. Candidate verification details are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -127,10 +127,12 @@
     "collinear_rim_caps": "The synthetic GLB with a subdivided straight rim switches from voxel_close_fill to local_planar_cap. Sampled p95 decreases from 0.4417 to 0 mm. Independent re-import verifies both colors and zero assembly overlap. A concave turn still skips the local cap.",
     "three_overlapping_shells": "The synthetic three-shell GLB switches from voxel_close_fill to overlapping_shell_union, with sampled p95 improving from 0.425 to 0 mm. Independent STL/3MF re-import verifies both colors and zero overlap. Touching, separated, nested and collectively covered shells skip the exact repair.",
     "four_connected_shells": "The synthetic GLB switches from voxel closure to exact union, with sampled p95 improving from 0.7121 to 0 mm. Independent STL/3MF re-import verifies two closed parts, both colors and zero overlap. Three mutually overlapping shells plus a fourth touching shell skip this repair.",
-    "cow_closed_shell_subset": "At 65 mm the isolated CC0 cow anchors 44, 98, 152 and 334 join as a 242-face solid instead of a 26,168-face voxel result. Source-to-prepared p95 improves from 1.732152 to 0.926139 mm. The reverse direction improves from 0.789615 mm to below 0.000001 mm. The full model remains a sampler refusal."
+    "cow_closed_shell_subset": "At 65 mm the isolated CC0 cow anchors 44, 98, 152 and 334 join as a 242-face solid instead of a 26,168-face voxel result. Source-to-prepared p95 improves from 1.732152 to 0.926139 mm. The reverse direction improves from 0.789615 mm to below 0.000001 mm. The full model remains a sampler refusal.",
+    "cap_spans_joined_hosts": "Synthetic GLB uses buried_interface_union in place of voxel_close_fill. Sampled p95 improves from 0.7881 to 0 mm. Independent re-import verifies two closed STL parts, both 3MF colors and zero overlap. Touching or separated supports still skip the exact repair.",
+    "lion_closed_support": "At 65 mm the existing 268-face host (anchors 64, 146 and 228) accepts none of the six individually tested lion attachments (0, 50, 352, 433, 443 and 453) with the existing 1 mm limit. The original GLB sampler outcome is separate."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Test remaining lion rims against the validated 268-face host made from anchors 64, 146 and 228. From the repository root run `python ../colorsplit-verification/lion-geometry/lion-closed-support.py` to record which isolated attachments join within the existing 1 mm limit.",
+  "next_step": "Measure the isolated lion secondary support at anchors 381 and 453 against the existing 268-face body. From the repository root run `python ../colorsplit-verification/lion-geometry/lion-secondary-support.py`. Record the verified subsidiary face count and its volume intersection before considering any further exact join.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -138,10 +140,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 135,
-    "commit": "331f41ea1664071683243af36c0027fcf7a6b401",
-    "pr_ci": 52016062581,
-    "windows_ci": 52016060496,
-    "windows_artifact": 17937848745
+    "pull_request": 136,
+    "commit": "bebaee5584adb25d0df9b7a7d55b1efd23b8c650",
+    "pr_ci": 52023748639,
+    "windows_ci": 52023746808,
+    "windows_artifact": 17941917155
   }
 }
