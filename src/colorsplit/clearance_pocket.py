@@ -9,6 +9,7 @@ from .engine import _bool, _intersect, _one
 DIRECTIONS = ("+X", "-X", "+Y", "-Y", "+Z", "-Z")
 _EPS_VOLUME = 1e-5
 _CUT_MARGIN = .015
+_DEFAULT_REMOVAL_BUDGET = .08
 
 
 def _frame(direction):
@@ -67,9 +68,26 @@ def _envelope(profiles, axes, top, gap):
     return prisms[0] if len(prisms)==1 else _bool("union",*prisms)
 
 
-def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1, nonconvex=False):
+def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=_DEFAULT_REMOVAL_BUDGET,
+               bands=1, nonconvex=False):
     """Return a diagnostic result and, on pass, a non-exported host candidate."""
-    if direction not in DIRECTIONS or not np.isfinite(gap) or not .1 <= gap <= .4:
+    if direction not in DIRECTIONS:
+        raise ValueError("Choose a signed principal axis and a gap in [0.1, 0.4] mm.")
+    overlap = _measure_joint_overlap(base, insert, gap, removal_budget, bands)
+    return _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex)
+
+
+def fit_pocket_directions(base, insert, *, gap=.25, bands=1):
+    """Report each axial direction using the same validated starting pair."""
+    overlap = _measure_joint_overlap(base, insert, gap, _DEFAULT_REMOVAL_BUDGET, bands)
+    return [
+        _fit_direction(base, insert, direction, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)[0]
+        for direction in DIRECTIONS
+    ]
+
+
+def _measure_joint_overlap(base, insert, gap, removal_budget, bands):
+    if not np.isfinite(gap) or not .1 <= gap <= .4:
         raise ValueError("Choose a signed principal axis and a gap in [0.1, 0.4] mm.")
     if type(bands) is not int or not 1 <= bands <= 8:
         raise ValueError("Choose 1–8 envelope bands.")
@@ -77,8 +95,11 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=.08, bands=1,
         raise ValueError("Removal budget must be positive and at most 20%.")
     if len(base.faces)+len(insert.faces)>160_000 or not _one(base) or not _one(insert):
         raise ValueError("A pocket trial needs two independent solids and at most 160,000 faces.")
+    return _intersect(base, insert)
+
+
+def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex):
     info = {"direction": direction,"envelope_mode":"face_prism" if nonconvex else "banded_convex","requested_gap_mm":gap,"envelope_bands":bands,"passed":False}
-    overlap = _intersect(base,insert)
     info["original_overlap_mm3"] = overlap
     if overlap <= _EPS_VOLUME:
         return dict(info,reason="no_original_joint_overlap"),None

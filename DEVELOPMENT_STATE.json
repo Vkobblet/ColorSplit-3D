@@ -1,11 +1,11 @@
 {
-  "base_commit": "501fa89a7f12f5873c3b2a4b470ca09407c2b434",
-  "branch": "fix/audit-five-solid-assembly",
-  "scope": "Reach the bounded straight extraction audit for a body and four limbs.",
+  "base_commit": "f3ee6e87bde2b1446194b8df0c72d96c0fbef3ae",
+  "branch": "perf/reuse-joint-pair-checks",
+  "scope": "Reuse immutable input checks across the six directions of a two-group joint trial.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Five disjoint source groups give ten pairs and thirty direction checks with a certified straight order. Six groups still refuse.",
-    "full": "504 tests passed on the verified base. Current suite results are recorded in the draft PR.",
+    "synthetic": "Original pair intersection calls in inspect --joint go from six to one. All direction records equal standalone trials.",
+    "full": "506 tests passed on the verified base. Current suite results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -142,10 +142,11 @@
     "giraffe_strict_baseline": "At 65 mm, the pinned CC0 giraffe refuses with texture_sampling_unavailable and zero attempted cuts before and after the fix. 64 of 598 triangles have constant UVs.",
     "giraffe_geometry_inspect": "Group 1 at 65 mm has 422 faces, 12 islands, 6 closed, and 70 open edges. At 0.85 mm candidate pitch p95 is 2.386752/0.800407 mm and 92/1200 source samples exceed 1.5 mm. At 0.55 mm p95 is 2.177292/0.549530 mm and 84/1200 exceed the reference. Anchor 188 leads at both pitches.",
     "giraffe_visibility_052": "At 65 mm and 0.52 mm pitch, group 1 p95 is 2.162105/0.502297 mm and 83/1200 samples exceed 1.5 mm. Anchors 188, 346, 324 contribute 30/66, 12/20 and 11/21. All 83 above-reference samples register zero first hits across 26 directions.",
-    "giraffe_assembly_052": "At size 65 mm, pre-trim limb-to-body overlaps range from 616.6617 to 618.5255 mm³. The first allocation leaves 0.000001131 mm³ maximum pair intersection. A sampled body-first +Z order exists with no complete continuous certificate."
+    "giraffe_assembly_052": "At size 65 mm, pre-trim limb-to-body overlaps range from 616.6617 to 618.5255 mm³. The first allocation leaves 0.000001131 mm³ maximum pair intersection. A sampled body-first +Z order exists with no complete continuous certificate.",
+    "giraffe_joint_052": "Host 1 and limb 2 start with 618.053919 mm³ overlap. At 0.25 mm requested gap, five directions pass with zero swept intersection. -X removes 875.707092 mm³, the least. +Z removes 11.3559% and exceeds the 8% cap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Run a continuous two-group pocket trial for the CC0 giraffe body and group 2. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --joint 1 2 --joint-gap 0.25`. Record swept clearance, host volume removed and which directions pass. Other limbs are outside the pair trial. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
+  "next_step": "Compare the six-band joint envelope with the one-band baseline for the CC0 giraffe at 65 mm. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --joint 1 2 --joint-gap 0.25 --joint-bands 6`. Record volume removed and whether +Z passes the 8% removal cap. The trial covers only the selected host and insert. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -153,10 +154,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 144,
-    "commit": "501fa89a7f12f5873c3b2a4b470ca09407c2b434",
-    "pr_ci": 52086059365,
-    "windows_ci": 52086057584,
-    "windows_artifact": 17967190456
+    "pull_request": 145,
+    "commit": "f3ee6e87bde2b1446194b8df0c72d96c0fbef3ae",
+    "pr_ci": 52092673118,
+    "windows_ci": 52092672523,
+    "windows_artifact": 17969945274
   }
 }

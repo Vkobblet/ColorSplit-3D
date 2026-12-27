@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- Use the five-solid assembly diagnostic for a body with four limbs. The giraffe has four overlapping limb-to-body pairs, each between 616 and 619 mm³ at 65 mm. The next joint trial measures swept clearance for one limb.
+- Use the five-solid assembly diagnostic for a body with four limbs. The giraffe has four overlapping limb-to-body pairs, each between 616 and 619 mm³ at 65 mm. Compare one and six envelope bands for the giraffe body and first limb. The one-band +Z trial exceeds the 8% host-removal budget.
 
 - The pinned CC0 cow first refuses its mipmapped sampler. Use the geometry-only diagnostic to measure repair independently.
 
