@@ -179,7 +179,9 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             report["assembly_diagnostic_warning"] = "At least one source group has no single solid candidate."
         else:
             try:
-                report["assembly_trial"] = audit_assembly(list(candidates.values()))
+                trial = audit_assembly(list(candidates.values()))
+                report["assembly_trial"] = trial
+                report["assembly_checked"] = bool(trial.get("tested_directions"))
             except (ValueError,RuntimeError) as e:
                 report["assembly_diagnostic_warning"] = str(e)
     if joint is not None:
