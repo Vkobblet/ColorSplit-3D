@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Validate joint group IDs before reconstruction
+
+Base `75e8207928df22aea08a1b63b4cca386e8854045` ([PR #151](https://github.com/Vkobblet/ColorSplit-3D/pull/151), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52135847726), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52135846426/artifacts/17987126567)). After loading source groups, `inspect --joint` now rejects duplicate and out-of-range IDs before reconstruction. The later candidate check still verifies that both selected groups yielded solids. Run `python -m pytest -q tests/test_clearance_pocket.py`.
+
+At 65 mm with six bands and a requested 0.25 mm gap, the CC0 giraffe group 5 -Z pocket removes 774.158395 mm³ and travels 6.490585 mm at 0.85 mm pitch. At 0.52 mm it removes 739.450857 mm³ and travels 6.365585 mm. Swept and seated intersections are zero at both pitches. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fvalidate-joint-group-ids)
+
 ## Reuse verified overlap after assembly trimming
 
 Base `45ea135155a549036ab4ab794756486657e1cc5b` ([PR #150](https://github.com/Vkobblet/ColorSplit-3D/pull/150), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52128362336), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52128362129/artifacts/17984335505)). Assembly allocation now reports the intersections already verified during trimming, mapping the pair IDs back to source group order. The regression tracks one final pair measurement instead of two. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
