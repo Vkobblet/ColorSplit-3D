@@ -995,6 +995,10 @@ def test_linear_clamp_regions_agree_on_shared_center_vertex():
     (.25, 0., 9729, 0, None),     # Uniform off-center neighborhood.
     (31 / 64, 0., 9729, 2, None),  # Positive weights on two unlike texels.
     (.25, 1 / 1024, 9729, 2, None),  # Uniform neighborhood, but minification is possible.
+    pytest.param(7 / 16, 0., None, 0, None, id="omitted-mag-at-texel-center"),
+    pytest.param(.25, 0., None, 0, None, id="omitted-mag-uniform-neighborhood"),
+    pytest.param(31 / 64, 0., None, 2, None, id="omitted-mag-mixed-neighborhood"),
+    pytest.param(.25, 1 / 1024, None, 2, None, id="omitted-mag-possible-minification"),
     pytest.param(5 / 16, 0., 9728, 0, "outside", id="vertex-red-outside-nearest-support"),
     pytest.param(5 / 16, 0., 9728, 2, "center", id="vertex-red-at-nearest-center"),
     pytest.param(5 / 16, 1 / 1024, 9728, 2, "outside", id="vertex-red-possible-minification"),

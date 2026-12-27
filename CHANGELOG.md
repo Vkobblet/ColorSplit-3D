@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify omitted GLB magnification with mipmapped minification when every triangle has fixed UVs and nearest and linear sampling agree.
+
 - Conform a numerical seam with subdivisions on several sides of the same triangle.
 
 - Extend both open rims of a bridge when both satisfy the existing sweep and cap checks.

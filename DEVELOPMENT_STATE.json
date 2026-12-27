@@ -1,11 +1,11 @@
 {
-  "base_commit": "b4e9ebd29a9897205292463a6d5e890c1020d416",
-  "branch": "fix/conform-multiple-numerical-seam-sides",
-  "scope": "Reuse conforming subdivision for numerical seams on multiple sides of one triangle.",
+  "base_commit": "b93d6409dfbcd6df41205584ca2aebaf3b074c8e",
+  "branch": "fix/prove-omitted-mag-on-fixed-mipmapped-faces",
+  "scope": "Prove equivalent omitted magnification on fixed-face mipmapped GLB textures.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #140 passed 495 tests. Candidate verification is recorded in the draft PR.",
+    "synthetic": "On the verified base, two new positive controls fail and both negative controls refuse. With the fix, all four meet their expected outcomes.",
+    "full": "502 passed, Debian 13, Python 3.12.14, Qt offscreen.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -137,10 +137,12 @@
     "two_rim_bridge_extension": "The synthetic GLB uses bounded_interface_extension instead of voxel_close_fill. Shape p95 improves from 0.7337 to 0 mm. Independent re-import verifies two closed STL parts, both colors and zero overlap. An out-of-range second rim still prevents exact repair.",
     "lion_rim_distances": "Lion anchors 0 and 50 have 34/36 and 80/108 rim samples within 1 mm of the primary support. Anchors 352, 433 and 443 have 33/63, 19/135 and 19/135 near the secondary support. No tested rim has samples within 1 mm of both.",
     "multi_side_numerical_seams": "The synthetic GLB uses paired_seam_weld instead of voxel_close_fill. Shape p95 improves from 0.4417 to 0.0036 mm. Independent re-import verifies two closed STL parts, both colors and zero overlap. Two- and three-side regression controls pass, and a gap beyond 0.01 mm still skips welding.",
-    "lion_rim_pairs": "All six sampled rim pairs across the primary and secondary support groups have zero samples within the 0.01 mm seam tolerance in either direction. The closest measured pair is 4.814070 mm (anchor 0 versus 433 or 443). Keep the original textured lion refusal separate."
+    "lion_rim_pairs": "All six sampled rim pairs across the primary and secondary support groups have zero samples within the 0.01 mm seam tolerance in either direction. The closest measured pair is 4.814070 mm (anchor 0 versus 433 or 443). Keep the original textured lion refusal separate.",
+    "mipmapped_fixed_face_omitted_mag": "Repainted CC BY 4.0 Cesium BoxTextured with magFilter omitted passes with 20 checked footprints. Re-import verifies two closed STL print parts, red and blue 3MF materials and zero overlap.",
+    "giraffe_strict_baseline": "At 65 mm, the pinned CC0 giraffe refuses with texture_sampling_unavailable and zero attempted cuts before and after the fix. 64 of 598 triangles have constant UVs."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Establish a separate baseline for the manifest-pinned CC0 giraffe. From the repository root run `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`. Record the sampler or geometry refusal separately. If the CLI exports, verify the bundle with benchmarks/verify_exports.py.",
+  "next_step": "Run the geometry-only diagnostic on the manifest-pinned CC0 giraffe. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85`. If the input cache is absent, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`. Record source group closure and repair distances separately from the strict sampler refusal.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -148,10 +150,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 140,
-    "commit": "b4e9ebd29a9897205292463a6d5e890c1020d416",
-    "pr_ci": 52048634678,
-    "windows_ci": 52048633612,
-    "windows_artifact": 17951936537
+    "pull_request": 141,
+    "commit": "b93d6409dfbcd6df41205584ca2aebaf3b074c8e",
+    "pr_ci": 52055296378,
+    "windows_ci": 52055296034,
+    "windows_artifact": 17954272363
   }
 }
