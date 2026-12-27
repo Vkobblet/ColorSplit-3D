@@ -821,6 +821,25 @@ def test_coincident_seams_share_coarse_triangle(side_count, offset, tmp_path, mo
     assert report["assembly_roundtrip"]["overlap_mm3"] == 0
 
 
+@pytest.mark.parametrize("side_count,gap,expected", [(2, .004, True), (3, .004, True), (2, .02, False)])
+def test_numerical_seams_subdivide_multiple_sides_of_a_triangle(side_count, gap, expected):
+    from colorsplit.engine import _normalize, _repair_weld_seams
+
+    model = _block_with_shared_triangle_seams(side_count)
+    mesh = model.mesh
+    faces = mesh.faces.copy()
+    triangle = mesh.triangles[0] + gap * mesh.face_normals[0]
+    faces[0] = np.arange(len(mesh.vertices), len(mesh.vertices) + 3)
+    model.mesh = tr.Trimesh(np.vstack((mesh.vertices, triangle)), faces, process=False)
+    repaired = _repair_weld_seams(_normalize(model.mesh, 65))
+    assert _one(repaired) == expected
+    if expected:
+        result = split(model, Config(samples=1024, repair=True))
+        assert result.report["status"] == "accepted", result.report
+        assert result.report["normalization_method"] == "paired_seam_weld"
+        assert result.report["shape_p95_mm"] < .01
+
+
 @pytest.mark.parametrize("offset,expected", [(4e-9, True), (1e-8, False)])
 def test_coincident_seam_measures_short_edge_against_long_edge(offset, expected):
     from colorsplit.engine import _normalize, _repair_coincident_seams

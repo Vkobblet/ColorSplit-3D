@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Numerical seam subdivision on multiple sides
+
+Base `b4e9ebd29a9897205292463a6d5e890c1020d416` ([PR #140](https://github.com/Vkobblet/ColorSplit-3D/pull/140), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52048634678), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52048633612/artifacts/17951936537)). The existing conforming subdivision now handles several sides of a coarse triangle in a numerical seam. Opposite winding, unique pairing, the 0.01 mm tolerance and single-solid validation apply. The synthetic GLB moves from voxel closure to paired seam weld, with p95 going from 0.4417 to 0.0036 mm. Independent re-import verifies closed STLs, colors #FC8691 and #87AAEF, and zero overlap. Run `python -m pytest -q tests/test_engine.py -k subdivide_multiple_sides`.
+
+On the SHA-pinned 65 mm CC0 lion, all six cross-support rim pairs had zero samples within the seam tolerance in either direction. The nearest sampled separation is 4.814070 mm, for anchor 0 against either 433 or 443. This does not certify a seam. The original textured lion retains its sampler refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fconform-multiple-numerical-seam-sides)
+
 ## Bounded extension of both bridge rims
 
 Base `adf9c3ae890644cb0f9956f2b04abc034fd89629` ([PR #139](https://github.com/Vkobblet/ColorSplit-3D/pull/139), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52042927419), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52042926400/artifacts/17949745933)). A two-rim bridge can extend both rims on a temporary copy. Each must satisfy the existing displacement and cap-clearance checks before the bridge is updated. On a synthetic GLB, sampled p95 improves from 0.7337 to 0 mm. Independent re-import verifies two closed STLs, colors #FC8691 and #87AAEF, and zero assembled overlap. The out-of-range second-rim control still skips exact repair. Run `python -m pytest -q tests/test_engine.py -k pending_bridge`.

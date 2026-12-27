@@ -1,5 +1,7 @@
 # Changelog
 
+- Conform a numerical seam with subdivisions on several sides of the same triangle.
+
 - Extend both open rims of a bridge when both satisfy the existing sweep and cap checks.
 
 - Permit a bounded extension on one bridge rim when every other rim is fully buried.
