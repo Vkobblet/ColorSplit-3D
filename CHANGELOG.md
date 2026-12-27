@@ -1,5 +1,7 @@
 # Changelog
 
+- Try a distinct enclosed direct fill when close-and-fill solid validation fails.
+
 - Identify unreconstructed source groups and their volume methods in assembly and joint diagnostics.
 
 - Reject duplicate or out-of-range joint group IDs before reconstructing meshes.

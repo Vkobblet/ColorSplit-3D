@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Try direct voxel fill when closing fails validation
+
+Base `62a729269221a8515aa4a9c7628f95ceaa914115` ([PR #153](https://github.com/Vkobblet/ColorSplit-3D/pull/153), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52178907697), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52178906755/artifacts/18003697297)). A closed-candidate rejection used to end voxel repair before a distinct direct fill could be verified. Fault injection on the existing grooved control reproduces that path. Direct fill must enclose voxels, pass the same single-solid validation and clear the normal shape and color gates. Run `python -m pytest -q tests/test_engine.py -k 'voxel or groov'`.
+
+The SHA-pinned CC0 cow at 65 mm returns `repair_not_single_solid` in group 1 at 0.75 mm, as at 0.65 and 0.85 mm. Group 1 has no candidate p95 values. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Ftry-direct-fill-after-close-rejection)
+
 ## Identify unreconstructed groups in assembly diagnostics
 
 Base `ec37cbe88cea8aef20ede82f562baa370f97a91f` ([PR #152](https://github.com/Vkobblet/ColorSplit-3D/pull/152), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52172733907), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52172732817/artifacts/18000943552)). Assembly and joint diagnostics report the source-group IDs and volume methods when a required group has no solid. The synthetic open/closed GLB reproduces the generic baseline warning. Run `python -m pytest -q tests/test_body_audit.py tests/test_clearance_pocket.py`.
