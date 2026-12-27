@@ -118,8 +118,6 @@ def _conform_boundary_edges(work, edges, face_ids, vertices):
         splits.setdefault(edge, []).append(float(t[edge]))
 
     vertices = work.vertices.tolist()
-    if len(np.unique(face_ids[list(splits)])) != len(splits):
-        return None  # Limit numerical seams to one side of any face.
     chains = {}
     for edge, offsets in splits.items():
         chain = []

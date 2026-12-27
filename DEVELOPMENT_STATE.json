@@ -1,11 +1,11 @@
 {
-  "base_commit": "adf9c3ae890644cb0f9956f2b04abc034fd89629",
-  "branch": "fix/extend-both-verified-bridge-rims",
-  "scope": "Extend both rims of a two-rim bridge only when both caps certify.",
+  "base_commit": "b4e9ebd29a9897205292463a6d5e890c1020d416",
+  "branch": "fix/conform-multiple-numerical-seam-sides",
+  "scope": "Reuse conforming subdivision for numerical seams on multiple sides of one triangle.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
     "synthetic": "17 more depth-and-color matches on two separated patches; no-gain and conflicting-pocket controls.",
-    "full": "Base PR #139 passed 494 local tests. Candidate verification is recorded in the draft PR.",
+    "full": "Base PR #140 passed 495 tests. Candidate verification is recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -135,10 +135,12 @@
     "one_rim_bridge_extension": "The synthetic bridged GLB uses bounded_interface_extension instead of voxel_close_fill. Sampled p95 improves from 0.7337 to 0 mm. Independent re-import verifies two closed STL parts, both 3MF colors and zero overlap. A gap over 1 mm or two unsupported rims still skip the local repair.",
     "lion_host_gap": "The 268-face and 92-face lion supports have zero volume overlap. At 65 mm their nearest sampled points are 4.277864 mm apart from the other surface in each direction, with zero of 4,000 samples within 1 mm on either body.",
     "two_rim_bridge_extension": "The synthetic GLB uses bounded_interface_extension instead of voxel_close_fill. Shape p95 improves from 0.7337 to 0 mm. Independent re-import verifies two closed STL parts, both colors and zero overlap. An out-of-range second rim still prevents exact repair.",
-    "lion_rim_distances": "Lion anchors 0 and 50 have 34/36 and 80/108 rim samples within 1 mm of the primary support. Anchors 352, 433 and 443 have 33/63, 19/135 and 19/135 near the secondary support. No tested rim has samples within 1 mm of both."
+    "lion_rim_distances": "Lion anchors 0 and 50 have 34/36 and 80/108 rim samples within 1 mm of the primary support. Anchors 352, 433 and 443 have 33/63, 19/135 and 19/135 near the secondary support. No tested rim has samples within 1 mm of both.",
+    "multi_side_numerical_seams": "The synthetic GLB uses paired_seam_weld instead of voxel_close_fill. Shape p95 improves from 0.4417 to 0.0036 mm. Independent re-import verifies two closed STL parts, both colors and zero overlap. Two- and three-side regression controls pass, and a gap beyond 0.01 mm still skips welding.",
+    "lion_rim_pairs": "All six sampled rim pairs across the primary and secondary support groups have zero samples within the 0.01 mm seam tolerance in either direction. The closest measured pair is 4.814070 mm (anchor 0 versus 433 or 443). Keep the original textured lion refusal separate."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check whether the remaining lion rims near different supports approach each other. Run `python ../colorsplit-verification/lion-geometry/lion-open-rim-pairs.py` from the repository root. Record minimum sampled separation and counts within the 0.01 mm seam tolerance in both directions before attempting any seam repair.",
+  "next_step": "Establish a separate baseline for the manifest-pinned CC0 giraffe. From the repository root run `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`. Record the sampler or geometry refusal separately. If the CLI exports, verify the bundle with benchmarks/verify_exports.py.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -146,10 +148,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 139,
-    "commit": "adf9c3ae890644cb0f9956f2b04abc034fd89629",
-    "pr_ci": 52042927419,
-    "windows_ci": 52042926400,
-    "windows_artifact": 17949745933
+    "pull_request": 140,
+    "commit": "b4e9ebd29a9897205292463a6d5e890c1020d416",
+    "pr_ci": 52048634678,
+    "windows_ci": 52048633612,
+    "windows_artifact": 17951936537
   }
 }

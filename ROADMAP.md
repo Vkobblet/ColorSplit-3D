@@ -7,7 +7,7 @@
 - OBJ repeat addressing preserves the correct edge texel for tiny negative UVs on both axes.
 
 - Exact seams can have unequal subdivisions on both sides. The pinned penguin torso still has uncovered rim segments and needs a separate reconstruction study.
-- Numerical seam repair handles separate components with a conforming one-to-many edge split. Coincident T-junctions on a connected shell use the longer segment as their tolerance reference.
+- Numerical seam repair handles conforming one-to-many edge splits across separate components, including several sides of a single face. Coincident T-junctions on a connected shell use the longer segment as their tolerance reference.
 - Exact buried-interface repair supports validated concave hosts with full cap clearance and a bounded extra subdivision for small uncertain cap patches. The penguin diagnostic still exceeds the global shape limit.
 - Voxel shape refusals can recover on one bounded finer grid when both directed p95 values meet the configured limit. The CC0 penguin still exceeds the full shape limit, and its attachment boundaries remain a local-repair diagnostic.
 - Opt-in voxel repair can preserve real grooves and wing features when a fill without closing encloses a body and improves its shape screen. The CC0 penguin still exceeds the full shape limit.
