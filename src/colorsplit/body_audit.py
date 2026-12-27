@@ -15,6 +15,40 @@ def _clean(mesh):
     return m
 
 
+def _source_deviation(components, face_ids, distances, limit):
+    outliers = distances > limit
+    report = {
+        "threshold_mm": limit,
+        "sample_count": len(distances),
+        "above_threshold_samples": int(np.count_nonzero(outliers)),
+        "islands_with_deviation": 0,
+        "islands": [],
+    }
+    if not report["above_threshold_samples"]:
+        return report
+
+    face_count = sum(len(component) for component in components)
+    anchors = np.empty(face_count, dtype=np.intp)
+    for component in components:
+        anchors[component] = component.min()
+    sampled_anchors = anchors[face_ids]
+    outlier_anchors = sampled_anchors[outliers]
+    counts = np.bincount(outlier_anchors)
+    affected = np.flatnonzero(counts)
+    ranked = sorted(affected, key=lambda anchor: (-counts[anchor], anchor))
+    report["islands_with_deviation"] = len(affected)
+    report["islands"] = [
+        {
+            "first_clean_face": int(anchor),
+            "sample_count": int(np.count_nonzero(sampled_anchors == anchor)),
+            "above_threshold_samples": int(counts[anchor]),
+            "max_distance_mm": float(distances[sampled_anchors == anchor].max()),
+        }
+        for anchor in ranked[:5]
+    ]
+    return report
+
+
 def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, joint=None, joint_gap=.25, joint_bands=1):
     if not np.isfinite(target_mm) or not 1 <= target_mm <= 400:
         raise ValueError("Audit size must be in [1, 400] mm.")
@@ -36,7 +70,9 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, jo
         m.apply_translation(-origin)
         m.apply_scale(scale)
         m = _clean(m)
-        islands = m.split(only_watertight=False, repair=False) if len(m.faces) else []
+        components = (trimesh.graph.connected_components(m.face_adjacency, nodes=np.arange(len(m.faces)))
+                      if len(m.faces) else [])
+        islands = m.submesh(components, only_watertight=False, repair=False) if len(components) else []
         closed = [s for s in islands if s.is_watertight]
         counts = np.bincount(m.edges_unique_inverse) if len(m.faces) else np.array([])
         out = {
@@ -57,12 +93,15 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False, jo
             piece, method = _prepared(m, cfg)
             out["volume_method"] = method
             if piece is not None:
-                source, _ = _sample(m, 1200, 1216)
+                source, face_ids = _sample(m, 1200, 1216)
                 candidate, _ = _sample(piece, 1200, 4637)
-                p95 = lambda target, points: float(np.quantile(_closest(target, points)[0], .95))
-                out.update(source_to_candidate_p95_mm=p95(piece, source),
-                           candidate_to_source_p95_mm=p95(m, candidate),
-                           candidate_volume_mm3=float(piece.volume))
+                source_distances = _closest(piece, source)[0]
+                candidate_distances = _closest(m, candidate)[0]
+                out.update(source_to_candidate_p95_mm=float(np.quantile(source_distances, .95)),
+                           candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)),
+                           candidate_volume_mm3=float(piece.volume),
+                           source_deviation=_source_deviation(
+                               components, face_ids, source_distances, cfg.max_shape_error_mm))
                 candidates[idx] = piece
         results.append(out)
     # Positional overlap only; this deliberately does not claim an insertion path.
