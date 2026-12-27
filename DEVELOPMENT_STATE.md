@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Attachment caps spanning overlapping supports
+
+Base `bebaee5584adb25d0df9b7a7d55b1efd23b8c650` ([PR #136](https://github.com/Vkobblet/ColorSplit-3D/pull/136), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52023748639), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52023746808/artifacts/17941917155)). When no attachment can join against the original supports, the solver can now certify the same cap against the validated exact union of overlapping supports. On the two-color synthetic GLB, p95 moves from 0.7881 to 0 mm. Independent re-import verifies two closed STL parts, colors #FC8691 and #87AAEF, and zero assembly overlap. Merely touching and separated supports skip the exact repair. Run `python -m pytest -q tests/test_engine.py -k span_overlapping_closed_hosts`.
+
+For the SHA-pinned 65 mm CC0 lion, none of the six isolated open components at anchors 0, 50, 352, 433, 443 or 453 joins the 268-face host at anchors 64, 146 and 228 within 1 mm. The next check measures a separate supporting component. The original textured asset remains a sampler refusal. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fretry-against-overlapping-closed-hosts)
+
 ## Connected volume overlaps for four closed shells
 
 Base `331f41ea1664071683243af36c0027fcf7a6b401` ([PR #135](https://github.com/Vkobblet/ColorSplit-3D/pull/135), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52016062581), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52016060496/artifacts/17937848745)). The four-shell synthetic GLB changes from voxel closure to exact union, with p95 moving from 0.7121 to 0 mm. Independent re-import verifies two closed STL parts, both 3MF colors and zero assembly overlap. A mutually overlapping trio and a fourth touching shell fail the connected positive-overlap check. Run `python -m pytest -q tests/test_engine.py -k 'four_closed_shells or four_shell_union'`.

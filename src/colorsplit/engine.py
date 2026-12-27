@@ -558,6 +558,11 @@ def _buried_interface_batch(components, max_extension):
             return None
 
     if len(pending) == len(opened):
+        # A rim can straddle a valid junction between closed supports.
+        if 2 <= len(closed) <= 4:
+            host = _overlapping_shell_union(tr.util.concatenate(closed))
+            if host is not None:
+                return _buried_interface_batch([host, *opened], max_extension)
         return None
     pending_ids = {id(part) for part in pending}
     try:

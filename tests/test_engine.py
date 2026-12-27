@@ -435,6 +435,32 @@ def test_four_shell_union_rejects_isolated_touching_shell():
     assert _overlapping_shell_union(tr.util.concatenate([*overlapping, touching])) is None
 
 
+@pytest.mark.parametrize("support_x,expected", [(13., True), (13.5, False), (14., False)])
+def test_buried_cap_can_span_overlapping_closed_hosts(support_x, expected, tmp_path):
+    from colorsplit.engine import _buried_interface_union, _normalize
+
+    model = color_block()
+    support = tr.creation.box([3, 6, 3]).apply_translation([support_x, 0, 17.5])
+    attachment = tr.creation.box([2, 4, 6.5]).apply_translation([12, 0, 20.75])
+    attachment.update_faces(attachment.face_normals[:, 2] > -0.99)
+    model.mesh = tr.util.concatenate([model.mesh, support, attachment])
+    extra_faces = len(support.faces) + len(attachment.faces)
+    model.face_rgb = np.vstack((model.face_rgb, np.tile([248, 61, 72], (extra_faces, 1))))
+    result = _buried_interface_union(_normalize(model.mesh, 65))
+    assert _one(result) == expected
+    if not expected:
+        return
+
+    result = split(model, Config(samples=1024, repair=True))
+    assert result.report["status"] == "accepted", result.report
+    assert result.report["normalization_method"] == "buried_interface_union"
+    assert result.report["score"] == 1
+    output = tmp_path / "joined-hosts.zip"
+    write_bundle(result, output)
+    with zipfile.ZipFile(output) as bundle:
+        assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
 @pytest.mark.parametrize("offset, repaired", [(0, True), (11, False)])
 def test_concave_buried_cap_requires_complete_coverage(offset, repaired):
     from colorsplit.engine import _buried_interface_union, _normalize
