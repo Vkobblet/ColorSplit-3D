@@ -1,11 +1,11 @@
 {
-  "base_commit": "1abc8c0ccad8242785a03e1e8ce1b1245f3bd9b1",
-  "branch": "perf/reuse-pocket-band-hulls",
-  "scope": "Reuse convex projected band outlines when building both clearance envelopes.",
+  "base_commit": "56a1021e34ff4794c1aac2aa32008f7bb16aaba4",
+  "branch": "perf/select-joint-direction",
+  "scope": "Trial one specified joint direction without constructing five other directional envelopes.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "For a passing joint, convex hull calls fall from 30 to 18 with six bands and from four to three with one band.",
-    "full": "507 tests passed on the verified base. Current suite results are recorded in the draft PR.",
+    "synthetic": "Selected -Z diagnostic entry equals the same entry in the six-direction CLI run. The option without a joint pair exits with an explicit error.",
+    "full": "509 tests passed on the verified base. Current suite results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -144,10 +144,11 @@
     "giraffe_visibility_052": "At 65 mm and 0.52 mm pitch, group 1 p95 is 2.162105/0.502297 mm and 83/1200 samples exceed 1.5 mm. Anchors 188, 346, 324 contribute 30/66, 12/20 and 11/21. All 83 above-reference samples register zero first hits across 26 directions.",
     "giraffe_assembly_052": "At size 65 mm, pre-trim limb-to-body overlaps range from 616.6617 to 618.5255 mm³. The first allocation leaves 0.000001131 mm³ maximum pair intersection. A sampled body-first +Z order exists with no complete continuous certificate.",
     "giraffe_joint_052": "Host 1 and limb 2 start with 618.053919 mm³ overlap. At 0.25 mm requested gap, five directions pass with zero swept intersection. -X removes 875.707092 mm³, the least. +Z removes 11.3559% and exceeds the 8% cap.",
-    "giraffe_joint_six_bands_052": "For host 1 and limb 2 at 65 mm and 0.25 mm requested gap, -Z removes 740.100969 mm³ (0.8344%) with six bands and passes with zero swept and seated overlap. +Z still requires 11.3559% removal and refuses."
+    "giraffe_joint_six_bands_052": "For host 1 and limb 2 at 65 mm and 0.25 mm requested gap, -Z removes 740.100969 mm³ (0.8344%) with six bands and passes with zero swept and seated overlap. +Z still requires 11.3559% removal and refuses.",
+    "giraffe_joint_group3_052": "At 65 mm, 0.52 mm pitch, six bands and 0.25 mm gap, group 3 -Z removes 738.578234 mm³ with 6.365585 mm travel and zero swept or seated intersections. Five directions pass; +Z exceeds the 8% allowance."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Run the same six-band test for giraffe limb group 3. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --joint 1 3 --joint-gap 0.25 --joint-bands 6`. Compare -Z removal, sweep intersection and travel with limb 2. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
+  "next_step": "Compare giraffe limb group 4 against groups 2 and 3 at -Z. From the repository root run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --joint 1 4 --joint-gap 0.25 --joint-bands 6 --joint-direction=-Z`. Record host volume removed, swept intersection and travel. If the input cache is missing, restore it with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -155,10 +156,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 146,
-    "commit": "1abc8c0ccad8242785a03e1e8ce1b1245f3bd9b1",
-    "pr_ci": 52100107264,
-    "windows_ci": 52100107171,
-    "windows_artifact": 17971893667
+    "pull_request": 147,
+    "commit": "56a1021e34ff4794c1aac2aa32008f7bb16aaba4",
+    "pr_ci": 52107325518,
+    "windows_ci": 52107324281,
+    "windows_artifact": 17975089796
   }
 }

@@ -94,11 +94,13 @@ def _source_deviation(mesh, components, points, face_ids, distances, limit, *, c
 
 
 def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
-          joint=None, joint_gap=.25, joint_bands=1, check_visible_deviation=False):
+          joint=None, joint_gap=.25, joint_bands=1, joint_direction=None, check_visible_deviation=False):
     if not np.isfinite(target_mm) or not 1 <= target_mm <= 400:
         raise ValueError("Audit size must be in [1, 400] mm.")
     if repair_pitch_mm is not None and (not np.isfinite(repair_pitch_mm) or not .25 <= repair_pitch_mm <= 2):
         raise ValueError("Audit repair pitch must be in [0.25, 2] mm.")
+    if joint_direction is not None and joint is None:
+        raise ValueError("--joint-direction requires --joint.")
     groups, warnings = load_geometry_groups(path)
     if len(groups) > 24 or sum(len(m.faces) for m in groups) > 100_000:
         raise ValueError("Audit limit is 24 groups and 100,000 triangles.")
@@ -184,6 +186,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
         report["pocket_trial"] = {
             "host_group":base, "insert_group":insert, "other_groups_checked":False,
             "surface_fidelity_checked":False, "physically_printed":False,
-            "directions":fit_pocket_directions(candidates[base], candidates[insert], gap=joint_gap, bands=joint_bands),
+            "directions":fit_pocket_directions(candidates[base], candidates[insert], gap=joint_gap,
+                                               bands=joint_bands, direction=joint_direction),
         }
     return report

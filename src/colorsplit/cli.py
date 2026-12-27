@@ -32,6 +32,8 @@ def main(argv=None):
     inspect.add_argument("--joint",type=int,nargs=2,metavar=("HOST","INSERT"),help="trial one source-group pair for an axial pocket")
     inspect.add_argument("--joint-gap",type=float,default=.25,help="minimum digital pocket clearance in mm")
     inspect.add_argument("--joint-bands",type=int,choices=range(1,9),default=1,help="axial levels of the clearance envelope")
+    inspect.add_argument("--joint-direction",metavar="AXIS",
+                         help="test one signed joint axis, for example --joint-direction=-Z")
     color=sub.add_parser("color-patches",help="screen visible color zones for possible local inserts")
     color.add_argument("input",type=Path)
     color.add_argument("--size",type=float,default=65)
@@ -68,6 +70,7 @@ def main(argv=None):
             print(json.dumps(audit(args.input,target_mm=args.size,repair_pitch_mm=args.repair_pitch,
                                    check_assembly=args.check_assembly, joint=args.joint,
                                    joint_gap=args.joint_gap,joint_bands=args.joint_bands,
+                                   joint_direction=args.joint_direction,
                                    check_visible_deviation=args.check_visible_deviation),
                              ensure_ascii=True,allow_nan=False))
             return 0
