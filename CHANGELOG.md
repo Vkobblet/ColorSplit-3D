@@ -1,5 +1,7 @@
 # Changelog
 
+- Extend straight extraction diagnostics to assemblies of up to five solid candidates.
+
 - Add optional first-hit visibility counts for source deviations in geometry inspection.
 
 - Localize high source-to-candidate distances by connected source island in geometry inspection.

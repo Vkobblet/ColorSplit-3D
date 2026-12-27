@@ -107,8 +107,8 @@ def _allocate(meshes):
 
 def audit_assembly(meshes):
     """Try six axial directions and look for a sequence in reverse assembly order."""
-    if not 2 <= len(meshes) <= 4 or sum(len(s.faces) for s in meshes) > 160_000:
-        raise ValueError("Assembly audit supports 2–4 solid candidates and at most 160,000 faces.")
+    if not 2 <= len(meshes) <= 5 or sum(len(s.faces) for s in meshes) > 160_000:
+        raise ValueError("Assembly audit supports 2–5 solid candidates and at most 160,000 faces.")
     original = sum(float(m.volume) for m in meshes)
     pieces, pairs, order, failures = _allocate(meshes)
     if pieces is None:

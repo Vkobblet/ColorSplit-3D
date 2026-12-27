@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Straight extraction audit for five solid candidates
+
+Base `501fa89a7f12f5873c3b2a4b470ca09407c2b434` ([PR #144](https://github.com/Vkobblet/ColorSplit-3D/pull/144), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52086059365), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52086057584/artifacts/17967190456)). A five-box GLB now reaches the geometry-only assembly trial and returns ten pairs, thirty direction checks and a certified digital extraction order. A six-group control still refuses. Run `python -m pytest -q tests/test_body_audit.py tests/test_assembly_audit.py`.
+
+At 65 mm and 0.52 mm repair pitch, the CC0 giraffe previously stopped at the four-solid limit. Before trimming, the body intersects limbs 2–5 by 618.0539, 616.6617, 618.5255 and 617.4098 mm³. The first allocation retains the body and trims 2470.6510 mm³ from the limb solids. Maximum residual paired overlap is 0.000001131 mm³ under the existing 0.00001 mm³ numerical tolerance. A sampled straight extraction sequence exists, with the body moving +Z first. No complete continuous sequence was certified. The strict textured model still refuses its sampler. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Faudit-five-solid-assembly)
+
 ## First-hit samples in repair diagnostics
 
 Base `84e634fe370cfa732dd04cfd2fdc20a618bb85f3` ([PR #143](https://github.com/Vkobblet/ColorSplit-3D/pull/143), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52080287885), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52080287150/artifacts/17964606550)). With `inspect --check-visible-deviation`, each sample over 1.5 mm can count once as a first hit against its cleaned source group in 26 axial and diagonal directions. A ray work limit is explicit in the report. The nested-shell CLI control reports zero first hits for nine inner-shell samples above the reference, and the exposed sample control counts a surface point once. Run `python -m pytest -q tests/test_body_audit.py`.

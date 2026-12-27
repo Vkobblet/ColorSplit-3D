@@ -123,3 +123,30 @@ def test_visible_deviation_counts_exposed_sample_only_once():
     source = trimesh.util.concatenate([outer, inner])
     points = np.array([[5., .4, .3], [1., .4, .3], [12., 12., 12.]])
     assert _first_hit_samples(source, points).tolist() == [True, False, False]
+
+
+@pytest.mark.parametrize("count", [5, 6])
+def test_inspect_bounds_straight_extraction_to_five_groups(tmp_path, count):
+    scene = trimesh.Scene()
+    for index in range(count):
+        mesh = trimesh.creation.box(extents=[.01] * 3)
+        scene.add_geometry(mesh.apply_translation([.02 * index, 0, 0]))
+    path = tmp_path / "assembly.glb"
+    path.write_bytes(scene.export(file_type="glb"))
+
+    run = subprocess.run([sys.executable, "-m", "colorsplit", "inspect", str(path),
+                          "--size", "65", "--check-assembly"],
+                         check=True, capture_output=True, text=True)
+    report = json.loads(run.stdout)
+    assert len(report["source_groups"]) == count
+    if count == 6:
+        assert "assembly_trial" not in report
+        assert "2–5 solid candidates" in report["assembly_diagnostic_warning"]
+        return
+    trial = report["assembly_trial"]
+    assert len(trial["trimmed_pair_intersections"]) == 10
+    assert len(trial["tested_directions"]) == 30
+    assert {step["group"] for step in trial["certified_digital_extraction_order"]} == set(range(1, 6))
+    assert trial["sampled_extraction_order_not_certified"] is None
+    assert trial["mounting_clearance_verified"] is trial["physical_fit_verified"] is False
+    assert list(tmp_path.iterdir()) == [path]
