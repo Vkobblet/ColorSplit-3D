@@ -26,6 +26,8 @@ def main(argv=None):
     inspect.add_argument("input",type=Path)
     inspect.add_argument("--size",type=float,default=65)
     inspect.add_argument("--repair-pitch",type=float,help="opt into per-group bounded voxel trials")
+    inspect.add_argument("--check-visible-deviation",action="store_true",
+                         help="check above-reference source samples for first hits in 26 directions")
     inspect.add_argument("--check-assembly",action="store_true",help="trial overlap trimming and straight extraction without exporting")
     inspect.add_argument("--joint",type=int,nargs=2,metavar=("HOST","INSERT"),help="trial one source-group pair for an axial pocket")
     inspect.add_argument("--joint-gap",type=float,default=.25,help="minimum digital pocket clearance in mm")
@@ -65,7 +67,8 @@ def main(argv=None):
             from .body_audit import audit
             print(json.dumps(audit(args.input,target_mm=args.size,repair_pitch_mm=args.repair_pitch,
                                    check_assembly=args.check_assembly, joint=args.joint,
-                                   joint_gap=args.joint_gap,joint_bands=args.joint_bands),
+                                   joint_gap=args.joint_gap,joint_bands=args.joint_bands,
+                                   check_visible_deviation=args.check_visible_deviation),
                              ensure_ascii=True,allow_nan=False))
             return 0
         if args.command=="view-repair":

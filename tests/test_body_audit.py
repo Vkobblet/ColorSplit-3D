@@ -33,6 +33,7 @@ def test_audit_glb_distinguishes_scene_instances_and_reports_overlap(tmp_path):
         assert g["source_to_candidate_p95_mm"] < 1e-5
         assert g["source_deviation"]["above_threshold_samples"] == 0
         assert g["source_deviation"]["islands"] == []
+        assert "visibility" not in g["source_deviation"]
     assert rep["candidate_pair_intersections"] == [
         {"groups":[1,2],"intersection_mm3":pytest.approx(500.,rel=1e-5)}]
     assert list(tmp_path.iterdir()) == [path]
@@ -94,7 +95,7 @@ def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
     trimesh.util.concatenate([outer, inner]).export(path)
 
     run = subprocess.run([sys.executable, "-m", "colorsplit", "inspect", str(path),
-                          "--size", "65", "--repair-pitch", "0.85"],
+                          "--size", "65", "--repair-pitch", "0.85", "--check-visible-deviation"],
                          check=True, capture_output=True, text=True)
     group, = json.loads(run.stdout)["source_groups"]
     assert group["islands"] == group["watertight_islands"] == 2
@@ -108,4 +109,17 @@ def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
     assert island["above_threshold_samples"] == island["sample_count"] > 0
     assert deviation["above_threshold_samples"] == island["above_threshold_samples"]
     assert island["max_distance_mm"] > 25
+    assert island["first_hit_samples"] == 0
+    assert deviation["visibility"] == {
+        "status": "measured", "directions": 26, "first_hit_samples": 0,
+    }
     assert list(tmp_path.iterdir()) == [path]
+
+def test_visible_deviation_counts_exposed_sample_only_once():
+    from colorsplit.body_audit import _first_hit_samples
+
+    outer = trimesh.creation.box(extents=[10.] * 3)
+    inner = trimesh.creation.box(extents=[2.] * 3)
+    source = trimesh.util.concatenate([outer, inner])
+    points = np.array([[5., .4, .3], [1., .4, .3], [12., 12., 12.]])
+    assert _first_hit_samples(source, points).tolist() == [True, False, False]
