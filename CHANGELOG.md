@@ -1,5 +1,7 @@
 # Changelog
 
+- Skip redundant edge clipping at the two outer pocket band planes.
+
 - Read the host extent directly along the requested axis for clearance travel.
 
 - Preserve the rest of a joint report when the geometry backend rejects a volume in one direction.

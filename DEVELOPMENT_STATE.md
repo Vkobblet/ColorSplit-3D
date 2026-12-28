@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Skip redundant edge clipping at pocket end planes
+
+Base `3198ded041b2a48f38d5174c2e979ba251f880d2` ([PR #172](https://github.com/Vkobblet/ColorSplit-3D/pull/172), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52365480094), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52365480104/artifacts/18080810694)). A traced synthetic sphere confirmed redundant scans of all edges at the minimum and maximum planes. Skipping both scans preserves exact profiles across all six signed axes with two through eight bands. End-plane vertices still participate in the outer bands. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py`.
+
+The SHA-pinned Kenney CC0 fox group 4 +Y trial at 65 mm, 0.65 mm repair pitch and 0.25 mm requested gap removes 2137.414623 mm³ with one band versus 1217.706540 mm³ with six. Both travel 6.405612 mm and have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Fskip-pocket-end-plane-clipping)
+
 ## Read the pocket host extent along the extraction axis
 
 Base `cf582d2b5e8cbfc1fa5dd7f456bb8a3418b0e8d2` ([PR #171](https://github.com/Vkobblet/ColorSplit-3D/pull/171), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52354647063), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52354647059/artifacts/18075801049)). A synthetic pocket regression catches full host vertex projection. The extraction calculation now reads the extremum of the signed host axis directly from the vertices. The existing rotation controls cover all six signed axes. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_face_sweep.py tests/test_local_inlays.py`.
