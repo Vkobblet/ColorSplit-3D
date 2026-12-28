@@ -35,11 +35,14 @@ def _separate(bounds_a, bounds_b):
                        (bounds_b[1] < bounds_a[0] - _DILATION_PAD)))
 
 
+def _swept_bounds(bounds, displacement):
+    end = bounds + displacement
+    return np.array([np.minimum(end[0], bounds[0]), np.maximum(end[1], bounds[1])])
+
+
 def _path_test(moving, fixed, axis, distance, envelope):
     displacement = axis * distance
-    end = moving.bounds + displacement
-    bounds = np.array([np.minimum(end[0],moving.bounds[0]),np.maximum(end[1],moving.bounds[1])])
-    if _separate(bounds,fixed.bounds):
+    if _separate(_swept_bounds(moving.bounds, displacement), fixed.bounds):
         return "clear_swept_bounds"
     if _intersect(moving,fixed) > _VOLUME_EPS:
         return "sample_collision"
@@ -123,9 +126,13 @@ def audit_assembly(meshes):
     for i,m in enumerate(pieces):
         for d,(label,vector) in enumerate(zip(("+X","-X","+Y","-Y","+Z","-Z"),np.repeat(np.eye(3),2,axis=0)*np.tile([[1],[-1]],(3,1)))):
             distance = float((hi-lo) @ np.abs(vector) + 1.)
-            envelope = _envelope(m,vector,distance)
-            statuses = {str(j+1):_path_test(m,n,vector,distance,envelope)
-                        for j,n in enumerate(pieces) if j!=i}
+            swept = _swept_bounds(m.bounds, vector * distance)
+            separated = {j for j, fixed in enumerate(pieces) if j != i and _separate(swept, fixed.bounds)}
+            envelope = _envelope(m, vector, distance) if len(separated) < len(pieces) - 1 else None
+            statuses = {
+                str(j + 1): "clear_swept_bounds" if j in separated else _path_test(m, fixed, vector, distance, envelope)
+                for j, fixed in enumerate(pieces) if j != i
+            }
             evidence = dict(group=i+1,direction=label,distance_mm=distance,blockers=statuses)
             checks[i,d]=evidence
             attempts.append(evidence)

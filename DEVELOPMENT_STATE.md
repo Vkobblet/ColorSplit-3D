@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Skip sweep envelopes for separated bounds
+
+Base `bbfb87ddb7e6847d729d0a621a934bc6a1a1c5e3` ([PR #155](https://github.com/Vkobblet/ColorSplit-3D/pull/155), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52193010333), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52193009247/artifacts/18010065308)). Assembly now checks swept bounds before building a direction's Minkowski envelope. Directions separated from every other piece use the existing bounds result. A diagonally separated synthetic pair goes from 12 envelope calls to zero with the same certified order. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+The SHA-pinned CC0 deer at 65 mm and 0.65 mm pitch has four body-to-limb overlaps of 406.206741–408.136915 mm³ and zero mutual limb overlap. First-order trim removes 1627.411725 mm³ and leaves at most 0.000001117 mm³ in any pair. The sampled order starts with body +Z. No continuous order is certified. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Fskip-unneeded-sweep-envelopes)
+
 ## Retry finer voxel repair after topology rejection
 
 Base `e57ee7c444bf7cf027809795b6aba60f031d8b2e` ([PR #154](https://github.com/Vkobblet/ColorSplit-3D/pull/154), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52186884172), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52186885376/artifacts/18005789150)). Split now uses the bounded finer grid once if the initial voxel candidates fail single-solid validation. The synthetic grooved control uses a real finer candidate after an injected coarse rejection. Failure at both pitches retains the refusal. Run `python -m pytest -q tests/test_engine.py -k 'voxel or groov'`.
