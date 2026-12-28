@@ -50,7 +50,10 @@ def _path_test(moving, fixed, axis, distance, envelope, *, seated_collision=None
         return "sample_collision"
     # Check witnessed positive intersections before asking the conservative certificate.
     for fraction in (.04,.15,.35,.60,.85,1.):
-        moved = moving.copy().apply_translation(displacement * fraction)
+        offset = displacement * fraction
+        if _separate(moving.bounds + offset, fixed.bounds):
+            continue
+        moved = moving.copy().apply_translation(offset)
         if _intersect(moved,fixed) > _VOLUME_EPS:
             return "sample_collision"
     if envelope is not None:

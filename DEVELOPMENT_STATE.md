@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Skip copies for separated extraction samples
+
+Base `6dcb63673071d3099feedfb7f8c5db2afbce4e3b` ([PR #158](https://github.com/Vkobblet/ColorSplit-3D/pull/158), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52215589295), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52215587822/artifacts/18017154302)). The assembly audit checks translated bounds before copying a mesh at a sampled position. A gap greater than the existing bounds pad skips the copy. The thin-blocker regression still reports envelope contact between clear samples and now verifies zero sample mesh copies. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At 65 mm, 0.65 mm pitch, six bands and 0.25 mm gap, CC0 deer group 4 along -Z removes 497.923242 mm³ over 5.714155 mm, with zero swept and seated intersection. Groups 2 and 3 removed 499.314211 and 497.590800 mm³ at the same travel. These are independent pair trials. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Fskip-clear-extraction-samples)
+
 ## Reuse seated collision checks across extraction directions
 
 Base `dc9d8f7f93602fda69ef7a263920917b96ccd813` ([PR #157](https://github.com/Vkobblet/ColorSplit-3D/pull/157), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52207373313), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52207371367/artifacts/18014673292)). The assembly audit evaluates each required ordered pair once at its seated position, then uses the same result across direction checks. The synthetic overlapping-box control goes from six seated checks per order to one. Displacement samples and continuous envelopes still run as needed. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
