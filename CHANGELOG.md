@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse stationary blocker conversions during continuous assembly sweep checks.
+
 - Run the geometry-only assembly diagnostic on up to six solid candidates.
 
 - Validate unchanged assembly solids once during overlap allocation.

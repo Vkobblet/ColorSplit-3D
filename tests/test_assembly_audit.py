@@ -184,3 +184,28 @@ def test_trim_validates_unchanged_solids_once(monkeypatch):
     assert pairs == [{"groups": [1, 2], "intersection_mm3": 0.0}]
     assert len(validated) == 2
     assert validated[0] is first and validated[1] is second
+
+
+def test_reuses_fixed_manifold_across_sweep_certifications(monkeypatch):
+    import manifold3d as md
+    from colorsplit import assembly_audit
+
+    moving = box([2, 2, 2], [0, 0, 0])
+    blocker = box([1, 1, 1], [1.5, 0, 0])
+    # Stub sweep construction so the counter observes only fixed meshes.
+    envelope = md.Manifold.cube((1., 1., 1.)).translate((20., 20., 20.))
+    monkeypatch.setattr(assembly_audit, "_envelope", lambda *args: envelope)
+
+    mesh_type = md.Mesh
+    conversions = []
+
+    def track(*, vert_properties, tri_verts):
+        if np.array_equal(vert_properties, blocker.vertices):
+            conversions.append(True)
+        return mesh_type(vert_properties=vert_properties, tri_verts=tri_verts)
+
+    monkeypatch.setattr(md, "Mesh", track)
+    trial = audit_assembly([moving, blocker])
+    paths = [row for row in trial["tested_directions"] if row["group"] == 1]
+    assert sum(row["blockers"]["2"] == "clear_swept_envelope" for row in paths) > 1
+    assert len(conversions) == 1
