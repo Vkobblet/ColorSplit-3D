@@ -92,3 +92,31 @@ def test_rejects_nonfinite_final_pair_overlap(monkeypatch):
     assert report["reason"] == "nonfinite_pair_overlap"
     assert report["pair_intersection_mm3"] == [0.0, 0.0, None]
     json.dumps(report, allow_nan=False)
+
+
+def test_rejects_nonfinite_final_floor_loss(monkeypatch):
+    import json
+    from colorsplit import local_inlays
+
+    carve = local_inlays.carve_patch
+    intersect = local_inlays._intersect
+    floors = []
+
+    def collect(*args, **kwargs):
+        result = carve(*args, **kwargs)
+        floors.append(result[3])
+        return result
+
+    def measure(first, second):
+        if len(floors) == 2 and second is floors[0]:
+            return float("nan")
+        return intersect(first, second)
+
+    monkeypatch.setattr(local_inlays, "carve_patch", collect)
+    monkeypatch.setattr(local_inlays, "_intersect", measure)
+    report, parts = combine_inlays(base(), [patch(-5, 5), patch(2, 5)])
+    assert not report["passed"] and not parts
+    assert report["reason"] == "nonfinite_final_core_floor_loss"
+    assert report["final_core_floor_loss_mm3"][0] is None
+    assert report["final_core_floor_loss_mm3"][1] == pytest.approx(0.0, abs=1e-5)
+    json.dumps(report, allow_nan=False)
