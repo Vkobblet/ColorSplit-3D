@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse pocket edge ranges and crossing endpoints
+
+Base `481fd80b5a0dfa5697cee41090d8481a2dc98450` ([PR #173](https://github.com/Vkobblet/ColorSplit-3D/pull/173), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52375854220), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52375852338/artifacts/18084596592)). Pocket clipping now computes each edge depth range once and gathers the crossing endpoints once per plane. A synthetic 81,920-triangle icosphere matched the base profile arrays exactly across 42 signed-axis and band-count cases. Median profile time over 12 alternating runs at six bands was 39.177 ms on the base and 27.950 ms on the candidate. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py`.
+
+At 65 mm and 0.85 mm pitch, the SHA-pinned Kenney CC0 fox group 4 +Y pocket removes 1957.865372 mm³ with one band and 1049.232508 mm³ with six, both at 5.855613 mm travel and with zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-pocket-edge-ranges)
+
 ## Skip redundant edge clipping at pocket end planes
 
 Base `3198ded041b2a48f38d5174c2e979ba251f880d2` ([PR #172](https://github.com/Vkobblet/ColorSplit-3D/pull/172), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52365480094), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52365480104/artifacts/18080810694)). A traced synthetic sphere confirmed redundant scans of all edges at the minimum and maximum planes. Skipping both scans preserves exact profiles across all six signed axes with two through eight bands. End-plane vertices still participate in the outer bands. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py`.

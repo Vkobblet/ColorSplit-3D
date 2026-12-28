@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse axial edge ranges and crossing endpoints when building pocket profiles.
+
 - Skip redundant edge clipping at the two outer pocket band planes.
 
 - Read the host extent directly along the requested axis for clearance travel.
