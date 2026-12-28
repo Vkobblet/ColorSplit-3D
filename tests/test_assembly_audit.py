@@ -95,3 +95,27 @@ def test_disjoint_swept_bounds_skip_envelope_construction(monkeypatch):
     assert len(trial["certified_digital_extraction_order"]) == 2
     assert all(set(entry["blockers"].values()) == {"clear_swept_bounds"}
                for entry in trial["tested_directions"])
+
+
+def test_direction_trials_measure_each_seated_order_once(monkeypatch):
+    from colorsplit import assembly_audit
+
+    meshes = [box([10, 10, 10], [0, 0, 0]), box([10, 10, 10], [8, 0, 0])]
+    allocated = assembly_audit._allocate(meshes)
+    first, second = allocated[0]
+    monkeypatch.setattr(assembly_audit, "_allocate", lambda meshes: allocated)
+    intersect = assembly_audit._intersect
+    counts = [0, 0]
+
+    def measure(moving, fixed):
+        if moving is first and fixed is second:
+            counts[0] += 1
+        elif moving is second and fixed is first:
+            counts[1] += 1
+        return intersect(moving, fixed)
+
+    monkeypatch.setattr(assembly_audit, "_intersect", measure)
+    trial = audit_assembly(meshes)
+    assert counts == [1, 1]
+    assert len(trial["tested_directions"]) == 12
+    assert any("sample_collision" in row["blockers"].values() for row in trial["tested_directions"])

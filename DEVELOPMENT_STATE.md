@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse seated collision checks across extraction directions
+
+Base `dc9d8f7f93602fda69ef7a263920917b96ccd813` ([PR #157](https://github.com/Vkobblet/ColorSplit-3D/pull/157), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52207373313), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52207371367/artifacts/18014673292)). The assembly audit evaluates each required ordered pair once at its seated position, then uses the same result across direction checks. The synthetic overlapping-box control goes from six seated checks per order to one. Displacement samples and continuous envelopes still run as needed. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At 65 mm, 0.65 mm pitch, six bands and 0.25 mm gap, the SHA-pinned CC0 deer group 3 -Z trial removes 497.590800 mm³ versus 499.314211 mm³ for group 2. Both travel 5.714155 mm and report zero swept and seated intersection. This is pair-only evidence. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-seated-collision-checks)
+
 ## Reuse the positional overlap in a joint trial
 
 Base `ac9b55644acb4a2d8a8de064c159e3c2cf056b0f` ([PR #156](https://github.com/Vkobblet/ColorSplit-3D/pull/156), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52200106295), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52200103729/artifacts/18012087748)). When inspect already measured the selected pair in host–insert order, the joint trial reuses that calculation. A missing value or reversed order uses the existing measurement path. The synthetic control verifies one original measurement and parity with standalone direction results. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
