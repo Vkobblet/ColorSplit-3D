@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Validate unchanged overlap allocation solids once
+
+Base `8e2000e6f7e038b68038674035e5d782e56bcbd9` ([PR #161](https://github.com/Vkobblet/ColorSplit-3D/pull/161), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52254557351), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52254565724/artifacts/18033368357)). Two disjoint boxes used to be validated twice each during overlap allocation. The regression verifies one validation of each unchanged solid. Subtraction results still require single-solid validation. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 deer trims 1651.865548 mm³ on the first priority order and leaves maximum pair overlap 0.000000047 mm³. At 0.65 mm, the values are 1627.411725 and 0.000001117 mm³. Both produce sampled order 1 +Z, 2 -X, 3 -X, 4 +X, then 5, with no continuous certificate. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Fvalidate-unchanged-allocation-once)
+
 ## Defer extraction sweep envelopes until certification
 
 Base `ba747fa928042af975bbfde45a3c8f5f8b52d9e2` ([PR #160](https://github.com/Vkobblet/ColorSplit-3D/pull/160), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52245557991), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52245567412/artifacts/18029218446)). Two separated boxes have a sampled +X collision. The base built an unused sweep envelope for that direction. The regression verifies that the direction still reports sample_collision and skips envelope construction. Within each direction, the first blocker requiring certification builds the envelope and subsequent blockers reuse the result. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
