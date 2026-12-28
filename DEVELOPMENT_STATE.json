@@ -1,11 +1,11 @@
 {
-  "base_commit": "cf582d2b5e8cbfc1fa5dd7f456bb8a3418b0e8d2",
-  "branch": "perf/avoid-projecting-pocket-host",
-  "scope": "Read the host axial extremum without a full vertex projection.",
+  "base_commit": "3198ded041b2a48f38d5174c2e979ba251f880d2",
+  "branch": "perf/skip-pocket-end-plane-clipping",
+  "scope": "Clip pocket edges only at internal band planes.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "A synthetic pocket regression catches full host vertex projection. The extraction calculation now reads the extremum of the signed host axis directly from the vertices. The existing rotation controls cover all six signed axes.",
-    "full": "540 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "A traced synthetic sphere confirmed redundant scans of all edges at the minimum and maximum planes. Skipping both scans preserves exact profiles across all six signed axes with two through eight bands. End-plane vertices still participate in the outer bands.",
+    "full": "541 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -169,10 +169,11 @@
     "fox_joint15_065": "At 65 mm, 0.65 mm repair pitch, six bands and a 0.25 mm requested gap, the Kenney CC0 fox groups 1 and 5 start with 255.097075 mm³ overlap. The -Z trial removes 319.912404 mm³ over 4.998335 mm with zero swept and seated overlap.",
     "fox_joint16_065": "At 65 mm, repair pitch 0.65 mm, six bands and a 0.25 mm requested gap, the Kenney CC0 fox group 6 -Z trial removes 320.130130 mm³ over 4.998335 mm. The initial overlap is 255.262375 mm³ and both swept and seated intersections measure zero.",
     "fox_joint16_085": "The SHA-pinned Kenney CC0 fox group 6 -Z trial at 65 mm, six bands and 0.25 mm requested gap removes 343.471122 mm³ over 5.198335 mm at 0.85 mm pitch, versus 320.130130 mm³ over 4.998335 mm at 0.65 mm. Both swept and seated overlap measurements are zero at both pitches.",
-    "fox_joint16_065_band_comparison": "The SHA-pinned Kenney CC0 fox group 6 -Z trial at 65 mm, 0.65 mm repair pitch and 0.25 mm requested gap removes 397.707935 mm³ with one band versus 320.130130 mm³ with six. Both travel 4.998335 mm and show zero swept and seated intersection."
+    "fox_joint16_065_band_comparison": "The SHA-pinned Kenney CC0 fox group 6 -Z trial at 65 mm, 0.65 mm repair pitch and 0.25 mm requested gap removes 397.707935 mm³ with one band versus 320.130130 mm³ with six. Both travel 4.998335 mm and show zero swept and seated intersection.",
+    "fox_joint14_065_y_bands": "The SHA-pinned Kenney CC0 fox group 4 +Y trial at 65 mm, 0.65 mm repair pitch and 0.25 mm requested gap removes 2137.414623 mm³ with one band versus 1217.706540 mm³ with six. Both travel 6.405612 mm and have zero measured swept and seated intersection."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Compare the one-band and six-band fox group 4 pockets at 0.65 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.65 --joint 1 4 --joint-gap 0.25 --joint-bands 1 --joint-direction=+Y`. Record removed volume, travel and swept and seated overlap, or the refusal. Restore a missing fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`.",
+  "next_step": "Compare the one-band and six-band fox group 4 pockets at 0.85 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 1 --joint-direction=+Y`. Record removed volume, travel and swept and seated overlap, or the refusal. Restore a missing fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -180,10 +181,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 171,
-    "commit": "cf582d2b5e8cbfc1fa5dd7f456bb8a3418b0e8d2",
-    "pr_ci": 52354647063,
-    "windows_ci": 52354647059,
-    "windows_artifact": 18075801049
+    "pull_request": 172,
+    "commit": "3198ded041b2a48f38d5174c2e979ba251f880d2",
+    "pr_ci": 52365480094,
+    "windows_ci": 52365480104,
+    "windows_artifact": 18080810694
   }
 }
