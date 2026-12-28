@@ -108,6 +108,8 @@ def _validate_joint_solids(base, insert, removal_budget):
 
 def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex):
     info = {"direction": direction,"envelope_mode":"face_prism" if nonconvex else "banded_convex","requested_gap_mm":gap,"envelope_bands":bands,"passed":False}
+    if not np.isfinite(overlap):
+        return dict(info, reason="nonfinite_overlap_measurement", original_overlap_mm3=None), None
     info["original_overlap_mm3"] = overlap
     if overlap <= _EPS_VOLUME:
         return dict(info,reason="no_original_joint_overlap"),None
@@ -146,7 +148,11 @@ def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands,
     else:
         hit = _intersect(host,check)
         final = _intersect(host,insert)
-    info.update(swept_gap_envelope_intersection_mm3=hit,assembled_overlap_mm3=final)
+    swept_finite, seated_finite = np.isfinite(hit), np.isfinite(final)
+    info.update(swept_gap_envelope_intersection_mm3=hit if swept_finite else None,
+                assembled_overlap_mm3=final if seated_finite else None)
+    if not (swept_finite and seated_finite):
+        return dict(info, reason="nonfinite_overlap_measurement"), None
     if max(hit,final)>_EPS_VOLUME:
         return dict(info,reason="clearance_envelope_collision"),None
     return dict(info,reason="digital_pair_only",passed=True),host

@@ -171,7 +171,8 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                 volume = _intersect(first, second)
             except (ValueError, RuntimeError):
                 volume = None
-            overlaps.append({"groups":[a,b],"intersection_mm3":volume})
+            reported_volume = volume if volume is not None and np.isfinite(volume) else None
+            overlaps.append({"groups":[a,b],"intersection_mm3":reported_volume})
             if joint is not None and a == base and b == insert:
                 joint_overlap = volume
     report = {
