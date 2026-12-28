@@ -286,3 +286,21 @@ def test_joint_report_survives_unavailable_original_overlap(tmp_path, monkeypatc
     assert all(not trial["passed"] and trial["reason"] == "original_overlap_unavailable"
                and trial["original_overlap_mm3"] is None for trial in directions)
     json.dumps(report, allow_nan=False)
+
+
+def test_pocket_reads_host_axis_without_projecting_mesh(monkeypatch):
+    base, insert = shapes()
+    vertices = trimesh.Trimesh.vertices
+
+    class HostVertices(np.ndarray):
+        def __matmul__(self, frame):
+            pytest.fail("Pocket travel only needs the host extent on the extraction axis")
+
+    def track(mesh):
+        points = vertices.fget(mesh)
+        return points.view(HostVertices) if mesh is base else points
+
+    monkeypatch.setattr(trimesh.Trimesh, "vertices", property(track, vertices.fset))
+    result, host = fit_pocket(base, insert, "+Z", bands=6)
+    assert result["passed"] and host.is_volume
+    assert result["extraction_travel_mm"] == pytest.approx(3.25)
