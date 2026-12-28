@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse nonfinite assembly overlap
+
+Base `1d5b2e7d25bca35c2749c4f655476bb93e52b054` ([PR #166](https://github.com/Vkobblet/ColorSplit-3D/pull/166), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52301570890), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52301589361/artifacts/18051678825)). Fault injection previously let NaN bypass overlap comparisons during allocation, post-trim validation, and seated and sampled extraction checks. All four cases now refuse the affected allocation or direction audit with a diagnostic. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At 65 mm and 0.65 mm repair pitch, the Kenney CC0 fox groups 1 and 2 start with 255.097066 mm³ of overlap. With six bands and a 0.25 mm requested gap, the -Z pair trial removes 319.912386 mm³ over 4.998335 mm. Swept and seated intersections are both zero. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-nonfinite-assembly-overlap)
+
 ## Refuse nonfinite pocket overlap
 
 Base `b79fecfa62be8bcaa695d04124ed9140fb347df5` ([PR #165](https://github.com/Vkobblet/ColorSplit-3D/pull/165), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52292115440), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52292119433/artifacts/18047968853)). The base accepted an injected NaN for initial, swept, or seated overlap. All three cases now refuse with nonfinite_overlap_measurement. The diagnostic serializes unavailable measurements as JSON null. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py tests/test_local_inlays.py tests/test_face_sweep.py`.

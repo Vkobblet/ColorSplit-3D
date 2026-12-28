@@ -209,3 +209,29 @@ def test_reuses_fixed_manifold_across_sweep_certifications(monkeypatch):
     paths = [row for row in trial["tested_directions"] if row["group"] == 1]
     assert sum(row["blockers"]["2"] == "clear_swept_envelope" for row in paths) > 1
     assert len(conversions) == 1
+
+
+@pytest.mark.parametrize("stage", ["allocation", "post_trim", "seated", "sampled"])
+def test_assembly_refuses_nonfinite_overlap(monkeypatch, stage):
+    from colorsplit import assembly_audit
+
+    first = box([2, 2, 2], [0, 0, 0])
+    second = box([2, 2, 2], [3, 0, 0])
+
+    def measure(a, b):
+        if stage == "allocation" and a is second:
+            return float("nan")
+        if stage == "post_trim" and a is first:
+            return float("nan")
+        if stage == "seated" and a is first:
+            return float("nan")
+        if stage == "sampled" and a is not first:
+            return float("nan")
+        return 0.0
+
+    monkeypatch.setattr(assembly_audit, "_intersect", measure)
+    with pytest.raises(ValueError, match="nonfinite overlap"):
+        if stage in ("allocation", "post_trim"):
+            trim_overlaps([first, second])
+        else:
+            _path_test(first, second, np.array([1., 0., 0.]), 6., lambda: None)
