@@ -1,7 +1,7 @@
 """Conservative proof-of-geometry for axial figurine inserts; no export changes."""
 
 import numpy as np
-from scipy.spatial import ConvexHull
+from scipy.spatial import ConvexHull, QhullError
 import trimesh
 
 from .engine import _bool, _intersect, _one
@@ -84,10 +84,16 @@ def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None, ori
     directions = DIRECTIONS if direction is None else (direction,)
     _validate_joint_solids(base, insert, _DEFAULT_REMOVAL_BUDGET)
     overlap = _intersect(base, insert) if original_overlap_mm3 is None else original_overlap_mm3
-    return [
-        _fit_direction(base, insert, direction, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)[0]
-        for direction in directions
-    ]
+    trials = []
+    for axis in directions:
+        try:
+            result, _ = _fit_direction(base, insert, axis, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)
+        except QhullError:
+            result = dict(direction=axis, envelope_mode="banded_convex", requested_gap_mm=gap,
+                          envelope_bands=bands, passed=False, original_overlap_mm3=overlap,
+                          reason="pocket_hull_failed")
+        trials.append(result)
+    return trials
 
 
 def validate_joint_options(*, gap, bands, direction=None):
