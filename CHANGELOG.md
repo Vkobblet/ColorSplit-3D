@@ -1,5 +1,7 @@
 # Changelog
 
+- Preserve joint reports when the initial overlap measurement fails.
+
 - Keep joint reports when a geometry runtime error affects one direction.
 
 - Report joint hull failures per direction and continue checking other axes.

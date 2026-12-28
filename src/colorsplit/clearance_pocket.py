@@ -83,7 +83,12 @@ def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None, ori
     validate_joint_options(gap=gap, bands=bands, direction=direction)
     directions = DIRECTIONS if direction is None else (direction,)
     _validate_joint_solids(base, insert, _DEFAULT_REMOVAL_BUDGET)
-    overlap = _intersect(base, insert) if original_overlap_mm3 is None else original_overlap_mm3
+    overlap = original_overlap_mm3
+    if overlap is None:
+        try:
+            overlap = _intersect(base, insert)
+        except (ValueError, RuntimeError):
+            overlap = None
     trials = []
     for axis in directions:
         try:
@@ -115,6 +120,8 @@ def _validate_joint_solids(base, insert, removal_budget):
 
 def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex):
     info = {"direction": direction,"envelope_mode":"face_prism" if nonconvex else "banded_convex","requested_gap_mm":gap,"envelope_bands":bands,"passed":False}
+    if overlap is None:
+        return dict(info, reason="original_overlap_unavailable", original_overlap_mm3=None), None
     if not np.isfinite(overlap):
         return dict(info, reason="nonfinite_overlap_measurement", original_overlap_mm3=None), None
     info["original_overlap_mm3"] = overlap
