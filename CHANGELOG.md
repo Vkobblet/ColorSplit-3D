@@ -1,5 +1,7 @@
 # Changelog
 
+- Validate unchanged assembly solids once during overlap allocation.
+
 - Build an assembly sweep envelope only when a blocker needs continuous certification.
 
 - Reuse translated assembly samples across blockers in the same extraction direction.

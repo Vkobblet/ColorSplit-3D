@@ -15,14 +15,15 @@ _SWEEP_FACE_LIMIT = 400
 def trim_overlaps(meshes):
     """Keep earlier solids; remove only occupied volume from later solids."""
     result = []
-    for i,m in enumerate(meshes,1):
-        if not _one(m):
+    for position, mesh in enumerate(meshes, 1):
+        if not _one(mesh):
             raise ValueError("Overlap allocation requires independent single solids.")
-        blockers = [p for p in result if _intersect(m,p) > _VOLUME_EPS]
-        p = _bool("difference",m,*blockers) if blockers else m
-        if not _one(p):
-            raise ValueError(f"Overlap allocation removed or disconnected solid at priority position {i}.")
-        result.append(p)
+        blockers = [part for part in result if _intersect(mesh, part) > _VOLUME_EPS]
+        if blockers:
+            mesh = _bool("difference", mesh, *blockers)
+            if not _one(mesh):
+                raise ValueError(f"Overlap allocation removed or disconnected solid at priority position {position}.")
+        result.append(mesh)
     pairs = [dict(groups=[i+1,j+1],intersection_mm3=_intersect(a,b))
              for i,a in enumerate(result) for j,b in enumerate(result) if i<j]
     if any(p["intersection_mm3"] > _VOLUME_EPS for p in pairs):

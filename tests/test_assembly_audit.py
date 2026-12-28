@@ -164,3 +164,23 @@ def test_sample_collision_skips_envelope_construction(monkeypatch):
     trial = audit_assembly([moving, blocker])
     assert trial["tested_directions"][0]["blockers"] == {"2": "sample_collision"}
     assert not any(mesh is moving and axis == (1, 0, 0) for mesh, axis in built)
+
+
+def test_trim_validates_unchanged_solids_once(monkeypatch):
+    from colorsplit import assembly_audit
+
+    first = box([2, 2, 2], [0, 0, 0])
+    second = box([2, 2, 2], [5, 0, 0])
+    validate = assembly_audit._one
+    validated = []
+
+    def track(mesh):
+        validated.append(mesh)
+        return validate(mesh)
+
+    monkeypatch.setattr(assembly_audit, "_one", track)
+    parts, pairs = trim_overlaps([first, second])
+    assert parts[0] is first and parts[1] is second
+    assert pairs == [{"groups": [1, 2], "intersection_mm3": 0.0}]
+    assert len(validated) == 2
+    assert validated[0] is first and validated[1] is second

@@ -1,11 +1,11 @@
 {
-  "base_commit": "ba747fa928042af975bbfde45a3c8f5f8b52d9e2",
-  "branch": "perf/defer-extraction-sweep-envelopes",
-  "scope": "Defer each direction’s sweep envelope until a blocker needs continuous certification.",
+  "base_commit": "8e2000e6f7e038b68038674035e5d782e56bcbd9",
+  "branch": "perf/validate-unchanged-allocation-once",
+  "scope": "Validate unchanged solids once per overlap allocation attempt.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Two separated boxes have a sampled +X collision. The base built an unused sweep envelope for that direction. The regression verifies that the direction still reports sample_collision and skips envelope construction.",
-    "full": "523 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "Two disjoint boxes used to be validated twice each during overlap allocation. The regression verifies one validation of each unchanged solid. Subtraction results still require single-solid validation.",
+    "full": "524 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -158,10 +158,11 @@
     "deer_joint3_065": "The -Z joint at 0.65 mm pitch and 0.25 mm gap removes 497.590800 mm³ over 5.714155 mm with zero swept or seated intersection.",
     "deer_joint4_065": "Group 4 -Z at 0.65 mm pitch, six bands and 0.25 mm gap removes 497.923242 mm³ with 5.714155 mm travel and zero swept or seated intersection.",
     "deer_joint5_065": "Group 5 -Z at 65 mm, 0.65 mm repair pitch, six bands and 0.25 mm requested gap removes 497.090870 mm³ with 5.714155 mm travel and zero swept or seated intersection.",
-    "deer_joint5_085": "At size 65 mm with six bands and a 0.25 mm requested gap, the CC0 deer group 5 -Z pair removes 507.002026 mm³ at 0.85 mm repair pitch, versus 497.090870 mm³ at 0.65 mm. Both use voxel_fill for the host, travel 5.714155 mm, and have zero swept and seated intersection."
+    "deer_joint5_085": "At size 65 mm with six bands and a 0.25 mm requested gap, the CC0 deer group 5 -Z pair removes 507.002026 mm³ at 0.85 mm repair pitch, versus 497.090870 mm³ at 0.65 mm. Both use voxel_fill for the host, travel 5.714155 mm, and have zero swept and seated intersection.",
+    "deer_assembly_085": "At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 deer trims 1651.865548 mm³ on the first priority order and leaves maximum pair overlap 0.000000047 mm³. At 0.65 mm, the values are 1627.411725 and 0.000001117 mm³. Both produce sampled order 1 +Z, 2 -X, 3 -X, 4 +X, then 5, with no continuous certificate."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Compare the whole CC0 deer assembly at 0.85 and 0.65 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.85 --check-assembly`. Record trimmed volume, maximum residual pair overlap, sampled order and continuous certification. Compare with the 0.65 mm report in DEVELOPMENT_STATE.json. Restore a missing cache with `python -m benchmarks.run --filter animal-deer --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/mipmap-linear-face-uv/strict-deer --download`.",
+  "next_step": "Run the same assembly diagnostic on the SHA-pinned Kenney CC0 fox. Restore the fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.65 --check-assembly`. Record group count, reconstruction methods, allocation outcome and the continuous or sampled extraction result. Keep any refusal in the comparison.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -169,10 +170,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 160,
-    "commit": "ba747fa928042af975bbfde45a3c8f5f8b52d9e2",
-    "pr_ci": 52245557991,
-    "windows_ci": 52245567412,
-    "windows_artifact": 18029218446
+    "pull_request": 161,
+    "commit": "8e2000e6f7e038b68038674035e5d782e56bcbd9",
+    "pr_ci": 52254557351,
+    "windows_ci": 52254565724,
+    "windows_artifact": 18033368357
   }
 }
