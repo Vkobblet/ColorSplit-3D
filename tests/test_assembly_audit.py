@@ -26,13 +26,18 @@ def test_disjoint_boxes_find_fully_checked_order():
     assert trial["sampled_extraction_order_not_certified"] is None
 
 
-def test_envelope_detects_contact_between_clear_samples():
+def test_envelope_detects_contact_between_clear_samples(monkeypatch):
     moving = box([.06,.2,.2],[0,0,0])
     blocker = box([.06,.2,.2],[2.5,0,0])
     direction = np.array([1.,0.,0.])
     envelope = _envelope(moving,direction,10)
     if envelope is None:
         pytest.skip("This Manifold build has no Minkowski sweep.")
+
+    def unexpected_copy():
+        pytest.fail("All sampled positions already clear the fixed bounds")
+
+    monkeypatch.setattr(moving, "copy", unexpected_copy)
     assert _path_test(moving,blocker,direction,10,envelope) == "not_certified_envelope_contact"
 
 
