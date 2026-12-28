@@ -129,7 +129,8 @@ def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands,
         return dict(info,reason="no_original_joint_overlap"),None
     axes = _frame(direction)
     v = insert.vertices@axes
-    base_top = float((base.vertices@axes)[:,2].max())
+    host_depth = base.vertices[:, "XYZ".index(direction[1])]
+    base_top = float(host_depth.max() if direction[0] == "+" else -host_depth.min())
     depth = float(v[:,2].min())
     travel = float(max(0.,base_top-depth)+1.+gap)
     top = float(max(base_top, v[:,2].max()) + travel + 1.)

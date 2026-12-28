@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Read the pocket host extent along the extraction axis
+
+Base `cf582d2b5e8cbfc1fa5dd7f456bb8a3418b0e8d2` ([PR #171](https://github.com/Vkobblet/ColorSplit-3D/pull/171), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52354647063), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52354647059/artifacts/18075801049)). A synthetic pocket regression catches full host vertex projection. The extraction calculation now reads the extremum of the signed host axis directly from the vertices. The existing rotation controls cover all six signed axes. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_face_sweep.py tests/test_local_inlays.py`.
+
+The SHA-pinned Kenney CC0 fox group 6 -Z trial at 65 mm, 0.65 mm repair pitch and 0.25 mm requested gap removes 397.707935 mm³ with one band versus 320.130130 mm³ with six. Both travel 4.998335 mm and show zero swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Favoid-projecting-pocket-host)
+
 ## Isolate invalid-volume joint failures by direction
 
 Base `330c698a2cf90763d40954957a359fdca0e3dbb9` ([PR #170](https://github.com/Vkobblet/ColorSplit-3D/pull/170), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52344579345), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52344578082/artifacts/18071801206)). An injected Trimesh invalid-volume ValueError used to abort the joint report at the first subtraction. It now records pocket_geometry_backend_failed for that axis and keeps the remaining trials. The hull and RuntimeError regressions remain covered. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

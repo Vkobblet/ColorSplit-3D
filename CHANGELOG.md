@@ -1,5 +1,7 @@
 # Changelog
 
+- Read the host extent directly along the requested axis for clearance travel.
+
 - Preserve the rest of a joint report when the geometry backend rejects a volume in one direction.
 
 - Preserve joint reports when the initial overlap measurement fails.
