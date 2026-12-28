@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse the seated collision check for each ordered pair across assembly directions.
+
 - Reuse a measured positional overlap for the same ordered pair in joint diagnostics.
 
 - Skip assembly sweep envelopes when swept bounds already separate every group.

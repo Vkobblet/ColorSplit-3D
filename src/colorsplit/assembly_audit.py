@@ -40,11 +40,13 @@ def _swept_bounds(bounds, displacement):
     return np.array([np.minimum(end[0], bounds[0]), np.maximum(end[1], bounds[1])])
 
 
-def _path_test(moving, fixed, axis, distance, envelope):
+def _path_test(moving, fixed, axis, distance, envelope, *, seated_collision=None):
     displacement = axis * distance
     if _separate(_swept_bounds(moving.bounds, displacement), fixed.bounds):
         return "clear_swept_bounds"
-    if _intersect(moving,fixed) > _VOLUME_EPS:
+    if seated_collision is None:
+        seated_collision = _intersect(moving, fixed) > _VOLUME_EPS
+    if seated_collision:
         return "sample_collision"
     # Check witnessed positive intersections before asking the conservative certificate.
     for fraction in (.04,.15,.35,.60,.85,1.):
@@ -123,6 +125,11 @@ def audit_assembly(meshes):
     hi = np.max([m.bounds[1] for m in pieces],axis=0)
     attempts = []
     checks = {}
+
+    @lru_cache(maxsize=None)
+    def seated_collision(moving_index, fixed_index):
+        return _intersect(pieces[moving_index], pieces[fixed_index]) > _VOLUME_EPS
+
     for i,m in enumerate(pieces):
         for d,(label,vector) in enumerate(zip(("+X","-X","+Y","-Y","+Z","-Z"),np.repeat(np.eye(3),2,axis=0)*np.tile([[1],[-1]],(3,1)))):
             distance = float((hi-lo) @ np.abs(vector) + 1.)
@@ -130,7 +137,9 @@ def audit_assembly(meshes):
             separated = {j for j, fixed in enumerate(pieces) if j != i and _separate(swept, fixed.bounds)}
             envelope = _envelope(m, vector, distance) if len(separated) < len(pieces) - 1 else None
             statuses = {
-                str(j + 1): "clear_swept_bounds" if j in separated else _path_test(m, fixed, vector, distance, envelope)
+                str(j + 1): "clear_swept_bounds" if j in separated else _path_test(
+                    m, fixed, vector, distance, envelope, seated_collision=seated_collision(i, j)
+                )
                 for j, fixed in enumerate(pieces) if j != i
             }
             evidence = dict(group=i+1,direction=label,distance_mm=distance,blockers=statuses)
