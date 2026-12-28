@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep joint reports when a geometry runtime error affects one direction.
+
 - Report joint hull failures per direction and continue checking other axes.
 
 - Refuse digital assembly checks with nonfinite overlap measurements.

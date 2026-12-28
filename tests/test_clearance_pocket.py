@@ -230,7 +230,11 @@ def test_joint_report_keeps_nonfinite_original_overlap_out_of_json(tmp_path, mon
     json.dumps(report, allow_nan=False)
 
 
-def test_joint_report_keeps_other_directions_after_hull_failure(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("backend", "reason"), [
+    ("_band_profiles", "pocket_hull_failed"),
+    ("_bool", "pocket_geometry_backend_failed"),
+])
+def test_joint_report_keeps_other_directions_after_geometry_failure(tmp_path, monkeypatch, backend, reason):
     from scipy.spatial import QhullError
     from colorsplit import body_audit, clearance_pocket
 
@@ -238,19 +242,20 @@ def test_joint_report_keeps_other_directions_after_hull_failure(tmp_path, monkey
     base, insert = shapes()
     scene = trimesh.Scene([base.apply_scale(.001), insert.apply_scale(.001)])
     path.write_bytes(scene.export(file_type="glb"))
-    profiles = clearance_pocket._band_profiles
+    operation = getattr(clearance_pocket, backend)
     calls = 0
 
     def fail_first(*args):
         nonlocal calls
         calls += 1
         if calls == 1:
-            raise QhullError("Injected hull failure")
-        return profiles(*args)
+            error = QhullError if backend == "_band_profiles" else RuntimeError
+            raise error("Injected geometry failure")
+        return operation(*args)
 
-    monkeypatch.setattr(clearance_pocket, "_band_profiles", fail_first)
+    monkeypatch.setattr(clearance_pocket, backend, fail_first)
     directions = body_audit.audit(path, target_mm=12, joint=(1, 2))["pocket_trial"]["directions"]
     assert [trial["direction"] for trial in directions] == list(DIRECTIONS)
     assert not directions[0]["passed"]
-    assert directions[0]["reason"] == "pocket_hull_failed"
+    assert directions[0]["reason"] == reason
     assert directions[4]["passed"]

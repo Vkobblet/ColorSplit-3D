@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Isolate joint geometry backend failures by direction
+
+Base `bf826e32165ebfcacd1766e7682897d1fdc3089d` ([PR #168](https://github.com/Vkobblet/ColorSplit-3D/pull/168), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52323660981), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52323657091/artifacts/18061482654)). An injected RuntimeError in the first pocket subtraction aborted the entire report. The diagnostic now records pocket_geometry_backend_failed for that axis. The hull failure keeps its existing reason and later axes are still evaluated. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.65 mm repair pitch, six bands and a 0.25 mm requested gap, the Kenney CC0 fox groups 1 and 5 start with 255.097075 mm³ overlap. The -Z trial removes 319.912404 mm³ over 4.998335 mm with zero swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-pocket-boolean-failures)
+
 ## Isolate joint hull failures by direction
 
 Base `ae23258cf640afd96320f5561b08b4931e97da7c` ([PR #167](https://github.com/Vkobblet/ColorSplit-3D/pull/167), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52312145783), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52312148556/artifacts/18058530156)). An injected Qhull failure in the first direction used to abort the complete joint report. The diagnostic now records pocket_hull_failed for that direction and evaluates the remaining axes. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

@@ -88,10 +88,11 @@ def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None, ori
     for axis in directions:
         try:
             result, _ = _fit_direction(base, insert, axis, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)
-        except QhullError:
+        except RuntimeError as error:
+            reason = "pocket_hull_failed" if isinstance(error, QhullError) else "pocket_geometry_backend_failed"
             result = dict(direction=axis, envelope_mode="banded_convex", requested_gap_mm=gap,
                           envelope_bands=bands, passed=False, original_overlap_mm3=overlap,
-                          reason="pocket_hull_failed")
+                          reason=reason)
         trials.append(result)
     return trials
 
