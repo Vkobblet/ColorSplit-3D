@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse extraction samples across blockers
+
+Base `fdcca8cb331de0f6b21cb3b10af4af3a7533cf16` ([PR #159](https://github.com/Vkobblet/ColorSplit-3D/pull/159), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52221857658), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52221856619/artifacts/18019579450)). Two touching blockers previously received separate copies of the same +Z sample. The regression verifies they now share the translated mesh. Independent stacked-two ZIP reimport verifies two closed STL solids, the blue and red assembly colors, and zero assembly overlap. The CC0 deer full assembly report at 0.65 mm pitch matches the base byte for byte. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+Group 5 -Z at 65 mm, 0.65 mm repair pitch, six bands and 0.25 mm requested gap removes 497.090870 mm³ with 5.714155 mm travel and zero swept or seated intersection. Groups 2–4 remove 499.314211, 497.590800 and 497.923242 mm³ with the same travel and zero measured intersections. Each result measures an independent pair. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-extraction-sample-meshes)
+
 ## Skip copies for separated extraction samples
 
 Base `6dcb63673071d3099feedfb7f8c5db2afbce4e3b` ([PR #158](https://github.com/Vkobblet/ColorSplit-3D/pull/158), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52215589295), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52215587822/artifacts/18017154302)). The assembly audit checks translated bounds before copying a mesh at a sampled position. A gap greater than the existing bounds pad skips the copy. The thin-blocker regression still reports envelope contact between clear samples and now verifies zero sample mesh copies. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.

@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse translated assembly samples across blockers in the same extraction direction.
+
 - Skip mesh copies for assembly samples with separated translated bounds.
 
 - Reuse the seated collision check for each ordered pair across assembly directions.

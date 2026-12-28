@@ -40,7 +40,7 @@ def _swept_bounds(bounds, displacement):
     return np.array([np.minimum(end[0], bounds[0]), np.maximum(end[1], bounds[1])])
 
 
-def _path_test(moving, fixed, axis, distance, envelope, *, seated_collision=None):
+def _path_test(moving, fixed, axis, distance, envelope, *, seated_collision=None, sample_at=None):
     displacement = axis * distance
     if _separate(_swept_bounds(moving.bounds, displacement), fixed.bounds):
         return "clear_swept_bounds"
@@ -53,7 +53,7 @@ def _path_test(moving, fixed, axis, distance, envelope, *, seated_collision=None
         offset = displacement * fraction
         if _separate(moving.bounds + offset, fixed.bounds):
             continue
-        moved = moving.copy().apply_translation(offset)
+        moved = moving.copy().apply_translation(offset) if sample_at is None else sample_at(fraction)
         if _intersect(moved,fixed) > _VOLUME_EPS:
             return "sample_collision"
     if envelope is not None:
@@ -139,9 +139,14 @@ def audit_assembly(meshes):
             swept = _swept_bounds(m.bounds, vector * distance)
             separated = {j for j, fixed in enumerate(pieces) if j != i and _separate(swept, fixed.bounds)}
             envelope = _envelope(m, vector, distance) if len(separated) < len(pieces) - 1 else None
+            # The sampled placements are shared only within this direction.
+            @lru_cache(maxsize=6)
+            def sample_at(fraction):
+                return m.copy().apply_translation((vector * distance) * fraction)
+
             statuses = {
                 str(j + 1): "clear_swept_bounds" if j in separated else _path_test(
-                    m, fixed, vector, distance, envelope, seated_collision=seated_collision(i, j)
+                    m, fixed, vector, distance, envelope, seated_collision=seated_collision(i, j), sample_at=sample_at
                 )
                 for j, fixed in enumerate(pieces) if j != i
             }

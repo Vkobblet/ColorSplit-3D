@@ -124,3 +124,25 @@ def test_direction_trials_measure_each_seated_order_once(monkeypatch):
     assert counts == [1, 1]
     assert len(trial["tested_directions"]) == 12
     assert any("sample_collision" in row["blockers"].values() for row in trial["tested_directions"])
+
+
+def test_direction_reuses_translated_sample_across_blockers(monkeypatch):
+    from colorsplit import assembly_audit
+
+    moving = box([2, 2, 2], [0, 0, 0])
+    blockers = [box([1, 1, 1], [x, 0, 0]) for x in (-1.5, 1.5)]
+    intersect = assembly_audit._intersect
+    samples = []
+
+    def measure(first, second):
+        if (any(second is blocker for blocker in blockers)
+                and np.allclose(first.extents, [2, 2, 2])
+                and np.allclose(first.bounds.mean(axis=0), [0, 0, .12])):
+            samples.append(first)
+        return intersect(first, second)
+
+    monkeypatch.setattr(assembly_audit, "_intersect", measure)
+    trial = audit_assembly([moving, *blockers])
+    assert len(samples) == 2
+    assert samples[0] is samples[1]
+    assert len(trial["tested_directions"]) == 18
