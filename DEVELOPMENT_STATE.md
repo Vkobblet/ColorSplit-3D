@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Defer extraction sweep envelopes until certification
+
+Base `ba747fa928042af975bbfde45a3c8f5f8b52d9e2` ([PR #160](https://github.com/Vkobblet/ColorSplit-3D/pull/160), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52245557991), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52245567412/artifacts/18029218446)). Two separated boxes have a sampled +X collision. The base built an unused sweep envelope for that direction. The regression verifies that the direction still reports sample_collision and skips envelope construction. Within each direction, the first blocker requiring certification builds the envelope and subsequent blockers reuse the result. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At size 65 mm with six bands and a 0.25 mm requested gap, the CC0 deer group 5 -Z pair removes 507.002026 mm³ at 0.85 mm repair pitch, versus 497.090870 mm³ at 0.65 mm. Both use voxel_fill for the host, travel 5.714155 mm, and have zero swept and seated intersection. Directed host p95 values are 1.126908/0.807651 mm at 0.85 mm and 0.931875/0.616395 mm at 0.65 mm. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Fdefer-extraction-sweep-envelopes)
+
 ## Reuse extraction samples across blockers
 
 Base `fdcca8cb331de0f6b21cb3b10af4af3a7533cf16` ([PR #159](https://github.com/Vkobblet/ColorSplit-3D/pull/159), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52221857658), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52221856619/artifacts/18019579450)). Two touching blockers previously received separate copies of the same +Z sample. The regression verifies they now share the translated mesh. Independent stacked-two ZIP reimport verifies two closed STL solids, the blue and red assembly colors, and zero assembly overlap. The CC0 deer full assembly report at 0.65 mm pitch matches the base byte for byte. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.

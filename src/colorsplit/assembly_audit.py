@@ -40,7 +40,7 @@ def _swept_bounds(bounds, displacement):
     return np.array([np.minimum(end[0], bounds[0]), np.maximum(end[1], bounds[1])])
 
 
-def _path_test(moving, fixed, axis, distance, envelope, *, seated_collision=None, sample_at=None):
+def _path_test(moving, fixed, axis, distance, envelope_at, *, seated_collision=None, sample_at=None):
     displacement = axis * distance
     if _separate(_swept_bounds(moving.bounds, displacement), fixed.bounds):
         return "clear_swept_bounds"
@@ -56,6 +56,7 @@ def _path_test(moving, fixed, axis, distance, envelope, *, seated_collision=None
         moved = moving.copy().apply_translation(offset) if sample_at is None else sample_at(fraction)
         if _intersect(moved,fixed) > _VOLUME_EPS:
             return "sample_collision"
+    envelope = envelope_at()
     if envelope is not None:
         import manifold3d as md
         sf = md.Manifold(md.Mesh(vert_properties=np.asarray(fixed.vertices,dtype=np.float32),
@@ -138,7 +139,12 @@ def audit_assembly(meshes):
             distance = float((hi-lo) @ np.abs(vector) + 1.)
             swept = _swept_bounds(m.bounds, vector * distance)
             separated = {j for j, fixed in enumerate(pieces) if j != i and _separate(swept, fixed.bounds)}
-            envelope = _envelope(m, vector, distance) if len(separated) < len(pieces) - 1 else None
+
+            # Only blockers without a witnessed collision need certification.
+            @lru_cache(maxsize=1)
+            def envelope_at():
+                return _envelope(m, vector, distance)
+
             # The sampled placements are shared only within this direction.
             @lru_cache(maxsize=6)
             def sample_at(fraction):
@@ -146,7 +152,8 @@ def audit_assembly(meshes):
 
             statuses = {
                 str(j + 1): "clear_swept_bounds" if j in separated else _path_test(
-                    m, fixed, vector, distance, envelope, seated_collision=seated_collision(i, j), sample_at=sample_at
+                    m, fixed, vector, distance, envelope_at,
+                    seated_collision=seated_collision(i, j), sample_at=sample_at,
                 )
                 for j, fixed in enumerate(pieces) if j != i
             }
