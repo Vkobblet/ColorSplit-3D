@@ -1,11 +1,11 @@
 {
-  "base_commit": "fdcca8cb331de0f6b21cb3b10af4af3a7533cf16",
-  "branch": "perf/reuse-extraction-sample-meshes",
-  "scope": "Reuse each translated extraction sample across blockers in the same direction.",
+  "base_commit": "ba747fa928042af975bbfde45a3c8f5f8b52d9e2",
+  "branch": "perf/defer-extraction-sweep-envelopes",
+  "scope": "Defer each direction’s sweep envelope until a blocker needs continuous certification.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Two touching blockers previously received separate copies of the same +Z sample. The regression verifies they now share the translated mesh. Independent stacked-two ZIP reimport verifies two closed STL solids, the blue and red assembly colors, and zero assembly overlap.",
-    "full": "522 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "Two separated boxes have a sampled +X collision. The base built an unused sweep envelope for that direction. The regression verifies that the direction still reports sample_collision and skips envelope construction.",
+    "full": "523 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -157,10 +157,11 @@
     "deer_joint2_065": "At 65 mm, 0.65 mm pitch and 0.25 mm gap, group 2 -Z removes 499.314211 mm³ with travel 5.714155 mm and zero swept or seated intersection.",
     "deer_joint3_065": "The -Z joint at 0.65 mm pitch and 0.25 mm gap removes 497.590800 mm³ over 5.714155 mm with zero swept or seated intersection.",
     "deer_joint4_065": "Group 4 -Z at 0.65 mm pitch, six bands and 0.25 mm gap removes 497.923242 mm³ with 5.714155 mm travel and zero swept or seated intersection.",
-    "deer_joint5_065": "Group 5 -Z at 65 mm, 0.65 mm repair pitch, six bands and 0.25 mm requested gap removes 497.090870 mm³ with 5.714155 mm travel and zero swept or seated intersection."
+    "deer_joint5_065": "Group 5 -Z at 65 mm, 0.65 mm repair pitch, six bands and 0.25 mm requested gap removes 497.090870 mm³ with 5.714155 mm travel and zero swept or seated intersection.",
+    "deer_joint5_085": "At size 65 mm with six bands and a 0.25 mm requested gap, the CC0 deer group 5 -Z pair removes 507.002026 mm³ at 0.85 mm repair pitch, versus 497.090870 mm³ at 0.65 mm. Both use voxel_fill for the host, travel 5.714155 mm, and have zero swept and seated intersection."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Compare the CC0 deer group 5 clearance pocket at 0.85 and 0.65 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.85 --joint 1 5 --joint-gap 0.25 --joint-bands 6 --joint-direction=-Z`. Record the host reconstruction method, removed volume, travel and swept and seated intersections, or the refusal reason. Restore a missing cache with `python -m benchmarks.run --filter animal-deer --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/mipmap-linear-face-uv/strict-deer --download`.",
+  "next_step": "Compare the whole CC0 deer assembly at 0.85 and 0.65 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.85 --check-assembly`. Record trimmed volume, maximum residual pair overlap, sampled order and continuous certification. Compare with the 0.65 mm report in DEVELOPMENT_STATE.json. Restore a missing cache with `python -m benchmarks.run --filter animal-deer --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/mipmap-linear-face-uv/strict-deer --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -168,10 +169,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 159,
-    "commit": "fdcca8cb331de0f6b21cb3b10af4af3a7533cf16",
-    "pr_ci": 52221857658,
-    "windows_ci": 52221856619,
-    "windows_artifact": 18019579450
+    "pull_request": 160,
+    "commit": "ba747fa928042af975bbfde45a3c8f5f8b52d9e2",
+    "pr_ci": 52245557991,
+    "windows_ci": 52245567412,
+    "windows_artifact": 18029218446
   }
 }

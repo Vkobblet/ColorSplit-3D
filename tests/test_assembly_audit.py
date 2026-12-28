@@ -38,7 +38,7 @@ def test_envelope_detects_contact_between_clear_samples(monkeypatch):
         pytest.fail("All sampled positions already clear the fixed bounds")
 
     monkeypatch.setattr(moving, "copy", unexpected_copy)
-    assert _path_test(moving,blocker,direction,10,envelope) == "not_certified_envelope_contact"
+    assert _path_test(moving,blocker,direction,10,lambda: envelope) == "not_certified_envelope_contact"
 
 
 def test_continuous_envelope_can_clear_a_path_even_if_gen_bounds_overlap():
@@ -54,7 +54,7 @@ def test_continuous_envelope_can_clear_a_path_even_if_gen_bounds_overlap():
     if envelope is None:
         pytest.skip("This Manifold build has no Minkowski sweep.")
     # Neither a collision nor box-AABB separation may accidentally pass this assertion.
-    assert _path_test(moving,fixed,direction,10,envelope) == "clear_swept_envelope"
+    assert _path_test(moving,fixed,direction,10,lambda: envelope) == "clear_swept_envelope"
 
 
 def test_retries_priority_when_first_choice_severs_a_part():
@@ -146,3 +146,21 @@ def test_direction_reuses_translated_sample_across_blockers(monkeypatch):
     assert len(samples) == 2
     assert samples[0] is samples[1]
     assert len(trial["tested_directions"]) == 18
+
+
+def test_sample_collision_skips_envelope_construction(monkeypatch):
+    from colorsplit import assembly_audit
+
+    moving = box([2, 2, 2], [0, 0, 0])
+    blocker = box([2, 2, 2], [3, 0, 0])
+    envelope = assembly_audit._envelope
+    built = []
+
+    def track(mesh, direction, distance):
+        built.append((mesh, tuple(direction)))
+        return envelope(mesh, direction, distance)
+
+    monkeypatch.setattr(assembly_audit, "_envelope", track)
+    trial = audit_assembly([moving, blocker])
+    assert trial["tested_directions"][0]["blockers"] == {"2": "sample_collision"}
+    assert not any(mesh is moving and axis == (1, 0, 0) for mesh, axis in built)
