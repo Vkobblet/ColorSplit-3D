@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Retry finer voxel repair after topology rejection
+
+Base `e57ee7c444bf7cf027809795b6aba60f031d8b2e` ([PR #154](https://github.com/Vkobblet/ColorSplit-3D/pull/154), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52186884172), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52186885376/artifacts/18005789150)). Split now uses the bounded finer grid once if the initial voxel candidates fail single-solid validation. The synthetic grooved control uses a real finer candidate after an injected coarse rejection. Failure at both pitches retains the refusal. Run `python -m pytest -q tests/test_engine.py -k 'voxel or groov'`.
+
+At 65 mm and 0.65 mm pitch, the SHA-pinned CC0 deer group 1 (580 faces) reconstructs with `voxel_fill`. Source-to-candidate and candidate-to-source p95 are 0.931875 and 0.616395 mm. Groups 2–5 use `weld_manifold`. This is geometry-only inspect evidence. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefine-after-voxel-topology-rejection)
+
 ## Try direct voxel fill when closing fails validation
 
 Base `62a729269221a8515aa4a9c7628f95ceaa914115` ([PR #153](https://github.com/Vkobblet/ColorSplit-3D/pull/153), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52178907697), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52178906755/artifacts/18003697297)). A closed-candidate rejection used to end voxel repair before a distinct direct fill could be verified. Fault injection on the existing grooved control reproduces that path. Direct fill must enclose voxels, pass the same single-solid validation and clear the normal shape and color gates. Run `python -m pytest -q tests/test_engine.py -k 'voxel or groov'`.
