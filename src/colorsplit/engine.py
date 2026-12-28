@@ -899,6 +899,20 @@ def split(model, config: Config = Config()) -> Result:
     if face_rgb.shape!=(len(orig.faces),3):
         raise ValueError("Color/face indexing mismatch.")
     work, method = _prepared(orig,c)
+    fine_pitch = max(0.4, c.repair_pitch_mm * 2 / 3)
+    can_refine = c.repair and fine_pitch < c.repair_pitch_mm
+    topology_refinement = None
+    if work is None and method == "repair_not_single_solid" and can_refine:
+        finer, finer_method = _prepared(orig, replace(c, repair_pitch_mm=fine_pitch))
+        topology_refinement = {
+            "pitch_mm": round(fine_pitch, 6),
+            "initial_method": method,
+            "method": finer_method,
+            "used": finer is not None,
+        }
+        report["voxel_refinement"] = topology_refinement
+        if finer is not None:
+            work, method = finer, finer_method
     report["normalization_method"] = method
     if work is None:
         return finish(orig,method)
@@ -912,9 +926,10 @@ def split(model, config: Config = Config()) -> Result:
         return points, face_ids, forward, backward, errors
 
     pts, ix, dist, back, errors = measure_shape(work)
-    fine_pitch = max(0.4, c.repair_pitch_mm * 2 / 3)
-    if (c.repair and method in ("voxel_close_fill", "voxel_fill")
-            and errors.max() > c.max_shape_error_mm and fine_pitch < c.repair_pitch_mm):
+    if topology_refinement is not None:
+        topology_refinement["shape_p95_mm"] = round(float(errors.max()), 4)
+    elif (can_refine and method in ("voxel_close_fill", "voxel_fill")
+            and errors.max() > c.max_shape_error_mm):
         finer, finer_method = _prepared(orig, replace(c, repair_pitch_mm=fine_pitch))
         refinement = {"pitch_mm": round(fine_pitch, 6), "initial_shape_p95_mm": round(float(errors.max()), 4),
                       "method": finer_method, "used": False}

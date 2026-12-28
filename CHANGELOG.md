@@ -1,5 +1,7 @@
 # Changelog
 
+- Retry one finer voxel grid when the initial reconstruction fails single-solid validation.
+
 - Try a distinct enclosed direct fill when close-and-fill solid validation fails.
 
 - Identify unreconstructed source groups and their volume methods in assembly and joint diagnostics.

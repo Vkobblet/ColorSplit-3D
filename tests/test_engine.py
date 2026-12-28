@@ -1071,18 +1071,44 @@ def test_voxel_repair_checks_direct_fill_after_closed_candidate_rejection(monkey
     attempts = []
 
     def reconstruct(filled, pitch, origin):
-        attempts.append(filled)
+        attempts.append((pitch, filled))
         if len(attempts) == 1 or reject_direct:
             return None
         return original(filled, pitch, origin)
 
     monkeypatch.setattr(engine, "_voxel_volume", reconstruct)
     result = split(_grooved_block_with_open_corner(), Config(target_mm=32, samples=1024, repair=True))
-    assert len(attempts) == 2
-    assert not np.array_equal(*attempts)
+    assert not np.array_equal(attempts[0][1], attempts[1][1])
     if reject_direct:
+        assert {pitch for pitch, _ in attempts} == {.85, .85 * 2 / 3}
         assert result.report["reason"] == "repair_not_single_solid"
+        assert not result.report["voxel_refinement"]["used"]
     else:
+        assert len(attempts) == 2
         assert result.report["normalization_method"] == "voxel_fill"
         assert result.report["status"] == "accepted"
         assert all(_one(part.mesh) for part in result.parts)
+
+
+def test_voxel_refinement_retries_topology_rejection(monkeypatch):
+    from colorsplit import engine
+
+    original = engine._prepared
+    pitches = []
+
+    def prepare(source, cfg):
+        pitches.append(cfg.repair_pitch_mm)
+        if len(pitches) == 1:
+            return None, "repair_not_single_solid"
+        return original(source, cfg)
+
+    monkeypatch.setattr(engine, "_prepared", prepare)
+    config = Config(target_mm=32, samples=1024, repair=True)
+    result = split(_grooved_block_with_open_corner(), config)
+    assert pitches == pytest.approx([.85, .85 * 2 / 3])
+    assert result.report["status"] == "accepted", result.report
+    refinement = result.report["voxel_refinement"]
+    assert refinement["initial_method"] == "repair_not_single_solid"
+    assert refinement["used"]
+    assert refinement["shape_p95_mm"] <= config.max_shape_error_mm
+    assert all(_one(part.mesh) for part in result.parts)
