@@ -49,14 +49,17 @@ def _band_profiles(insert, vertices, bands):
     levels = np.linspace(z.min(),z.max(),bands+1)
     a,b = np.moveaxis(vertices[insert.edges_unique],1,0)
     az,bz = a[:,2],b[:,2]
+    edge_min = np.minimum(az, bz)
+    edge_max = np.maximum(az, bz)
     # No edge strictly crosses the mesh minimum or maximum. Boundary
     # vertices are included in the first and last bands below.
     empty_section = np.empty((0, 2), dtype=vertices.dtype)
     clipped = [empty_section]
     for level in levels[1:-1]:
-        cut = ((az < level) & (bz > level)) | ((bz < level) & (az > level))
-        fraction = (level-az[cut])/(bz[cut]-az[cut])
-        clipped.append(a[cut,:2]+fraction[:,None]*(b[cut,:2]-a[cut,:2]))
+        crossing = np.flatnonzero((edge_min < level) & (level < edge_max))
+        start, end = a[crossing], b[crossing]
+        fraction = (level - start[:, 2]) / (end[:, 2] - start[:, 2])
+        clipped.append(start[:, :2] + fraction[:, None] * (end[:, :2] - start[:, :2]))
     clipped.append(empty_section)
     profiles = []
     for i,(lo,hi) in enumerate(zip(levels[:-1],levels[1:])):
