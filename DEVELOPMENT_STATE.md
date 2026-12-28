@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Isolate joint hull failures by direction
+
+Base `ae23258cf640afd96320f5561b08b4931e97da7c` ([PR #167](https://github.com/Vkobblet/ColorSplit-3D/pull/167), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52312145783), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52312148556/artifacts/18058530156)). An injected Qhull failure in the first direction used to abort the complete joint report. The diagnostic now records pocket_hull_failed for that direction and evaluates the remaining axes. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.65 mm repair pitch, six bands and a 0.25 mm requested gap, the Kenney CC0 fox group 3 -Z trial removes 320.130116 mm³ over 4.998335 mm. Swept and seated intersections both measure zero. Initial body-to-limb overlap is 255.262364 mm³. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-pocket-hull-failures)
+
 ## Refuse nonfinite assembly overlap
 
 Base `1d5b2e7d25bca35c2749c4f655476bb93e52b054` ([PR #166](https://github.com/Vkobblet/ColorSplit-3D/pull/166), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52301570890), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52301589361/artifacts/18051678825)). Fault injection previously let NaN bypass overlap comparisons during allocation, post-trim validation, and seated and sampled extraction checks. All four cases now refuse the affected allocation or direction audit with a diagnostic. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
