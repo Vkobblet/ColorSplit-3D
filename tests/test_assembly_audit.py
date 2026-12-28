@@ -82,3 +82,16 @@ def test_allocation_reuses_verified_pair_intersections(monkeypatch):
     assert not failures
     assert pairs == [{"groups": [1, 2], "intersection_mm3": 0.0}]
     assert sum(first is parts[0] and second is parts[1] for first, second in measurements) == 1
+
+
+def test_disjoint_swept_bounds_skip_envelope_construction(monkeypatch):
+    from colorsplit import assembly_audit
+
+    def unexpected_envelope(*args):
+        pytest.fail("Swept bounds already separate both groups")
+
+    monkeypatch.setattr(assembly_audit, "_envelope", unexpected_envelope)
+    trial = audit_assembly([box([2, 2, 2], [0, 0, 0]), box([2, 2, 2], [5, 5, 0])])
+    assert len(trial["certified_digital_extraction_order"]) == 2
+    assert all(set(entry["blockers"].values()) == {"clear_swept_bounds"}
+               for entry in trial["tested_directions"])

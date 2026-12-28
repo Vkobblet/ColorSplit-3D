@@ -1,5 +1,7 @@
 # Changelog
 
+- Skip assembly sweep envelopes when swept bounds already separate every group.
+
 - Retry one finer voxel grid when the initial reconstruction fails single-solid validation.
 
 - Try a distinct enclosed direct fill when close-and-fill solid validation fails.
