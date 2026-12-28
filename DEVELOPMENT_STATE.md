@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse stationary blocker conversion across sweep checks
+
+Base `2e998c3dc103aae098310495aa8370c0fbd6449f` ([PR #163](https://github.com/Vkobblet/ColorSplit-3D/pull/163), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52274234043), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52274238280/artifacts/18040333370)). A synthetic touching pair uses the same stationary blocker in five sweep comparisons. The regression observes five Manifold conversions of that blocker on the base and one with the per-audit cache. The cache is populated only when a sweep envelope is available for comparison. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 fox trims 1554.321657 mm³ on the first order and leaves maximum pair overlap 0.000000619 mm³, versus 1587.927167 and 0.000000418 mm³ at 0.65 mm. Group methods are identical and both runs find the same sampled order. Neither has continuous certification. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Fcache-assembly-blocker-solids)
+
 ## Audit six-solid assemblies
 
 Base `046904dfc0be869db3c759d31f348b231c0dc6cb` ([PR #162](https://github.com/Vkobblet/ColorSplit-3D/pull/162), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52263782185), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52263788586/artifacts/18036963508)). The CLI rejected a six-box GLB at the five-candidate limit. It now checks 36 directions and 15 pairs and certifies a digital extraction order. A seven-box GLB still reports the size limit. The 160,000-face budget and eight unique allocation attempts are unchanged. Run `python -m pytest -q tests/test_body_audit.py tests/test_assembly_audit.py`.

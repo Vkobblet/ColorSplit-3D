@@ -41,7 +41,15 @@ def _swept_bounds(bounds, displacement):
     return np.array([np.minimum(end[0], bounds[0]), np.maximum(end[1], bounds[1])])
 
 
-def _path_test(moving, fixed, axis, distance, envelope_at, *, seated_collision=None, sample_at=None):
+def _as_manifold(mesh):
+    import manifold3d as md
+
+    return md.Manifold(md.Mesh(vert_properties=np.asarray(mesh.vertices, dtype=np.float32),
+                               tri_verts=np.asarray(mesh.faces, dtype=np.uint32)))
+
+
+def _path_test(moving, fixed, axis, distance, envelope_at, *,
+               seated_collision=None, sample_at=None, fixed_at=None):
     displacement = axis * distance
     if _separate(_swept_bounds(moving.bounds, displacement), fixed.bounds):
         return "clear_swept_bounds"
@@ -60,8 +68,7 @@ def _path_test(moving, fixed, axis, distance, envelope_at, *, seated_collision=N
     envelope = envelope_at()
     if envelope is not None:
         import manifold3d as md
-        sf = md.Manifold(md.Mesh(vert_properties=np.asarray(fixed.vertices,dtype=np.float32),
-                                 tri_verts=np.asarray(fixed.faces,dtype=np.uint32)))
+        sf = _as_manifold(fixed) if fixed_at is None else fixed_at()
         if sf.status() == md.Error.NoError and not sf.is_empty():
             overlap = envelope ^ sf
             if overlap.status() == md.Error.NoError and overlap.is_empty():
@@ -80,8 +87,7 @@ def _envelope(moving, axis, distance):
     import manifold3d as md
     if not hasattr(md.Manifold,"minkowski_sum"):
         return None
-    mm = md.Manifold(md.Mesh(vert_properties=np.asarray(moving.vertices,dtype=np.float32),
-                             tri_verts=np.asarray(moving.faces,dtype=np.uint32)))
+    mm = _as_manifold(moving)
     if mm.status() != md.Error.NoError or mm.is_empty():
         return None
     vector = axis * distance
@@ -143,6 +149,10 @@ def audit_assembly(meshes):
     def seated_collision(moving_index, fixed_index):
         return _intersect(pieces[moving_index], pieces[fixed_index]) > _VOLUME_EPS
 
+    @lru_cache(maxsize=6)
+    def fixed_manifold(index):
+        return _as_manifold(pieces[index])
+
     for i,m in enumerate(pieces):
         for d,(label,vector) in enumerate(zip(("+X","-X","+Y","-Y","+Z","-Z"),np.repeat(np.eye(3),2,axis=0)*np.tile([[1],[-1]],(3,1)))):
             distance = float((hi-lo) @ np.abs(vector) + 1.)
@@ -163,6 +173,7 @@ def audit_assembly(meshes):
                 str(j + 1): "clear_swept_bounds" if j in separated else _path_test(
                     m, fixed, vector, distance, envelope_at,
                     seated_collision=seated_collision(i, j), sample_at=sample_at,
+                    fixed_at=lambda: fixed_manifold(j),
                 )
                 for j, fixed in enumerate(pieces) if j != i
             }
