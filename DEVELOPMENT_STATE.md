@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse joint insert projection
+
+Base `5e603000d0f91f42f6746912cf0721dde566ed20` ([PR #164](https://github.com/Vkobblet/ColorSplit-3D/pull/164), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52282884516), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52282892581/artifacts/18044988180)). The six-band synthetic pocket projected the same insert vertices twice. The regression verifies one projection in the signed-axis frame. The paired inlay blocker check also shares its projected vertices with the band calculation. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py`.
+
+At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 fox groups 1 and 4 overlap by 455.058360 mm³. With six bands and a 0.25 mm requested gap, five directions pass for the pair. -Z removes the least host material, 960.400669 mm³ over 33.852412 mm. +Y removes 1049.232508 mm³ over 5.855613 mm. Both have zero measured swept and seated intersection. -Y exceeds the host-removal budget. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-joint-insert-projection)
+
 ## Reuse stationary blocker conversion across sweep checks
 
 Base `2e998c3dc103aae098310495aa8370c0fbd6449f` ([PR #163](https://github.com/Vkobblet/ColorSplit-3D/pull/163), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52274234043), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52274238280/artifacts/18040333370)). A synthetic touching pair uses the same stationary blocker in five sweep comparisons. The regression observes five Manifold conversions of that blocker on the base and one with the per-audit cache. The cache is populated only when a sweep envelope is available for comparison. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.

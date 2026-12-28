@@ -97,7 +97,7 @@ def test_sectioned_sweep_does_not_cut_for_a_wide_cap_far_above_host():
 def test_section_interpolates_edges_instead_of_using_only_existing_vertices():
     from colorsplit.clearance_pocket import _band_profiles
     cone = trimesh.creation.cone(radius=4,height=6,sections=24)
-    bands = _band_profiles(cone,_frame("+Z"),4)
+    bands = _band_profiles(cone, cone.vertices @ _frame("+Z"), 4)
     for (z,points),radius in zip(bands,(4.,3.,2.,1.)):
         assert np.max(np.linalg.norm(points,axis=1)) == pytest.approx(radius)
 
@@ -173,3 +173,23 @@ def test_invalid_joint_groups_fail_before_reconstruction(tmp_path, monkeypatch, 
     monkeypatch.setattr(body_audit, "_prepared", unexpected_repair)
     with pytest.raises(ValueError, match="source-group IDs"):
         body_audit.audit(path, target_mm=12, repair_pitch_mm=.85, joint=joint)
+
+
+def test_pocket_projects_insert_vertices_once(monkeypatch):
+    base, insert = shapes()
+    projected = []
+    vertices = trimesh.Trimesh.vertices
+
+    class TracedVertices(np.ndarray):
+        def __matmul__(self, frame):
+            projected.append(True)
+            return np.asarray(self) @ frame
+
+    def track(mesh):
+        points = vertices.fget(mesh)
+        return points.view(TracedVertices) if mesh is insert else points
+
+    monkeypatch.setattr(trimesh.Trimesh, "vertices", property(track, vertices.fset))
+    report, host = fit_pocket(base, insert, "+Z", bands=6)
+    assert report["passed"] and host.is_volume
+    assert len(projected) == 1

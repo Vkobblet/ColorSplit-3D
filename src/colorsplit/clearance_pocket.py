@@ -40,15 +40,14 @@ def _prism(section, z0, z1, axes):
     return trimesh.Trimesh(vertices=local@axes.T,faces=faces,process=False)
 
 
-def _band_profiles(insert, axes, bands):
-    """Convex projected bounds for clipped slabs, accounting for crossing edges."""
-    v = insert.vertices @ axes
+def _band_profiles(insert, vertices, bands):
+    """Convex bounds for clipped slabs in projected vertex coordinates."""
     if bands == 1:
-        xy = v[:, :2]
-        return [(float(v[:, 2].min()), xy[ConvexHull(xy).vertices])]
-    z = v[:,2]
+        xy = vertices[:, :2]
+        return [(float(vertices[:, 2].min()), xy[ConvexHull(xy).vertices])]
+    z = vertices[:,2]
     levels = np.linspace(z.min(),z.max(),bands+1)
-    a,b = np.moveaxis(v[insert.edges_unique],1,0)
+    a,b = np.moveaxis(vertices[insert.edges_unique],1,0)
     az,bz = a[:,2],b[:,2]
     clipped = []
     for level in levels:
@@ -57,7 +56,7 @@ def _band_profiles(insert, axes, bands):
         clipped.append(a[cut,:2]+fraction[:,None]*(b[cut,:2]-a[cut,:2]))
     profiles = []
     for i,(lo,hi) in enumerate(zip(levels[:-1],levels[1:])):
-        inside = v[(z>=lo)&(z<=hi),:2]
+        inside = vertices[(z>=lo)&(z<=hi),:2]
         projected = np.vstack((inside,clipped[i],clipped[i+1]))
         profiles.append((float(lo),projected[ConvexHull(projected).vertices]))
     return profiles
@@ -124,7 +123,7 @@ def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands,
         boolean=boolean64
         render=lambda g:face_envelope(insert,axes,top,g)
     else:
-        profiles = _band_profiles(insert,axes,bands)
+        profiles = _band_profiles(insert, v, bands)
         render=lambda g:_envelope(profiles,axes,top,g)
     cut = render(gap+_CUT_MARGIN)
     if not _one(cut):

@@ -1,11 +1,11 @@
 {
-  "base_commit": "2e998c3dc103aae098310495aa8370c0fbd6449f",
-  "branch": "perf/cache-assembly-blocker-solids",
-  "scope": "Reuse converted stationary blockers in continuous assembly sweep checks.",
+  "base_commit": "5e603000d0f91f42f6746912cf0721dde566ed20",
+  "branch": "perf/reuse-joint-insert-projection",
+  "scope": "Reuse the projected insert vertices for sweep travel and convex bands.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "A synthetic touching pair uses the same stationary blocker in five sweep comparisons. The regression observes five Manifold conversions of that blocker on the base and one with the per-audit cache.",
-    "full": "526 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "The six-band synthetic pocket projected the same insert vertices twice. The regression verifies one projection in the signed-axis frame. The paired inlay blocker check also shares its projected vertices with the band calculation.",
+    "full": "527 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -161,10 +161,11 @@
     "deer_joint5_085": "At size 65 mm with six bands and a 0.25 mm requested gap, the CC0 deer group 5 -Z pair removes 507.002026 mm³ at 0.85 mm repair pitch, versus 497.090870 mm³ at 0.65 mm. Both use voxel_fill for the host, travel 5.714155 mm, and have zero swept and seated intersection.",
     "deer_assembly_085": "At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 deer trims 1651.865548 mm³ on the first priority order and leaves maximum pair overlap 0.000000047 mm³. At 0.65 mm, the values are 1627.411725 and 0.000001117 mm³. Both produce sampled order 1 +Z, 2 -X, 3 -X, 4 +X, then 5, with no continuous certificate.",
     "fox_assembly_065": "For the SHA-pinned Kenney CC0 fox at 65 mm and 0.65 mm repair pitch, group 1 uses voxel_fill, group 4 uses paired_seam_weld, and groups 2, 3, 5 and 6 use weld_manifold. The first allocation trims 1587.927167 mm³ with maximum residual overlap 0.000000418 mm³. The sampled order is 1 +Z, 2 -X, 3 -X, 4 +X, 5 +X, then 6. Continuous extraction remains uncertified. Strict export separately refuses with texture_sampling_unavailable.",
-    "fox_assembly_085": "At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 fox trims 1554.321657 mm³ on the first order and leaves maximum pair overlap 0.000000619 mm³, versus 1587.927167 and 0.000000418 mm³ at 0.65 mm. Group methods are identical and both runs find the same sampled order. Neither has continuous certification."
+    "fox_assembly_085": "At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 fox trims 1554.321657 mm³ on the first order and leaves maximum pair overlap 0.000000619 mm³, versus 1587.927167 and 0.000000418 mm³ at 0.65 mm. Group methods are identical and both runs find the same sampled order. Neither has continuous certification.",
+    "fox_joint14_085": "At 65 mm and 0.85 mm repair pitch, the SHA-pinned Kenney CC0 fox groups 1 and 4 overlap by 455.058360 mm³. With six bands and a 0.25 mm requested gap, five directions pass for the pair. -Z removes the least host material, 960.400669 mm³ over 33.852412 mm. +Y removes 1049.232508 mm³ over 5.855613 mm. Both have zero measured swept and seated intersection. -Y exceeds the host-removal budget."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure a clearance pocket for groups 1 and 4 of the SHA-pinned Kenney CC0 fox. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 6`. Record the direction with least removed volume among the passing pair trials, its travel and swept and seated intersections, or the refusal reasons. Group 4 uses paired_seam_weld. Restore a missing fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`.",
+  "next_step": "Repeat the six directions for the Kenney CC0 fox groups 1 and 4 at 0.65 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.65 --joint 1 4 --joint-gap 0.25 --joint-bands 6`. Compare the -Z and +Y removal volumes and travel against the 0.85 mm trial. Record any refusal and the swept and seated intersections. Restore a missing fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -172,10 +173,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 163,
-    "commit": "2e998c3dc103aae098310495aa8370c0fbd6449f",
-    "pr_ci": 52274234043,
-    "windows_ci": 52274238280,
-    "windows_artifact": 18040333370
+    "pull_request": 164,
+    "commit": "5e603000d0f91f42f6746912cf0721dde566ed20",
+    "pr_ci": 52282884516,
+    "windows_ci": 52282892581,
+    "windows_artifact": 18044988180
   }
 }
