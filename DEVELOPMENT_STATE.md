@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse the positional overlap in a joint trial
+
+Base `ac9b55644acb4a2d8a8de064c159e3c2cf056b0f` ([PR #156](https://github.com/Vkobblet/ColorSplit-3D/pull/156), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52200106295), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52200103729/artifacts/18012087748)). When inspect already measured the selected pair in host–insert order, the joint trial reuses that calculation. A missing value or reversed order uses the existing measurement path. The synthetic control verifies one original measurement and parity with standalone direction results. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.65 mm repair pitch, six bands and 0.25 mm requested gap, the SHA-pinned CC0 deer group 2 -Z trial removes 499.314211 mm³ (0.8555%) over 5.714155 mm. Swept and seated intersections are zero. This is evidence for the selected pair. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aperf%2Freuse-inspect-joint-overlap)
+
 ## Skip sweep envelopes for separated bounds
 
 Base `bbfb87ddb7e6847d729d0a621a934bc6a1a1c5e3` ([PR #155](https://github.com/Vkobblet/ColorSplit-3D/pull/155), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52193010333), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52193009247/artifacts/18010065308)). Assembly now checks swept bounds before building a direction's Minkowski envelope. Directions separated from every other piece use the existing bounds result. A diagonally separated synthetic pair goes from 12 envelope calls to zero with the same certified order. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
