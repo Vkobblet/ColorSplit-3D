@@ -65,3 +65,30 @@ def test_depth_search_is_bounded():
     specs=[patch(-5,5),patch(2,5)]
     with pytest.raises(ValueError,match="candidate inlay depths"):
         search_depths(base(),specs,[.4,.5,.6,.7])
+
+
+def test_rejects_nonfinite_final_pair_overlap(monkeypatch):
+    import json
+    from colorsplit import local_inlays
+
+    carve = local_inlays.carve_patch
+    intersect = local_inlays._intersect
+    inserts = []
+
+    def collect(*args, **kwargs):
+        result = carve(*args, **kwargs)
+        inserts.append(result[2])
+        return result
+
+    def measure(first, second):
+        if len(inserts) == 2 and first is inserts[0] and second is inserts[1]:
+            return float("nan")
+        return intersect(first, second)
+
+    monkeypatch.setattr(local_inlays, "carve_patch", collect)
+    monkeypatch.setattr(local_inlays, "_intersect", measure)
+    report, parts = combine_inlays(base(), [patch(-5, 5), patch(2, 5)])
+    assert not report["passed"] and not parts
+    assert report["reason"] == "nonfinite_pair_overlap"
+    assert report["pair_intersection_mm3"] == [0.0, 0.0, None]
+    json.dumps(report, allow_nan=False)

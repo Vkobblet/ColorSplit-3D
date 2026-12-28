@@ -123,8 +123,11 @@ def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False,
         return dict(passed=False,patches=tests,reason="later_pocket_breaks_core_floor",
                     final_core_floor_loss_mm3=floor_losses),()
     pairs=[_intersect(base,x) for x in pieces]+[_intersect(*pieces)]
+    pairs = [volume if np.isfinite(volume) else None for volume in pairs]
     tests_info=dict(patches=tests,pair_intersection_mm3=pairs,physical_print_verified=False,
                     final_core_floor_loss_mm3=floor_losses)
+    if None in pairs:
+        return dict(tests_info, passed=False, reason="nonfinite_pair_overlap"), ()
     if max(pairs)>_EPS:
         return dict(tests_info,passed=False,reason="combined_overlap"),()
     if any(_sweep_blocked(piece,base,patch.direction,gap,nonconvex) for piece,patch in zip(pieces,patches)):

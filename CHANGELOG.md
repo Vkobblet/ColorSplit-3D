@@ -1,5 +1,7 @@
 # Changelog
 
+- Refuse a two-inlay assembly if any final pair overlap measurement is nonfinite.
+
 - Reuse axial edge ranges and crossing endpoints when building pocket profiles.
 
 - Skip redundant edge clipping at the two outer pocket band planes.
