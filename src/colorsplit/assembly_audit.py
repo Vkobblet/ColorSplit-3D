@@ -12,19 +12,26 @@ _DILATION_PAD = .002  # mm: only sweep robustness, not a print-fit allowance
 _SWEEP_FACE_LIMIT = 400
 
 
+def _measured_overlap(first, second):
+    volume = _intersect(first, second)
+    if not np.isfinite(volume):
+        raise ValueError("Assembly audit encountered a nonfinite overlap measurement.")
+    return volume
+
+
 def trim_overlaps(meshes):
     """Keep earlier solids; remove only occupied volume from later solids."""
     result = []
     for position, mesh in enumerate(meshes, 1):
         if not _one(mesh):
             raise ValueError("Overlap allocation requires independent single solids.")
-        blockers = [part for part in result if _intersect(mesh, part) > _VOLUME_EPS]
+        blockers = [part for part in result if _measured_overlap(mesh, part) > _VOLUME_EPS]
         if blockers:
             mesh = _bool("difference", mesh, *blockers)
             if not _one(mesh):
                 raise ValueError(f"Overlap allocation removed or disconnected solid at priority position {position}.")
         result.append(mesh)
-    pairs = [dict(groups=[i+1,j+1],intersection_mm3=_intersect(a,b))
+    pairs = [dict(groups=[i+1,j+1],intersection_mm3=_measured_overlap(a,b))
              for i,a in enumerate(result) for j,b in enumerate(result) if i<j]
     if any(p["intersection_mm3"] > _VOLUME_EPS for p in pairs):
         raise ValueError("Overlap allocation left a positive-volume collision.")
@@ -54,7 +61,7 @@ def _path_test(moving, fixed, axis, distance, envelope_at, *,
     if _separate(_swept_bounds(moving.bounds, displacement), fixed.bounds):
         return "clear_swept_bounds"
     if seated_collision is None:
-        seated_collision = _intersect(moving, fixed) > _VOLUME_EPS
+        seated_collision = _measured_overlap(moving, fixed) > _VOLUME_EPS
     if seated_collision:
         return "sample_collision"
     # Check witnessed positive intersections before asking the conservative certificate.
@@ -63,7 +70,7 @@ def _path_test(moving, fixed, axis, distance, envelope_at, *,
         if _separate(moving.bounds + offset, fixed.bounds):
             continue
         moved = moving.copy().apply_translation(offset) if sample_at is None else sample_at(fraction)
-        if _intersect(moved,fixed) > _VOLUME_EPS:
+        if _measured_overlap(moved,fixed) > _VOLUME_EPS:
             return "sample_collision"
     envelope = envelope_at()
     if envelope is not None:
@@ -147,7 +154,7 @@ def audit_assembly(meshes):
 
     @lru_cache(maxsize=None)
     def seated_collision(moving_index, fixed_index):
-        return _intersect(pieces[moving_index], pieces[fixed_index]) > _VOLUME_EPS
+        return _measured_overlap(pieces[moving_index], pieces[fixed_index]) > _VOLUME_EPS
 
     @lru_cache(maxsize=6)
     def fixed_manifold(index):

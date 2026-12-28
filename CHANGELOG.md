@@ -1,5 +1,7 @@
 # Changelog
 
+- Refuse digital assembly checks with nonfinite overlap measurements.
+
 - Refuse clearance certification if a required overlap measurement is nonfinite.
 
 - Reuse projected insert vertices when computing clearance travel and sweep profiles.
