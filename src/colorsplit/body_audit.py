@@ -162,6 +162,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
         results.append(out)
     # Positional overlap only; this deliberately does not claim an insertion path.
     overlaps = []
+    joint_overlap = None
     for a, first in candidates.items():
         for b, second in candidates.items():
             if b <= a:
@@ -171,6 +172,8 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             except (ValueError, RuntimeError):
                 volume = None
             overlaps.append({"groups":[a,b],"intersection_mm3":volume})
+            if joint is not None and a == base and b == insert:
+                joint_overlap = volume
     report = {
         "status": "diagnostic_only", "target_mm": target_mm, "repair_pitch_mm":repair_pitch_mm,
         "color_checked": False, "assembly_checked": False, "print_files_exported": False,
@@ -202,6 +205,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             "host_group":base, "insert_group":insert, "other_groups_checked":False,
             "surface_fidelity_checked":False, "physically_printed":False,
             "directions":fit_pocket_directions(candidates[base], candidates[insert], gap=joint_gap,
-                                               bands=joint_bands, direction=joint_direction),
+                                               bands=joint_bands, direction=joint_direction,
+                                               original_overlap_mm3=joint_overlap),
         }
     return report

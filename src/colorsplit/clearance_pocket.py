@@ -74,15 +74,17 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=_DEFAULT_REMO
     if direction not in DIRECTIONS:
         raise ValueError("Choose a signed principal axis and a gap in [0.1, 0.4] mm.")
     validate_joint_options(gap=gap, bands=bands)
-    overlap = _measure_joint_overlap(base, insert, removal_budget)
+    _validate_joint_solids(base, insert, removal_budget)
+    overlap = _intersect(base, insert)
     return _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex)
 
 
-def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None):
+def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None, original_overlap_mm3=None):
     """Report the requested axial trials for a validated starting pair."""
     validate_joint_options(gap=gap, bands=bands, direction=direction)
     directions = DIRECTIONS if direction is None else (direction,)
-    overlap = _measure_joint_overlap(base, insert, _DEFAULT_REMOVAL_BUDGET)
+    _validate_joint_solids(base, insert, _DEFAULT_REMOVAL_BUDGET)
+    overlap = _intersect(base, insert) if original_overlap_mm3 is None else original_overlap_mm3
     return [
         _fit_direction(base, insert, direction, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)[0]
         for direction in directions
@@ -98,12 +100,11 @@ def validate_joint_options(*, gap, bands, direction=None):
         raise ValueError("Choose 1–8 envelope bands.")
 
 
-def _measure_joint_overlap(base, insert, removal_budget):
+def _validate_joint_solids(base, insert, removal_budget):
     if not np.isfinite(removal_budget) or not 0 < removal_budget <= .20:
         raise ValueError("Removal budget must be positive and at most 20%.")
     if len(base.faces)+len(insert.faces)>160_000 or not _one(base) or not _one(insert):
         raise ValueError("A pocket trial needs two independent solids and at most 160,000 faces.")
-    return _intersect(base, insert)
 
 
 def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex):

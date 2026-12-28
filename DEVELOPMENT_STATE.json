@@ -1,11 +1,11 @@
 {
-  "base_commit": "bbfb87ddb7e6847d729d0a621a934bc6a1a1c5e3",
-  "branch": "perf/skip-unneeded-sweep-envelopes",
-  "scope": "Skip envelope construction when swept bounds clear every other piece.",
+  "base_commit": "ac9b55644acb4a2d8a8de064c159e3c2cf056b0f",
+  "branch": "perf/reuse-inspect-joint-overlap",
+  "scope": "Reuse positional overlap for the same ordered joint pair.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "A diagonally separated pair keeps its certified order with zero envelope calls instead of twelve.",
-    "full": "520 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "The selected ascending pair is measured once across inspect and joint; separate direction records agree.",
+    "full": "521 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -153,10 +153,11 @@
     "cow_065": "At 65 mm group 1 returns repair_not_single_solid with no p95 at 0.65 mm. Groups 2–6 weld successfully.",
     "cow_075": "At 65 mm and 0.75 mm pitch group 1 still reports repair_not_single_solid with no p95.",
     "deer_065": "Group 1 uses voxel_fill with directed p95 0.931875/0.616395 mm at 65 mm and 0.65 mm pitch. Groups 2–5 weld.",
-    "deer_assembly_065": "At 65 mm and 0.65 mm pitch, trim removes 1627.411725 mm³ with maximum residual 0.000001117 mm³. Sampled body-first +Z order; no continuous certificate."
+    "deer_assembly_065": "At 65 mm and 0.65 mm pitch, trim removes 1627.411725 mm³ with maximum residual 0.000001117 mm³. Sampled body-first +Z order; no continuous certificate.",
+    "deer_joint2_065": "At 65 mm, 0.65 mm pitch and 0.25 mm gap, group 2 -Z removes 499.314211 mm³ with travel 5.714155 mm and zero swept or seated intersection."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check a clearance pocket for CC0 deer group 2 along -Z. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.65 --joint 1 2 --joint-gap 0.25 --joint-bands 6 --joint-direction=-Z`. Record removed host volume, travel and swept and seated intersections. Restore a missing cache with `python -m benchmarks.run --filter animal-deer --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/mipmap-linear-face-uv/strict-deer --download`.",
+  "next_step": "Measure the CC0 deer group 3 clearance pocket along -Z with the same settings as group 2. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.65 --joint 1 3 --joint-gap 0.25 --joint-bands 6 --joint-direction=-Z`. Compare removed volume, travel and swept and seated intersections. Restore a missing cache with `python -m benchmarks.run --filter animal-deer --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/mipmap-linear-face-uv/strict-deer --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -164,10 +165,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 155,
-    "commit": "bbfb87ddb7e6847d729d0a621a934bc6a1a1c5e3",
-    "pr_ci": 52193010333,
-    "windows_ci": 52193009247,
-    "windows_artifact": 18010065308
+    "pull_request": 156,
+    "commit": "ac9b55644acb4a2d8a8de064c159e3c2cf056b0f",
+    "pr_ci": 52200106295,
+    "windows_ci": 52200103729,
+    "windows_artifact": 18012087748
   }
 }

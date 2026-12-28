@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse a measured positional overlap for the same ordered pair in joint diagnostics.
+
 - Skip assembly sweep envelopes when swept bounds already separate every group.
 
 - Retry one finer voxel grid when the initial reconstruction fails single-solid validation.
