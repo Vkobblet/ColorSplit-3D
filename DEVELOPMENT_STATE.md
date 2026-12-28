@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse nonfinite final inlay pair overlap
+
+Base `3cb34ee6c6085b760c1d28ab822ceda9c42e22bf` ([PR #174](https://github.com/Vkobblet/ColorSplit-3D/pull/174), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52387377049), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52389095692/artifacts/18090416259)). An injected NaN in the final insert-to-insert overlap was accepted by the two-inlay verifier. The candidate rejects the pair with nonfinite_pair_overlap and reports null for the unavailable measurement. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
+
+The Kenney CC0 fox group 4 +Y trial at 65 mm, 0.85 mm repair pitch and 0.25 mm requested gap removes 1370.915380 mm³ with four bands versus 1049.232508 mm³ with six. Both travel 5.855613 mm with zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-nonfinite-inlay-pair-overlap)
+
 ## Reuse pocket edge ranges and crossing endpoints
 
 Base `481fd80b5a0dfa5697cee41090d8481a2dc98450` ([PR #173](https://github.com/Vkobblet/ColorSplit-3D/pull/173), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52375854220), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52375852338/artifacts/18084596592)). Pocket clipping now computes each edge depth range once and gathers the crossing endpoints once per plane. A synthetic 81,920-triangle icosphere matched the base profile arrays exactly across 42 signed-axis and band-count cases. Median profile time over 12 alternating runs at six bands was 39.177 ms on the base and 27.950 ms on the candidate. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py`.
