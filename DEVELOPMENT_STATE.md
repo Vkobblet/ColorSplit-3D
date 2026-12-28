@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Audit six-solid assemblies
+
+Base `046904dfc0be869db3c759d31f348b231c0dc6cb` ([PR #162](https://github.com/Vkobblet/ColorSplit-3D/pull/162), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52263782185), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52263788586/artifacts/18036963508)). The CLI rejected a six-box GLB at the five-candidate limit. It now checks 36 directions and 15 pairs and certifies a digital extraction order. A seven-box GLB still reports the size limit. The 160,000-face budget and eight unique allocation attempts are unchanged. Run `python -m pytest -q tests/test_body_audit.py tests/test_assembly_audit.py`.
+
+For the SHA-pinned Kenney CC0 fox at 65 mm and 0.65 mm repair pitch, group 1 uses voxel_fill, group 4 uses paired_seam_weld, and groups 2, 3, 5 and 6 use weld_manifold. The first allocation trims 1587.927167 mm³ with maximum residual overlap 0.000000418 mm³. The sampled order is 1 +Z, 2 -X, 3 -X, 4 +X, 5 +X, then 6. Continuous extraction remains uncertified. Strict export separately refuses with texture_sampling_unavailable. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afeat%2Faudit-six-solid-assemblies)
+
 ## Validate unchanged overlap allocation solids once
 
 Base `8e2000e6f7e038b68038674035e5d782e56bcbd9` ([PR #161](https://github.com/Vkobblet/ColorSplit-3D/pull/161), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52254557351), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52254565724/artifacts/18033368357)). Two disjoint boxes used to be validated twice each during overlap allocation. The regression verifies one validation of each unchanged solid. Subtraction results still require single-solid validation. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.

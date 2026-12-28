@@ -1,5 +1,7 @@
 # Changelog
 
+- Run the geometry-only assembly diagnostic on up to six solid candidates.
+
 - Validate unchanged assembly solids once during overlap allocation.
 
 - Build an assembly sweep envelope only when a blocker needs continuous certification.

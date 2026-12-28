@@ -1,7 +1,7 @@
 """Experimental, geometry-only straight extraction checks. Never exports models."""
 
 from functools import lru_cache
-from itertools import permutations
+from itertools import chain, permutations
 
 import numpy as np
 
@@ -97,12 +97,20 @@ def _allocate(meshes):
     indices = tuple(range(len(meshes)))
     # Bound trials; two arbitrary shapes can demand a designed joint, not
     # endless permutations of destructive subtractions.
-    orders = dict.fromkeys((indices, indices[::-1],
-                            tuple(sorted(indices,key=lambda i: meshes[i].volume)),
-                            tuple(sorted(indices,key=lambda i: -meshes[i].volume)),
-                            *permutations(indices)))
+    preferred = (
+        indices,
+        indices[::-1],
+        tuple(sorted(indices, key=lambda i: meshes[i].volume)),
+        tuple(sorted(indices, key=lambda i: -meshes[i].volume)),
+    )
+    tried = set()
     failures = []
-    for order in list(orders)[:8]:
+    for order in chain(preferred, permutations(indices)):
+        if order in tried:
+            continue
+        if len(tried) == 8:
+            break
+        tried.add(order)
         try:
             pieces, pairs = trim_overlaps([meshes[i] for i in order])
         except (ValueError,RuntimeError) as e:
@@ -118,8 +126,8 @@ def _allocate(meshes):
 
 def audit_assembly(meshes):
     """Try six axial directions and look for a sequence in reverse assembly order."""
-    if not 2 <= len(meshes) <= 5 or sum(len(s.faces) for s in meshes) > 160_000:
-        raise ValueError("Assembly audit supports 2–5 solid candidates and at most 160,000 faces.")
+    if not 2 <= len(meshes) <= 6 or sum(len(s.faces) for s in meshes) > 160_000:
+        raise ValueError("Assembly audit supports 2–6 solid candidates and at most 160,000 faces.")
     original = sum(float(m.volume) for m in meshes)
     pieces, pairs, order, failures = _allocate(meshes)
     if pieces is None:
@@ -162,7 +170,7 @@ def audit_assembly(meshes):
             checks[i,d]=evidence
             attempts.append(evidence)
 
-    @lru_cache(maxsize=32)
+    @lru_cache(maxsize=128)  # Two checks for each subset of up to six groups.
     def plan(remaining, sampled):
         if not remaining:
             return ()
