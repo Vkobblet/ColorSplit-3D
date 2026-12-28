@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Isolate invalid-volume joint failures by direction
+
+Base `330c698a2cf90763d40954957a359fdca0e3dbb9` ([PR #170](https://github.com/Vkobblet/ColorSplit-3D/pull/170), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52344579345), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52344578082/artifacts/18071801206)). An injected Trimesh invalid-volume ValueError used to abort the joint report at the first subtraction. It now records pocket_geometry_backend_failed for that axis and keeps the remaining trials. The hull and RuntimeError regressions remain covered. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+The SHA-pinned Kenney CC0 fox group 6 -Z trial at 65 mm, six bands and 0.25 mm requested gap removes 343.471122 mm³ over 5.198335 mm at 0.85 mm pitch, versus 320.130130 mm³ over 4.998335 mm at 0.65 mm. Both swept and seated overlap measurements are zero at both pitches. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-pocket-invalid-volume)
+
 ## Report unavailable original joint overlap
 
 Base `465be4a8ca20aeeb7ab8085837eb2d468fbd4154` ([PR #169](https://github.com/Vkobblet/ColorSplit-3D/pull/169), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52333982111), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52333980048/artifacts/18065058965)). A persistent positional intersection backend failure previously aborted the full joint diagnostic. An injected RuntimeError now leaves the initial overlap as JSON null and gives every requested axis the refusal original_overlap_unavailable. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

@@ -230,11 +230,12 @@ def test_joint_report_keeps_nonfinite_original_overlap_out_of_json(tmp_path, mon
     json.dumps(report, allow_nan=False)
 
 
-@pytest.mark.parametrize(("backend", "reason"), [
-    ("_band_profiles", "pocket_hull_failed"),
-    ("_bool", "pocket_geometry_backend_failed"),
+@pytest.mark.parametrize(("backend", "error_type", "reason"), [
+    ("_band_profiles", "hull", "pocket_hull_failed"),
+    ("_bool", "runtime", "pocket_geometry_backend_failed"),
+    ("_bool", "invalid_volume", "pocket_geometry_backend_failed"),
 ])
-def test_joint_report_keeps_other_directions_after_geometry_failure(tmp_path, monkeypatch, backend, reason):
+def test_joint_report_keeps_other_directions_after_geometry_failure(tmp_path, monkeypatch, backend, error_type, reason):
     from scipy.spatial import QhullError
     from colorsplit import body_audit, clearance_pocket
 
@@ -243,14 +244,18 @@ def test_joint_report_keeps_other_directions_after_geometry_failure(tmp_path, mo
     scene = trimesh.Scene([base.apply_scale(.001), insert.apply_scale(.001)])
     path.write_bytes(scene.export(file_type="glb"))
     operation = getattr(clearance_pocket, backend)
+    errors = {
+        "hull": QhullError("Injected hull failure"),
+        "runtime": RuntimeError("Injected geometry failure"),
+        "invalid_volume": ValueError("Not all meshes are volumes!"),
+    }
     calls = 0
 
     def fail_first(*args):
         nonlocal calls
         calls += 1
         if calls == 1:
-            error = QhullError if backend == "_band_profiles" else RuntimeError
-            raise error("Injected geometry failure")
+            raise errors[error_type]
         return operation(*args)
 
     monkeypatch.setattr(clearance_pocket, backend, fail_first)
