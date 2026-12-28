@@ -118,7 +118,11 @@ def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False,
             return dict(passed=False,patches=tests,reason=result["reason"]),()
         pieces.append(insert)
         floors.append(floor)
-    floor_losses=[max(0.,float(floor.volume)-_intersect(base,floor)) for floor in floors]
+    floor_losses = [float(floor.volume) - _intersect(base, floor) for floor in floors]
+    floor_losses = [max(0., loss) if np.isfinite(loss) else None for loss in floor_losses]
+    if None in floor_losses:
+        return dict(passed=False, patches=tests, reason="nonfinite_final_core_floor_loss",
+                    final_core_floor_loss_mm3=floor_losses), ()
     if max(floor_losses)>_EPS:
         return dict(passed=False,patches=tests,reason="later_pocket_breaks_core_floor",
                     final_core_floor_loss_mm3=floor_losses),()

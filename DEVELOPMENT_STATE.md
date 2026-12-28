@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse unmeasured final inlay floor loss
+
+Base `ce6d4bc6726c2b1d5d417e868986db3ed18820c5` ([PR #175](https://github.com/Vkobblet/ColorSplit-3D/pull/175), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52395734381), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52395732303/artifacts/18091848806)). An injected NaN during the final stock measurement was clamped to zero loss and allowed the two-inlay assembly. The candidate refuses with nonfinite_final_core_floor_loss and preserves the unavailable measurement as JSON null. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
+
+The SHA-pinned Kenney CC0 fox group 4 +Y trial at 65 mm, 0.85 mm pitch and 0.25 mm requested gap removes 960.909562 mm³ with eight bands versus 1049.232508 mm³ with six. Both travel 5.855613 mm with zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-unmeasured-inlay-floor-loss)
+
 ## Refuse nonfinite final inlay pair overlap
 
 Base `3cb34ee6c6085b760c1d28ab822ceda9c42e22bf` ([PR #174](https://github.com/Vkobblet/ColorSplit-3D/pull/174), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52387377049), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52389095692/artifacts/18090416259)). An injected NaN in the final insert-to-insert overlap was accepted by the two-inlay verifier. The candidate rejects the pair with nonfinite_pair_overlap and reports null for the unavailable measurement. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
