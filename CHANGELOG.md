@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse projected insert vertices when computing clearance travel and sweep profiles.
+
 - Reuse stationary blocker conversions during continuous assembly sweep checks.
 
 - Run the geometry-only assembly diagnostic on up to six solid candidates.

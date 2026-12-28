@@ -92,12 +92,13 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False,
 
 def _sweep_blocked(moving, fixed, direction, gap, nonconvex=False):
     axes=_frame(direction)
-    zmax=max(float((m.vertices @ axes)[:,2].max()) for m in (moving,fixed))
+    projected = moving.vertices @ axes
+    zmax = max(float(projected[:, 2].max()), float((fixed.vertices @ axes)[:, 2].max()))
     if nonconvex:
         from .face_sweep import face_envelope,boolean64
         envelope=face_envelope(moving,axes,zmax+gap+1.,gap)
         return abs(float(boolean64("intersection",envelope,fixed).volume))>_EPS
-    return _intersect(_envelope(_band_profiles(moving,axes,4),axes,zmax+gap+1.,gap),fixed)>_EPS
+    return _intersect(_envelope(_band_profiles(moving, projected, 4),axes,zmax+gap+1.,gap),fixed)>_EPS
 
 
 def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False,
