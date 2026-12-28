@@ -193,3 +193,38 @@ def test_pocket_projects_insert_vertices_once(monkeypatch):
     report, host = fit_pocket(base, insert, "+Z", bands=6)
     assert report["passed"] and host.is_volume
     assert len(projected) == 1
+
+
+@pytest.mark.parametrize("measurement", ["original", "swept", "seated"])
+def test_pocket_refuses_nonfinite_overlap(monkeypatch, measurement):
+    from colorsplit import clearance_pocket
+
+    base, insert = shapes()
+
+    def measure(first, second):
+        role = "original" if first is base else "seated" if second is insert else "swept"
+        return float("nan") if role == measurement else _intersect(first, second)
+
+    monkeypatch.setattr(clearance_pocket, "_intersect", measure)
+    result, host = fit_pocket(base, insert, "+Z", bands=6)
+    assert not result["passed"]
+    assert result["reason"] == "nonfinite_overlap_measurement"
+    assert host is None
+    json.dumps(result, allow_nan=False)
+
+
+def test_joint_report_keeps_nonfinite_original_overlap_out_of_json(tmp_path, monkeypatch):
+    from colorsplit import body_audit
+
+    path = tmp_path / "joint.glb"
+    base, insert = shapes()
+    scene = trimesh.Scene([base.apply_scale(.001), insert.apply_scale(.001)])
+    path.write_bytes(scene.export(file_type="glb"))
+    monkeypatch.setattr(body_audit, "_intersect", lambda *args: float("nan"))
+
+    report = body_audit.audit(path, target_mm=12, joint=(1, 2), joint_direction="+Z")
+    assert report["candidate_pair_intersections"][0]["intersection_mm3"] is None
+    trial, = report["pocket_trial"]["directions"]
+    assert trial["reason"] == "nonfinite_overlap_measurement"
+    assert not trial["passed"]
+    json.dumps(report, allow_nan=False)

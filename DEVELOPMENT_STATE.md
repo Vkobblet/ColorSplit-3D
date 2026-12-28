@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse nonfinite pocket overlap
+
+Base `b79fecfa62be8bcaa695d04124ed9140fb347df5` ([PR #165](https://github.com/Vkobblet/ColorSplit-3D/pull/165), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52292115440), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52292119433/artifacts/18047968853)). The base accepted an injected NaN for initial, swept, or seated overlap. All three cases now refuse with nonfinite_overlap_measurement. The diagnostic serializes unavailable measurements as JSON null. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py tests/test_local_inlays.py tests/test_face_sweep.py`.
+
+At 65 mm, 0.65 mm repair pitch, six bands and a 0.25 mm requested gap, fox groups 1 and 4 pass in five directions. -Z removes 1110.340525 mm³ with 33.652412 mm travel, versus 960.400669 mm³ and 33.852412 mm at 0.85 mm. +Y removes 1217.706540 mm³ with 6.405612 mm travel, versus 1049.232508 mm³ and 5.855613 mm at 0.85 mm. Both directions have zero swept and seated intersections at both pitches. -Y exceeds the removal budget at both pitches. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-nonfinite-pocket-overlap)
+
 ## Reuse joint insert projection
 
 Base `5e603000d0f91f42f6746912cf0721dde566ed20` ([PR #164](https://github.com/Vkobblet/ColorSplit-3D/pull/164), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52282884516), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52282892581/artifacts/18044988180)). The six-band synthetic pocket projected the same insert vertices twice. The regression verifies one projection in the signed-axis frame. The paired inlay blocker check also shares its projected vertices with the band calculation. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_local_inlays.py`.
