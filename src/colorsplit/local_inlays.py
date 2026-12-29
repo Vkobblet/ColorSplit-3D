@@ -110,10 +110,13 @@ def _sweep_blocked(moving, fixed, direction, gap, nonconvex=False):
         envelope = _envelope(_band_profiles(moving, projected, 4), axes, zmax + gap + 1., gap)
     if not _one(envelope):
         return True
-    if nonconvex:
-        overlap = abs(float(boolean64("intersection", envelope, fixed).volume))
-    else:
-        overlap = _intersect(envelope, fixed)
+    try:
+        if nonconvex:
+            overlap = abs(float(boolean64("intersection", envelope, fixed).volume))
+        else:
+            overlap = _intersect(envelope, fixed)
+    except (ValueError, RuntimeError):
+        return True
     return not np.isfinite(overlap) or overlap > _EPS
 
 

@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse unavailable inlay sweep intersections
+
+Base `1fc9a6566e38989ef19165b567c294adf06f4228` ([PR #191](https://github.com/Vkobblet/ColorSplit-3D/pull/191), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52572481172), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52572484273/artifacts/18166758183)). An injected intersection backend error aborted the local inlay extraction check on synthetic boxes. Both sweep modes now treat an unavailable overlap measurement as blocked and preserve other candidate orders. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_face_sweep.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 deer group 4 pocket removes 499.654112 mm³ over 5.714155 mm along -Z, versus 1350.156838 mm³ over 36.395193 mm along +Y. Both have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-inlay-sweep-backend-errors)
+
 ## Refuse invalid face-prism inlay sweeps
 
 Base `f27cd4aead38679c86258c838445f89b0fb0a809` ([PR #190](https://github.com/Vkobblet/ColorSplit-3D/pull/190), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52550280335), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52550308219/artifacts/18157027392)). Synthetic boxes reproduced a false clear path when an invalid face-prism sweep reached the overlap measurement. The inlay diagnostic now requires one closed solid for both sweep modes. Regression cases inject empty and disconnected envelopes in each mode. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_face_sweep.py`.
