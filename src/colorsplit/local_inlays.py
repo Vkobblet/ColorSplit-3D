@@ -73,8 +73,11 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False,
         test=_columns(core,origin,patch.pitch,insert_bottom+.01,
                       insert_bottom+.01+min_insert_core,frame)
         kept=_intersect(insert,test)
+        kept_finite = np.isfinite(kept)
         report.update(insert_core_mm=min_insert_core,insert_core_expected_mm3=float(test.volume),
-                      insert_core_retained_mm3=kept)
+                      insert_core_retained_mm3=kept if kept_finite else None)
+        if not kept_finite:
+            return dict(report, reason="nonfinite_retained_stock"), None, None, None
         if float(test.volume)-kept>_EPS:
             return dict(report,reason="insert_core_too_thin"),None,None,None
     floor_top=insert_bottom-gap-.025
@@ -83,8 +86,11 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False,
     if carved is None:
         return dict(report,reason=fit["reason"]),None,None,None
     intact=_intersect(carved,floor)
+    intact_finite = np.isfinite(intact)
     report.update(core_floor_mm=floor_mm,core_floor_expected_mm3=float(floor.volume),
-                  core_floor_retained_mm3=intact,insert_mm3=float(insert.volume))
+                  core_floor_retained_mm3=intact if intact_finite else None,insert_mm3=float(insert.volume))
+    if not intact_finite:
+        return dict(report, reason="nonfinite_retained_stock"), None, None, None
     if float(floor.volume)-intact>_EPS:
         return dict(report,reason="core_floor_not_continuous"),None,None,None
     return dict(report,passed=True,reason="digital_pair_only",fit=fit),carved,insert,floor

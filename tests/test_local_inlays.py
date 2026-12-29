@@ -135,3 +135,23 @@ def test_nonfinite_sweep_is_not_clear(monkeypatch, nonconvex):
     else:
         monkeypatch.setattr(local_inlays, "_intersect", lambda *args: float("nan"))
     assert _sweep_blocked(moving, fixed, "+Z", .25, nonconvex)
+
+
+@pytest.mark.parametrize(("min_insert_core", "measurement"), [
+    (.45, "insert_core_retained_mm3"),
+    (None, "core_floor_retained_mm3"),
+])
+def test_carve_refuses_nonfinite_retained_stock(monkeypatch, min_insert_core, measurement):
+    import json
+    from colorsplit import local_inlays
+
+    original = base()
+    monkeypatch.setattr(local_inlays, "_intersect", lambda *args: float("nan"))
+    report, *parts = local_inlays.carve_patch(
+        original, original, patch(-5, 5), .25, .8, min_insert_core=min_insert_core,
+    )
+    assert not report["passed"]
+    assert parts == [None, None, None]
+    assert report["reason"] == "nonfinite_retained_stock"
+    assert report[measurement] is None
+    json.dumps(report, allow_nan=False)

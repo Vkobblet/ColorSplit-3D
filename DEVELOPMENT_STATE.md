@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse unmeasured stock in a single inlay
+
+Base `dbe24d63b91548154714d6370b1f913932594ff7` ([PR #177](https://github.com/Vkobblet/ColorSplit-3D/pull/177), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52414355873), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52414354497/artifacts/18099809144)). Injected NaN bypassed the insert core and immediate floor stock checks on a single synthetic inlay. Both now refuse with nonfinite_retained_stock, return no geometry, and serialize the unavailable retained volume as null. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
+
+The SHA-pinned Kenney CC0 fox group 4 trial at 65 mm, 0.65 mm pitch, eight bands and 0.25 mm requested gap removes 1077.695137 mm³ in -Z with 33.652412 mm of travel. +Y removes 1106.993816 mm³ with 6.405612 mm travel. Both report zero swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-unmeasured-inlay-core-stock)
+
 ## Refuse unmeasured inlay extraction sweeps
 
 Base `e53f8fb36d63d18b796219dd9cadb70739d0f12a` ([PR #176](https://github.com/Vkobblet/ColorSplit-3D/pull/176), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52406074504), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52406073556/artifacts/18096632770)). The convex and nonconvex sweep checks both returned clear after a synthetic NaN intersection. Both now require a finite result before allowing that extraction direction. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_face_sweep.py`.
