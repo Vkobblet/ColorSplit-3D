@@ -226,3 +226,16 @@ def test_depth_search_refuses_unmeasured_removal(monkeypatch):
     best_trial = min((trial for trial in trials if trial["passed"]), key=lambda trial: trial["removed_host_mm3"])
     assert report["passed"] and parts is expected_parts[best_trial["depths_mm"]]
     json.dumps(report, allow_nan=False)
+
+
+@pytest.mark.parametrize("empty", [False, True])
+def test_banded_inlay_sweep_blocks_invalid_envelope(monkeypatch, empty):
+    from colorsplit import local_inlays
+
+    moving = trimesh.creation.box(extents=[2, 2, 2])
+    fixed = moving.copy().apply_translation([0, 0, 5])
+    detached = moving.copy().apply_translation([5, 0, 0])
+    invalid = trimesh.Trimesh() if empty else trimesh.util.concatenate([moving, detached])
+    monkeypatch.setattr(local_inlays, "_envelope", lambda *args: invalid)
+
+    assert _sweep_blocked(moving, fixed, "+Z", .25)
