@@ -229,13 +229,17 @@ def test_depth_search_refuses_unmeasured_removal(monkeypatch):
 
 
 @pytest.mark.parametrize("empty", [False, True])
-def test_banded_inlay_sweep_blocks_invalid_envelope(monkeypatch, empty):
-    from colorsplit import local_inlays
+@pytest.mark.parametrize("nonconvex", [False, True])
+def test_inlay_sweep_blocks_invalid_envelope(monkeypatch, empty, nonconvex):
+    from colorsplit import face_sweep, local_inlays
 
     moving = trimesh.creation.box(extents=[2, 2, 2])
     fixed = moving.copy().apply_translation([0, 0, 5])
     detached = moving.copy().apply_translation([5, 0, 0])
     invalid = trimesh.Trimesh() if empty else trimesh.util.concatenate([moving, detached])
-    monkeypatch.setattr(local_inlays, "_envelope", lambda *args: invalid)
+    if nonconvex:
+        monkeypatch.setattr(face_sweep, "face_envelope", lambda *args: invalid)
+    else:
+        monkeypatch.setattr(local_inlays, "_envelope", lambda *args: invalid)
 
-    assert _sweep_blocked(moving, fixed, "+Z", .25)
+    assert _sweep_blocked(moving, fixed, "+Z", .25, nonconvex)
