@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse pocket host components
+
+Base `71817a1650678a6f480766a7a7d86737dcc5d013` ([PR #195](https://github.com/Vkobblet/ColorSplit-3D/pull/195), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52615461971), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52615459889/artifacts/18185311094)). The severed-box control called mesh splitting twice on the cut host. The solid check and refusal report now share one component decomposition. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch and six bands, the pinned Kenney CC0 deer group 4 +Z cut leaves two watertight components at the 0.10 mm gap. The smallest fragment measures 5.203597 mm³ versus 4.555769 mm³ at 0.15 mm and 3.477044 mm³ at 0.25 mm. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freuse-pocket-host-components)
+
 ## Quantify pocket host fragmentation
 
 Base `37ea86a135b68539dec33f9d0a3e78f7d0a175f5` ([PR #194](https://github.com/Vkobblet/ColorSplit-3D/pull/194), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52604024040), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52604021633/artifacts/18178514879)). A synthetic severed host reported its component count but omitted their scale. The diagnostic now includes the smallest component volume when all component volumes are valid and finite. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

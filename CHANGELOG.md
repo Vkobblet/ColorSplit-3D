@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse pocket host components for the single-solid check and refusal diagnostics.
+
 - Report the smallest measurable host component when a pocket cut fails the single-solid check.
 
 - Report component count and watertightness when a pocket cut fails the single-solid check.
