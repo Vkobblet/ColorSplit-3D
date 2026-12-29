@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse invalid banded inlay sweep envelopes
+
+Base `d50f7a83b8345b4550a96a478db8278b96917a2b` ([PR #189](https://github.com/Vkobblet/ColorSplit-3D/pull/189), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52539350093), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52539450823/artifacts/18152945923)). On synthetic boxes, a disconnected banded sweep envelope could report a clear inlay path, and an empty envelope raised a TypeError when reading bounds. The inlay sweep now requires one closed positive-volume solid before measuring overlap. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_clearance_pocket.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.15 mm requested gap, the pinned Kenney CC0 deer group 4 +Y pocket removes 1290.628213 mm³ over 36.295193 mm, versus 1992.131589 mm³ over 42.220639 mm for the giraffe at identical settings. Both have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-invalid-inlay-sweep-envelope)
+
 ## Retry banded pocket union errors
 
 Base `0673319a540f03a253cfd941e94be7d667184284` ([PR #188](https://github.com/Vkobblet/ColorSplit-3D/pull/188), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52528824947), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52528920493/artifacts/18147118503)). An injected ValueError or RuntimeError from a banded pocket union prevented the double-precision retry. The same prisms now receive one retry when the standard backend raises either error. If both backends raise, the original exception remains visible to the caller. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

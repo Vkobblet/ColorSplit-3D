@@ -1,5 +1,7 @@
 # Changelog
 
+- Require a single closed solid for banded inlay sweep envelopes before checking overlap.
+
 - Retry banded pocket unions in double precision when the standard backend raises a geometry error.
 
 - Retry an invalid banded pocket envelope union in double precision before applying the solid and clearance checks.
