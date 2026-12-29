@@ -10,6 +10,7 @@ DIRECTIONS = ("+X", "-X", "+Y", "-Y", "+Z", "-Z")
 _EPS_VOLUME = 1e-5
 _CUT_MARGIN = .015
 _DEFAULT_REMOVAL_BUDGET = .08
+_OVERLAP_NOT_SUPPLIED = object()
 
 
 def _frame(direction):
@@ -85,13 +86,14 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=_DEFAULT_REMO
     return _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex)
 
 
-def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None, original_overlap_mm3=None):
-    """Report the requested axial trials for a validated starting pair."""
+def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None,
+                          original_overlap_mm3=_OVERLAP_NOT_SUPPLIED):
+    """Report axial trials. A supplied None records an unavailable measurement."""
     validate_joint_options(gap=gap, bands=bands, direction=direction)
     directions = DIRECTIONS if direction is None else (direction,)
     _validate_joint_solids(base, insert, _DEFAULT_REMOVAL_BUDGET)
     overlap = original_overlap_mm3
-    if overlap is None:
+    if overlap is _OVERLAP_NOT_SUPPLIED:
         try:
             overlap = _intersect(base, insert)
         except (ValueError, RuntimeError):

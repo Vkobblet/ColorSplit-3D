@@ -284,15 +284,32 @@ def test_joint_report_survives_unavailable_original_overlap(tmp_path, monkeypatc
     def unavailable(*args):
         raise RuntimeError("Injected positional overlap failure")
 
+    pocket_intersections = []
+
+    def measure(*args):
+        pocket_intersections.append(args)
+        return _intersect(*args)
+
     monkeypatch.setattr(body_audit, "_intersect", unavailable)
-    monkeypatch.setattr(clearance_pocket, "_intersect", unavailable)
+    monkeypatch.setattr(clearance_pocket, "_intersect", measure)
     report = body_audit.audit(path, target_mm=12, joint=(1, 2))
+    assert pocket_intersections == []
     assert report["candidate_pair_intersections"][0]["intersection_mm3"] is None
     directions = report["pocket_trial"]["directions"]
     assert [trial["direction"] for trial in directions] == list(DIRECTIONS)
     assert all(not trial["passed"] and trial["reason"] == "original_overlap_unavailable"
                and trial["original_overlap_mm3"] is None for trial in directions)
     json.dumps(report, allow_nan=False)
+
+
+
+def test_pocket_directions_measures_overlap_when_omitted():
+    from colorsplit.clearance_pocket import fit_pocket_directions
+
+    base, insert = shapes()
+    report, = fit_pocket_directions(base, insert, direction="+Z")
+    assert report["passed"]
+    assert report["original_overlap_mm3"] == pytest.approx(8.)
 
 
 def test_pocket_reads_host_axis_without_projecting_mesh(monkeypatch):
