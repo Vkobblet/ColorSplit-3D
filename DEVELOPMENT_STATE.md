@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Describe rejected pocket hosts
+
+Base `24d7ea0e46c968bbf1be532abcdc29c1dd32d015` ([PR #193](https://github.com/Vkobblet/ColorSplit-3D/pull/193), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52593820517), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52593824950/artifacts/18175387754)). The synthetic severed-host control and the licensed deer originally returned only host_not_single_solid_after_cut. The diagnostic now reports the number of remaining connected components and whether the result is watertight. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 deer group 4 +Z cut fails the single-solid check with six and eight bands. The six-band cut leaves two watertight components of 53224.944763 and 3.477044 mm³. Double-precision subtraction independently finds the same two components. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fexplain-invalid-pocket-host)
+
 ## Isolate failed inlay sweep construction
 
 Base `82182c5b4e10fdac090acb7a92e67ab399e03791` ([PR #192](https://github.com/Vkobblet/ColorSplit-3D/pull/192), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52582667150), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52582668635/artifacts/18172170742)). Synthetic controls reproduced an exception that aborted the inlay check when either sweep backend failed to build its envelope. The check now blocks that path and retains the remaining order checks. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_face_sweep.py`.

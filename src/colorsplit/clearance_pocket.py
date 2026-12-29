@@ -177,7 +177,10 @@ def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands,
         return dict(info,reason="invalid_cut_envelope"),None
     host = boolean("difference",base,cut)
     if not _one(host):
-        return dict(info,reason="host_not_single_solid_after_cut"),None
+        components = host.split(only_watertight=False, repair=False)
+        return dict(info, reason="host_not_single_solid_after_cut",
+                    host_components_after_cut=len(components),
+                    host_watertight_after_cut=bool(host.is_watertight)), None
     base_volume = float(base.volume)
     removed = base_volume - float(host.volume)
     ratio = removed / base_volume

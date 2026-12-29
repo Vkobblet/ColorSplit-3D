@@ -51,6 +51,8 @@ def test_refuses_a_cut_that_takes_too_much_host_or_disconnects_it():
     refused,piece = fit_pocket(a,b,"+Z")
     assert not refused["passed"] and piece is None
     assert refused["reason"] == "host_not_single_solid_after_cut"
+    assert refused["host_components_after_cut"] == 2
+    assert refused["host_watertight_after_cut"] is True
 
 
 def test_scene_pocket_is_diagnostic_and_does_not_write_parts(tmp_path):

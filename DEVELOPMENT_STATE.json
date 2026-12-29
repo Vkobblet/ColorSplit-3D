@@ -1,11 +1,11 @@
 {
-  "base_commit": "82182c5b4e10fdac090acb7a92e67ab399e03791",
-  "branch": "fix/isolate-inlay-envelope-construction",
-  "scope": "Block a sweep when its envelope cannot be built.",
+  "base_commit": "24d7ea0e46c968bbf1be532abcdc29c1dd32d015",
+  "branch": "fix/explain-invalid-pocket-host",
+  "scope": "Report component count and watertightness for a rejected pocket host.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Synthetic controls reproduced an exception that aborted the inlay check when either sweep backend failed to build its envelope. The check now blocks that path and retains the remaining order checks.",
-    "full": "567 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "The synthetic severed-host control and the licensed deer originally returned only host_not_single_solid_after_cut. The diagnostic now reports the number of remaining connected components and whether the result is watertight.",
+    "full": "569 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -192,10 +192,11 @@
     "deer_joint14_085_y_gap025": "At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 deer group 4 +Y pocket removes 1350.156838 mm³ over 36.395193 mm at a 0.25 mm requested gap, versus 1290.628213 mm³ over 36.295193 mm at 0.15 mm. Both have zero measured swept and seated intersection.",
     "deer_joint14_085_y_gap_upper_bound": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 deer group 4 +Y pocket removes 1441.850249 mm³ over 36.545193 mm at a 0.40 mm requested gap. At 0.25 mm it removes 1350.156838 mm³ over 36.395193 mm, and at 0.15 mm it removes 1290.628213 mm³ over 36.295193 mm. All three have zero measured swept and seated intersection.",
     "deer_joint14_085_y_z_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 deer group 4 pocket removes 499.654112 mm³ over 5.714155 mm along -Z, versus 1350.156838 mm³ over 36.395193 mm along +Y. Both have zero measured swept and seated intersection.",
-    "deer_joint14_085_z_comparison": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the pinned Kenney CC0 deer group 4 +Z trial refused with host_not_single_solid_after_cut. The -Z trial removes 499.654112 mm³ with 5.714155 mm travel and zero measured swept and seated overlap."
+    "deer_joint14_085_z_comparison": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the pinned Kenney CC0 deer group 4 +Z trial refused with host_not_single_solid_after_cut. The -Z trial removes 499.654112 mm³ with 5.714155 mm travel and zero measured swept and seated overlap.",
+    "deer_joint14_085_pos_z_six_bands": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 deer group 4 +Z cut fails the single-solid check with six and eight bands. The six-band cut leaves two watertight components of 53224.944763 and 3.477044 mm³. Double-precision subtraction independently finds the same two components."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Repeat the Kenney CC0 deer group 4 +Z pocket with six bands at a 0.25 mm gap. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 6 --joint-direction=+Z`. Check whether the host remains one solid and record the measured removal, travel and intersections or refusal.",
+  "next_step": "Test whether a smaller requested gap retains one host solid for the Kenney CC0 deer group 4 +Z with six bands. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.15 --joint-bands 6 --joint-direction=+Z`. Compare the host component count or passing measurements with the 0.25 mm trial.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -203,10 +204,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 192,
-    "commit": "82182c5b4e10fdac090acb7a92e67ab399e03791",
-    "pr_ci": 52582667150,
-    "windows_ci": 52582668635,
-    "windows_artifact": 18172170742
+    "pull_request": 193,
+    "commit": "24d7ea0e46c968bbf1be532abcdc29c1dd32d015",
+    "pr_ci": 52593820517,
+    "windows_ci": 52593824950,
+    "windows_artifact": 18175387754
   }
 }

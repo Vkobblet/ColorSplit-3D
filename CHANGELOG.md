@@ -1,5 +1,7 @@
 # Changelog
 
+- Report component count and watertightness when a pocket cut fails the single-solid check.
+
 - Block an inlay path when its sweep envelope cannot be constructed.
 
 - Block an inlay extraction path when its sweep intersection cannot be measured.
