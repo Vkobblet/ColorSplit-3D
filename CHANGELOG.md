@@ -1,5 +1,7 @@
 # Changelog
 
+- Require one closed solid for face-prism inlay sweep envelopes before measuring intersections.
+
 - Require a single closed solid for banded inlay sweep envelopes before checking overlap.
 
 - Retry banded pocket unions in double precision when the standard backend raises a geometry error.
