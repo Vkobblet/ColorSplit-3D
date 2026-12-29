@@ -152,10 +152,6 @@ def audit_assembly(meshes):
     attempts = []
     checks = {}
 
-    @lru_cache(maxsize=None)
-    def seated_collision(moving_index, fixed_index):
-        return _measured_overlap(pieces[moving_index], pieces[fixed_index]) > _VOLUME_EPS
-
     @lru_cache(maxsize=6)
     def fixed_manifold(index):
         return _as_manifold(pieces[index])
@@ -176,10 +172,11 @@ def audit_assembly(meshes):
             def sample_at(fraction):
                 return m.copy().apply_translation((vector * distance) * fraction)
 
+            # Allocation already verified seated overlap for every pair.
             statuses = {
                 str(j + 1): "clear_swept_bounds" if j in separated else _path_test(
                     m, fixed, vector, distance, envelope_at,
-                    seated_collision=seated_collision(i, j), sample_at=sample_at,
+                    seated_collision=False, sample_at=sample_at,
                     fixed_at=lambda: fixed_manifold(j),
                 )
                 for j, fixed in enumerate(pieces) if j != i

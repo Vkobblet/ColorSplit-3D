@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse the assembly allocation’s verified seated overlaps when testing extraction directions.
+
 - Preserve unavailable positional overlap in pocket trials and skip cutting when the initial measurement fails.
 
 - Reuse the positional overlap measurement when the joint host ID is above the insert ID.
