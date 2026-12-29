@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse verified seated overlap during extraction
+
+Base `7a96ed91339fe96a3e7e063c23bbafb9a6f91510` ([PR #185](https://github.com/Vkobblet/ColorSplit-3D/pull/185), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52498517618), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52498545524/artifacts/18136190817)). On synthetic boxes, a backend error when remeasuring a pair already verified by allocation aborted the extraction audit. Direction trials now reuse the seated result from allocation and still check translated positions and swept envelopes. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.40 mm requested gap, the SHA-pinned Kenney CC0 giraffe group 4 +Y pocket removes 2190.131213 mm³ over 42.470639 mm. At the same settings the fox group 4 removes 1050.935963 mm³ over 6.005613 mm. Both have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freuse-seated-assembly-overlap)
+
 ## Preserve an unavailable joint overlap
 
 Base `e793213fd92efb84783ada7c77aa5d54cf5cdbc5` ([PR #184](https://github.com/Vkobblet/ColorSplit-3D/pull/184), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52489421314), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52489438120/artifacts/18132455495)). After an injected backend error on a synthetic two-box GLB, the positional report showed an unavailable intersection but the pocket audit attempted another measurement and could pass. The pocket audit now preserves an explicitly unavailable result, while standalone calls measure the overlap when omitted. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
