@@ -4,7 +4,7 @@
 
 Base `37d48a161af5deb9c41605545abf9ce88fc1f2b7` ([PR #180](https://github.com/Vkobblet/ColorSplit-3D/pull/180), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52438944147), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52438943888/artifacts/18110900821)). Pocket reports now include host_removal_budget_fraction for each direction. The synthetic CLI test verifies the default 0.08 budget and the direct API test checks a refusal with a custom 0.005 budget. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
 
-The SHA-pinned Kenney CC0 fox group 4 -Y trial at 65 mm, 0.85 mm pitch, eight bands and a requested 0.25 mm gap requires 15356.519755 mm³, or 41.039707% of host volume, at 66.474998 mm travel. It exceeds the 8% budget before measuring swept and seated intersections. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-pocket-removal-budget)
+The SHA-pinned Kenney CC0 fox group 4 -Y trial at 65 mm, 0.85 mm pitch, eight bands and a requested 0.25 mm gap requires 15356.519755 mm³, or 41.039707% of host volume, at 66.474998 mm travel. It exceeds the 8% budget before measuring swept and seated intersections. At the same settings, +X removes 1130.492367 mm³ with 29.999711 mm travel, versus 960.909562 mm³ with 5.855613 mm travel along +Y. Both directions have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-pocket-removal-budget)
 
 ## Preserve valid JSON for unmeasured pocket removal
 
