@@ -246,18 +246,19 @@ def test_inlay_sweep_blocks_invalid_envelope(monkeypatch, empty, nonconvex):
 
 
 @pytest.mark.parametrize("nonconvex", [False, True])
-def test_inlay_sweep_treats_backend_error_as_blocked(monkeypatch, nonconvex):
+@pytest.mark.parametrize("stage", ["envelope", "intersection"])
+def test_inlay_sweep_treats_backend_error_as_blocked(monkeypatch, nonconvex, stage):
     from colorsplit import face_sweep, local_inlays
 
     moving = trimesh.creation.box(extents=[2, 2, 2])
     fixed = moving.copy().apply_translation([0, 0, 5])
 
     def fail(*args):
-        raise ValueError("Injected sweep intersection failure")
+        raise ValueError("Injected sweep backend failure")
 
     if nonconvex:
-        monkeypatch.setattr(face_sweep, "boolean64", fail)
+        monkeypatch.setattr(face_sweep, "face_envelope" if stage == "envelope" else "boolean64", fail)
     else:
-        monkeypatch.setattr(local_inlays, "_intersect", fail)
+        monkeypatch.setattr(local_inlays, "_envelope" if stage == "envelope" else "_intersect", fail)
 
     assert _sweep_blocked(moving, fixed, "+Z", .25, nonconvex)

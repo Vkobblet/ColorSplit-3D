@@ -103,14 +103,14 @@ def _sweep_blocked(moving, fixed, direction, gap, nonconvex=False):
     axes=_frame(direction)
     projected = moving.vertices @ axes
     zmax = max(float(projected[:, 2].max()), float((fixed.vertices @ axes)[:, 2].max()))
-    if nonconvex:
-        from .face_sweep import face_envelope,boolean64
-        envelope=face_envelope(moving,axes,zmax+gap+1.,gap)
-    else:
-        envelope = _envelope(_band_profiles(moving, projected, 4), axes, zmax + gap + 1., gap)
-    if not _one(envelope):
-        return True
     try:
+        if nonconvex:
+            from .face_sweep import face_envelope,boolean64
+            envelope=face_envelope(moving,axes,zmax+gap+1.,gap)
+        else:
+            envelope = _envelope(_band_profiles(moving, projected, 4), axes, zmax + gap + 1., gap)
+        if not _one(envelope):
+            return True
         if nonconvex:
             overlap = abs(float(boolean64("intersection", envelope, fixed).volume))
         else:
