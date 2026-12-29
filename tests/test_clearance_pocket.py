@@ -304,3 +304,31 @@ def test_pocket_reads_host_axis_without_projecting_mesh(monkeypatch):
     result, host = fit_pocket(base, insert, "+Z", bands=6)
     assert result["passed"] and host.is_volume
     assert result["extraction_travel_mm"] == pytest.approx(3.25)
+
+
+def test_pocket_reports_unmeasured_removal_as_json_null(monkeypatch):
+    from colorsplit import clearance_pocket
+
+    base, insert = shapes()
+    boolean = clearance_pocket._bool
+    volume = trimesh.Trimesh.volume
+    carved = None
+
+    def track_cut(operation, *meshes):
+        nonlocal carved
+        result = boolean(operation, *meshes)
+        if operation == "difference":
+            carved = result
+        return result
+
+    def measure(mesh):
+        return float("inf") if mesh is carved else volume.fget(mesh)
+
+    monkeypatch.setattr(clearance_pocket, "_bool", track_cut)
+    monkeypatch.setattr(trimesh.Trimesh, "volume", property(measure))
+    report, host = fit_pocket(base, insert, "+Z")
+    assert not report["passed"] and host is None
+    assert report["reason"] == "nonfinite_host_removal"
+    assert report["removed_host_mm3"] is None
+    assert report["removed_host_fraction"] is None
+    json.dumps(report, allow_nan=False)

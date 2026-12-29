@@ -1,5 +1,7 @@
 # Changelog
 
+- Report unavailable pocket-removal measurements as null in JSON.
+
 - Refuse inlays with unavailable host-surface distances.
 
 - Refuse individual inlays when retained insert core or floor stock cannot be measured.
