@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Report the pocket removal budget
+
+Base `37d48a161af5deb9c41605545abf9ce88fc1f2b7` ([PR #180](https://github.com/Vkobblet/ColorSplit-3D/pull/180), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52438944147), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52438943888/artifacts/18110900821)). Pocket reports now include host_removal_budget_fraction for each direction. The synthetic CLI test verifies the default 0.08 budget and the direct API test checks a refusal with a custom 0.005 budget. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+The SHA-pinned Kenney CC0 fox group 4 -Y trial at 65 mm, 0.85 mm pitch, eight bands and a requested 0.25 mm gap requires 15356.519755 mm³, or 41.039707% of host volume, at 66.474998 mm travel. It exceeds the 8% budget before measuring swept and seated intersections. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-pocket-removal-budget)
+
 ## Preserve valid JSON for unmeasured pocket removal
 
 Base `3c1d9576c552e32f1821b259c5d50d19d6ba80b1` ([PR #179](https://github.com/Vkobblet/ColorSplit-3D/pull/179), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52431433522), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52431432954/artifacts/18106408817)). Injecting an infinite carved host volume used to emit -Infinity in two removal fields and report a budget breach. The candidate refuses with nonfinite_host_removal and null removal measurements. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

@@ -45,6 +45,8 @@ def test_refuses_a_cut_that_takes_too_much_host_or_disconnects_it():
     refused,piece = fit_pocket(a,b,"+Z",removal_budget=.005)
     assert not refused["passed"] and piece is None
     assert refused["reason"] == "host_removal_budget_exceeded"
+    assert refused["host_removal_budget_fraction"] == .005
+    assert refused["removed_host_fraction"] > refused["host_removal_budget_fraction"]
     b = trimesh.creation.box(extents=[2,20,20])
     refused,piece = fit_pocket(a,b,"+Z")
     assert not refused["passed"] and piece is None
@@ -66,6 +68,8 @@ def test_scene_pocket_is_diagnostic_and_does_not_write_parts(tmp_path):
     directions = rep["pocket_trial"]["directions"]
     assert [result["direction"] for result in directions] == list(DIRECTIONS)
     assert any(result["passed"] for result in directions)
+    assert all(result["host_removal_budget_fraction"] == .08
+               for result in directions if result["passed"])
 
     selected = subprocess.run([*joint_command, "--joint-direction=-Z"],
                               check=True, capture_output=True, text=True)

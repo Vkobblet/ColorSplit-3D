@@ -1,5 +1,7 @@
 # Changelog
 
+- Report the host-removal budget in each pocket direction record.
+
 - Report unavailable pocket-removal measurements as null in JSON.
 
 - Refuse inlays with unavailable host-surface distances.
