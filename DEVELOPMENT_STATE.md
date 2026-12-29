@@ -6,6 +6,8 @@ Base `f27cd4aead38679c86258c838445f89b0fb0a809` ([PR #190](https://github.com/Vk
 
 At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 deer group 4 +Y pocket removes 1350.156838 mm³ over 36.395193 mm at a 0.25 mm requested gap, versus 1290.628213 mm³ over 36.295193 mm at 0.15 mm. Both have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-disconnected-face-sweeps)
 
+At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 deer group 4 +Y pocket removes 1441.850249 mm³ over 36.545193 mm at a 0.40 mm requested gap. At 0.25 mm it removes 1350.156838 mm³ over 36.395193 mm, and at 0.15 mm it removes 1290.628213 mm³ over 36.295193 mm. All three have zero measured swept and seated intersection. On Debian 13 with Python 3.12.14 and Qt offscreen, 28 focused and 565 total tests passed.
+
 ## Refuse invalid banded inlay sweep envelopes
 
 Base `d50f7a83b8345b4550a96a478db8278b96917a2b` ([PR #189](https://github.com/Vkobblet/ColorSplit-3D/pull/189), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52539350093), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52539450823/artifacts/18152945923)). On synthetic boxes, a disconnected banded sweep envelope could report a clear inlay path, and an empty envelope raised a TypeError when reading bounds. The inlay sweep now requires one closed positive-volume solid before measuring overlap. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_clearance_pocket.py`.
