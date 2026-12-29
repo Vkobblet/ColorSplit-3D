@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Isolate inlay depth trial errors
+
+Base `87b0f4bc9b04fe9ef88fda5a4473f736afb5e6d6` ([PR #181](https://github.com/Vkobblet/ColorSplit-3D/pull/181), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52462183697), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52462182326/artifacts/18120985332)). An injected RuntimeError in the first depth combination previously aborted the two-inlay search. The report now records the failing depths and error, and selects a passing later combination within the same bounded grid. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 fox group 4 removes 1130.492339 mm³ along -X and 1130.492367 mm³ along +X. Both travel 29.999711 mm and report zero swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-inlay-depth-trial-errors)
+
 ## Report the pocket removal budget
 
 Base `37d48a161af5deb9c41605545abf9ce88fc1f2b7` ([PR #180](https://github.com/Vkobblet/ColorSplit-3D/pull/180), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52438944147), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52438943888/artifacts/18110900821)). Pocket reports now include host_removal_budget_fraction for each direction. The synthetic CLI test verifies the default 0.08 budget and the direct API test checks a refusal with a custom 0.005 budget. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
