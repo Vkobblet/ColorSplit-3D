@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Reuse positional overlap for reversed joint IDs
+
+Base `ae8664db6de5c33206218e0b64ea7ad5e15a1c99` ([PR #183](https://github.com/Vkobblet/ColorSplit-3D/pull/183), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52479986415), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52480003469/artifacts/18128265369)). On the synthetic two-box GLB, injecting NaN into the positional overlap check produced inconsistent pocket results when the host group ID exceeded the insert group ID. Both orders now use the same pair measurement and preserve the requested host and insert roles. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 fox group 4 +Y trial removes 903.110128 mm³ over 5.755613 mm at a requested gap of 0.15 mm, versus 960.909562 mm³ over 5.855613 mm at 0.25 mm. Both have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freuse-reversed-joint-overlap)
+
 ## Refuse unmeasured inlay depth removal
 
 Base `9d0f2cf32c145d6ab2dce61e9885df9a9c4e957b` ([PR #182](https://github.com/Vkobblet/ColorSplit-3D/pull/182), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52470470964), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52470469627/artifacts/18122399882)). An injected infinite carved-host volume made the first depth trial win with -Infinity. The search now records nonfinite_host_removal with a null measurement and ranks the remaining trials. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.

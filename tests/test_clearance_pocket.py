@@ -217,7 +217,8 @@ def test_pocket_refuses_nonfinite_overlap(monkeypatch, measurement):
     json.dumps(result, allow_nan=False)
 
 
-def test_joint_report_keeps_nonfinite_original_overlap_out_of_json(tmp_path, monkeypatch):
+@pytest.mark.parametrize("joint", [(1, 2), (2, 1)])
+def test_joint_report_keeps_nonfinite_original_overlap_out_of_json(tmp_path, monkeypatch, joint):
     from colorsplit import body_audit
 
     path = tmp_path / "joint.glb"
@@ -226,9 +227,11 @@ def test_joint_report_keeps_nonfinite_original_overlap_out_of_json(tmp_path, mon
     path.write_bytes(scene.export(file_type="glb"))
     monkeypatch.setattr(body_audit, "_intersect", lambda *args: float("nan"))
 
-    report = body_audit.audit(path, target_mm=12, joint=(1, 2), joint_direction="+Z")
+    report = body_audit.audit(path, target_mm=12, joint=joint, joint_direction="+Z")
     assert report["candidate_pair_intersections"][0]["intersection_mm3"] is None
-    trial, = report["pocket_trial"]["directions"]
+    pocket = report["pocket_trial"]
+    assert (pocket["host_group"], pocket["insert_group"]) == joint
+    trial, = pocket["directions"]
     assert trial["reason"] == "nonfinite_overlap_measurement"
     assert not trial["passed"]
     json.dumps(report, allow_nan=False)

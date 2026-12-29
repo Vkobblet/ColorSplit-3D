@@ -108,10 +108,12 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
     groups, warnings = load_geometry_groups(path)
     if len(groups) > 24 or sum(len(m.faces) for m in groups) > 100_000:
         raise ValueError("Audit limit is 24 groups and 100,000 triangles.")
+    joint_pair = None
     if joint is not None:
         base, insert = joint
         if base == insert or not all(1 <= group <= len(groups) for group in joint):
             raise ValueError(f"Pocket trial requires two different source-group IDs in [1, {len(groups)}].")
+        joint_pair = (min(base, insert), max(base, insert))
     bounds = np.concatenate([m.bounds for m in groups])
     extent = np.ptp(bounds, axis=0)
     if max(extent) <= 0:
@@ -173,7 +175,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                 volume = None
             reported_volume = volume if volume is not None and np.isfinite(volume) else None
             overlaps.append({"groups":[a,b],"intersection_mm3":reported_volume})
-            if joint is not None and a == base and b == insert:
+            if (a, b) == joint_pair:
                 joint_overlap = volume
     report = {
         "status": "diagnostic_only", "target_mm": target_mm, "repair_pitch_mm":repair_pitch_mm,

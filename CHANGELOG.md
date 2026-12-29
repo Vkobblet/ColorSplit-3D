@@ -1,5 +1,7 @@
 # Changelog
 
+- Reuse the positional overlap measurement when the joint host ID is above the insert ID.
+
 - Reject unmeasured host removal in individual depth trials and continue ranking the remaining trials.
 
 - Record geometry runtime errors per inlay depth trial and continue the bounded search.
