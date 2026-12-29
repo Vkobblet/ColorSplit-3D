@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse unmeasured inlay depth removal
+
+Base `9d0f2cf32c145d6ab2dce61e9885df9a9c4e957b` ([PR #182](https://github.com/Vkobblet/ColorSplit-3D/pull/182), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52470470964), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52470469627/artifacts/18122399882)). An injected infinite carved-host volume made the first depth trial win with -Infinity. The search now records nonfinite_host_removal with a null measurement and ranks the remaining trials. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 fox group 4 removes 1139.213303 mm³ along +Z over 37.628192 mm and 930.798074 mm³ along -Z over 33.852412 mm. Both have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-unmeasured-inlay-depth-removal)
+
 ## Isolate inlay depth trial errors
 
 Base `87b0f4bc9b04fe9ef88fda5a4473f736afb5e6d6` ([PR #181](https://github.com/Vkobblet/ColorSplit-3D/pull/181), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52462183697), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52462182326/artifacts/18120985332)). An injected RuntimeError in the first depth combination previously aborted the two-inlay search. The report now records the failing depths and error, and selects a passing later combination within the same bounded grid. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.

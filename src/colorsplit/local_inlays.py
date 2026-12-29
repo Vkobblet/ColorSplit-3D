@@ -173,6 +173,10 @@ def search_depths(original, patches, depths, *, nonconvex=False):
         info=dict(depths_mm=choice,passed=result["passed"],reason=result["reason"])
         if parts:
             removal=float(original.volume-parts[0].volume)
+            if not np.isfinite(removal):
+                info.update(passed=False, reason="nonfinite_host_removal", removed_host_mm3=None)
+                trials.append(info)
+                continue
             info["removed_host_mm3"]=removal
             if removal<smallest:
                 smallest=removal

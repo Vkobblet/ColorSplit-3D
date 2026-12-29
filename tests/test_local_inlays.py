@@ -193,3 +193,36 @@ def test_depth_search_continues_after_geometry_failure(monkeypatch):
         "detail": "Injected Boolean failure",
     }
     assert report["passed"] and len(parts) == 3
+
+
+def test_depth_search_refuses_unmeasured_removal(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from colorsplit import local_inlays
+
+    combine = local_inlays.combine_inlays
+    expected_parts = {}
+
+    def unmeasured_first(*args, **kwargs):
+        result, parts = combine(*args, **kwargs)
+        depths = kwargs["depths"]
+        if depths == (.55, .55):
+            assert result["passed"] and parts
+            return result, (SimpleNamespace(volume=float("inf")), *parts[1:])
+        expected_parts[depths] = parts
+        return result, parts
+
+    monkeypatch.setattr(local_inlays, "combine_inlays", unmeasured_first)
+    report, parts = local_inlays.search_depths(base(), [patch(-5, 5), patch(2, 5)], [.55, .9])
+    trials = report["depth_trials"]
+    assert len(trials) == 4
+    assert trials[0] == {
+        "depths_mm": (.55, .55),
+        "passed": False,
+        "reason": "nonfinite_host_removal",
+        "removed_host_mm3": None,
+    }
+    best_trial = min((trial for trial in trials if trial["passed"]), key=lambda trial: trial["removed_host_mm3"])
+    assert report["passed"] and parts is expected_parts[best_trial["depths_mm"]]
+    json.dumps(report, allow_nan=False)
