@@ -173,14 +173,22 @@ def audit_assembly(meshes):
                 return m.copy().apply_translation((vector * distance) * fraction)
 
             # Allocation already verified seated overlap for every pair.
-            statuses = {
-                str(j + 1): "clear_swept_bounds" if j in separated else _path_test(
-                    m, fixed, vector, distance, envelope_at,
-                    seated_collision=False, sample_at=sample_at,
-                    fixed_at=lambda: fixed_manifold(j),
-                )
-                for j, fixed in enumerate(pieces) if j != i
-            }
+            statuses = {}
+            for j, fixed in enumerate(pieces):
+                if j == i:
+                    continue
+                if j in separated:
+                    statuses[str(j + 1)] = "clear_swept_bounds"
+                    continue
+                try:
+                    status = _path_test(
+                        m, fixed, vector, distance, envelope_at,
+                        seated_collision=False, sample_at=sample_at,
+                        fixed_at=lambda: fixed_manifold(j),
+                    )
+                except (ValueError, RuntimeError):
+                    status = "path_measurement_unavailable"
+                statuses[str(j + 1)] = status
             evidence = dict(group=i+1,direction=label,distance_mm=distance,blockers=statuses)
             checks[i,d]=evidence
             attempts.append(evidence)
@@ -189,12 +197,13 @@ def audit_assembly(meshes):
     def plan(remaining, sampled):
         if not remaining:
             return ()
+        allowed_prefixes = ("clear_", "not_certified_") if sampled else ("clear_",)
         for i in remaining:
             others = tuple(j for j in remaining if j!=i)
             for d in range(6):
                 entry = checks[i,d]
                 statuses = [entry["blockers"][str(j+1)] for j in others]
-                if all(s != "sample_collision" if sampled else s.startswith("clear_") for s in statuses):
+                if all(status.startswith(allowed_prefixes) for status in statuses):
                     continuation = plan(others,sampled)
                     if continuation is not None:
                         return ({"group":i+1,"direction":entry["direction"] if others else None},*continuation)

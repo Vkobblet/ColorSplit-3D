@@ -231,3 +231,34 @@ def test_assembly_refuses_nonfinite_overlap(monkeypatch, stage):
             trim_overlaps([first, second])
         else:
             _path_test(first, second, np.array([1., 0., 0.]), 6., lambda: None)
+
+
+@pytest.mark.parametrize("all_failing", [False, True])
+def test_assembly_isolates_failed_path_measurements(monkeypatch, all_failing):
+    from colorsplit import assembly_audit
+
+    first = box([2, 2, 2], [0, 0, 0])
+    second = box([2, 2, 2], [3, 0, 0])
+    intersect = assembly_audit._intersect
+    sample_attempts = 0
+
+    def measure(moving, fixed):
+        nonlocal sample_attempts
+        if moving is not first and moving is not second:
+            sample_attempts += 1
+            if sample_attempts == 1 or all_failing:
+                raise RuntimeError("Injected sampled overlap failure")
+        return intersect(moving, fixed)
+
+    if all_failing:
+        monkeypatch.setattr(assembly_audit, "_separate", lambda *args: False)
+    monkeypatch.setattr(assembly_audit, "_intersect", measure)
+    report = audit_assembly([first, second])
+    paths = report["tested_directions"]
+    assert len(paths) == 12
+    assert paths[0]["blockers"] == {"2": "path_measurement_unavailable"}
+    if all_failing:
+        assert report["certified_digital_extraction_order"] is None
+        assert report["sampled_extraction_order_not_certified"] is None
+    else:
+        assert report["certified_digital_extraction_order"]
