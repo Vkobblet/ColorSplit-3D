@@ -1,5 +1,7 @@
 # Changelog
 
+- Reject unmeasured host removal in individual depth trials and continue ranking the remaining trials.
+
 - Record geometry runtime errors per inlay depth trial and continue the bounded search.
 
 - Report the host-removal budget in each pocket direction record.
