@@ -104,7 +104,7 @@ def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None, ori
             reason = "pocket_hull_failed" if isinstance(error, QhullError) else "pocket_geometry_backend_failed"
             result = dict(direction=axis, envelope_mode="banded_convex", requested_gap_mm=gap,
                           envelope_bands=bands, passed=False, original_overlap_mm3=overlap,
-                          reason=reason)
+                          reason=reason, host_removal_budget_fraction=_DEFAULT_REMOVAL_BUDGET)
         trials.append(result)
     return trials
 
@@ -126,7 +126,9 @@ def _validate_joint_solids(base, insert, removal_budget):
 
 
 def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands, nonconvex):
-    info = {"direction": direction,"envelope_mode":"face_prism" if nonconvex else "banded_convex","requested_gap_mm":gap,"envelope_bands":bands,"passed":False}
+    info = dict(direction=direction, envelope_mode="face_prism" if nonconvex else "banded_convex",
+                requested_gap_mm=gap, envelope_bands=bands, passed=False,
+                host_removal_budget_fraction=removal_budget)
     if overlap is None:
         return dict(info, reason="original_overlap_unavailable", original_overlap_mm3=None), None
     if not np.isfinite(overlap):

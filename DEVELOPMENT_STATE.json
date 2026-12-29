@@ -1,11 +1,11 @@
 {
-  "base_commit": "3c1d9576c552e32f1821b259c5d50d19d6ba80b1",
-  "branch": "fix/serialize-unmeasured-pocket-removal",
-  "scope": "Serialize unavailable pocket-removal metrics as JSON null.",
+  "base_commit": "37d48a161af5deb9c41605545abf9ce88fc1f2b7",
+  "branch": "fix/report-pocket-removal-budget",
+  "scope": "Include the configured material-removal budget in each joint direction record.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Injecting an infinite carved host volume used to emit -Infinity in two removal fields and report a budget breach. The candidate refuses with nonfinite_host_removal and null removal measurements.",
-    "full": "548 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "Pocket reports now include host_removal_budget_fraction for each direction. The synthetic CLI test verifies the default 0.08 budget and the direct API test checks a refusal with a custom 0.005 budget.",
+    "full": "549 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -177,10 +177,12 @@
     "fox_joint14_065_y_eight_vs_six": "The SHA-pinned Kenney CC0 fox group 4 +Y trial at 65 mm, 0.65 mm pitch and 0.25 mm requested gap removes 1106.993816 mm³ with eight bands versus 1217.706540 mm³ with six. Both travel 6.405612 mm and report zero swept and seated intersection.",
     "fox_joint14_065_eight_axis_comparison": "The SHA-pinned Kenney CC0 fox group 4 trial at 65 mm, 0.65 mm pitch, eight bands and 0.25 mm requested gap removes 1077.695137 mm³ in -Z with 33.652412 mm of travel. +Y removes 1106.993816 mm³ with 6.405612 mm travel. Both report zero swept and seated intersection.",
     "fox_joint14_065_eight_neg_y": "The SHA-pinned CC0 fox group 4 -Y trial at 65 mm, 0.65 mm repair pitch, 0.25 mm gap and eight bands refuses with host_removal_budget_exceeded. The cut removes 15521.120523 mm³, 42.021779% of the host versus an 8% budget. The reported travel is 66.575001 mm. The calculation stops before swept and seated verification.",
-    "fox_joint14_085_eight_axis_comparison": "At 65 mm, 0.85 mm repair pitch, eight bands and a requested 0.25 mm gap, the SHA-pinned Kenney CC0 fox group 4 pocket removes 930.798074 mm³ along -Z over 33.852412 mm. The +Y trial removes 960.909562 mm³ over 5.855613 mm. Both report zero swept and seated intersections."
+    "fox_joint14_085_eight_axis_comparison": "At 65 mm, 0.85 mm repair pitch, eight bands and a requested 0.25 mm gap, the SHA-pinned Kenney CC0 fox group 4 pocket removes 930.798074 mm³ along -Z over 33.852412 mm. The +Y trial removes 960.909562 mm³ over 5.855613 mm. Both report zero swept and seated intersections.",
+    "fox_joint14_085_eight_neg_y": "The SHA-pinned Kenney CC0 fox group 4 -Y trial at 65 mm, 0.85 mm pitch, eight bands and a requested 0.25 mm gap requires 15356.519755 mm³, or 41.039707% of host volume, at 66.474998 mm travel. It exceeds the 8% budget before measuring swept and seated intersections.",
+    "fox_joint14_085_eight_pos_x": "At the same settings, +X removes 1130.492367 mm³ with 29.999711 mm travel, versus 960.909562 mm³ with 5.855613 mm travel along +Y. Both directions have zero measured swept and seated intersection."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check the fox group 4 -Y removal-budget refusal with eight bands at 0.85 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=-Y`. Record removed volume, travel and swept and seated overlap, or the refusal. Restore a missing fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`.",
+  "next_step": "Measure the fox group 4 -X cut and compare it with +X at eight bands and 0.85 mm repair pitch. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=-X`. Record removed volume, travel and swept and seated overlap, or the refusal. Restore a missing fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -188,10 +190,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 179,
-    "commit": "3c1d9576c552e32f1821b259c5d50d19d6ba80b1",
-    "pr_ci": 52431433522,
-    "windows_ci": 52431432954,
-    "windows_artifact": 18106408817
+    "pull_request": 180,
+    "commit": "37d48a161af5deb9c41605545abf9ce88fc1f2b7",
+    "pr_ci": 52438944147,
+    "windows_ci": 52438943888,
+    "windows_artifact": 18110900821
   }
 }
