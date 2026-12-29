@@ -155,10 +155,14 @@ def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands,
     host = boolean("difference",base,cut)
     if not _one(host):
         return dict(info,reason="host_not_single_solid_after_cut"),None
-    removed = float(base.volume-host.volume)
-    ratio = removed / base.volume
-    info.update(removed_host_mm3=removed,removed_host_fraction=ratio,extraction_travel_mm=travel)
-    if not np.isfinite(ratio) or not 0 < ratio <= removal_budget:
+    base_volume = float(base.volume)
+    removed = base_volume - float(host.volume)
+    ratio = removed / base_volume
+    if not (np.isfinite(removed) and np.isfinite(ratio)):
+        return dict(info, reason="nonfinite_host_removal",
+                    removed_host_mm3=None, removed_host_fraction=None, extraction_travel_mm=travel), None
+    info.update(removed_host_mm3=removed, removed_host_fraction=ratio, extraction_travel_mm=travel)
+    if not 0 < ratio <= removal_budget:
         return dict(info,reason="host_removal_budget_exceeded"),None
     check = render(gap)
     if not _one(check):

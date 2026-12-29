@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Preserve valid JSON for unmeasured pocket removal
+
+Base `3c1d9576c552e32f1821b259c5d50d19d6ba80b1` ([PR #179](https://github.com/Vkobblet/ColorSplit-3D/pull/179), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52431433522), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52431432954/artifacts/18106408817)). Injecting an infinite carved host volume used to emit -Infinity in two removal fields and report a budget breach. The candidate refuses with nonfinite_host_removal and null removal measurements. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a requested 0.25 mm gap, the SHA-pinned Kenney CC0 fox group 4 pocket removes 930.798074 mm³ along -Z over 33.852412 mm. The +Y trial removes 960.909562 mm³ over 5.855613 mm. Both report zero swept and seated intersections. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fserialize-unmeasured-pocket-removal)
+
 ## Refuse unmeasured inlay surface distances
 
 Base `099f2a594d27bcbc7063d4320f1feec44dababb5` ([PR #178](https://github.com/Vkobblet/ColorSplit-3D/pull/178), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52423398201), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52423396749/artifacts/18103636956)). A synthetic NaN nearest-surface measurement previously passed the single-inlay surface gate. Nonfinite distance samples now refuse with nonfinite_host_surface_distance and a null p95. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
