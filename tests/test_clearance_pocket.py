@@ -40,17 +40,42 @@ def test_rotation_preserves_pocket_and_clearance_in_all_frames(direction):
     assert result["passed"] and result["original_overlap_mm3"] == pytest.approx(8.)
 
 
-def test_refuses_a_cut_that_takes_too_much_host_or_disconnects_it():
+def test_refuses_a_cut_that_takes_too_much_host_or_disconnects_it(monkeypatch):
+    from colorsplit import clearance_pocket
+
+    boolean = clearance_pocket._bool
+    split = trimesh.Trimesh.split
+    cut_host = None
+    cut_splits = 0
+
+    def track_boolean(operation, *meshes):
+        nonlocal cut_host
+        result = boolean(operation, *meshes)
+        if operation == "difference":
+            cut_host = result
+        return result
+
+    def track_split(mesh, *args, **kwargs):
+        nonlocal cut_splits
+        if mesh is cut_host:
+            cut_splits += 1
+        return split(mesh, *args, **kwargs)
+
+    monkeypatch.setattr(clearance_pocket, "_bool", track_boolean)
+    monkeypatch.setattr(trimesh.Trimesh, "split", track_split)
     a,b = shapes()
     refused,piece = fit_pocket(a,b,"+Z",removal_budget=.005)
     assert not refused["passed"] and piece is None
     assert refused["reason"] == "host_removal_budget_exceeded"
     assert refused["host_removal_budget_fraction"] == .005
     assert refused["removed_host_fraction"] > refused["host_removal_budget_fraction"]
+    assert cut_splits == 1
+    cut_splits = 0
     b = trimesh.creation.box(extents=[2,20,20])
     refused,piece = fit_pocket(a,b,"+Z")
     assert not refused["passed"] and piece is None
     assert refused["reason"] == "host_not_single_solid_after_cut"
+    assert cut_splits == 1
     assert refused["host_components_after_cut"] == 2
     assert refused["host_watertight_after_cut"] is True
     assert 0 < refused["host_smallest_component_mm3"] < a.volume / 2

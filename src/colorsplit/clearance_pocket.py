@@ -4,7 +4,7 @@ import numpy as np
 from scipy.spatial import ConvexHull, QhullError
 import trimesh
 
-from .engine import _bool, _intersect, _one
+from .engine import _bool, _intersect, _one, _positive
 
 DIRECTIONS = ("+X", "-X", "+Y", "-Y", "+Z", "-Z")
 _EPS_VOLUME = 1e-5
@@ -176,8 +176,8 @@ def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands,
     if not _one(cut):
         return dict(info,reason="invalid_cut_envelope"),None
     host = boolean("difference",base,cut)
-    if not _one(host):
-        components = host.split(only_watertight=False, repair=False)
+    components = host.split(only_watertight=False, repair=False)
+    if len(components) != 1 or not _positive(host):
         volumes = [float(component.volume) for component in components if component.is_volume]
         smallest = None
         if volumes and len(volumes) == len(components) and np.isfinite(volumes).all():
