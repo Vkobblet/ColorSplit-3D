@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Isolate failed inlay sweep construction
+
+Base `82182c5b4e10fdac090acb7a92e67ab399e03791` ([PR #192](https://github.com/Vkobblet/ColorSplit-3D/pull/192), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52582667150), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52582668635/artifacts/18172170742)). Synthetic controls reproduced an exception that aborted the inlay check when either sweep backend failed to build its envelope. The check now blocks that path and retains the remaining order checks. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_face_sweep.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the pinned Kenney CC0 deer group 4 +Z trial refused with host_not_single_solid_after_cut. The -Z trial removes 499.654112 mm³ with 5.714155 mm travel and zero measured swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-inlay-envelope-construction)
+
 ## Refuse unavailable inlay sweep intersections
 
 Base `1fc9a6566e38989ef19165b567c294adf06f4228` ([PR #191](https://github.com/Vkobblet/ColorSplit-3D/pull/191), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52572481172), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52572484273/artifacts/18166758183)). An injected intersection backend error aborted the local inlay extraction check on synthetic boxes. Both sweep modes now treat an unavailable overlap measurement as blocked and preserve other candidate orders. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py tests/test_face_sweep.py`.

@@ -1,5 +1,7 @@
 # Changelog
 
+- Block an inlay path when its sweep envelope cannot be constructed.
+
 - Block an inlay extraction path when its sweep intersection cannot be measured.
 
 - Require one closed solid for face-prism inlay sweep envelopes before measuring intersections.
