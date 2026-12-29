@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse unmeasured inlay surface distances
+
+Base `099f2a594d27bcbc7063d4320f1feec44dababb5` ([PR #178](https://github.com/Vkobblet/ColorSplit-3D/pull/178), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52423398201), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52423396749/artifacts/18103636956)). A synthetic NaN nearest-surface measurement previously passed the single-inlay surface gate. Nonfinite distance samples now refuse with nonfinite_host_surface_distance and a null p95. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.
+
+The SHA-pinned CC0 fox group 4 -Y trial at 65 mm, 0.65 mm repair pitch, 0.25 mm gap and eight bands refuses with host_removal_budget_exceeded. The cut removes 15521.120523 mm³, 42.021779% of the host versus an 8% budget. The reported travel is 66.575001 mm. The calculation stops before swept and seated verification. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-unmeasured-inlay-surface-distance)
+
 ## Refuse unmeasured stock in a single inlay
 
 Base `dbe24d63b91548154714d6370b1f913932594ff7` ([PR #177](https://github.com/Vkobblet/ColorSplit-3D/pull/177), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52414355873), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52414354497/artifacts/18099809144)). Injected NaN bypassed the insert core and immediate floor stock checks on a single synthetic inlay. Both now refuse with nonfinite_retained_stock, return no geometry, and serialize the unavailable retained volume as null. Run `python -m pytest -q tests/test_local_inlays.py tests/test_auto_inlays.py`.

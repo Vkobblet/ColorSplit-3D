@@ -49,9 +49,12 @@ def carve_patch(original, base, patch, gap=.25, floor_mm=.8, nonconvex=False,
         raise ValueError("Invalid or oversized local inlay patch.")
     y,x=np.where(mask)
     pts=np.c_[origin[0]+patch.pitch*x,origin[1]+patch.pitch*y,depths[mask]] @ frame.T
-    dist=float(np.quantile(_closest(original,pts)[0],.95))
+    distances = _closest(original, pts)[0]
+    dist = float(np.quantile(distances, .95)) if np.isfinite(distances).all() else None
     report=dict(direction=patch.direction,footprint_mm2=float(mask.sum()*patch.pitch**2),
                 local_source_to_host_p95_mm=dist,cut_depth_mm=cut_depth,passed=False)
+    if dist is None:
+        return dict(report, reason="nonfinite_host_surface_distance"), None, None, None
     if dist>.8:
         return dict(report,reason="host_surface_not_close"),None,None,None
     lower=float(depths[mask].min()-cut_depth)

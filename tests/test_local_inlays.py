@@ -155,3 +155,17 @@ def test_carve_refuses_nonfinite_retained_stock(monkeypatch, min_insert_core, me
     assert report["reason"] == "nonfinite_retained_stock"
     assert report[measurement] is None
     json.dumps(report, allow_nan=False)
+
+
+def test_carve_refuses_nonfinite_surface_distance(monkeypatch):
+    import json
+    from colorsplit import local_inlays
+
+    original = base()
+    monkeypatch.setattr(local_inlays, "_closest", lambda mesh, points: (np.full(len(points), np.nan), None))
+    report, *parts = local_inlays.carve_patch(original, original, patch(-5, 5), .25, .8)
+    assert not report["passed"]
+    assert parts == [None, None, None]
+    assert report["reason"] == "nonfinite_host_surface_distance"
+    assert report["local_source_to_host_p95_mm"] is None
+    json.dumps(report, allow_nan=False)

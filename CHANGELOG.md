@@ -1,5 +1,7 @@
 # Changelog
 
+- Refuse inlays with unavailable host-surface distances.
+
 - Refuse individual inlays when retained insert core or floor stock cannot be measured.
 
 - Require finite intersection measurements to clear a two-inlay extraction sweep.
