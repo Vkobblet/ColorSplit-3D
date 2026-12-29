@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep assembly extraction results when a geometry backend error leaves an individual blocker path unmeasured.
+
 - Reuse the assembly allocation’s verified seated overlaps when testing extraction directions.
 
 - Preserve unavailable positional overlap in pocket trials and skip cutting when the initial measurement fails.

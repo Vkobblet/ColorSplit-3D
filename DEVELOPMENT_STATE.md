@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Isolate unavailable assembly path measurements
+
+Base `02a4f4bd7566177a15b1b920eaff5133113f340f` ([PR #186](https://github.com/Vkobblet/ColorSplit-3D/pull/186), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52508751888), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52508775559/artifacts/18138994861)). An injected error measuring overlap at a translated position of a synthetic box aborted the extraction report. The audit now marks the affected blocker path unavailable and continues checking other directions. An unavailable path cannot qualify for a sampled or certified extraction order. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 giraffe group 4 +Y pocket refuses at a 0.25 mm requested gap with invalid_cut_envelope. The trial stops before measuring removal, travel or swept and seated intersection. At a 0.40 mm gap it removes 2190.131213 mm³ over 42.470639 mm with zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-assembly-path-errors)
+
 ## Reuse verified seated overlap during extraction
 
 Base `7a96ed91339fe96a3e7e063c23bbafb9a6f91510` ([PR #185](https://github.com/Vkobblet/ColorSplit-3D/pull/185), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52498517618), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52498545524/artifacts/18136190817)). On synthetic boxes, a backend error when remeasuring a pair already verified by allocation aborted the extraction audit. Direction trials now reuse the seated result from allocation and still check translated positions and swept envelopes. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.
