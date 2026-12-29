@@ -1,5 +1,7 @@
 # Changelog
 
+- Require finite intersection measurements to clear a two-inlay extraction sweep.
+
 - Refuse two-inlay assemblies when final stock loss cannot be measured.
 
 - Refuse a two-inlay assembly if any final pair overlap measurement is nonfinite.

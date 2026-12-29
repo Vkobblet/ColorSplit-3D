@@ -97,8 +97,11 @@ def _sweep_blocked(moving, fixed, direction, gap, nonconvex=False):
     if nonconvex:
         from .face_sweep import face_envelope,boolean64
         envelope=face_envelope(moving,axes,zmax+gap+1.,gap)
-        return abs(float(boolean64("intersection",envelope,fixed).volume))>_EPS
-    return _intersect(_envelope(_band_profiles(moving, projected, 4),axes,zmax+gap+1.,gap),fixed)>_EPS
+        overlap = abs(float(boolean64("intersection", envelope, fixed).volume))
+    else:
+        envelope = _envelope(_band_profiles(moving, projected, 4), axes, zmax + gap + 1., gap)
+        overlap = _intersect(envelope, fixed)
+    return not np.isfinite(overlap) or overlap > _EPS
 
 
 def combine_inlays(original, patches, *, gap=.25, floor_mm=.8, nonconvex=False,

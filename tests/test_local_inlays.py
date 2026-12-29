@@ -120,3 +120,18 @@ def test_rejects_nonfinite_final_floor_loss(monkeypatch):
     assert report["final_core_floor_loss_mm3"][0] is None
     assert report["final_core_floor_loss_mm3"][1] == pytest.approx(0.0, abs=1e-5)
     json.dumps(report, allow_nan=False)
+
+
+@pytest.mark.parametrize("nonconvex", [False, True])
+def test_nonfinite_sweep_is_not_clear(monkeypatch, nonconvex):
+    from types import SimpleNamespace
+
+    from colorsplit import face_sweep, local_inlays
+
+    moving = trimesh.creation.box(extents=[2, 2, 2])
+    fixed = moving.copy().apply_translation([0, 0, 5])
+    if nonconvex:
+        monkeypatch.setattr(face_sweep, "boolean64", lambda *args: SimpleNamespace(volume=float("nan")))
+    else:
+        monkeypatch.setattr(local_inlays, "_intersect", lambda *args: float("nan"))
+    assert _sweep_blocked(moving, fixed, "+Z", .25, nonconvex)
