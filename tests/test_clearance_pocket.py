@@ -356,3 +356,45 @@ def test_pocket_reports_unmeasured_removal_as_json_null(monkeypatch):
     assert report["removed_host_mm3"] is None
     assert report["removed_host_fraction"] is None
     json.dumps(report, allow_nan=False)
+
+
+@pytest.mark.parametrize("retry_fails", [False, True])
+def test_banded_pocket_retries_disconnected_union_in_double_precision(monkeypatch, retry_fails):
+    from colorsplit import clearance_pocket, face_sweep
+    from colorsplit.engine import _bool
+
+    base, insert = shapes()
+    unions = 0
+
+    def split_first_union(operation, *meshes):
+        nonlocal unions
+        if operation == "union":
+            unions += 1
+            if unions == 1:
+                extra = meshes[0].copy().apply_translation([20, 0, 0])
+                return trimesh.util.concatenate([meshes[0], extra])
+        return _bool(operation, *meshes)
+
+    retry = face_sweep.boolean64
+    retry_operations = []
+
+    def measure_retry(operation, *meshes):
+        retry_operations.append(operation)
+        if retry_fails:
+            raise ValueError("Injected double-precision failure")
+        return retry(operation, *meshes)
+
+    monkeypatch.setattr(clearance_pocket, "_bool", split_first_union)
+    monkeypatch.setattr(face_sweep, "boolean64", measure_retry)
+    report, host = fit_pocket(base, insert, "+Z", bands=6)
+
+    assert retry_operations == ["union"]
+    if retry_fails:
+        assert not report["passed"]
+        assert report["reason"] == "invalid_cut_envelope"
+        assert host is None
+        return
+    assert unions == 2
+    assert report["passed"] and host.is_volume
+    assert report["swept_gap_envelope_intersection_mm3"] == 0
+    assert report["assembled_overlap_mm3"] == 0

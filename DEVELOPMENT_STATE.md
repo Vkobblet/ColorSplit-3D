@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Retry a disconnected banded pocket union
+
+Base `50b7efd75e78973339d56e9bbe292e329acfbe8e` ([PR #187](https://github.com/Vkobblet/ColorSplit-3D/pull/187), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52517747123), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52517837640/artifacts/18144270896)). A single-precision union of eight cut prisms produced two connected components on the Kenney CC0 giraffe. Retrying those same prisms with double-precision Manifold produced one solid. Synthetic controls verify the retry and safe refusal when the double-precision backend fails. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 giraffe group 4 +Y trial removes 2072.736101 mm³ with six bands and 2069.870070 mm³ with eight bands after the union retry. Both travel 42.320639 mm and have zero measured swept and seated intersection. The original eight-band trial refused with invalid_cut_envelope. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fretry-banded-pocket-union)
+
 ## Isolate unavailable assembly path measurements
 
 Base `02a4f4bd7566177a15b1b920eaff5133113f340f` ([PR #186](https://github.com/Vkobblet/ColorSplit-3D/pull/186), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52508751888), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52508775559/artifacts/18138994861)). An injected error measuring overlap at a translated position of a synthetic box aborted the extraction report. The audit now marks the affected blocker path unavailable and continues checking other directions. An unavailable path cannot qualify for a sampled or certified extraction order. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py`.

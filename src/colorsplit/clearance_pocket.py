@@ -72,7 +72,20 @@ def _band_profiles(insert, vertices, bands):
 
 def _envelope(profiles, axes, top, gap):
     prisms = [_prism(_section(xy,gap),z-gap,top,axes) for z,xy in profiles]
-    return prisms[0] if len(prisms)==1 else _bool("union",*prisms)
+    if len(prisms) == 1:
+        return prisms[0]
+    envelope = _bool("union", *prisms)
+    if _one(envelope):
+        return envelope
+
+    # A rounded Boolean can split a union even when the input prisms
+    # overlap. Retry the same geometry without reducing precision.
+    from .face_sweep import boolean64
+
+    try:
+        return boolean64("union", *prisms)
+    except (ValueError, RuntimeError):
+        return envelope
 
 
 def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=_DEFAULT_REMOVAL_BUDGET,

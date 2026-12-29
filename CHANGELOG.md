@@ -1,5 +1,7 @@
 # Changelog
 
+- Retry an invalid banded pocket envelope union in double precision before applying the solid and clearance checks.
+
 - Keep assembly extraction results when a geometry backend error leaves an individual blocker path unmeasured.
 
 - Reuse the assembly allocation’s verified seated overlaps when testing extraction directions.
