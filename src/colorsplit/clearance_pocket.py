@@ -178,7 +178,12 @@ def _fit_direction(base, insert, direction, overlap, gap, removal_budget, bands,
     host = boolean("difference",base,cut)
     if not _one(host):
         components = host.split(only_watertight=False, repair=False)
+        volumes = [float(component.volume) for component in components if component.is_volume]
+        smallest = None
+        if volumes and len(volumes) == len(components) and np.isfinite(volumes).all():
+            smallest = min(volumes)
         return dict(info, reason="host_not_single_solid_after_cut",
+                    host_smallest_component_mm3=smallest,
                     host_components_after_cut=len(components),
                     host_watertight_after_cut=bool(host.is_watertight)), None
     base_volume = float(base.volume)

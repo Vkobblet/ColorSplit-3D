@@ -53,6 +53,7 @@ def test_refuses_a_cut_that_takes_too_much_host_or_disconnects_it():
     assert refused["reason"] == "host_not_single_solid_after_cut"
     assert refused["host_components_after_cut"] == 2
     assert refused["host_watertight_after_cut"] is True
+    assert 0 < refused["host_smallest_component_mm3"] < a.volume / 2
 
 
 def test_scene_pocket_is_diagnostic_and_does_not_write_parts(tmp_path):

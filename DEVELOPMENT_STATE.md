@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Quantify pocket host fragmentation
+
+Base `37ea86a135b68539dec33f9d0a3e78f7d0a175f5` ([PR #194](https://github.com/Vkobblet/ColorSplit-3D/pull/194), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52604024040), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52604021633/artifacts/18178514879)). A synthetic severed host reported its component count but omitted their scale. The diagnostic now includes the smallest component volume when all component volumes are valid and finite. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch and six bands, the SHA-pinned Kenney CC0 deer group 4 +Z pocket still leaves two watertight components at a 0.15 mm gap. Its smallest fragment measures 4.555769 mm³ versus 3.477044 mm³ at 0.25 mm. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-pocket-fragment-volume)
+
 ## Describe rejected pocket hosts
 
 Base `24d7ea0e46c968bbf1be532abcdc29c1dd32d015` ([PR #193](https://github.com/Vkobblet/ColorSplit-3D/pull/193), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52593820517), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52593824950/artifacts/18175387754)). The synthetic severed-host control and the licensed deer originally returned only host_not_single_solid_after_cut. The diagnostic now reports the number of remaining connected components and whether the result is watertight. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
