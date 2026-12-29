@@ -1,11 +1,11 @@
 {
-  "base_commit": "ae8664db6de5c33206218e0b64ea7ad5e15a1c99",
-  "branch": "fix/reuse-reversed-joint-overlap",
-  "scope": "Reuse the positional overlap report for both host and insert ID orders.",
+  "base_commit": "e793213fd92efb84783ada7c77aa5d54cf5cdbc5",
+  "branch": "fix/preserve-unavailable-joint-overlap",
+  "scope": "Carry failed original-overlap measurements into the pocket audit.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "On the synthetic two-box GLB, injecting NaN into the positional overlap check produced inconsistent pocket results when the host group ID exceeded the insert group ID. Both orders now use the same pair measurement and preserve the requested host and insert roles.",
-    "full": "551 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "After an injected backend error on a synthetic two-box GLB, the positional report showed an unavailable intersection but the pocket audit attempted another measurement and could pass. The pocket audit now preserves an explicitly unavailable result, while standalone calls measure the overlap when omitted.",
+    "full": "552 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -182,10 +182,11 @@
     "fox_joint14_085_eight_pos_x": "At the same settings, +X removes 1130.492367 mm³ with 29.999711 mm travel, versus 960.909562 mm³ with 5.855613 mm travel along +Y. Both directions have zero measured swept and seated intersection.",
     "fox_joint14_085_eight_x_comparison": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 fox group 4 removes 1130.492339 mm³ along -X and 1130.492367 mm³ along +X. Both travel 29.999711 mm and report zero swept and seated intersection.",
     "fox_joint14_085_eight_z_comparison": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 fox group 4 removes 1139.213303 mm³ along +Z over 37.628192 mm and 930.798074 mm³ along -Z over 33.852412 mm. Both have zero measured swept and seated intersection.",
-    "fox_joint14_085_y_gap_comparison": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 fox group 4 +Y trial removes 903.110128 mm³ over 5.755613 mm at a requested gap of 0.15 mm, versus 960.909562 mm³ over 5.855613 mm at 0.25 mm. Both have zero measured swept and seated intersection."
+    "fox_joint14_085_y_gap_comparison": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 fox group 4 +Y trial removes 903.110128 mm³ over 5.755613 mm at a requested gap of 0.15 mm, versus 960.909562 mm³ over 5.855613 mm at 0.25 mm. Both have zero measured swept and seated intersection.",
+    "fox_joint14_085_y_gap_upper_bound": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 fox group 4 +Y trial removes 1050.935963 mm³ over 6.005613 mm at a requested gap of 0.40 mm. At 0.25 mm it removes 960.909562 mm³ over 5.855613 mm, and at 0.15 mm it removes 903.110128 mm³ over 5.755613 mm. All three have zero measured swept and seated intersection."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure fox group 4 along +Y at a 0.40 mm requested gap and compare with the existing 0.15 mm and 0.25 mm results. Run `python -m colorsplit inspect ../colorsplit-verification/fox-assembly/inputs/cube-pets__animal-fox.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.40 --joint-bands 8 --joint-direction=+Y`. Record removed volume, travel and swept and seated overlap, or the refusal. Restore a missing fixture with `python -m benchmarks.run --filter animal-fox --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/fox-assembly --download`.",
+  "next_step": "Repeat the +Y measurement at a 0.40 mm requested gap on the independently pinned Kenney CC0 giraffe group 4. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.40 --joint-bands 8 --joint-direction=+Y`. Record removed volume, travel and swept and seated overlap, or the refusal. Restore a missing fixture with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -193,10 +194,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 183,
-    "commit": "ae8664db6de5c33206218e0b64ea7ad5e15a1c99",
-    "pr_ci": 52479986415,
-    "windows_ci": 52480003469,
-    "windows_artifact": 18128265369
+    "pull_request": 184,
+    "commit": "e793213fd92efb84783ada7c77aa5d54cf5cdbc5",
+    "pr_ci": 52489421314,
+    "windows_ci": 52489438120,
+    "windows_artifact": 18132455495
   }
 }
