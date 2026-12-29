@@ -359,7 +359,8 @@ def test_pocket_reports_unmeasured_removal_as_json_null(monkeypatch):
 
 
 @pytest.mark.parametrize("retry_fails", [False, True])
-def test_banded_pocket_retries_disconnected_union_in_double_precision(monkeypatch, retry_fails):
+@pytest.mark.parametrize("first_error", [None, ValueError, RuntimeError])
+def test_banded_pocket_retries_failed_union_in_double_precision(monkeypatch, retry_fails, first_error):
     from colorsplit import clearance_pocket, face_sweep
     from colorsplit.engine import _bool
 
@@ -371,6 +372,8 @@ def test_banded_pocket_retries_disconnected_union_in_double_precision(monkeypatc
         if operation == "union":
             unions += 1
             if unions == 1:
+                if first_error is not None:
+                    raise first_error("Injected standard-precision failure")
                 extra = meshes[0].copy().apply_translation([20, 0, 0])
                 return trimesh.util.concatenate([meshes[0], extra])
         return _bool(operation, *meshes)
@@ -386,8 +389,13 @@ def test_banded_pocket_retries_disconnected_union_in_double_precision(monkeypatc
 
     monkeypatch.setattr(clearance_pocket, "_bool", split_first_union)
     monkeypatch.setattr(face_sweep, "boolean64", measure_retry)
-    report, host = fit_pocket(base, insert, "+Z", bands=6)
+    if retry_fails and first_error is not None:
+        with pytest.raises(first_error, match="Injected standard-precision failure"):
+            fit_pocket(base, insert, "+Z", bands=6)
+        assert retry_operations == ["union"]
+        return
 
+    report, host = fit_pocket(base, insert, "+Z", bands=6)
     assert retry_operations == ["union"]
     if retry_fails:
         assert not report["passed"]

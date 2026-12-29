@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Retry banded pocket union errors
+
+Base `0673319a540f03a253cfd941e94be7d667184284` ([PR #188](https://github.com/Vkobblet/ColorSplit-3D/pull/188), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52528824947), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52528920493/artifacts/18147118503)). An injected ValueError or RuntimeError from a banded pocket union prevented the double-precision retry. The same prisms now receive one retry when the standard backend raises either error. If both backends raise, the original exception remains visible to the caller. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.
+
+At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 giraffe group 4 +Y pocket removes 1992.131589 mm³ over 42.220639 mm at a 0.15 mm gap, 2069.870070 mm³ over 42.320639 mm at 0.25 mm and 2190.131213 mm³ over 42.470639 mm at 0.40 mm. All three have zero measured swept and seated intersection. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fretry-pocket-union-errors)
+
 ## Retry a disconnected banded pocket union
 
 Base `50b7efd75e78973339d56e9bbe292e329acfbe8e` ([PR #187](https://github.com/Vkobblet/ColorSplit-3D/pull/187), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52517747123), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52517837640/artifacts/18144270896)). A single-precision union of eight cut prisms produced two connected components on the Kenney CC0 giraffe. Retrying those same prisms with double-precision Manifold produced one solid. Synthetic controls verify the retry and safe refusal when the double-precision backend fails. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

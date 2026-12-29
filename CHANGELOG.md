@@ -1,5 +1,7 @@
 # Changelog
 
+- Retry banded pocket unions in double precision when the standard backend raises a geometry error.
+
 - Retry an invalid banded pocket envelope union in double precision before applying the solid and clearance checks.
 
 - Keep assembly extraction results when a geometry backend error leaves an individual blocker path unmeasured.

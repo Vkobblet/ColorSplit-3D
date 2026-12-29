@@ -74,17 +74,23 @@ def _envelope(profiles, axes, top, gap):
     prisms = [_prism(_section(xy,gap),z-gap,top,axes) for z,xy in profiles]
     if len(prisms) == 1:
         return prisms[0]
-    envelope = _bool("union", *prisms)
-    if _one(envelope):
-        return envelope
+    first_error = None
+    try:
+        envelope = _bool("union", *prisms)
+    except (ValueError, RuntimeError) as error:
+        first_error = error
+    else:
+        if _one(envelope):
+            return envelope
 
-    # A rounded Boolean can split a union even when the input prisms
-    # overlap. Retry the same geometry without reducing precision.
+    # Retry the same prisms without rounding their coordinates.
     from .face_sweep import boolean64
 
     try:
         return boolean64("union", *prisms)
-    except (ValueError, RuntimeError):
+    except (ValueError, RuntimeError) as retry_error:
+        if first_error is not None:
+            raise first_error from retry_error
         return envelope
 
 
