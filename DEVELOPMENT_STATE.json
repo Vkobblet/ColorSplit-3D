@@ -1,11 +1,11 @@
 {
-  "base_commit": "02a4f4bd7566177a15b1b920eaff5133113f340f",
-  "branch": "fix/isolate-assembly-path-errors",
-  "scope": "Isolate geometry backend errors during assembly extraction path checks.",
+  "base_commit": "50b7efd75e78973339d56e9bbe292e329acfbe8e",
+  "branch": "fix/retry-banded-pocket-union",
+  "scope": "Retry invalid multi-band pocket envelope unions in double precision.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "An injected error measuring overlap at a translated position of a synthetic box aborted the extraction report. The audit now marks the affected blocker path unavailable and continues checking other directions. An unavailable path cannot qualify for a sampled or certified extraction order.",
-    "full": "553 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "A single-precision union of eight cut prisms produced two connected components on the Kenney CC0 giraffe. Retrying those same prisms with double-precision Manifold produced one solid. Synthetic controls verify the retry and safe refusal when the double-precision backend fails.",
+    "full": "555 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -185,10 +185,11 @@
     "fox_joint14_085_y_gap_comparison": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 fox group 4 +Y trial removes 903.110128 mm³ over 5.755613 mm at a requested gap of 0.15 mm, versus 960.909562 mm³ over 5.855613 mm at 0.25 mm. Both have zero measured swept and seated intersection.",
     "fox_joint14_085_y_gap_upper_bound": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 fox group 4 +Y trial removes 1050.935963 mm³ over 6.005613 mm at a requested gap of 0.40 mm. At 0.25 mm it removes 960.909562 mm³ over 5.855613 mm, and at 0.15 mm it removes 903.110128 mm³ over 5.755613 mm. All three have zero measured swept and seated intersection.",
     "giraffe_joint14_085_y_gap_upper_bound": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.40 mm requested gap, the SHA-pinned Kenney CC0 giraffe group 4 +Y pocket removes 2190.131213 mm³ over 42.470639 mm. At the same settings the fox group 4 removes 1050.935963 mm³ over 6.005613 mm. Both have zero measured swept and seated intersection.",
-    "giraffe_joint14_085_y_gap_comparison": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 giraffe group 4 +Y pocket refuses at a 0.25 mm requested gap with invalid_cut_envelope. The trial stops before measuring removal, travel or swept and seated intersection. At a 0.40 mm gap it removes 2190.131213 mm³ over 42.470639 mm with zero measured swept and seated intersection."
+    "giraffe_joint14_085_y_gap_comparison": "At 65 mm, 0.85 mm repair pitch and eight bands, the SHA-pinned Kenney CC0 giraffe group 4 +Y pocket refuses at a 0.25 mm requested gap with invalid_cut_envelope. The trial stops before measuring removal, travel or swept and seated intersection. At a 0.40 mm gap it removes 2190.131213 mm³ over 42.470639 mm with zero measured swept and seated intersection.",
+    "giraffe_joint14_085_y_six_eight": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm requested gap, the SHA-pinned Kenney CC0 giraffe group 4 +Y trial removes 2072.736101 mm³ with six bands and 2069.870070 mm³ with eight bands after the union retry. Both travel 42.320639 mm and have zero measured swept and seated intersection. The original eight-band trial refused with invalid_cut_envelope."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Repeat the Kenney CC0 giraffe group 4 +Y pocket trial at a 0.25 mm requested gap with six bands. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 6 --joint-direction=+Y`. Check whether the cut envelope is valid and compare the removal, travel and overlap or refusal with the eight-band trial. Restore a missing fixture with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
+  "next_step": "Measure the Kenney CC0 giraffe group 4 +Y pocket with eight bands at a requested gap of 0.15 mm. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.15 --joint-bands 8 --joint-direction=+Y`. Compare removed volume, travel and swept and seated overlap, or a refusal, with the 0.25 mm and 0.40 mm results. Restore a missing fixture with `python -m benchmarks.run --filter animal-giraffe --strict-only --size 65 --timeout 80 --output ../colorsplit-verification/giraffe-baseline --download`.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -196,10 +197,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 186,
-    "commit": "02a4f4bd7566177a15b1b920eaff5133113f340f",
-    "pr_ci": 52508751888,
-    "windows_ci": 52508775559,
-    "windows_artifact": 18138994861
+    "pull_request": 187,
+    "commit": "50b7efd75e78973339d56e9bbe292e329acfbe8e",
+    "pr_ci": 52517747123,
+    "windows_ci": 52517837640,
+    "windows_artifact": 18144270896
   }
 }
