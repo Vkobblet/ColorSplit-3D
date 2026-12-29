@@ -169,3 +169,27 @@ def test_carve_refuses_nonfinite_surface_distance(monkeypatch):
     assert report["reason"] == "nonfinite_host_surface_distance"
     assert report["local_source_to_host_p95_mm"] is None
     json.dumps(report, allow_nan=False)
+
+
+def test_depth_search_continues_after_geometry_failure(monkeypatch):
+    from colorsplit import local_inlays
+
+    combine = local_inlays.combine_inlays
+    attempts = []
+
+    def fail_first(*args, **kwargs):
+        attempts.append(kwargs["depths"])
+        if len(attempts) == 1:
+            raise RuntimeError("Injected Boolean failure")
+        return combine(*args, **kwargs)
+
+    monkeypatch.setattr(local_inlays, "combine_inlays", fail_first)
+    report, parts = local_inlays.search_depths(base(), [patch(-5, 5), patch(2, 5)], [.55, .9])
+    assert len(attempts) == len(report["depth_trials"]) == 4
+    assert report["depth_trials"][0] == {
+        "depths_mm": (.55, .55),
+        "passed": False,
+        "reason": "invalid_trial",
+        "detail": "Injected Boolean failure",
+    }
+    assert report["passed"] and len(parts) == 3

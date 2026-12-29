@@ -164,8 +164,12 @@ def search_depths(original, patches, depths, *, nonconvex=False):
     winner_parts=()
     smallest=float("inf")
     for choice in product(values,repeat=2):
-        result,parts=combine_inlays(original,patches,nonconvex=nonconvex,depths=choice,
-                                    min_insert_core=.45)
+        try:
+            result, parts = combine_inlays(original, patches, nonconvex=nonconvex,
+                                           depths=choice, min_insert_core=.45)
+        except RuntimeError as error:
+            trials.append(dict(depths_mm=choice, passed=False, reason="invalid_trial", detail=str(error)))
+            continue
         info=dict(depths_mm=choice,passed=result["passed"],reason=result["reason"])
         if parts:
             removal=float(original.volume-parts[0].volume)
