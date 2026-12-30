@@ -1,11 +1,11 @@
 {
-  "base_commit": "ce7f80cdb9acc4c8418d321bde8f0d80b6080b2e",
-  "branch": "fix/prove-mipmapped-face-colors",
-  "scope": "Prove exact all-level face color invariance when vertex factors mask texture variation.",
+  "base_commit": "ef6559e70a4a9e78de672ff8608c4cb1132ba139",
+  "branch": "experiment/print-scale-mip-bounds",
+  "scope": "Read-only diagnostic for conservative atlas color bounds at an explicit physical scale.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "A textured two-color control with varying UVs was refused even when per-face vertex RGB masked every varying image channel. The loader now accepts this case only after proving exact per-face color invariance across all mip levels. A nonzero multiplier on the varying channel still causes refusal.",
-    "full": "611 tests passed on the verified base. Candidate results are recorded in the draft PR.",
+    "synthetic": "Synthetic boundary test covers constant color, crossing and weighted adjacent mip levels.",
+    "full": "613 tests passed on the verified base. Candidate results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -211,10 +211,12 @@
     "giraffe_joint14_085_neg_z_gap015": "At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 giraffe group 4 -Z cut removes 728.702007 mm³ over 6.390585 mm at a 0.15 mm gap, versus 765.985975 mm³ over 6.490585 mm at 0.25 mm. Both have zero measured swept and seated overlap.",
     "giraffe_joint14_085_neg_z_three_gaps": "At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 giraffe group 4 -Z cut at a 0.40 mm gap removes 824.315040 mm³ over 6.640585 mm. At 0.25 mm it removes 765.985975 mm³ over 6.490585 mm, and at 0.15 mm it removes 728.702007 mm³ over 6.390585 mm. All three measure zero swept and seated overlap.",
     "giraffe_joint14_neg_z_pitch_comparison": "Kenney CC0 giraffe group 4 -Z, eight bands, 65 mm and a 0.25 mm gap: 0.52 mm pitch removes 731.843618 mm³ over 6.365585 mm. At 0.85 mm it removes 765.985975 mm³ over 6.490585 mm. Both measure zero swept and seated overlap.",
-    "mipmapped_holdout": "All 18 pinned LINEAR_MIPMAP_LINEAR inputs with omitted magnification use one opaque base-color atlas, one material and no COLOR_0. In the coarsest 1x1 mip level the same material samples one color everywhere, so exact preservation of distinct fine-level colors across every level is impossible for these inputs."
+    "mipmapped_holdout": "All 18 pinned LINEAR_MIPMAP_LINEAR inputs with omitted magnification use one opaque base-color atlas, one material and no COLOR_0. In the coarsest 1x1 mip level the same material samples one color everywhere, so exact preservation of distinct fine-level colors across every level is impossible for these inputs.",
+    "mip_print_scale": "The print-scale reference uses the maximum UV Jacobian singular value, linear-light box mipmaps and weighted channel bounds over adjacent levels. The synthetic atlas control includes seam and repeat-wrap contributions. Measured 16/18 pinned models; two skinned models stayed out of scope. At 65 mm and either 0.2 or 0.4 mm footprints the giraffe RGB box diameter is at most 24 for 62.08% of body and 45.14% of each leg surface. For the round shield it is at least 95.32% of measured surface at both footprints. These are bound widths, not color agreement, and no exports were attempted by the diagnostic.",
+    "mip_print_scale_geometry": "Static geometry triage found no single welded solid among the 16 measured inputs. The round shield has 24 open edges. Voxel fill at 0.85 and 0.52 mm closes the shield but source-to-prepared p95 remains 5.231 and 4.976 mm, above the 1.5 mm limit."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Implement a diagnostic for the pinned giraffe at an explicit print-scale texture reference. Start with `../colorsplit-verification/release-baseline/strict-corpus/inputs/fresh__animal-giraffe.glb`, 65 mm and 0.2/0.4 mm footprint targets. Measure bilinear and adjacent mip-level color bounds per surface region at those footprints. Add a synthetic atlas crossing control before proposing any export mode. Keep the existing all-level guarantee as the default and recheck all 18 original inputs.",
+  "next_step": "Refine print-scale color bounds on the pinned round shield, the strongest candidate in the 18-model group. Run `python -m benchmarks.mip_bounds ../colorsplit-verification/release-baseline/strict-corpus/inputs/mini-dungeon__shield-round.glb --size 65 --footprint 0.2 --footprint 0.4`. Use the shield as a color-only control: voxel repair exceeded the shape limit at both measured pitches. Subdivide its unresolved UV triangles and compare the bounds against a palette and cut. Keep the atlas-crossing negative control and require a separately shape-qualified model for the end-to-end exporter.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -225,10 +227,10 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 211,
-    "commit": "ce7f80cdb9acc4c8418d321bde8f0d80b6080b2e",
-    "pr_ci": 52768624949,
-    "windows_ci": 52768622801,
-    "windows_artifact": 18247784061
+    "pull_request": 212,
+    "commit": "ef6559e70a4a9e78de672ff8608c4cb1132ba139",
+    "pr_ci": 52778036571,
+    "windows_ci": 52778033544,
+    "windows_artifact": 18252621675
   }
 }

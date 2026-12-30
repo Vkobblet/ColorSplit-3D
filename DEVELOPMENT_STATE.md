@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Measure authored atlas bounds at a print-scale reference
+
+Base `ef6559e70a4a9e78de672ff8608c4cb1132ba139` ([PR #212](https://github.com/Vkobblet/ColorSplit-3D/pull/212), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52778036571), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52778033544/artifacts/18252621675)). The print-scale reference uses the maximum UV Jacobian singular value, linear-light box mipmaps and weighted channel bounds over adjacent levels. The synthetic atlas control includes seam and repeat-wrap contributions. Measured 16/18 pinned models; two skinned models stayed out of scope. At 65 mm and either 0.2 or 0.4 mm footprints the giraffe RGB box diameter is at most 24 for 62.08% of body and 45.14% of each leg surface. For the round shield it is at least 95.32% of measured surface at both footprints. These are bound widths, not color agreement, and no exports were attempted by the diagnostic.
+
+Static geometry triage found no single welded solid among the 16 measured inputs. The round shield has 24 open edges. Voxel fill at 0.85 and 0.52 mm closes the shield but source-to-prepared p95 remains 5.231 and 4.976 mm, above the 1.5 mm limit.
+
+Run `python -m pytest -q tests/test_mip_bounds.py`. See [candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aexperiment%2Fprint-scale-mip-bounds).
+
 ## Prove mipmapped face color invariance
 
 Base `ce7f80cdb9acc4c8418d321bde8f0d80b6080b2e` ([PR #211](https://github.com/Vkobblet/ColorSplit-3D/pull/211), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52768624949), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52768622801/artifacts/18247784061)). A textured two-color control with varying UVs was refused even when per-face vertex RGB masked every varying image channel. The loader now accepts this case only after proving exact per-face color invariance across all mip levels. A nonzero multiplier on the varying channel still causes refusal.

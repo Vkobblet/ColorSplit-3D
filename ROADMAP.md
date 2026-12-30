@@ -1,5 +1,7 @@
 # ColorSplit 3D roadmap
 
+- Refine print-scale mipmap bounds on the round shield before evaluating a candidate palette and cut.
+
 - All-level color validation can certify mipmapped vertex-masked faces. Native, single-atlas holdout models need a separate print-scale reference before evaluating an export mode.
 
 - See the [release qualification order and acceptance gaps](docs/RELEASE_READINESS.md).
