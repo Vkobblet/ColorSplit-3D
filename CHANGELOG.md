@@ -1,5 +1,7 @@
 # Changelog
 
+- Report an unavailable host surface measurement when an inlay proximity query raises a geometry error.
+
 - Keep the closed-fill voxel candidate when any sampled comparison distance is nonfinite.
 
 - Retain the closed-fill voxel candidate when optional surface comparison raises a geometry error.

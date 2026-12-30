@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Report unavailable inlay host measurements
+
+Base `82bc44db71413a3c478a4d9010493e5979a60162` ([PR #203](https://github.com/Vkobblet/ColorSplit-3D/pull/203), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52700872278), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52700872504/artifacts/18219743418)). A synthetic two-inlay trial aborted on ValueError and RuntimeError from the host proximity query. It now returns host_surface_measurement_unavailable, a null distance and no geometry for the candidate. Run `python -m pytest -q tests/test_local_inlays.py -k unavailable_host_surface_measurement`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the Kenney CC0 giraffe group 4 -Z pocket removes 765.985975 mm³ over 6.490585 mm with zero swept or seated overlap. The earlier giraffe six-band cut at 0.52 mm pitch removes 740.702329 mm³ over 6.365585 mm. The deer at 0.85 mm with eight bands removes about 499.7 mm³ over 5.71 mm. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-inlay-proximity-failures)
+
 ## Require finite voxel comparison distances
 
 Base `d99b2d8520073165af9ac22b2548f99d05c914fb` ([PR #202](https://github.com/Vkobblet/ColorSplit-3D/pull/202), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52684164089), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52684163890/artifacts/18212378940)). A single infinite distance in any of the four directed voxel measurements was hidden by the 95th percentile, so the comparison incorrectly selected direct fill. The optional screen now retains the closed-fill candidate when either directed measurement contains a nonfinite value. Run `python -m pytest -q tests/test_engine.py -k nonfinite_distance`.

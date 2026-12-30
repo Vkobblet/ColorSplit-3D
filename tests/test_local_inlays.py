@@ -262,3 +262,20 @@ def test_inlay_sweep_treats_backend_error_as_blocked(monkeypatch, nonconvex, sta
         monkeypatch.setattr(local_inlays, "_envelope" if stage == "envelope" else "_intersect", fail)
 
     assert _sweep_blocked(moving, fixed, "+Z", .25, nonconvex)
+
+
+@pytest.mark.parametrize("error", [ValueError, RuntimeError])
+def test_two_inlays_report_unavailable_host_surface_measurement(monkeypatch, error):
+    import json
+    from colorsplit import local_inlays
+
+    def fail(mesh, points):
+        raise error("Injected nearest-surface failure")
+
+    monkeypatch.setattr(local_inlays, "_closest", fail)
+    report, parts = combine_inlays(base(), [patch(-5, 5), patch(2, 5)])
+    assert not report["passed"]
+    assert parts == ()
+    assert report["reason"] == "host_surface_measurement_unavailable"
+    assert report["patches"][0]["local_source_to_host_p95_mm"] is None
+    json.dumps(report, allow_nan=False)
