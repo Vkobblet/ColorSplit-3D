@@ -1,11 +1,11 @@
 {
-  "base_commit": "cd70b66a5176b0aeb21cbb0e80f546b93722e165",
-  "branch": "fix/refuse-source-proximity-errors",
-  "scope": "Treat raised nearest-surface errors as unavailable shape measurements during split.",
+  "base_commit": "7d9408ff9b5ddfb03624f98ae39fb302161f7d11",
+  "branch": "fix/isolate-voxel-screen-errors",
+  "scope": "Keep the closed-fill repair candidate when optional proximity screening fails.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Synthetic closed blocks reproduced a split abort from ValueError in the forward shape query or RuntimeError in the reverse query. Both now produce the existing shape_measurement_unavailable refusal before color sampling. Optional refinement uses the existing fallback to the measured candidate.",
-    "full": "582 tests passed on the verified base. Candidate results are in the draft PR.",
+    "synthetic": "A synthetic grooved block with an open corner reproduced a repair abort on ValueError and RuntimeError in the optional voxel comparison. Both exceptions now retain the closed-fill candidate, which still proceeds through the normal shape and color checks.",
+    "full": "584 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -200,10 +200,11 @@
     "deer_joint14_085_neg_x_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and 0.25 mm gap, the pinned Kenney CC0 deer group 4 -X cut removes 1346.695250 mm³ over 41.445221 mm. +X removes 596.186496 mm³ over 25.136398 mm and -Z removes 499.654112 mm³ over 5.714155 mm. All three measure zero swept and seated overlap.",
     "deer_joint14_085_neg_y_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the SHA-pinned Kenney CC0 deer group 4 -Y cut removes 594.703897 mm³ over 30.186426 mm, versus 1350.156838 mm³ over 36.395193 mm along +Y. Both have zero measured swept and seated overlap.",
     "giraffe_joint14_085_pos_x_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 +X cut removes 912.449471 mm³ over 29.422130 mm versus 596.186496 mm³ over 25.136398 mm for the deer. Both measure zero swept and seated overlap.",
-    "giraffe_joint14_085_neg_x_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -X cut removes 2056.693059 mm³ over 47.651037 mm, versus 912.449471 mm³ over 29.422130 mm along +X and 1346.695250 mm³ over 41.445221 mm along -X on the deer. All three have zero measured swept and seated overlap."
+    "giraffe_joint14_085_neg_x_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -X cut removes 2056.693059 mm³ over 47.651037 mm, versus 912.449471 mm³ over 29.422130 mm along +X and 1346.695250 mm³ over 41.445221 mm along -X on the deer. All three have zero measured swept and seated overlap.",
+    "giraffe_joint14_085_neg_y_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Y cut removes 903.373997 mm³ over 29.652530 mm, versus 594.703897 mm³ over 30.186426 mm on the deer. Both have zero measured swept and seated overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure the pinned Kenney CC0 giraffe group 4 along -Y. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=-Y`. Compare the measured volumes and travel or refusal with the corresponding deer direction.",
+  "next_step": "Measure the pinned Kenney CC0 giraffe group 4 along +Z. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=+Z`. Compare the refusal or measured removal and overlap with the deer +Z trial.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -211,10 +212,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 200,
-    "commit": "cd70b66a5176b0aeb21cbb0e80f546b93722e165",
-    "pr_ci": 52668638290,
-    "windows_ci": 52668637088,
-    "windows_artifact": 18207127846
+    "pull_request": 201,
+    "commit": "7d9408ff9b5ddfb03624f98ae39fb302161f7d11",
+    "pr_ci": 52677410014,
+    "windows_ci": 52677407468,
+    "windows_artifact": 18209643382
   }
 }

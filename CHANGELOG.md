@@ -1,5 +1,7 @@
 # Changelog
 
+- Retain the closed-fill voxel candidate when optional surface comparison raises a geometry error.
+
 - Return a shape-measurement refusal if nearest-surface queries fail during split.
 
 - Keep body diagnostics available when a nearest-surface measurement raises a geometry error.
