@@ -251,6 +251,29 @@ def _support_may_touch_triangle(centers, triangle):
 _EXACT_BILINEAR_CHECK_LIMIT = 4_096
 
 
+def mipmapped_faces_uniform(spans):
+    """Prove each face color independent of UV and mip level."""
+    for span in spans:
+        stats = small_image_extrema(span.image)
+        if stats is None:
+            return False
+        vertex = span.vertex_at_corners
+        if vertex is None:
+            if constant_image_scope(stats, span.factor) is None:
+                return False
+            continue
+        _, extrema = stats
+        if extrema[3][0] != extrema[3][1] or not np.all((vertex >= 0) & (vertex <= 1)):
+            return False
+        if not np.all(vertex == vertex[:, :1]):
+            return False
+        varying_rgb = np.array([lo != hi for lo, hi in extrema[:3]])
+        effective = vertex[:, 0] * span.factor
+        if np.any(effective[:, varying_rgb] != 0):
+            return False
+    return bool(spans)
+
+
 def linear_neighborhoods_uniform(spans):
     """Conservatively prove identical bilinear contributors over each UV triangle."""
     remaining = 250_000

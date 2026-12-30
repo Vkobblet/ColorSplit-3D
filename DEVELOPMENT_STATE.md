@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Prove mipmapped face color invariance
+
+Base `ce7f80cdb9acc4c8418d321bde8f0d80b6080b2e` ([PR #211](https://github.com/Vkobblet/ColorSplit-3D/pull/211), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52768624949), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52768622801/artifacts/18247784061)). A textured two-color control with varying UVs was refused even when per-face vertex RGB masked every varying image channel. The loader now accepts this case only after proving exact per-face color invariance across all mip levels. A nonzero multiplier on the varying channel still causes refusal.
+
+All 18 pinned LINEAR_MIPMAP_LINEAR inputs with omitted magnification use one opaque base-color atlas, one material and no COLOR_0. In the coarsest 1x1 mip level the same material samples one color everywhere, so exact preservation of distinct fine-level colors across every level is impossible for these inputs. See [candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fprove-mipmapped-face-colors).
+
 ## Release qualification and independent color audit
 
 Base `8cdf01740eec5a3a0ecf47ce4f243700cbc79194` ([PR #210](https://github.com/Vkobblet/ColorSplit-3D/pull/210), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52766773568), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52766771108/artifacts/18247058550)). Two synthetic wrong-color bundles previously passed independent audit. Assigned object colors and indexed part colors are now verified. Portable Windows CI checks reopened positive-control exports at both design-nozzle settings and records the inner ZIP checksum and source revision. See [release readiness](docs/RELEASE_READINESS.md) and [candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Arelease%2Fverify-portable-exports).

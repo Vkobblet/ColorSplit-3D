@@ -436,7 +436,7 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     uv_compatible = True
     from .gltf_uv import EXT, adapt_base_uv, preserve_base_uv, repeat_equivalent_uv, transformed_uv
     from .texture_samples import (active_triangle_materials, base_color_filter_scope,
-                                  constant_texture_scope, linear_neighborhoods_uniform,
+                                  constant_texture_scope, linear_neighborhoods_uniform, mipmapped_faces_uniform,
                                   requires_base_level_bilinear_proof, small_image_extrema)
     materials = [] if geometry_only else active_triangle_materials(gl)
     checked_images = set()
@@ -635,10 +635,14 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         unchecked_texture = True
         warnings.append("Base-color UVs with clamp or mirror wrapping could not be mapped to equivalent repeat UVs.")
     if fixed_face_failed or fixed_face_pending:
-        base_color_filter = "unsupported"
-        warnings.append("The nearest-only audit could not prove fixed glTF base-color UVs on every mipmapped triangle. Export stopped.")
-        spans = []
-        unchecked_texture = True
+        if not fixed_face_pending and not unchecked_texture and mipmapped_faces_uniform(spans):
+            base_color_filter = "mipmapped_uniform_faces"
+            warnings.append("Proved that material and vertex color mask all mipmapped texture variation on each face.")
+        else:
+            base_color_filter = "unsupported"
+            warnings.append("The nearest-only audit could not prove fixed glTF base-color UVs on every mipmapped triangle. Export stopped.")
+            spans = []
+            unchecked_texture = True
     if base_color_filter in ("optional_magnification_proof", "nearest_declared") and bounded_wrap_materials:
         # Require equal bilinear contributors after mapping, including ties
         # where reflection can change which neighbor a nearest lookup selects.
