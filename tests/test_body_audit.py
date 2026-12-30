@@ -95,7 +95,8 @@ def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
     trimesh.util.concatenate([outer, inner]).export(path)
 
     run = subprocess.run([sys.executable, "-m", "colorsplit", "inspect", str(path),
-                          "--size", "65", "--repair-pitch", "0.85", "--check-visible-deviation"],
+                          "--size", "65", "--repair-pitch", "0.85", "--check-visible-deviation",
+                          "--check-deviation-surface"],
                          check=True, capture_output=True, text=True)
     group, = json.loads(run.stdout)["source_groups"]
     assert group["islands"] == group["watertight_islands"] == 2
@@ -108,6 +109,9 @@ def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
     assert island["first_clean_face"] == 12
     assert island["above_threshold_samples"] == island["sample_count"] > 0
     assert deviation["above_threshold_samples"] == island["above_threshold_samples"]
+    assert island["surface_area_fractions"] == pytest.approx({
+        "buried": 1, "within_limit": 0, "outside_limit": 0, "unresolved": 0,
+    })
     assert island["max_distance_mm"] > 25
     assert island["first_hit_samples"] == 0
     assert deviation["visibility"] == {
@@ -206,3 +210,16 @@ def test_body_audit_reports_unavailable_surface_distance(tmp_path, monkeypatch, 
         assert group["source_to_candidate_p95_mm"] == pytest.approx(0)
         assert group["source_deviation"]["above_threshold_samples"] == 0
     json.dumps(report, allow_nan=False)
+
+
+def test_surface_deviation_detects_exposed_area_with_interior_centroid():
+    from colorsplit.body_audit import _bound_deviation_surface
+
+    box = trimesh.creation.box(extents=[2, 2, 2])
+    triangle = np.array([[[-2., -.5, 0.], [-2., .5, 0.], [4., 0., 0.]]])
+    assert box.contains(triangle.mean(axis=1)).all()
+    result = _bound_deviation_surface(box, triangle, .5, budget=4096)
+    assert result["buried"] > 0
+    assert result["outside_limit"] > 0
+    assert result["within_limit"] > 0
+    assert sum(result.values()) == pytest.approx(1)

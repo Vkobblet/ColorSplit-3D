@@ -12,6 +12,7 @@ from .io import load_geometry_groups
 _VIEW_DIRECTIONS = np.array([d for d in product((-1, 0, 1), repeat=3) if any(d)], dtype=float)
 _VIEW_DIRECTIONS /= np.linalg.norm(_VIEW_DIRECTIONS, axis=1, keepdims=True)
 _MAX_VISIBILITY_FACE_SAMPLES = 2_000_000
+_MAX_SURFACE_FACE_SAMPLES = 4_000_000
 
 
 def _clean(mesh):
@@ -50,6 +51,52 @@ def _measured_distances(mesh, points):
     except (ValueError, RuntimeError):
         return None
     return distances if np.isfinite(distances).all() else None
+
+
+def _triangle_areas(triangles):
+    edges = triangles[:, 1:] - triangles[:, :1]
+    return np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1) / 2
+
+
+def _bound_deviation_surface(candidate, triangles, limit, *, budget):
+    """Enclose each surface patch in a ball and bound its nearest-surface distance."""
+    pending = triangles
+    area = _triangle_areas(triangles)
+    total = area.sum()
+    buried = within = outside = 0.0
+    margin = 1e-5
+    for depth in range(6):
+        budget -= len(pending)
+        if budget < 0 or not len(pending):
+            break
+        centers = pending.mean(axis=1)
+        distances = _measured_distances(candidate, centers)
+        if distances is None:
+            break
+        radius = np.linalg.norm(pending - centers[:, None], axis=2).max(axis=1)
+        try:
+            inside = candidate.contains(centers)
+        except (ValueError, RuntimeError):
+            break
+        # A ball clear of the boundary lies wholly on the center's side.
+        covered = inside & (distances > radius + margin)
+        close = ~covered & (distances + radius + margin <= limit)
+        exposed = ~inside & (distances - radius - margin > limit)
+        buried += area[covered].sum()
+        within += area[close].sum()
+        outside += area[exposed].sum()
+        pending = pending[~(covered | close | exposed)]
+        if depth == 5 or not len(pending):
+            break
+        a, b, c = pending.transpose(1, 0, 2)
+        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+        pending = np.concatenate([np.stack(corners, axis=1) for corners in (
+            (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca),
+        )])
+        area = _triangle_areas(pending)
+    return {"buried": float(buried / total), "within_limit": float(within / total),
+            "outside_limit": float(outside / total),
+            "unresolved": float(max(0., 1 - (buried + within + outside) / total))}
 
 
 def _source_deviation(mesh, components, points, face_ids, distances, limit, *, check_visibility):
@@ -102,7 +149,8 @@ def _source_deviation(mesh, components, points, face_ids, distances, limit, *, c
 
 
 def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
-          joint=None, joint_gap=.25, joint_bands=1, joint_direction=None, check_visible_deviation=False):
+          joint=None, joint_gap=.25, joint_bands=1, joint_direction=None, check_visible_deviation=False,
+          check_deviation_surface=False):
     if not np.isfinite(target_mm) or not 1 <= target_mm <= 400:
         raise ValueError("Audit size must be in [1, 400] mm.")
     if repair_pitch_mm is not None and (not np.isfinite(repair_pitch_mm) or not .25 <= repair_pitch_mm <= 2):
@@ -173,6 +221,18 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                         m, components, source, face_ids, source_distances, cfg.max_shape_error_mm,
                         check_visibility=check_visible_deviation,
                     )
+                if check_deviation_surface and out["source_deviation"] is not None:
+                    islands_with_deviation = out["source_deviation"]["islands"]
+                    if islands_with_deviation:
+                        budget = min(4096, _MAX_SURFACE_FACE_SAMPLES // (
+                            len(piece.faces) * len(islands_with_deviation)
+                        ))
+                        faces_by_anchor = {int(component.min()): component for component in components}
+                        for island in islands_with_deviation:
+                            faces = faces_by_anchor[island["first_clean_face"]]
+                            island["surface_area_fractions"] = _bound_deviation_surface(
+                                piece, m.triangles[faces], cfg.max_shape_error_mm, budget=budget,
+                            )
                 candidates[idx] = piece
         results.append(out)
     # Positional overlap only; this deliberately does not claim an insertion path.

@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Bound deviation across complete island surfaces
+
+Base `0b9ba0dce0a71884a01b2b19986c1966bd003a35` ([PR #214](https://github.com/Vkobblet/ColorSplit-3D/pull/214), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52822182945)). The optional inspect surface audit bounds patch distances and containment using subdivided triangle enclosures. It reports buried, within-limit, outside-limit and unresolved area for islands with above-limit samples. Budget exhaustion preserves unresolved area. Shape acceptance and export are unchanged.
+
+At 65 mm and 0.52 mm pitch, the potion island at clean face 54 is 17.87% certified buried, 36.58% within 1.5 mm, 0% certified outside beyond the limit and 45.55% unresolved. A separate double-precision Boolean difference leaves 0.000667 mm³ outside the candidate, so full burial remains unproved. For the potion's centroid-proposed palette DD684F/AAB0D0 and centered glTF world Y cut at -12.1875 mm, both footprints certify 52.54% of surface area, exclude 46.69%, and leave 0.77% unresolved. This tests one axial candidate and supplies no export.
+
+Run `python -m pytest -q tests/test_body_audit.py`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aexperiment%2Faudit-deviation-surface)
+
 ## Refine mipmap bounds against an axial palette
 
 Base `867a071b0664627f00c19c1293fb41616951bed2` ([PR #213](https://github.com/Vkobblet/ColorSplit-3D/pull/213), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52811585465)). The read-only mip diagnostic clips a proposed axial cut and recursively subdivides only color-ambiguous pieces. It tightens bilinear bounds at cell boundaries, accounts for adjacent mip levels and includes nearest magnification when the sampler leaves it possible. The strict exporter is unchanged.

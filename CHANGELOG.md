@@ -1,5 +1,7 @@
 # Changelog
 
+- Optionally bound surface deviation area on islands with above-limit samples in inspect.
+
 - Refine print-scale mip color bounds against a proposed cut and palette.
 
 - Measure conservative atlas color bounds at an explicit surface footprint in the benchmark tools.
