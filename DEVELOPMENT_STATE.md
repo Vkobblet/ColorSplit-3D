@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Validate 3MF color witness measurements
+
+Base `1883246b70f974a921611db56e897368d75e1672` ([PR #196](https://github.com/Vkobblet/ColorSplit-3D/pull/196), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52634083429), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52634082643/artifacts/18193076498)). Synthetic assembly controls inject a nonfinite distance, a negative face index, and an index beyond the reopened mesh. The 3MF verifier now rejects each unavailable color witness before indexing the face colors. Run `python -m pytest -q tests/test_export_roundtrip.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 deer group 4 +X cut removes 596.186496 mm³ over 25.136398 mm with zero swept and seated overlap. At identical settings, -Z removes 499.654112 mm³ over 5.714155 mm and +Y removes 1350.156838 mm³ over 36.395193 mm, both with zero overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fvalidate-3mf-color-witnesses)
+
 ## Reuse pocket host components
 
 Base `71817a1650678a6f480766a7a7d86737dcc5d013` ([PR #195](https://github.com/Vkobblet/ColorSplit-3D/pull/195), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52615461971), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52615459889/artifacts/18185311094)). The severed-box control called mesh splitting twice on the cut host. The solid check and refusal report now share one component decomposition. Run `python -m pytest -q tests/test_clearance_pocket.py tests/test_body_audit.py`.

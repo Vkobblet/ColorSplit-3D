@@ -102,6 +102,8 @@ def _verify_assembly(parts, payload, witnesses=None):
         from .engine import _closest
         points, expected = witnesses
         distances, faces = _closest(loaded.mesh, points + [0, 0, dz])
+        if not np.isfinite(distances).all() or np.any((faces < 0) | (faces >= face_offset)):
+            raise ValueError("Assembly 3MF could not measure a source region color witness.")
         error = np.linalg.norm(loaded.face_rgb[faces].astype(float) - expected, axis=1)
         if np.any(error > 24):
             raise ValueError("Assembly 3MF lost a source region color at its surface witness.")
