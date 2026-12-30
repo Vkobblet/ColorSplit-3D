@@ -1,5 +1,7 @@
 # Changelog
 
+- Report a model-load error when compressed 3MF data cannot be decoded.
+
 - Warn about an existing desktop export ZIP before starting the export.
 
 - Remove the output ZIP after a destination flush or close error so export can be retried.

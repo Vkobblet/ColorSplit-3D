@@ -8,6 +8,7 @@ import json
 import shlex
 import struct
 import zipfile
+import zlib
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -811,5 +812,6 @@ def load_model(path, *, capture_uv=None) -> Model:
         if b"texturefile" in data.split(b"end_header",1)[0].lower():
             warnings.append("PLY external texture maps are not loaded; embedded face/vertex colors only.")
         return _assemble([mesh],[_visual(mesh,warnings)],warnings)
-    except (OSError, KeyError, TypeError, IndexError, UnicodeError, ET.ParseError, zipfile.BadZipFile, struct.error) as error:
+    except (OSError, KeyError, TypeError, IndexError, UnicodeError, ET.ParseError,
+            zipfile.BadZipFile, struct.error, zlib.error) as error:
         raise ValueError(f"Cannot load {ext.upper()} model: {error}") from error
