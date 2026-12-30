@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Require finite voxel comparison distances
+
+Base `d99b2d8520073165af9ac22b2548f99d05c914fb` ([PR #202](https://github.com/Vkobblet/ColorSplit-3D/pull/202), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52684164089), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52684163890/artifacts/18212378940)). A single infinite distance in any of the four directed voxel measurements was hidden by the 95th percentile, so the comparison incorrectly selected direct fill. The optional screen now retains the closed-fill candidate when either directed measurement contains a nonfinite value. Run `python -m pytest -q tests/test_engine.py -k nonfinite_distance`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 +Z cut exceeded the 8% host-removal budget. The proposed cut removed 10229.625528 mm³ (11.238712%) over 66.275002 mm. The deer +Z trial instead failed the single-solid check. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-nonfinite-voxel-screen)
+
 ## Preserve voxel repair after proximity failures
 
 Base `7d9408ff9b5ddfb03624f98ae39fb302161f7d11` ([PR #201](https://github.com/Vkobblet/ColorSplit-3D/pull/201), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52677410014), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52677407468/artifacts/18209643382)). A synthetic grooved block with an open corner reproduced a repair abort on ValueError and RuntimeError in the optional voxel comparison. Both exceptions now retain the closed-fill candidate, which still proceeds through the normal shape and color checks. Run `python -m pytest -q tests/test_engine.py -k voxel`.
