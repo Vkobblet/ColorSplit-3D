@@ -173,7 +173,8 @@ def test_assembly_and_joint_name_the_unreconstructed_source_group(tmp_path):
 
 
 @pytest.mark.parametrize("unavailable", ["source", "candidate"])
-def test_body_audit_reports_unavailable_surface_distance(tmp_path, monkeypatch, unavailable):
+@pytest.mark.parametrize("error", [None, ValueError, RuntimeError])
+def test_body_audit_reports_unavailable_surface_distance(tmp_path, monkeypatch, unavailable, error):
     from colorsplit import body_audit
 
     path = tmp_path / "box.glb"
@@ -184,8 +185,11 @@ def test_body_audit_reports_unavailable_surface_distance(tmp_path, monkeypatch, 
     def measure(mesh, points):
         nonlocal calls
         calls += 1
+        invalid = calls == (1 if unavailable == "source" else 2)
+        if invalid and error is not None:
+            raise error("Injected proximity failure")
         distances, indices = closest(mesh, points)
-        if calls == (1 if unavailable == "source" else 2):
+        if invalid:
             distances[0] = np.nan
         return distances, indices
 
