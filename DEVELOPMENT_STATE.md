@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Isolate proximity failures in body diagnostics
+
+Base `1242813be1017c3790110a00cdb3a9fbf844886d` ([PR #199](https://github.com/Vkobblet/ColorSplit-3D/pull/199), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52660198064), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52660196503/artifacts/18203855911)). A synthetic GLB reproduced a body diagnostic abort when the nearest-surface backend raised ValueError or RuntimeError. Each direction now converts backend failures to the existing unavailable-distance result and retains other geometry diagnostics. Run `python -m pytest -q tests/test_body_audit.py tests/test_clearance_pocket.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 +X cut removes 912.449471 mm³ over 29.422130 mm versus 596.186496 mm³ over 25.136398 mm for the deer. Both measure zero swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-body-proximity-errors)
+
 ## Preserve unavailable body measurements in JSON
 
 Base `13f07a67e4443b0fcfbb357d0d8e7bc33128b2cf` ([PR #198](https://github.com/Vkobblet/ColorSplit-3D/pull/198), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52653417856), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52653417324/artifacts/18201135661)). Injecting a NaN into either directed surface measurement produced a non-JSON percentile in the inspect report. The audit now marks the affected percentile unavailable, preserves the other direction and retains the geometry checks. Run `python -m pytest -q tests/test_body_audit.py tests/test_clearance_pocket.py`.

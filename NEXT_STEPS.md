@@ -1,6 +1,6 @@
 # Next steps
 
-- Measure the pinned Kenney CC0 giraffe group 4 along +X. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=+X`. Compare removal, travel and intersections or refusal with the deer +X trial at identical settings.
+- Measure the pinned Kenney CC0 giraffe group 4 along -X. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=-X`. Compare removal, travel and intersections or refusal against +X on the same model and -X on the deer.
 - Cow group 1 has no single solid at 0.85 or 0.55 mm voxel pitch. At 1 mm the four-edge rims 20 and 22 have 0/36 samples inside the 396-face host, and their farthest sampled points are 7.465768 mm away. Rims 24 and 34 have 7/13 cap triangles certified at the same offset. Resume with separately verified support.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.

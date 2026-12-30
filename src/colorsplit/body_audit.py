@@ -44,6 +44,14 @@ def _first_hit_samples(mesh, points):
     return visible
 
 
+def _measured_distances(mesh, points):
+    try:
+        distances, _ = _closest(mesh, points)
+    except (ValueError, RuntimeError):
+        return None
+    return distances if np.isfinite(distances).all() else None
+
+
 def _source_deviation(mesh, components, points, face_ids, distances, limit, *, check_visibility):
     outliers = distances > limit
     report = {
@@ -152,17 +160,15 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             if piece is not None:
                 source, face_ids = _sample(m, 1200, 1216)
                 candidate, _ = _sample(piece, 1200, 4637)
-                source_distances = _closest(piece, source)[0]
-                candidate_distances = _closest(m, candidate)[0]
-                source_valid = np.isfinite(source_distances).all()
-                candidate_valid = np.isfinite(candidate_distances).all()
+                source_distances = _measured_distances(piece, source)
+                candidate_distances = _measured_distances(m, candidate)
                 out.update(
-                    source_to_candidate_p95_mm=float(np.quantile(source_distances, .95)) if source_valid else None,
-                    candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)) if candidate_valid else None,
+                    source_to_candidate_p95_mm=float(np.quantile(source_distances, .95)) if source_distances is not None else None,
+                    candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)) if candidate_distances is not None else None,
                     candidate_volume_mm3=float(piece.volume),
                     source_deviation=None,
                 )
-                if source_valid:
+                if source_distances is not None:
                     out["source_deviation"] = _source_deviation(
                         m, components, source, face_ids, source_distances, cfg.max_shape_error_mm,
                         check_visibility=check_visible_deviation,

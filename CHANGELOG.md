@@ -1,5 +1,7 @@
 # Changelog
 
+- Keep body diagnostics available when a nearest-surface measurement raises a geometry error.
+
 - Report unavailable directed surface distances as null in body diagnostics.
 
 - Refuse unavailable source-shape measurements before using nearest faces to sample color.
