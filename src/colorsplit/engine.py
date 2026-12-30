@@ -647,6 +647,8 @@ def _voxel_fill_is_closer(source, direct, closed):
             back, _ = _closest(candidate, reverse)
         except (ValueError, RuntimeError):
             return False
+        if not np.isfinite(distances).all() or not np.isfinite(back).all():
+            return False
         scores.append(np.round([np.percentile(distances, 95), np.percentile(back, 95)], 4))
     filled, reference = scores
     return np.all(filled <= reference) and np.any(filled < reference)

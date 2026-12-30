@@ -1164,3 +1164,16 @@ def test_voxel_screen_keeps_closing_fallback_on_proximity_error(monkeypatch, err
     assert attempts and work is attempts[0]
     assert method == "voxel_close_fill"
     assert _one(work)
+
+
+@pytest.mark.parametrize("query", range(4), ids=["direct-forward", "direct-reverse", "closed-forward", "closed-reverse"])
+def test_voxel_screen_keeps_closing_fallback_on_nonfinite_distance(monkeypatch, query):
+    from colorsplit import engine
+
+    distances = [np.full(1024, value) for value in (1.0, 1.0, 2.0, 2.0)]
+    distances[query][0] = np.inf
+    results = iter(distances)
+    monkeypatch.setattr(engine, "_closest", lambda mesh, points: (next(results), None))
+
+    source = color_block().mesh
+    assert not engine._voxel_fill_is_closer(source, source.copy(), source.copy())
