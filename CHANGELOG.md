@@ -1,5 +1,7 @@
 # Changelog
 
+- Warn about an existing desktop export ZIP before starting the export.
+
 - Remove the output ZIP after a destination flush or close error so export can be retried.
 
 - Require finite surface distances before certifying a concave buried cap.

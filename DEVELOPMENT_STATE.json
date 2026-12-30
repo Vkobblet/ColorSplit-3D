@@ -1,11 +1,11 @@
 {
-  "base_commit": "2a06c5425db47d92beb3f57b6b3d4e05ab5d861b",
-  "branch": "fix/clean-up-incomplete-bundle-on-close",
-  "scope": "Remove failed ZIP export destinations after a flush or close error.",
+  "base_commit": "b41054da9de3a4065591f59667bcdb164cc46950",
+  "branch": "fix/desktop-export-existing-zip",
+  "scope": "Align the desktop ZIP save dialog with exclusive export.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "An injected destination flush error left the output ZIP in place and blocked a retry. Export now cleans up the exclusively created destination when copying or closing fails. The regression verifies that a retry can write a readable ZIP to the same path.",
-    "full": "593 tests passed on the verified base. Candidate results are recorded in the draft PR.",
+    "synthetic": "The desktop save dialog could offer to replace an existing ZIP even though the bundle writer rejects overwrites. The dialog now warns and asks for another filename before starting export, including when the ZIP suffix is added automatically.",
+    "full": "594 tests passed on the verified base. Candidate results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -205,10 +205,11 @@
     "giraffe_group4_pos_z": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 +Z cut exceeded the 8% host-removal budget. The proposed cut removed 10229.625528 mm³ (11.238712%) over 66.275002 mm. The deer +Z trial instead failed the single-solid check.",
     "giraffe_joint14_085_neg_z_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the Kenney CC0 giraffe group 4 -Z pocket removes 765.985975 mm³ over 6.490585 mm with zero swept or seated overlap. The earlier giraffe six-band cut at 0.52 mm pitch removes 740.702329 mm³ over 6.365585 mm. The deer at 0.85 mm with eight bands removes about 499.7 mm³ over 5.71 mm.",
     "giraffe_joint14_085_neg_z_six_eight": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the Kenney CC0 giraffe group 4 -Z cut removes 775.099332 mm³ with six bands and 765.985975 mm³ with eight bands. Both travel 6.490585 mm with zero measured swept and seated overlap.",
-    "giraffe_joint14_085_neg_z_four_six_eight": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Z cut removes 789.803578 mm³ with four bands, 775.099332 mm³ with six and 765.985975 mm³ with eight. All travel 6.490585 mm and measure zero swept and seated overlap."
+    "giraffe_joint14_085_neg_z_four_six_eight": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Z cut removes 789.803578 mm³ with four bands, 775.099332 mm³ with six and 765.985975 mm³ with eight. All travel 6.490585 mm and measure zero swept and seated overlap.",
+    "giraffe_joint14_085_neg_z_two_four_six_eight": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Z cut removes 854.198038 mm³ with two bands, 789.803578 with four, 775.099332 with six and 765.985975 with eight. All travel 6.490585 mm and measure zero swept and seated overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure the pinned Kenney CC0 giraffe group 4 along -Z with two bands at 0.85 mm pitch. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 2 --joint-direction=-Z`. Compare removal, travel and overlap with four, six and eight bands.",
+  "next_step": "Measure the pinned Kenney CC0 giraffe group 4 along -Z with one band at 0.85 mm pitch. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 1 --joint-direction=-Z`. Compare removal, travel and overlap with two, four, six and eight bands.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -216,10 +217,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 205,
-    "commit": "2a06c5425db47d92beb3f57b6b3d4e05ab5d861b",
-    "pr_ci": 52718203893,
-    "windows_ci": 52718202316,
-    "windows_artifact": 18227397115
+    "pull_request": 206,
+    "commit": "b41054da9de3a4065591f59667bcdb164cc46950",
+    "pr_ci": 52728650397,
+    "windows_ci": 52728645385,
+    "windows_artifact": 18232002855
   }
 }
