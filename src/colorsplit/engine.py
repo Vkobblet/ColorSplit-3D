@@ -920,8 +920,11 @@ def split(model, config: Config = Config()) -> Result:
 
     def measure_shape(candidate):
         points, _ = _sample(candidate, c.samples, 288)
-        forward, face_ids = _closest(orig, points)
-        backward, _ = _closest(candidate, reverse)
+        try:
+            forward, face_ids = _closest(orig, points)
+            backward, _ = _closest(candidate, reverse)
+        except (ValueError, RuntimeError):
+            return None
         if (not np.isfinite(forward).all() or not np.isfinite(backward).all()
                 or np.any((face_ids < 0) | (face_ids >= len(orig.faces)))):
             return None

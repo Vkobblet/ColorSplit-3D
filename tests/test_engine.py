@@ -1114,7 +1114,7 @@ def test_voxel_refinement_retries_topology_rejection(monkeypatch):
     assert all(_one(part.mesh) for part in result.parts)
 
 
-@pytest.mark.parametrize("measurement", ["forward", "reverse", "negative_face", "high_face"])
+@pytest.mark.parametrize("measurement", ["forward", "reverse", "negative_face", "high_face", "forward_error", "reverse_error"])
 def test_split_refuses_unavailable_shape_measurement(monkeypatch, measurement):
     from colorsplit import engine
 
@@ -1124,6 +1124,10 @@ def test_split_refuses_unavailable_shape_measurement(monkeypatch, measurement):
     def unavailable(mesh, points):
         nonlocal calls
         calls += 1
+        if (calls, measurement) == (1, "forward_error"):
+            raise ValueError("Injected forward proximity failure")
+        if (calls, measurement) == (2, "reverse_error"):
+            raise RuntimeError("Injected reverse proximity failure")
         distances, faces = closest(mesh, points)
         if (calls, measurement) in {(1, "forward"), (2, "reverse")}:
             distances[0] = np.nan

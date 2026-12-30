@@ -1,5 +1,7 @@
 # Changelog
 
+- Return a shape-measurement refusal if nearest-surface queries fail during split.
+
 - Keep body diagnostics available when a nearest-surface measurement raises a geometry error.
 
 - Report unavailable directed surface distances as null in body diagnostics.
