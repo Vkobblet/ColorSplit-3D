@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Refine mipmap bounds against an axial palette
+
+Base `867a071b0664627f00c19c1293fb41616951bed2` ([PR #213](https://github.com/Vkobblet/ColorSplit-3D/pull/213), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52811585465)). The read-only mip diagnostic clips a proposed axial cut and recursively subdivides only color-ambiguous pieces. It tightens bilinear bounds at cell boundaries, accounts for adjacent mip levels and includes nearest magnification when the sampler leaves it possible. The strict exporter is unchanged.
+
+At 65 mm, shield palette CA704E/7D8198 and centered glTF world Z offset -3.1906802379162174 mm, refinement from depth 0 to 5 reduces unresolved area from 13.91% to 0.86% at either footprint. The final area is 53.19% within RGB tolerance and 45.95% necessarily outside for this candidate. This is one centroid-proposed palette and cut, not an optimized global bound. At 0.85 mm voxel pitch the CC0 potion bounded interface repair has source-to-prepared p95 1.796 mm against 1.5 mm. Parrot and panda measure 3.545 and 8.851 mm. The chest exceeded the 55 s diagnostic limit.
+
+Run `python -m pytest -q tests/test_mip_bounds.py`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aexperiment%2Frefine-mip-palette-bounds)
+
 ## Measure authored atlas bounds at a print-scale reference
 
 Base `ef6559e70a4a9e78de672ff8608c4cb1132ba139` ([PR #212](https://github.com/Vkobblet/ColorSplit-3D/pull/212), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52778036571), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52778033544/artifacts/18252621675)). The print-scale reference uses the maximum UV Jacobian singular value, linear-light box mipmaps and weighted channel bounds over adjacent levels. The synthetic atlas control includes seam and repeat-wrap contributions. Measured 16/18 pinned models; two skinned models stayed out of scope. At 65 mm and either 0.2 or 0.4 mm footprints the giraffe RGB box diameter is at most 24 for 62.08% of body and 45.14% of each leg surface. For the round shield it is at least 95.32% of measured surface at both footprints. These are bound widths, not color agreement, and no exports were attempted by the diagnostic.

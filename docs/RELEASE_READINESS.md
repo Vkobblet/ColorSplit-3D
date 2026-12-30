@@ -18,7 +18,7 @@ The review starts at `8cdf01740eec5a3a0ecf47ce4f243700cbc79194` ([PR #210](https
 
 All 18 pinned LINEAR_MIPMAP_LINEAR inputs with omitted magnification use one opaque base-color atlas, one material and no COLOR_0. In the coarsest 1x1 mip level the same material samples one color everywhere, so exact preservation of distinct fine-level colors across every level is impossible for these inputs. The strict default still requires a proof. A print-scale reference needs its own filter bounds and geometry controls before it can qualify additional inputs.
 
-The first [print-scale diagnostic](../benchmarks/README.md#print-scale-atlas-bounds) measured 16 of the 18 inputs and left both skinned models outside its static reference. The round shield is the next candidate for tighter bounds against a proposed palette and cut.
+The first [print-scale diagnostic](../benchmarks/README.md#print-scale-atlas-bounds) measured 16 of the 18 inputs and left both skinned models outside its static reference. The first shield palette probe certifies 53.19% and excludes 45.95% at a candidate axial cut. The potion needs a localized shape repair before a comparable color and geometry qualification.
 
 ## Order of work
 
