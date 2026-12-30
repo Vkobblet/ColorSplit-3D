@@ -369,9 +369,19 @@ def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
         if ignored: warnings.append("Optional glTF extensions may not be reproduced: "+", ".join(ignored))
     if gl.get("skins") or gl.get("animations"):
         warnings.append("glTF skinning/animations are not evaluated; imported static mesh and node transforms only.")
+    meshes = gl.get("meshes", [])
+    if not isinstance(meshes, list):
+        raise ValueError("glTF meshes must be an array.")
     primitive_count=0
-    for m in gl.get("meshes",[]):
-        for p in m.get("primitives",[]):
+    for mesh in meshes:
+        if not isinstance(mesh, dict):
+            raise ValueError("Each glTF mesh must be an object.")
+        primitives = mesh.get("primitives", [])
+        if not isinstance(primitives, list):
+            raise ValueError("glTF mesh primitives must be an array.")
+        for p in primitives:
+            if not isinstance(p, dict):
+                raise ValueError("Each glTF mesh primitive must be an object.")
             primitive_count+=1
             if p.get("extensions",{}).keys() & {"KHR_draco_mesh_compression","EXT_meshopt_compression"}:
                 raise ValueError("Compressed glTF primitives are unsupported; export uncompressed triangles")
