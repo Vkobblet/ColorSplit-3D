@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse unavailable split proximity queries
+
+Base `cd70b66a5176b0aeb21cbb0e80f546b93722e165` ([PR #200](https://github.com/Vkobblet/ColorSplit-3D/pull/200), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52668638290), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52668637088/artifacts/18207127846)). Synthetic closed blocks reproduced a split abort from ValueError in the forward shape query or RuntimeError in the reverse query. Both now produce the existing shape_measurement_unavailable refusal before color sampling. Optional refinement uses the existing fallback to the measured candidate. Run `python -m pytest -q tests/test_engine.py -k unavailable_shape_measurement`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -X cut removes 2056.693059 mm³ over 47.651037 mm, versus 912.449471 mm³ over 29.422130 mm along +X and 1346.695250 mm³ over 41.445221 mm along -X on the deer. All three have zero measured swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-source-proximity-errors)
+
 ## Isolate proximity failures in body diagnostics
 
 Base `1242813be1017c3790110a00cdb3a9fbf844886d` ([PR #199](https://github.com/Vkobblet/ColorSplit-3D/pull/199), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52660198064), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52660196503/artifacts/18203855911)). A synthetic GLB reproduced a body diagnostic abort when the nearest-surface backend raised ValueError or RuntimeError. Each direction now converts backend failures to the existing unavailable-distance result and retains other geometry diagnostics. Run `python -m pytest -q tests/test_body_audit.py tests/test_clearance_pocket.py`.
