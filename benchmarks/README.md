@@ -96,3 +96,11 @@ python benchmarks/isolated_attachments.py /path/to/fresh__animal-penguin.glb \
 ```
 
 The command compares the reconstructed whole model with a host repaired separately and then joined to the capped attachments. Each entire cap must pass the interior clearance check, and each attachment must overlap the host and contribute exterior volume. The report gives both sampled p95 directions and the fixed witness distances. It emits JSON and creates no print files. This comparison does not evaluate texture fidelity or assembly.
+
+### Print-scale atlas bounds
+
+```sh
+python -m benchmarks.mip_bounds /path/to/fresh__animal-giraffe.glb --size 65 --footprint 0.2 --footprint 0.4
+```
+
+The reference requires a static GLB with one opaque, repeat-wrapped LINEAR_MIPMAP_LINEAR atlas and identity UV mapping. It maps a hypothetical isotropic footprint on each face to a texture LOD using the maximum local UV density. Mip levels use linear-light box averaging. The tool encloses bilinear contributors from each adjacent level within a wrapped UV bounding box and combines their RGB bounds using the LOD interpolation weight. Bounds are reported per scene node. The area statistic counts faces whose RGB box diagonal is at most 24 sRGB code values. It does not compare to a selected palette or certify an export, physical nozzle behavior, renderer LOD, or the colors of a physical print.

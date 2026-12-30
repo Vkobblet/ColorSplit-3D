@@ -1,5 +1,7 @@
 # Changelog
 
+- Measure conservative atlas color bounds at an explicit surface footprint in the benchmark tools.
+
 - Accept mipmapped faces when fixed material and vertex factors mask all varying texture channels.
 
 - Verify assigned assembly and indexed print colors in the independent bundle audit.

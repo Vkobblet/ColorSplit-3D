@@ -1,0 +1,158 @@
+"""Bound colors for an explicit surface footprint on a repeat-wrapped GLB atlas."""
+
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+
+import numpy as np
+import trimesh as tr
+
+from colorsplit.io import _gl_header, _read
+from colorsplit.texture_samples import identity_texture_info
+
+
+def box_mipmaps(image):
+    """Build the declared diagnostic reference in linear RGB."""
+    rgb = np.asarray(image.convert("RGB"), dtype=np.float64) / 255
+    levels = [np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)]
+    while levels[-1].shape[:2] != (1, 1):
+        level = levels[-1]
+        height, width = level.shape[:2]
+        dy, dx = min(height, 2), min(width, 2)
+        levels.append(level.reshape(height // dy, dy, width // dx, dx, 3).mean(axis=(1, 3)))
+    return levels
+
+
+def face_color_bounds(uv, levels, lod, budget):
+    """Enclose every bilinear sample and blend at the selected reference LOD."""
+    lower_level = int(np.floor(lod))
+    blend = lod - lower_level
+    rgb = np.zeros((2, 3))
+    for index in range(lower_level, int(np.ceil(lod)) + 1):
+        image = levels[index]
+        height, width = image.shape[:2]
+        coords = uv * [width, height] - .5
+        lower = np.floor(np.nextafter(coords.min(axis=0), -np.inf)).astype(np.int64)
+        upper = np.floor(np.nextafter(coords.max(axis=0), np.inf)).astype(np.int64) + 1
+        nx, ny = np.minimum(upper - lower + 1, [width, height])
+        budget -= int(nx * ny)
+        if budget < 0:
+            raise ValueError("Mip diagnostic exceeded its texel budget.")
+        columns = (lower[0] + np.arange(nx)) % width
+        rows = (lower[1] + np.arange(ny)) % height
+        pixels = image[np.ix_(rows, columns)]
+        weight = 1 - blend if index == lower_level else blend
+        rgb[0] += weight * pixels.min(axis=(0, 1))
+        rgb[1] += weight * pixels.max(axis=(0, 1))
+    srgb = np.where(rgb <= .0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - .055)
+    return np.clip(srgb * 255, 0, 255), budget
+
+
+def check_reference(document):
+    if document.get("extensionsRequired") or any(
+        "uri" in resource for key in ("buffers", "images") for resource in document.get(key, [])
+    ):
+        raise ValueError("The diagnostic requires a self-contained, uncompressed GLB.")
+    materials = document.get("materials", [])
+    if len(materials) != 1:
+        raise ValueError("Expected one material.")
+    material = materials[0]
+    pbr = material.get("pbrMetallicRoughness", {})
+    ref = pbr.get("baseColorTexture")
+    if (material.get("alphaMode", "OPAQUE") != "OPAQUE" or not ref or not identity_texture_info(ref)
+            or pbr.get("baseColorFactor", [1, 1, 1, 1]) != [1, 1, 1, 1]):
+        raise ValueError("Expected opaque base color with identity UV mapping and multiplier.")
+    for mesh in document.get("meshes", []):
+        for primitive in mesh["primitives"]:
+            if (primitive.get("material") != 0 or primitive.get("mode", 4) != 4
+                    or "COLOR_0" in primitive["attributes"] or primitive.get("extensions")
+                    or primitive.get("targets")):
+                raise ValueError("Expected plain triangles using the atlas without vertex colors.")
+    if document.get("skins"):
+        raise ValueError("Skinned models are outside the diagnostic reference.")
+    texture = document["textures"][ref["index"]]
+    sampler = document["samplers"][texture["sampler"]]
+    if (texture.get("extensions") or sampler.get("minFilter") != 9987
+            or sampler.get("magFilter") not in (None, 9728, 9729)
+            or any(sampler.get(key, 10497) != 10497 for key in ("wrapS", "wrapT"))):
+        raise ValueError("Expected a repeat-wrapped LINEAR_MIPMAP_LINEAR atlas.")
+
+
+def measure(path, target_mm, footprints):
+    if not np.isfinite(target_mm) or target_mm <= 0 or any(
+        not np.isfinite(mm) or mm <= 0 for mm in footprints
+    ):
+        raise ValueError("Size and footprints must be finite and positive.")
+    raw = _read(path)
+    check_reference(_gl_header(raw, "glb"))
+    scene = tr.load_scene(io.BytesIO(raw), file_type="glb", resolver={}, process=False)
+    nodes = sorted(scene.graph.nodes_geometry)
+    if not nodes or sum(len(scene.geometry[scene.graph[node][1]].faces) for node in nodes) > 100_000:
+        raise ValueError("The diagnostic requires 1–100,000 triangles.")
+    extent = float(scene.extents.max())
+    if not np.isfinite(extent) or extent <= 0:
+        raise ValueError("Model has no finite extent.")
+    scale = target_mm / extent
+    image = scene.geometry[scene.graph[nodes[0]][1]].visual.material.baseColorTexture
+    if (image.width * image.height > 512 * 512
+            or any(length & (length - 1) for length in image.size)):
+        raise ValueError("Expected a power-of-two atlas with at most 262,144 pixels.")
+    # Trimesh exposes UVs in row-up coordinates. Mirror image rows to match.
+    levels = [level[::-1] for level in box_mipmaps(image)]
+    budget = 2_000_000
+    reports = []
+    for node in nodes:
+        transform, geometry = scene.graph[node]
+        mesh = scene.geometry[geometry]
+        position = (tr.transform_points(mesh.vertices, transform) * scale)[mesh.faces]
+        uv = mesh.visual.uv[mesh.faces]
+        if not np.isfinite(position).all() or not np.isfinite(uv).all() or np.max(np.abs(uv)) >= 2**30:
+            raise ValueError("UVs or positions exceed the diagnostic range.")
+        edges = (position[:, 1:] - position[:, :1]).transpose(0, 2, 1)
+        area = np.linalg.norm(np.cross(edges[:, :, 0], edges[:, :, 1]), axis=1) / 2
+        valid = area > 0
+        if not np.any(valid):
+            raise ValueError("A surface region has no positive-area triangles.")
+        texture_edges = ((uv[:, 1:] - uv[:, :1]) * image.size).transpose(0, 2, 1)
+        jacobians = texture_edges[valid] @ np.linalg.pinv(edges[valid])
+        density = np.linalg.svd(jacobians, compute_uv=False)[:, 0]
+        by_scale = {}
+        for mm in footprints:
+            lods = np.clip(np.log2(np.maximum(1, density * mm)), 0, len(levels) - 1)
+            bounds = []
+            for corners, lod in zip(uv[valid], lods):
+                box, budget = face_color_bounds(corners, levels, lod, budget)
+                bounds.append(box)
+            bounds = np.asarray(bounds)
+            widths = np.linalg.norm(bounds[:, 1] - bounds[:, 0], axis=1)
+            within = widths <= 24
+            by_scale[str(mm)] = {
+                "max_lod": float(max(lods)),
+                "max_rgb_box_diameter": float(max(widths)),
+                "area_fraction_rgb_box_at_most_24": float(area[valid][within].sum() / area[valid].sum()),
+                "rgb_bounds": [bounds[:, 0].min(axis=0).tolist(), bounds[:, 1].max(axis=0).tolist()],
+            }
+        reports.append({"node": node, "triangles": int(valid.sum()),
+                        "zero_area_triangles": int((~valid).sum()), "footprints_mm": by_scale})
+    return {"input_sha256": hashlib.sha256(raw).hexdigest(), "target_mm": target_mm,
+            "atlas_size": list(image.size), "regions": reports,
+            "scope": "Linear RGB box-generated mipmaps, isotropic footprint, conservative RGB boxes. Digital diagnostic only."}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("glb", type=Path)
+    parser.add_argument("--size", type=float, default=65)
+    parser.add_argument("--footprint", type=float, action="append")
+    args = parser.parse_args()
+    try:
+        result = measure(args.glb, args.size, args.footprint or [.2, .4])
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+        parser.error(str(error))
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
