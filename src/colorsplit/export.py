@@ -238,9 +238,9 @@ def write_bundle(result,path):
         # without requiring hardlinks (e.g. on FAT/removable Windows media).
         dest = path.open("xb")
         try:
-            with dest, tmp.open("rb") as src:
+            with dest as output, tmp.open("rb") as src:
                 import shutil
-                shutil.copyfileobj(src, dest)
+                shutil.copyfileobj(src, output)
         except Exception:
             path.unlink(missing_ok=True)
             raise
