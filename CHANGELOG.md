@@ -1,5 +1,7 @@
 # Changelog
 
+- Refine print-scale mip color bounds against a proposed cut and palette.
+
 - Measure conservative atlas color bounds at an explicit surface footprint in the benchmark tools.
 
 - Accept mipmapped faces when fixed material and vertex factors mask all varying texture channels.

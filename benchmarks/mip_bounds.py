@@ -10,7 +10,7 @@ import numpy as np
 import trimesh as tr
 
 from colorsplit.io import _gl_header, _read
-from colorsplit.texture_samples import identity_texture_info
+from colorsplit.texture_samples import _clip, identity_texture_info
 
 
 def box_mipmaps(image):
@@ -25,7 +25,7 @@ def box_mipmaps(image):
     return levels
 
 
-def face_color_bounds(uv, levels, lod, budget):
+def face_color_bounds(uv, levels, lod, budget, *, tight=False, nearest_mag=False):
     """Enclose every bilinear sample and blend at the selected reference LOD."""
     lower_level = int(np.floor(lod))
     blend = lod - lower_level
@@ -34,20 +34,84 @@ def face_color_bounds(uv, levels, lod, budget):
         image = levels[index]
         height, width = image.shape[:2]
         coords = uv * [width, height] - .5
-        lower = np.floor(np.nextafter(coords.min(axis=0), -np.inf)).astype(np.int64)
-        upper = np.floor(np.nextafter(coords.max(axis=0), np.inf)).astype(np.int64) + 1
-        nx, ny = np.minimum(upper - lower + 1, [width, height])
-        budget -= int(nx * ny)
-        if budget < 0:
-            raise ValueError("Mip diagnostic exceeded its texel budget.")
-        columns = (lower[0] + np.arange(nx)) % width
-        rows = (lower[1] + np.arange(ny)) % height
-        pixels = image[np.ix_(rows, columns)]
+        lo = np.nextafter(coords.min(axis=0), -np.inf)
+        hi = np.nextafter(coords.max(axis=0), np.inf)
+        lower = np.floor(lo).astype(np.int64)
+        upper = np.floor(hi).astype(np.int64) + 1
+        extent = upper - lower + 1
+        nx, ny = np.minimum(extent, [width, height])
+        if tight and np.all(hi - lo <= [width, height]):
+            # Within a bilinear cell extrema over a rectangle occur at its corners.
+            # Evaluate each clipped cell corner, sharing adjacent endpoints.
+            xs, ys = [np.r_[start, np.arange(first + 1, last), end]
+                      for start, end, first, last in zip(lo, hi, lower, upper)]
+            budget -= len(xs) * len(ys)
+            if budget < 0:
+                raise ValueError("Mip diagnostic exceeded its texel budget.")
+            x, y = np.meshgrid(xs, ys)
+            ix, iy = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
+            fx, fy = (x - ix)[..., None], (y - iy)[..., None]
+            a = image[iy % height, ix % width]
+            b = image[iy % height, (ix + 1) % width]
+            c = image[(iy + 1) % height, ix % width]
+            d = image[(iy + 1) % height, (ix + 1) % width]
+            pixels = ((1 - fx) * a + fx * b) * (1 - fy) + ((1 - fx) * c + fx * d) * fy
+        else:
+            budget -= int(nx * ny)
+            if budget < 0:
+                raise ValueError("Mip diagnostic exceeded its texel budget.")
+            columns = (lower[0] + np.arange(nx)) % width
+            rows = (lower[1] + np.arange(ny)) % height
+            pixels = image[np.ix_(rows, columns)]
+        minimum, maximum = pixels.min(axis=(0, 1)), pixels.max(axis=(0, 1))
+        if tight and nearest_mag and lod == 0:
+            nearest = uv * [width, height]
+            start = np.floor(np.nextafter(nearest.min(axis=0), -np.inf)).astype(np.int64)
+            end = np.floor(np.nextafter(nearest.max(axis=0), np.inf)).astype(np.int64)
+            nx, ny = np.minimum(end - start + 1, [width, height])
+            budget -= int(nx * ny)
+            if budget < 0:
+                raise ValueError("Mip diagnostic exceeded its texel budget.")
+            texels = image[np.ix_((start[1] + np.arange(ny)) % height, (start[0] + np.arange(nx)) % width)]
+            minimum = np.minimum(minimum, texels.min(axis=(0, 1)))
+            maximum = np.maximum(maximum, texels.max(axis=(0, 1)))
         weight = 1 - blend if index == lower_level else blend
-        rgb[0] += weight * pixels.min(axis=(0, 1))
-        rgb[1] += weight * pixels.max(axis=(0, 1))
+        rgb[0] += weight * minimum
+        rgb[1] += weight * maximum
     srgb = np.where(rgb <= .0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - .055)
     return np.clip(srgb * 255, 0, 255), budget
+
+
+def palette_areas(uv, coordinates, cut, palette, levels, lod, depth, budget, *, nearest_mag=False):
+    """Return certified, outside-tolerance and unresolved fractions of a face."""
+    fractions = np.zeros(3)
+    corners = np.eye(3)
+    if np.all(coordinates == cut):
+        return np.array([0., 0., 1.]), budget
+    for sign, color in zip((-1, 1), palette):
+        polygon = _clip(corners, sign * coordinates, sign * cut)
+        pending = [(polygon[[0, i, i + 1]], depth) for i in range(1, len(polygon) - 1)]
+        while pending:
+            triangle, remaining = pending.pop()
+            area = abs(float(np.linalg.det(triangle)))
+            if area == 0:
+                continue
+            box, budget = face_color_bounds(triangle @ uv, levels, lod, budget,
+                                            tight=True, nearest_mag=nearest_mag)
+            upper = np.linalg.norm(np.max(np.abs(box - color), axis=0))
+            lower = np.linalg.norm(np.maximum.reduce([box[0] - color, color - box[1], np.zeros(3)]))
+            if upper <= 24:
+                fractions[0] += area
+            elif lower > 24:
+                fractions[1] += area
+            elif remaining:
+                a, b, c = triangle
+                ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+                pending.extend((np.array(piece), remaining - 1) for piece in
+                               ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))
+            else:
+                fractions[2] += area
+    return fractions, budget
 
 
 def check_reference(document):
@@ -78,15 +142,16 @@ def check_reference(document):
             or sampler.get("magFilter") not in (None, 9728, 9729)
             or any(sampler.get(key, 10497) != 10497 for key in ("wrapS", "wrapT"))):
         raise ValueError("Expected a repeat-wrapped LINEAR_MIPMAP_LINEAR atlas.")
+    return sampler.get("magFilter") != 9729
 
 
-def measure(path, target_mm, footprints):
+def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=3):
     if not np.isfinite(target_mm) or target_mm <= 0 or any(
         not np.isfinite(mm) or mm <= 0 for mm in footprints
     ):
         raise ValueError("Size and footprints must be finite and positive.")
     raw = _read(path)
-    check_reference(_gl_header(raw, "glb"))
+    nearest_mag = check_reference(_gl_header(raw, "glb"))
     scene = tr.load_scene(io.BytesIO(raw), file_type="glb", resolver={}, process=False)
     nodes = sorted(scene.graph.nodes_geometry)
     if not nodes or sum(len(scene.geometry[scene.graph[node][1]].faces) for node in nodes) > 100_000:
@@ -95,6 +160,11 @@ def measure(path, target_mm, footprints):
     if not np.isfinite(extent) or extent <= 0:
         raise ValueError("Model has no finite extent.")
     scale = target_mm / extent
+    center = scene.bounds.mean(axis=0)
+    if palette is not None and (
+        not np.isfinite(cut) or axis not in range(3) or not 0 <= depth <= 5
+    ):
+        raise ValueError("Expected a finite axial cut and depth between 0 and 5.")
     image = scene.geometry[scene.graph[nodes[0]][1]].visual.material.baseColorTexture
     if (image.width * image.height > 512 * 512
             or any(length & (length - 1) for length in image.size)):
@@ -106,7 +176,7 @@ def measure(path, target_mm, footprints):
     for node in nodes:
         transform, geometry = scene.graph[node]
         mesh = scene.geometry[geometry]
-        position = (tr.transform_points(mesh.vertices, transform) * scale)[mesh.faces]
+        position = ((tr.transform_points(mesh.vertices, transform) - center) * scale)[mesh.faces]
         uv = mesh.visual.uv[mesh.faces]
         if not np.isfinite(position).all() or not np.isfinite(uv).all() or np.max(np.abs(uv)) >= 2**30:
             raise ValueError("UVs or positions exceed the diagnostic range.")
@@ -134,11 +204,26 @@ def measure(path, target_mm, footprints):
                 "area_fraction_rgb_box_at_most_24": float(area[valid][within].sum() / area[valid].sum()),
                 "rgb_bounds": [bounds[:, 0].min(axis=0).tolist(), bounds[:, 1].max(axis=0).tolist()],
             }
+            if palette is not None:
+                totals = np.zeros(3)
+                for corners, points, lod, face_area in zip(uv[valid], position[valid], lods, area[valid]):
+                    fractions, budget = palette_areas(
+                        corners, points[:, axis], cut, palette, levels, lod, depth, budget, nearest_mag=nearest_mag,
+                    )
+                    totals += fractions * face_area
+                by_scale[str(mm)]["palette_area_fractions"] = dict(zip(
+                    ("certified", "outside_tolerance", "unresolved"), (totals / area[valid].sum()).tolist(),
+                ))
         reports.append({"node": node, "triangles": int(valid.sum()),
                         "zero_area_triangles": int((~valid).sum()), "footprints_mm": by_scale})
-    return {"input_sha256": hashlib.sha256(raw).hexdigest(), "target_mm": target_mm,
+    result = {"input_sha256": hashlib.sha256(raw).hexdigest(), "target_mm": target_mm,
             "atlas_size": list(image.size), "regions": reports,
             "scope": "Linear RGB box-generated mipmaps, isotropic footprint, conservative RGB boxes. Digital diagnostic only."}
+    if palette is not None:
+        result["palette_cut"] = {"axis": "xyz"[axis], "offset_mm": cut, "subdivision_depth": depth,
+                                 "below_above_rgb": palette.tolist(), "tolerance_rgb": 24,
+                                 "includes_nearest_magnification": nearest_mag}
+    return result
 
 
 def main():
@@ -146,9 +231,20 @@ def main():
     parser.add_argument("glb", type=Path)
     parser.add_argument("--size", type=float, default=65)
     parser.add_argument("--footprint", type=float, action="append")
+    parser.add_argument("--palette", nargs=2, metavar=("BELOW_RGB", "ABOVE_RGB"),
+                        help="Six hex digits per sRGB color, below then above the cut")
+    parser.add_argument("--axis", choices="xyz", default="x")
+    parser.add_argument("--cut-mm", type=float, default=0)
+    parser.add_argument("--depth", type=int, default=3)
     args = parser.parse_args()
     try:
-        result = measure(args.glb, args.size, args.footprint or [.2, .4])
+        palette = None
+        if args.palette is not None:
+            palette = np.array([list(bytes.fromhex(color)) for color in args.palette], dtype=float)
+            if palette.shape != (2, 3):
+                raise ValueError("Expected two six-digit RGB colors.")
+        result = measure(args.glb, args.size, args.footprint or [.2, .4], palette=palette,
+                         axis="xyz".index(args.axis), cut=args.cut_mm, depth=args.depth)
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2, allow_nan=False))

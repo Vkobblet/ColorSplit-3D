@@ -104,3 +104,12 @@ python -m benchmarks.mip_bounds /path/to/fresh__animal-giraffe.glb --size 65 --f
 ```
 
 The reference requires a static GLB with one opaque, repeat-wrapped LINEAR_MIPMAP_LINEAR atlas and identity UV mapping. It maps a hypothetical isotropic footprint on each face to a texture LOD using the maximum local UV density. Mip levels use linear-light box averaging. The tool encloses bilinear contributors from each adjacent level within a wrapped UV bounding box and combines their RGB bounds using the LOD interpolation weight. Bounds are reported per scene node. The area statistic counts faces whose RGB box diagonal is at most 24 sRGB code values. It does not compare to a selected palette or certify an export, physical nozzle behavior, renderer LOD, or the colors of a physical print.
+
+To evaluate a fixed palette and cut on the pinned round shield:
+
+```sh
+python -m benchmarks.mip_bounds /path/to/mini-dungeon__shield-round.glb --size 65 \
+  --axis z --cut-mm -3.1906802379162174 --palette ca704e 7d8198 --depth 5
+```
+
+The cut uses glTF world axes, centered on the model bounding box and scaled to the requested size. Palette colors apply below and above the cut, respectively. Proven areas have every RGB value within distance 24 of the assigned color. Excluded areas cannot meet that limit under the diagnostic reference. Ambiguous pieces are subdivided to the chosen depth. Coplanar faces and remaining ambiguous pieces count as unresolved. The reference covers nearest and bilinear magnification when the GLB leaves the filter unspecified. These are area bounds for a specific candidate, independent of the strict export gates.
