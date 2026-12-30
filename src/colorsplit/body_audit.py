@@ -154,12 +154,19 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                 candidate, _ = _sample(piece, 1200, 4637)
                 source_distances = _closest(piece, source)[0]
                 candidate_distances = _closest(m, candidate)[0]
-                out.update(source_to_candidate_p95_mm=float(np.quantile(source_distances, .95)),
-                           candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)),
-                           candidate_volume_mm3=float(piece.volume),
-                           source_deviation=_source_deviation(
-                               m, components, source, face_ids, source_distances, cfg.max_shape_error_mm,
-                               check_visibility=check_visible_deviation))
+                source_valid = np.isfinite(source_distances).all()
+                candidate_valid = np.isfinite(candidate_distances).all()
+                out.update(
+                    source_to_candidate_p95_mm=float(np.quantile(source_distances, .95)) if source_valid else None,
+                    candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)) if candidate_valid else None,
+                    candidate_volume_mm3=float(piece.volume),
+                    source_deviation=None,
+                )
+                if source_valid:
+                    out["source_deviation"] = _source_deviation(
+                        m, components, source, face_ids, source_distances, cfg.max_shape_error_mm,
+                        check_visibility=check_visible_deviation,
+                    )
                 candidates[idx] = piece
         results.append(out)
     # Positional overlap only; this deliberately does not claim an insertion path.

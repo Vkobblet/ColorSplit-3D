@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Preserve unavailable body measurements in JSON
+
+Base `13f07a67e4443b0fcfbb357d0d8e7bc33128b2cf` ([PR #198](https://github.com/Vkobblet/ColorSplit-3D/pull/198), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52653417856), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52653417324/artifacts/18201135661)). Injecting a NaN into either directed surface measurement produced a non-JSON percentile in the inspect report. The audit now marks the affected percentile unavailable, preserves the other direction and retains the geometry checks. Run `python -m pytest -q tests/test_body_audit.py tests/test_clearance_pocket.py`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the SHA-pinned Kenney CC0 deer group 4 -Y cut removes 594.703897 mm³ over 30.186426 mm, versus 1350.156838 mm³ over 36.395193 mm along +Y. Both have zero measured swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-unavailable-body-distances)
+
 ## Refuse unavailable source shape measurements
 
 Base `7b5a0e4c2c97342829543c8cd1c1b722bf7fa442` ([PR #197](https://github.com/Vkobblet/ColorSplit-3D/pull/197), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52643224005), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52643223499/artifacts/18197490188)). Synthetic closed blocks reproduce invalid nearest-face indices and nonfinite distances in both shape directions. The splitter now refuses unavailable initial measurements before indexing colors. An unavailable optional refinement leaves the previously measured candidate in place. Run `python -m pytest -q tests/test_engine.py -k unavailable_shape_measurement`.
