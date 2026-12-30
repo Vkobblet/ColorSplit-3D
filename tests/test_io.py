@@ -234,3 +234,27 @@ def test_embedded_webp_rejects_bad_references(tmp_path,flags,pattern):
     p.write_bytes(_webp_fixture(**flags))
     with pytest.raises(ValueError,match=pattern):
         load_model(p)
+
+
+def test_split_reports_corrupt_3mf_compression(tmp_path, capsys):
+    from colorsplit.cli import main
+
+    package = io.BytesIO()
+    member = "3D/3dmodel.model"
+    with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(member, "<model />")
+    damaged = bytearray(package.getvalue())
+    name_size, extra_size = struct.unpack_from("<HH", damaged, 26)
+    compressed_start = 30 + name_size + extra_size
+    damaged[compressed_start] = 0x07  # Invalid DEFLATE block type.
+    source = tmp_path / "damaged.3mf"
+    source.write_bytes(damaged)
+    destination = tmp_path / "output.zip"
+
+    assert main(["split", str(source), "-o", str(destination)]) == 1
+    output = capsys.readouterr()
+    report = json.loads(output.err)
+    assert report["status"] == "error"
+    assert "Cannot load 3MF model" in report["reason"]
+    assert not output.out
+    assert not destination.exists()

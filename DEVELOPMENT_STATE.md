@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Report damaged compressed 3MF data
+
+Base `8ddfc38fbc663f45e9b83ea6a6ce9351438ad3aa` ([PR #207](https://github.com/Vkobblet/ColorSplit-3D/pull/207), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52738420279), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52738417743/artifacts/18236335729)). A synthetic 3MF with damaged compressed model data raised an uncaught zlib.error through the split command. The importer now reports it as a model load error. The CLI regression checks JSON on stderr, exit status 1 and no ZIP output. Run `python -m pytest -q tests/test_io.py -k corrupt_3mf_compression`.
+
+At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the Kenney CC0 giraffe group 4 -Z cut removes 965.078302 mm³ with one band versus 854.198038 with two, 789.803578 with four, 775.099332 with six and 765.985975 with eight. All travel 6.490585 mm with zero measured swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Freport-corrupt-3mf-compression)
+
 ## Warn about existing desktop export destinations
 
 Base `b41054da9de3a4065591f59667bcdb164cc46950` ([PR #206](https://github.com/Vkobblet/ColorSplit-3D/pull/206), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52728650397), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52728645385/artifacts/18232002855)). The desktop save dialog could offer to replace an existing ZIP even though the bundle writer rejects overwrites. The dialog now warns and asks for another filename before starting export, including when the ZIP suffix is added automatically. Run `python -m pytest -q tests/test_gui.py -k existing_zip`.
