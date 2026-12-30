@@ -109,3 +109,36 @@ def test_desktop_exposes_base_color_filter_scope(tmp_path):
     finally:
         _idle(app, window)
         window.close()
+
+
+@pytest.mark.parametrize("filename", ["existing", "existing.zip"])
+def test_desktop_warns_before_exporting_to_existing_zip(tmp_path, monkeypatch, filename):
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QMessageBox
+
+    app = QApplication.instance() or QApplication([])
+    target = tmp_path / "existing.zip"
+    target.write_bytes(b"existing contents")
+    warnings = []
+    save_options = []
+    exports = []
+
+    def choose_path(*args, **kwargs):
+        save_options.append(kwargs.get("options", QFileDialog.Option(0)))
+        return str(tmp_path / filename), ""
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", choose_path)
+    monkeypatch.setattr(QMessageBox, "warning", lambda parent, title, message: warnings.append(message))
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    window = Window()
+    try:
+        window.result = SimpleNamespace(parts=[object()], report={"status": "accepted"})
+        monkeypatch.setattr(window, "export_path", exports.append)
+        window.export()
+        assert not exports
+        assert len(warnings) == 1 and target.name in warnings[0]
+        assert save_options[0] & QFileDialog.Option.DontConfirmOverwrite
+        assert target.read_bytes() == b"existing contents"
+    finally:
+        window.close()
+        app.processEvents()

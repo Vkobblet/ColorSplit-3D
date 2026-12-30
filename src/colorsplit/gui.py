@@ -359,21 +359,22 @@ class Window(QMainWindow):
         result = self.result
         if result is None or not result.parts or self._blocked(result.report):
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Сохранить комплект", "ColorSplit-3D.zip", "ZIP (*.zip)")
-        if path:
-            path = Path(path)
-            resolved = path if path.suffix.lower() == ".zip" else path.with_suffix(".zip")
-            if resolved != path and resolved.exists():
-                answer = QMessageBox.question(
-                    self,
-                    "Заменить ZIP?",
-                    f"Файл {resolved.name} уже существует. Заменить его?",
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.No,
-                )
-                if answer != QMessageBox.StandardButton.Yes:
-                    return
-            self.export_path(str(resolved))
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Сохранить комплект", "ColorSplit-3D.zip", "ZIP (*.zip)",
+            options=QFileDialog.Option.DontConfirmOverwrite,
+        )
+        if not path:
+            return
+        output = Path(path)
+        if output.suffix.lower() != ".zip":
+            output = output.with_suffix(".zip")
+        if output.exists():
+            QMessageBox.warning(
+                self, "ZIP уже существует",
+                f"Файл {output.name} уже существует. Выберите другое имя.",
+            )
+            return
+        self.export_path(str(output))
 
     def export_path(self, path: str) -> None:
         from .export import write_bundle

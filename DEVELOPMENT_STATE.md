@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Warn about existing desktop export destinations
+
+Base `b41054da9de3a4065591f59667bcdb164cc46950` ([PR #206](https://github.com/Vkobblet/ColorSplit-3D/pull/206), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52728650397), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52728645385/artifacts/18232002855)). The desktop save dialog could offer to replace an existing ZIP even though the bundle writer rejects overwrites. The dialog now warns and asks for another filename before starting export, including when the ZIP suffix is added automatically. Run `python -m pytest -q tests/test_gui.py -k existing_zip`.
+
+At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Z cut removes 854.198038 mm³ with two bands, 789.803578 with four, 775.099332 with six and 765.985975 with eight. All travel 6.490585 mm and measure zero swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fdesktop-export-existing-zip)
+
 ## Remove failed bundle output on close
 
 Base `2a06c5425db47d92beb3f57b6b3d4e05ab5d861b` ([PR #205](https://github.com/Vkobblet/ColorSplit-3D/pull/205), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52718203893), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52718202316/artifacts/18227397115)). An injected destination flush error left the output ZIP in place and blocked a retry. Export now cleans up the exclusively created destination when copying or closing fails. The regression verifies that a retry can write a readable ZIP to the same path. Run `python -m pytest -q tests/test_engine.py -k bundle_removes_destination`.
