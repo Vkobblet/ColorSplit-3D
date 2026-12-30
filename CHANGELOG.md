@@ -1,5 +1,7 @@
 # Changelog
 
+- Reject unavailable source-region color measurements when verifying assembly 3MF export.
+
 - Reuse pocket host components for the single-solid check and refusal diagnostics.
 
 - Report the smallest measurable host component when a pocket cut fails the single-solid check.

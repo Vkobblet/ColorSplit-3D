@@ -1,10 +1,10 @@
 {
-  "base_commit": "71817a1650678a6f480766a7a7d86737dcc5d013",
-  "branch": "fix/reuse-pocket-host-components",
-  "scope": "Reuse cut host components for solid validation and refusal diagnostics.",
+  "base_commit": "1883246b70f974a921611db56e897368d75e1672",
+  "branch": "fix/validate-3mf-color-witnesses",
+  "scope": "Reject unavailable nearest-face measurements in the assembly 3MF color check.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "The severed-box control called mesh splitting twice on the cut host. The solid check and refusal report now share one component decomposition.",
+    "synthetic": "Synthetic assembly controls inject a nonfinite distance, a negative face index, and an index beyond the reopened mesh. The 3MF verifier now rejects each unavailable color witness before indexing the face colors.",
     "full": "569 tests passed on the verified base. Candidate results are in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
@@ -195,10 +195,11 @@
     "deer_joint14_085_z_comparison": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm requested gap, the pinned Kenney CC0 deer group 4 +Z trial refused with host_not_single_solid_after_cut. The -Z trial removes 499.654112 mm³ with 5.714155 mm travel and zero measured swept and seated overlap.",
     "deer_joint14_085_pos_z_six_bands": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 deer group 4 +Z cut fails the single-solid check with six and eight bands. The six-band cut leaves two watertight components of 53224.944763 and 3.477044 mm³. Double-precision subtraction independently finds the same two components.",
     "deer_joint14_085_pos_z_gap015": "At 65 mm, 0.85 mm repair pitch and six bands, the SHA-pinned Kenney CC0 deer group 4 +Z pocket still leaves two watertight components at a 0.15 mm gap. Its smallest fragment measures 4.555769 mm³ versus 3.477044 mm³ at 0.25 mm.",
-    "deer_joint14_085_pos_z_gap010": "At 65 mm, 0.85 mm repair pitch and six bands, the pinned Kenney CC0 deer group 4 +Z cut leaves two watertight components at the 0.10 mm gap. The smallest fragment measures 5.203597 mm³ versus 4.555769 mm³ at 0.15 mm and 3.477044 mm³ at 0.25 mm."
+    "deer_joint14_085_pos_z_gap010": "At 65 mm, 0.85 mm repair pitch and six bands, the pinned Kenney CC0 deer group 4 +Z cut leaves two watertight components at the 0.10 mm gap. The smallest fragment measures 5.203597 mm³ versus 4.555769 mm³ at 0.15 mm and 3.477044 mm³ at 0.25 mm.",
+    "deer_joint14_085_pos_x_gap025": "At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 deer group 4 +X cut removes 596.186496 mm³ over 25.136398 mm with zero swept and seated overlap. At identical settings, -Z removes 499.654112 mm³ over 5.714155 mm and +Y removes 1350.156838 mm³ over 36.395193 mm, both with zero overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check an alternate axis for the pinned Kenney CC0 deer group 4. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=+X`. Compare removal, travel and intersections or the refusal against -Z and +Y at the same settings.",
+  "next_step": "Measure the opposite X direction on the same pinned Kenney CC0 deer group 4. Run `python -m colorsplit inspect ../colorsplit-verification/mipmap-linear-face-uv/strict-deer/inputs/fresh__animal-deer.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=-X`. Compare removal, travel and intersections or the refusal against +X and -Z.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -206,10 +207,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 195,
-    "commit": "71817a1650678a6f480766a7a7d86737dcc5d013",
-    "pr_ci": 52615461971,
-    "windows_ci": 52615459889,
-    "windows_artifact": 18185311094
+    "pull_request": 196,
+    "commit": "1883246b70f974a921611db56e897368d75e1672",
+    "pr_ci": 52634083429,
+    "windows_ci": 52634082643,
+    "windows_artifact": 18193076498
   }
 }

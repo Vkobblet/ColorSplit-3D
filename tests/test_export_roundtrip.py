@@ -137,3 +137,19 @@ def test_independent_benchmark_reopens_print_parts(tmp_path, mode):
         assert report["assembled_overlap_volume_mm3"] > 0
     else:
         assert report["assembled_overlap_volume_mm3"] == 0
+
+
+@pytest.mark.parametrize(("distance", "face"), [(float("nan"), 12), (0., -1), (0., 24)])
+def test_assembly_rejects_unavailable_color_witness(monkeypatch, distance, face):
+    from colorsplit import engine
+
+    box = trimesh.creation.box()
+    second = box.copy().apply_translation([3, 0, 0])
+    color = (20, 30, 40)
+    parts = [Part(box, (8, 9, 10), "base"), Part(second, color, "top")]
+    witnesses = (second.triangles_center[:1], np.array([color]))
+    monkeypatch.setattr(engine, "_closest",
+                        lambda *args: (np.array([distance]), np.array([face])))
+
+    with pytest.raises(ValueError, match="could not measure a source region color witness"):
+        _verify_assembly(parts, assembly_3mf(parts), witnesses)
