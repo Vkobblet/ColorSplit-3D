@@ -1112,3 +1112,28 @@ def test_voxel_refinement_retries_topology_rejection(monkeypatch):
     assert refinement["used"]
     assert refinement["shape_p95_mm"] <= config.max_shape_error_mm
     assert all(_one(part.mesh) for part in result.parts)
+
+
+@pytest.mark.parametrize("measurement", ["forward", "reverse", "negative_face", "high_face"])
+def test_split_refuses_unavailable_shape_measurement(monkeypatch, measurement):
+    from colorsplit import engine
+
+    closest = engine._closest
+    calls = 0
+
+    def unavailable(mesh, points):
+        nonlocal calls
+        calls += 1
+        distances, faces = closest(mesh, points)
+        if (calls, measurement) in {(1, "forward"), (2, "reverse")}:
+            distances[0] = np.nan
+        if calls == 1 and measurement in {"negative_face", "high_face"}:
+            faces[0] = -1 if measurement == "negative_face" else len(mesh.faces)
+        return distances, faces
+
+    monkeypatch.setattr(engine, "_closest", unavailable)
+    result = split(color_block(), Config(samples=1024))
+    assert result.report["status"] == "refused"
+    assert result.report["reason"] == "shape_measurement_unavailable"
+    assert not result.parts
+    json.dumps(result.report, allow_nan=False)

@@ -1,5 +1,7 @@
 # Changelog
 
+- Refuse unavailable source-shape measurements before using nearest faces to sample color.
+
 - Reject unavailable source-region color measurements when verifying assembly 3MF export.
 
 - Reuse pocket host components for the single-solid check and refusal diagnostics.
