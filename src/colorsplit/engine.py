@@ -642,8 +642,11 @@ def _voxel_fill_is_closer(source, direct, closed):
     scores = []
     for candidate in (direct, closed):
         forward, _ = _sample(candidate, 1024, 288)
-        distances, _ = _closest(source, forward)
-        back, _ = _closest(candidate, reverse)
+        try:
+            distances, _ = _closest(source, forward)
+            back, _ = _closest(candidate, reverse)
+        except (ValueError, RuntimeError):
+            return False
         scores.append(np.round([np.percentile(distances, 95), np.percentile(back, 95)], 4))
     filled, reference = scores
     return np.all(filled <= reference) and np.any(filled < reference)

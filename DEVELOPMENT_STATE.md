@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Preserve voxel repair after proximity failures
+
+Base `7d9408ff9b5ddfb03624f98ae39fb302161f7d11` ([PR #201](https://github.com/Vkobblet/ColorSplit-3D/pull/201), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52677410014), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52677407468/artifacts/18209643382)). A synthetic grooved block with an open corner reproduced a repair abort on ValueError and RuntimeError in the optional voxel comparison. Both exceptions now retain the closed-fill candidate, which still proceeds through the normal shape and color checks. Run `python -m pytest -q tests/test_engine.py -k voxel`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Y cut removes 903.373997 mm³ over 29.652530 mm, versus 594.703897 mm³ over 30.186426 mm on the deer. Both have zero measured swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fisolate-voxel-screen-errors)
+
 ## Refuse unavailable split proximity queries
 
 Base `cd70b66a5176b0aeb21cbb0e80f546b93722e165` ([PR #200](https://github.com/Vkobblet/ColorSplit-3D/pull/200), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52668638290), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52668637088/artifacts/18207127846)). Synthetic closed blocks reproduced a split abort from ValueError in the forward shape query or RuntimeError in the reverse query. Both now produce the existing shape_measurement_unavailable refusal before color sampling. Optional refinement uses the existing fallback to the measured candidate. Run `python -m pytest -q tests/test_engine.py -k unavailable_shape_measurement`.

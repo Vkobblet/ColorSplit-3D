@@ -1141,3 +1141,26 @@ def test_split_refuses_unavailable_shape_measurement(monkeypatch, measurement):
     assert result.report["reason"] == "shape_measurement_unavailable"
     assert not result.parts
     json.dumps(result.report, allow_nan=False)
+
+
+@pytest.mark.parametrize("error", [ValueError, RuntimeError])
+def test_voxel_screen_keeps_closing_fallback_on_proximity_error(monkeypatch, error):
+    from colorsplit import engine
+
+    screen = engine._voxel_fill_is_closer
+    attempts = []
+
+    def fail(*args):
+        raise error("Injected voxel screen proximity error")
+
+    def screen_with_failure(source, direct, closed):
+        attempts.append(closed)
+        with monkeypatch.context() as scoped:
+            scoped.setattr(engine, "_closest", fail)
+            return screen(source, direct, closed)
+
+    monkeypatch.setattr(engine, "_voxel_fill_is_closer", screen_with_failure)
+    work, method = engine._prepared(_grooved_block_with_open_corner().mesh, Config(repair=True))
+    assert attempts and work is attempts[0]
+    assert method == "voxel_close_fill"
+    assert _one(work)
