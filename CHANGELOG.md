@@ -1,5 +1,7 @@
 # Changelog
 
+- Report unavailable directed surface distances as null in body diagnostics.
+
 - Refuse unavailable source-shape measurements before using nearest faces to sample color.
 
 - Reject unavailable source-region color measurements when verifying assembly 3MF export.

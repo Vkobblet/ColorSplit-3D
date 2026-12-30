@@ -170,3 +170,35 @@ def test_assembly_and_joint_name_the_unreconstructed_source_group(tmp_path):
     with pytest.raises(ValueError) as error:
         audit(path, joint=(1, 2))
     assert reason in str(error.value)
+
+
+@pytest.mark.parametrize("unavailable", ["source", "candidate"])
+def test_body_audit_reports_unavailable_surface_distance(tmp_path, monkeypatch, unavailable):
+    from colorsplit import body_audit
+
+    path = tmp_path / "box.glb"
+    trimesh.Scene(trimesh.creation.box(extents=[.01, .01, .01])).export(path)
+    closest = body_audit._closest
+    calls = 0
+
+    def measure(mesh, points):
+        nonlocal calls
+        calls += 1
+        distances, indices = closest(mesh, points)
+        if calls == (1 if unavailable == "source" else 2):
+            distances[0] = np.nan
+        return distances, indices
+
+    monkeypatch.setattr(body_audit, "_closest", measure)
+    report = audit(path, target_mm=15)
+    group, = report["source_groups"]
+    assert group["candidate_volume_mm3"] == pytest.approx(15 ** 3)
+    if unavailable == "source":
+        assert group["source_to_candidate_p95_mm"] is None
+        assert group["source_deviation"] is None
+        assert group["candidate_to_source_p95_mm"] == pytest.approx(0)
+    else:
+        assert group["candidate_to_source_p95_mm"] is None
+        assert group["source_to_candidate_p95_mm"] == pytest.approx(0)
+        assert group["source_deviation"]["above_threshold_samples"] == 0
+    json.dumps(report, allow_nan=False)
