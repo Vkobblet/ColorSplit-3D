@@ -283,3 +283,29 @@ def test_cli_refuses_invalid_gltf_metadata(tmp_path, capsys, document, suffix):
     }
     assert not captured.out
     assert not destination.exists()
+
+
+@pytest.mark.parametrize("command", ["split", "inspect"])
+@pytest.mark.parametrize("meshes", [{}, [None], [{"primitives": {}}], [{"primitives": [None]}]])
+def test_cli_refuses_invalid_gltf_mesh_entries(tmp_path, capsys, command, meshes):
+    from colorsplit.cli import main
+
+    metadata = json.dumps({"asset": {"version": "2.0"}, "meshes": meshes}).encode()
+    metadata += b" " * (-len(metadata) % 4)
+    source = tmp_path / "invalid.glb"
+    source.write_bytes(
+        struct.pack("<4sIIII", b"glTF", 2, 20 + len(metadata), len(metadata), 0x4E4F534A)
+        + metadata
+    )
+    destination = tmp_path / "output.zip"
+    args = [command, str(source)]
+    if command == "split":
+        args.extend(["-o", str(destination)])
+
+    assert main(args) == 1
+    captured = capsys.readouterr()
+    report = json.loads(captured.err)
+    assert report["status"] == "error"
+    assert "glTF mesh" in report["reason"]
+    assert not captured.out
+    assert not destination.exists()

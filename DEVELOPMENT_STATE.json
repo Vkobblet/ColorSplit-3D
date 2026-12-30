@@ -1,11 +1,11 @@
 {
-  "base_commit": "350718170d69e0abb37e03182e58c15baeda7965",
-  "branch": "fix/refuse-invalid-gltf-metadata",
-  "scope": "Reject invalid GLB and glTF metadata at the shared loader.",
+  "base_commit": "1f8478be273e13055d07dbffe71ce76a30bd056a",
+  "branch": "fix/refuse-invalid-gltf-primitives",
+  "scope": "Validate glTF mesh and primitive container types in the shared loader.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "Synthetic GLB and glTF files whose JSON root was an array or whose asset was null raised AttributeError in split. The importer now validates the metadata and reports a JSON error without writing a ZIP.",
-    "full": "597 tests passed on the verified base. Candidate results are recorded in the draft PR.",
+    "synthetic": "Synthetic GLB mesh and primitive arrays containing null elements caused uncaught AttributeError in split and inspect. The shared importer now checks array and entry types and returns actionable JSON errors through both commands.",
+    "full": "601 tests passed on the verified base. Candidate results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -208,10 +208,11 @@
     "giraffe_joint14_085_neg_z_four_six_eight": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Z cut removes 789.803578 mm³ with four bands, 775.099332 mm³ with six and 765.985975 mm³ with eight. All travel 6.490585 mm and measure zero swept and seated overlap.",
     "giraffe_joint14_085_neg_z_two_four_six_eight": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Z cut removes 854.198038 mm³ with two bands, 789.803578 with four, 775.099332 with six and 765.985975 with eight. All travel 6.490585 mm and measure zero swept and seated overlap.",
     "giraffe_joint14_085_neg_z_band_comparison": "At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the Kenney CC0 giraffe group 4 -Z cut removes 965.078302 mm³ with one band versus 854.198038 with two, 789.803578 with four, 775.099332 with six and 765.985975 with eight. All travel 6.490585 mm with zero measured swept and seated overlap.",
-    "giraffe_joint14_085_neg_z_gap015": "At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 giraffe group 4 -Z cut removes 728.702007 mm³ over 6.390585 mm at a 0.15 mm gap, versus 765.985975 mm³ over 6.490585 mm at 0.25 mm. Both have zero measured swept and seated overlap."
+    "giraffe_joint14_085_neg_z_gap015": "At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 giraffe group 4 -Z cut removes 728.702007 mm³ over 6.390585 mm at a 0.15 mm gap, versus 765.985975 mm³ over 6.490585 mm at 0.25 mm. Both have zero measured swept and seated overlap.",
+    "giraffe_joint14_085_neg_z_three_gaps": "At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 giraffe group 4 -Z cut at a 0.40 mm gap removes 824.315040 mm³ over 6.640585 mm. At 0.25 mm it removes 765.985975 mm³ over 6.490585 mm, and at 0.15 mm it removes 728.702007 mm³ over 6.390585 mm. All three measure zero swept and seated overlap."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure the pinned Kenney CC0 giraffe group 4 along -Z with eight bands and a 0.40 mm gap. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.85 --joint 1 4 --joint-gap 0.40 --joint-bands 8 --joint-direction=-Z`. Compare with the 0.15 and 0.25 mm gaps.",
+  "next_step": "Measure the pinned Kenney CC0 giraffe group 4 along -Z with eight bands at 0.52 mm pitch. Run `python -m colorsplit inspect ../colorsplit-verification/giraffe-baseline/inputs/fresh__animal-giraffe.glb --size 65 --repair-pitch 0.52 --joint 1 4 --joint-gap 0.25 --joint-bands 8 --joint-direction=-Z`. Compare with the 0.85 mm pitch at identical settings.",
   "pending": [
     "Windows portable CI and interactive Windows 10 and 11 acceptance",
     "Authorized local Bebop and Seven assets",
@@ -219,10 +220,10 @@
     "Slicer comparisons on exported fixtures"
   ],
   "previous_checkpoint": {
-    "pull_request": 208,
-    "commit": "350718170d69e0abb37e03182e58c15baeda7965",
-    "pr_ci": 52747625334,
-    "windows_ci": 52747626585,
-    "windows_artifact": 18239037982
+    "pull_request": 209,
+    "commit": "1f8478be273e13055d07dbffe71ce76a30bd056a",
+    "pr_ci": 52756506691,
+    "windows_ci": 52756505803,
+    "windows_artifact": 18243237618
   }
 }

@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse malformed GLB mesh and primitive entries
+
+Base `1f8478be273e13055d07dbffe71ce76a30bd056a` ([PR #209](https://github.com/Vkobblet/ColorSplit-3D/pull/209), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52756506691), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52756505803/artifacts/18243237618)). Synthetic GLB mesh and primitive arrays containing null elements caused uncaught AttributeError in split and inspect. The shared importer now checks array and entry types and returns actionable JSON errors through both commands. Run `python -m pytest -q tests/test_io.py -k invalid_gltf_mesh_entries`.
+
+At 65 mm, 0.85 mm repair pitch and eight bands, the pinned Kenney CC0 giraffe group 4 -Z cut at a 0.40 mm gap removes 824.315040 mm³ over 6.640585 mm. At 0.25 mm it removes 765.985975 mm³ over 6.490585 mm, and at 0.15 mm it removes 728.702007 mm³ over 6.390585 mm. All three measure zero swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-invalid-gltf-primitives)
+
 ## Refuse invalid glTF metadata
 
 Base `350718170d69e0abb37e03182e58c15baeda7965` ([PR #208](https://github.com/Vkobblet/ColorSplit-3D/pull/208), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52747625334), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52747626585/artifacts/18239037982)). Synthetic GLB and glTF files whose JSON root was an array or whose asset was null raised AttributeError in split. The importer now validates the metadata and reports a JSON error without writing a ZIP. Run `python -m pytest -q tests/test_io.py -k invalid_gltf_metadata`.

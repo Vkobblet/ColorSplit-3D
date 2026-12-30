@@ -1,5 +1,7 @@
 # Changelog
 
+- Report malformed glTF mesh and primitive arrays as model-load errors.
+
 - Report invalid GLB and glTF asset metadata as a model-load error.
 
 - Report a model-load error when compressed 3MF data cannot be decoded.
