@@ -1240,3 +1240,49 @@ def test_textured_glb_normalizes_vertex_rgb_factors(tmp_path, capsys, component,
                 assert "#B61C3E" in colors
         with zipfile.ZipFile(output) as bundle:
             assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
+
+
+@pytest.mark.parametrize("green_multiplier", [0.0, 0.5])
+def test_mipmapped_varying_uv_with_vertex_mask(tmp_path, capsys, green_multiplier):
+    header, binary = _scene(tmp_path)
+    primitive = header["meshes"][0]["primitives"][0]
+    # The shared image varies only in green. The UVs still vary within faces.
+    image = np.array([[[255, 0, 255], [255, 255, 255]]], dtype=np.uint8)
+    png = BytesIO()
+    Image.fromarray(image).save(png, format="PNG")
+    data = bytearray(binary[8:])
+    image_view = header["bufferViews"][header["images"][0]["bufferView"]]
+    image_view.update(byteOffset=len(data), byteLength=len(png.getvalue()))
+    data.extend(png.getvalue())
+    data.extend(b"\0" * (-len(data) % 4))
+
+    uv_accessor = header["accessors"][primitive["attributes"]["TEXCOORD_0"]]
+    uv_view = header["bufferViews"][uv_accessor["bufferView"]]
+    uv = np.frombuffer(data, dtype="<f4", count=2 * uv_accessor["count"],
+                       offset=uv_view.get("byteOffset", 0) + uv_accessor.get("byteOffset", 0)).reshape(-1, 2)
+    red = (uv[:, 0] < .5).astype(np.float32)
+    rgb = np.column_stack((red, np.full(len(red), green_multiplier), 1 - red)).astype("<f4")
+    del uv
+    views, accessors = header["bufferViews"], header["accessors"]
+    views.append({"buffer": 0, "byteOffset": len(data), "byteLength": rgb.nbytes})
+    accessors.append({"bufferView": len(views) - 1, "componentType": 5126,
+                      "count": len(rgb), "type": "VEC3"})
+    primitive["attributes"]["COLOR_0"] = len(accessors) - 1
+    data.extend(rgb.tobytes())
+    header["buffers"][0]["byteLength"] = len(data)
+    header["samplers"] = [_sampler(9987, None)]
+    header["textures"][0]["sampler"] = 0
+    asset = _write(tmp_path / "vertex-mask.glb", header, struct.pack("<I4s", len(data), b"BIN\0") + data)
+
+    output = tmp_path / "print.zip"
+    code = main(["split", str(asset), "-o", str(output)])
+    report = json.loads(capsys.readouterr().out)
+    if green_multiplier == 0:
+        assert code == 0, report
+        assert report["base_color_filter"] == "mipmapped_uniform_faces"
+        assert _material_colors(output) == {"#FF0000", "#0000FF"}
+        assert report["trajectory"]["max_overlap_mm3"] == 0
+    else:
+        assert code == 2
+        assert report["reason"] == "texture_sampling_unavailable"
+        assert not output.exists()

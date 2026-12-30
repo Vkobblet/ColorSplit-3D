@@ -1,5 +1,7 @@
 # Changelog
 
+- Accept mipmapped faces when fixed material and vertex factors mask all varying texture channels.
+
 - Verify assigned assembly and indexed print colors in the independent bundle audit.
 - Gate Windows development ZIPs on independent export checks for 0.2 and 0.4 mm design nozzles, and include a ZIP checksum and source commit.
 

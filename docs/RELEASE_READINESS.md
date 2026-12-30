@@ -14,6 +14,10 @@ The review starts at `8cdf01740eec5a3a0ecf47ce4f243700cbc79194` ([PR #210](https
 | Performance and desktop | CLI timing and peak-memory collection exist in the benchmark runner. The Qt desktop moves model operations to a worker and previews source and parts. | Profile slow and refused models, reproduce resource spikes, and add cancellation/progress at safe operation boundaries. Review viewport performance and complete English/Russian UI coverage. |
 | Packaging | Hosted Windows runs exercise a portable executable and Qt offscreen. The development ZIP now requires a successful independent audit at both required design-nozzle settings, with a ZIP checksum and source revision. | Artifact dependencies are resolved from ranges. Pin a reviewed release environment, verify dependency notices and Qt redistribution requirements, and qualify an installer and portable ZIP on clean Windows 11 and Windows 10 systems. |
 
+## Current texture blocker
+
+All 18 pinned LINEAR_MIPMAP_LINEAR inputs with omitted magnification use one opaque base-color atlas, one material and no COLOR_0. In the coarsest 1x1 mip level the same material samples one color everywhere, so exact preservation of distinct fine-level colors across every level is impossible for these inputs. The strict default still requires a proof. A print-scale reference needs its own filter bounds and geometry controls before it can qualify additional inputs.
+
 ## Order of work
 
 1. **Verify outputs.** Run the hash-pinned corpus and independent round-trip audit on the proposed integration revision. Keep import failures, timeouts and refusals in the denominator. Preserve the file-level findings for each mode.
