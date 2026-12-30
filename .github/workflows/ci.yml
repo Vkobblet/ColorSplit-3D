@@ -50,9 +50,19 @@ jobs:
       - name: Build and verify portable entry point
         shell: pwsh
         run: ./tools/build_windows.ps1
+      - name: Record portable ZIP checksum and source revision
+        shell: pwsh
+        run: |
+          $zip = 'ColorSplit-3D-win-x64.zip'
+          $digest = (Get-FileHash -LiteralPath "dist/$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$PWD/dist/$zip.sha256", "$digest  $zip`n")
+          [IO.File]::WriteAllText("$PWD/dist/SOURCE-COMMIT.txt", "$env:GITHUB_SHA`n")
       - uses: actions/upload-artifact@v4
         with:
           name: ColorSplit-3D-win-x64-portable
-          path: dist/ColorSplit-3D-win-x64.zip
+          path: |
+            dist/ColorSplit-3D-win-x64.zip
+            dist/ColorSplit-3D-win-x64.zip.sha256
+            dist/SOURCE-COMMIT.txt
           if-no-files-found: error
           retention-days: 7
