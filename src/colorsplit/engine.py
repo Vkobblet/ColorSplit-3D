@@ -443,6 +443,8 @@ def _cap_inside_concave_host(cap, host):
             distances, _ = _closest(host, centers)
         except (ValueError, RuntimeError):
             return False
+        if not np.isfinite(distances).all():
+            return False
         radius = np.linalg.norm(pending - centers[:, None], axis=2).max(axis=1)
         uncertain = ~(distances > radius + 1e-5)
         pending = pending[uncertain]
