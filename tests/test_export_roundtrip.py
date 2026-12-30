@@ -153,3 +153,36 @@ def test_assembly_rejects_unavailable_color_witness(monkeypatch, distance, face)
 
     with pytest.raises(ValueError, match="could not measure a source region color witness"):
         _verify_assembly(parts, assembly_3mf(parts), witnesses)
+
+
+@pytest.mark.parametrize("changed", ["assembly", "indexed_part"])
+def test_independent_audit_detects_wrong_color_assignments(tmp_path, changed):
+    import xml.etree.ElementTree as ET
+    import zipfile
+    from benchmarks.verify_exports import NS, audit
+
+    first = Part(trimesh.creation.box(), (255, 0, 0), "01-base")
+    second = Part(first.mesh.copy().apply_translation([3, 0, 0]), (0, 0, 255), "02-top")
+    assembly = assembly_3mf([first, second])
+    if changed == "assembly":
+        corrupted = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(assembly)) as original, zipfile.ZipFile(corrupted, "w") as archive:
+            for name in original.namelist():
+                data = original.read(name)
+                if name == "3D/3dmodel.model":
+                    model = ET.fromstring(data)
+                    model.findall("c:resources/c:object", NS)[1].set("pindex", "0")
+                    data = ET.tostring(model)
+                archive.writestr(name, data)
+        assembly = corrupted.getvalue()
+    print_color = first.color if changed == "indexed_part" else second.color
+
+    path = tmp_path / "miscolored.zip"
+    with zipfile.ZipFile(path, "w") as bundle:
+        bundle.writestr("assembly.3mf", assembly)
+        bundle.writestr("print/01-base.stl", first.mesh.export(file_type="stl"))
+        bundle.writestr("print/02-top.3mf", assembly_3mf([Part(second.mesh, print_color, second.name)]))
+
+    report = audit(path)
+    assert report["assembled_overlap_volume_mm3"] == 0
+    assert not report["verified"]
