@@ -922,10 +922,16 @@ def split(model, config: Config = Config()) -> Result:
         points, _ = _sample(candidate, c.samples, 288)
         forward, face_ids = _closest(orig, points)
         backward, _ = _closest(candidate, reverse)
+        if (not np.isfinite(forward).all() or not np.isfinite(backward).all()
+                or np.any((face_ids < 0) | (face_ids >= len(orig.faces)))):
+            return None
         errors = np.array([np.percentile(forward, 95), np.percentile(backward, 95)])
         return points, face_ids, forward, backward, errors
 
-    pts, ix, dist, back, errors = measure_shape(work)
+    measured = measure_shape(work)
+    if measured is None:
+        return finish(work, "shape_measurement_unavailable")
+    pts, ix, dist, back, errors = measured
     if topology_refinement is not None:
         topology_refinement["shape_p95_mm"] = round(float(errors.max()), 4)
     elif (can_refine and method in ("voxel_close_fill", "voxel_fill")
@@ -936,15 +942,18 @@ def split(model, config: Config = Config()) -> Result:
         report["voxel_refinement"] = refinement
         if finer is not None:
             measured = measure_shape(finer)
-            finer_errors = measured[-1]
-            finer_p95 = float(finer_errors.max())
-            refinement["shape_p95_mm"] = round(finer_p95, 4)
-            if (finer_p95 <= c.max_shape_error_mm
-                    or (np.all(finer_errors <= errors) and np.any(finer_errors < errors))):
-                work, method = finer, finer_method
-                pts, ix, dist, back, errors = measured
-                report["normalization_method"] = method
-                refinement["used"] = True
+            if measured is None:
+                refinement["reason"] = "shape_measurement_unavailable"
+            else:
+                finer_errors = measured[-1]
+                finer_p95 = float(finer_errors.max())
+                refinement["shape_p95_mm"] = round(finer_p95, 4)
+                if (finer_p95 <= c.max_shape_error_mm
+                        or (np.all(finer_errors <= errors) and np.any(finer_errors < errors))):
+                    work, method = finer, finer_method
+                    pts, ix, dist, back, errors = measured
+                    report["normalization_method"] = method
+                    refinement["used"] = True
     shape_directions = {}
     shape_p95 = float(errors.max())
     for direction, distances, p95 in zip(("prepared_to_source", "source_to_prepared"), (dist, back), errors):

@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Refuse unavailable source shape measurements
+
+Base `7b5a0e4c2c97342829543c8cd1c1b722bf7fa442` ([PR #197](https://github.com/Vkobblet/ColorSplit-3D/pull/197), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52643224005), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52643223499/artifacts/18197490188)). Synthetic closed blocks reproduce invalid nearest-face indices and nonfinite distances in both shape directions. The splitter now refuses unavailable initial measurements before indexing colors. An unavailable optional refinement leaves the previously measured candidate in place. Run `python -m pytest -q tests/test_engine.py -k unavailable_shape_measurement`.
+
+At 65 mm, 0.85 mm repair pitch, eight bands and 0.25 mm gap, the pinned Kenney CC0 deer group 4 -X cut removes 1346.695250 mm³ over 41.445221 mm. +X removes 596.186496 mm³ over 25.136398 mm and -Z removes 499.654112 mm³ over 5.714155 mm. All three measure zero swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-unmeasured-source-shape)
+
 ## Validate 3MF color witness measurements
 
 Base `1883246b70f974a921611db56e897368d75e1672` ([PR #196](https://github.com/Vkobblet/ColorSplit-3D/pull/196), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52634083429), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52634082643/artifacts/18193076498)). Synthetic assembly controls inject a nonfinite distance, a negative face index, and an index beyond the reopened mesh. The 3MF verifier now rejects each unavailable color witness before indexing the face colors. Run `python -m pytest -q tests/test_export_roundtrip.py`.
