@@ -6,6 +6,8 @@ Base `867a071b0664627f00c19c1293fb41616951bed2` ([PR #213](https://github.com/Vk
 
 At 65 mm, shield palette CA704E/7D8198 and centered glTF world Z offset -3.1906802379162174 mm, refinement from depth 0 to 5 reduces unresolved area from 13.91% to 0.86% at either footprint. The final area is 53.19% within RGB tolerance and 45.95% necessarily outside for this candidate. This is one centroid-proposed palette and cut, not an optimized global bound. At 0.85 mm voxel pitch the CC0 potion bounded interface repair has source-to-prepared p95 1.796 mm against 1.5 mm. Parrot and panda measure 3.545 and 8.851 mm. The chest exceeded the 55 s diagnostic limit.
 
+At 0.52 mm the potion's bounded interface candidate has source-to-candidate p95 of 2.376 mm (1,200 audit samples). All 67 above-limit samples belong to the island with clean face anchor 54. None was a first hit in 26 tested directions. This is sampled visibility evidence, not proof of complete burial.
+
 Run `python -m pytest -q tests/test_mip_bounds.py`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aexperiment%2Frefine-mip-palette-bounds)
 
 ## Measure authored atlas bounds at a print-scale reference
