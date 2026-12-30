@@ -1,0 +1,39 @@
+# Release readiness
+
+The 1.0 target is a locally run, open-source tool that produces separate single-color solids with a verified assembly path. The current supported export is a two-color axial split. The multicolor selection and pocket tools report experimental digital evidence. The latest published version is [v0.5.0-beta.1](https://github.com/Vkobblet/ColorSplit-3D/releases/tag/v0.5.0-beta.1).
+
+## Repository audit
+
+The review starts at `8cdf01740eec5a3a0ecf47ce4f243700cbc79194` ([PR #210](https://github.com/Vkobblet/ColorSplit-3D/pull/210), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52766773568)). That snapshot is 204 commits ahead of `origin/main` at `3aa9de8` and 178 commits ahead of the published beta. Review the existing PR stack and integration order before selecting a release source. Older PRs #2, #4, #6, #25, #40 and #41 target main and need reconciliation with the verified stack.
+
+| Area | Evidence on the audited stack | Remaining work |
+| --- | --- | --- |
+| Import and color | `io.py`, `gltf_uv.py` and `texture_samples.py` load supported geometry and validate bounded texture cases with regression controls. | Expand licensed texture/alpha controls for issues #32, #34, #37 and #44; report per-region retention and refusals. |
+| Geometry and assembly | `engine.py` verifies the axial split. `body_audit.py`, `clearance_pocket.py` and the inlay/assembly modules expose separate checks of component repair, clearance and extraction. | Qualify general multicolor export against the fixed holdout in #24 and cover oblique seams and thin features in #29 and #33. Digital checks need separate physical fit measurements. |
+| Export | `export.py` reopens STL and indexed 3MF and checks assembled placement. The independent audit now checks assigned colors and geometry from the resulting files. | Confirm color mapping, orientation, support and layer results in each target slicer. Keep print files and the assembly reference distinct in #30. |
+| Performance and desktop | CLI timing and peak-memory collection exist in the benchmark runner. The Qt desktop moves model operations to a worker and previews source and parts. | Profile slow and refused models, reproduce resource spikes, and add cancellation/progress at safe operation boundaries. Review viewport performance and complete English/Russian UI coverage. |
+| Packaging | Hosted Windows runs exercise a portable executable and Qt offscreen. The development ZIP now requires a successful independent audit at both required design-nozzle settings, with a ZIP checksum and source revision. | Artifact dependencies are resolved from ranges. Pin a reviewed release environment, verify dependency notices and Qt redistribution requirements, and qualify an installer and portable ZIP on clean Windows 11 and Windows 10 systems. |
+
+## Order of work
+
+1. **Verify outputs.** Run the hash-pinned corpus and independent round-trip audit on the proposed integration revision. Keep import failures, timeouts and refusals in the denominator. Preserve the file-level findings for each mode.
+2. **Qualify print preparation.** Use the same emitted files and versioned profiles for Bambu Studio, OrcaSlicer and PrusaSlicer, with separate 0.2 and 0.4 mm profiles. Record thin features, missing components and slicer warnings. Print the coupon and test the actual A1 assembly separately when a printer is available.
+3. **Expand safe acceptance.** Improve one documented failure class at a time. Compare matched inputs, scale and settings for Meshcast, Audja and Meshy when authorized access exists, tracking unavailable trials explicitly. Reuse the four component studies in [Upstream experiments](UPSTREAM_COMPARISON.md) for the behaviors they measured.
+4. **Reduce wait and failure recovery.** Use wall time and peak RAM on the same fixtures, then verify cancellation and progress with real desktop jobs. Finish bilingual user-facing strings and controls.
+5. **Qualify distribution.** Review integration, freeze and inventory dependencies, verify release builds twice, and test fresh install, launch, import, export and uninstall on clean systems. Publish only after the stable criteria and maintainer authorization are recorded.
+
+Previously recorded Bambu Studio and OrcaSlicer digital results used a matched BoxTextured bundle. They cover one positive control and do not qualify PrusaSlicer, physical printing, or general color mapping. See the [benchmark evidence](../benchmarks/README.md#digital-a1-check-19-december-2026).
+
+## Development build notes
+
+Download the workflow artifact, then verify the inner portable ZIP using the adjacent checksum. In PowerShell:
+
+```powershell
+$expected = (Get-Content .\ColorSplit-3D-win-x64.zip.sha256).Split(' ')[0]
+$actual = (Get-FileHash .\ColorSplit-3D-win-x64.zip -Algorithm SHA256).Hash
+if ($actual -ne $expected) { throw 'ZIP checksum mismatch' }
+```
+
+Check `SOURCE-COMMIT.txt` against the workflow run. Extract the entire ZIP into a folder, launch `ColorSplit-3D.exe`, open the source model, analyze it and save to a new ZIP path. Inspect the result's `report.json`. Use the separate files under `print/` for slicer jobs and the assembly 3MF as a reference. Use the coupon with the same profile and material before printing a model.
+
+For a reproducible issue report, include the commit or artifact checksum, Windows edition or Linux distribution, input format, exact settings, refusal or error, and slicer version and profile if applicable. Attach a redistributable minimal example or a synthetic equivalent. [Report an issue](https://github.com/Vkobblet/ColorSplit-3D/issues/new).

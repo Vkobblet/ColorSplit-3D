@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Release qualification and independent color audit
+
+Base `8cdf01740eec5a3a0ecf47ce4f243700cbc79194` ([PR #210](https://github.com/Vkobblet/ColorSplit-3D/pull/210), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52766773568), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52766771108/artifacts/18247058550)). Two synthetic wrong-color bundles previously passed independent audit. Assigned object colors and indexed part colors are now verified. Portable Windows CI checks reopened positive-control exports at both design-nozzle settings and records the inner ZIP checksum and source revision. See [release readiness](docs/RELEASE_READINESS.md) and [candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Arelease%2Fverify-portable-exports).
+
+Kenney CC0 giraffe group 4 -Z, eight bands, 65 mm and a 0.25 mm gap: 0.52 mm pitch removes 731.843618 mm³ over 6.365585 mm. At 0.85 mm it removes 765.985975 mm³ over 6.490585 mm. Both measure zero swept and seated overlap.
+
 ## Refuse malformed GLB mesh and primitive entries
 
 Base `1f8478be273e13055d07dbffe71ce76a30bd056a` ([PR #209](https://github.com/Vkobblet/ColorSplit-3D/pull/209), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52756506691), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52756505803/artifacts/18243237618)). Synthetic GLB mesh and primitive arrays containing null elements caused uncaught AttributeError in split and inspect. The shared importer now checks array and entry types and returns actionable JSON errors through both commands. Run `python -m pytest -q tests/test_io.py -k invalid_gltf_mesh_entries`.

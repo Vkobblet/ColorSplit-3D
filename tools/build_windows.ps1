@@ -31,13 +31,25 @@ try {
 
         python -c "from benchmarks.controls import generate; from pathlib import Path; import sys; generate(Path(sys.argv[1]))" $tmp
         if ($LASTEXITCODE -ne 0) { throw "Could not generate the positive-control model ($LASTEXITCODE)" }
-        $archive = Join-Path $tmp 'check.zip'
-        & $app split (Join-Path $tmp 'control__stacked-two.glb') --output $archive
-        if (($LASTEXITCODE -ne 0) -or (-not (Test-Path -LiteralPath $archive))) {
-            throw 'Packaged executable did not export the positive-control bundle'
+        foreach ($nozzle in @('0.2', '0.4')) {
+            $archive = Join-Path $tmp "check-$nozzle.zip"
+            & $app split (Join-Path $tmp 'control__stacked-two.glb') --nozzle $nozzle --output $archive
+            if ($LASTEXITCODE -ne 0) { throw "Packaged export failed for the $nozzle mm control" }
+
+            $auditJson = python -m benchmarks.verify_exports --bundle $archive
+            if ($LASTEXITCODE -ne 0) {
+                $auditJson | Write-Output
+                throw "Independent bundle audit failed for the $nozzle mm control"
+            }
+            $audit = $auditJson | ConvertFrom-Json
+            $expectedColors = @('#327CE7', '#EE4238')
+            $colorDiff = Compare-Object $expectedColors @($audit.assembly_colors)
+            if ($colorDiff) {
+                $auditJson | Write-Output
+                throw "Packaged export changed the control's assembly colors at $nozzle mm"
+            }
+            Write-Output "Verified the $nozzle mm control's exported solids and colors"
         }
-        python -m zipfile -t $archive
-        if ($LASTEXITCODE -ne 0) { throw "Invalid positive-control bundle ($LASTEXITCODE)" }
         Copy-Item -LiteralPath $portable -Destination ./dist/ColorSplit-3D-win-x64.zip -Force
     } finally {
         Remove-Item -LiteralPath $tmp -Recurse -Force

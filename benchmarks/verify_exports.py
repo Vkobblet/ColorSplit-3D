@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Round-trip audit of exported STL and 3MF, independent of engine report."""
-import argparse, io, json, zipfile
+import argparse, io, json, re, zipfile
 from pathlib import Path, PurePosixPath
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
@@ -37,25 +37,42 @@ def read_indexed_model(payload, object_count):
     if model.get("unit") != "millimeter" or any("transform" in item.attrib for item in items):
         raise ValueError("expected millimeter 3MF meshes without build transforms")
 
+    materials = {group.get("id"): [entry.get("displaycolor") for entry in group.findall("c:base", NS)]
+                 for group in model.findall("c:resources/c:basematerials", NS)}
     meshes = {}
+    colors = {}
     for object_id in build_ids:
         obj = by_id[object_id]
         name = obj.get("name")
         mesh = obj.find("c:mesh", NS)
         if not name or name in meshes or mesh is None:
             raise ValueError("expected unique named 3MF meshes")
+        triangles = mesh.findall("c:triangles/c:triangle", NS)
+        if any({"pid", "p1", "p2", "p3"} & face.attrib.keys() for face in triangles):
+            raise ValueError(f"expected a single object-level color for {name}")
+        try:
+            index = int(obj.attrib["pindex"])
+            palette = materials[obj.attrib["pid"]]
+            if not 0 <= index < len(palette):
+                raise ValueError("material index out of bounds")
+            color = palette[index]
+            if color is None or re.fullmatch(r"#[0-9A-Fa-f]{6}", color) is None:
+                raise ValueError("invalid RGB color")
+        except (KeyError, ValueError) as exc:
+            raise ValueError(f"invalid 3MF color assignment in {name}") from exc
+        colors[name] = color.upper()
         try:
             vertices = np.array([[float(v.attrib[axis]) for axis in ("x", "y", "z")]
                                  for v in mesh.findall("c:vertices/c:vertex", NS)])
             faces = np.array([[int(f.attrib[index]) for index in ("v1", "v2", "v3")]
-                              for f in mesh.findall("c:triangles/c:triangle", NS)])
+                              for f in triangles])
         except (KeyError, ValueError) as exc:
             raise ValueError(f"invalid 3MF coordinates or indices in {name}") from exc
         if (not len(vertices) or not len(faces) or not np.all(np.isfinite(vertices))
                 or faces.min() < 0 or faces.max() >= len(vertices)):
             raise ValueError(f"invalid 3MF geometry in {name}")
         meshes[name] = tr.Trimesh(vertices=vertices, faces=faces, process=False)
-    return model, meshes
+    return meshes, colors
 
 
 def audit(bundle):
@@ -65,19 +82,23 @@ def audit(bundle):
         members = [PurePosixPath(name) for name in archive.namelist()]
         part_files = [path for path in members if path.parent == PurePosixPath("print")
                       and path.suffix.lower() in {".stl", ".3mf"}]
-        model, assembly = read_indexed_model(archive.read("assembly.3mf"), 2)
+        assembly, colors = read_indexed_model(archive.read("assembly.3mf"), 2)
         if len(part_files) != 2 or {path.stem for path in part_files} != assembly.keys():
             raise ValueError("expected one print file for each of the two named assembly parts")
 
         paths_by_name = {path.stem: path for path in part_files}
         print_parts = {}
+        indexed_colors = {}
         coupons = {}
         for name in assembly:
             path = paths_by_name[name]
             payload = archive.read(str(path))
             if path.suffix.lower() == ".3mf":
-                _, indexed = read_indexed_model(payload, 1)
-                mesh = next(iter(indexed.values()))
+                indexed, part_colors = read_indexed_model(payload, 1)
+                if name not in indexed:
+                    raise ValueError(f"indexed print object must be named {name}")
+                mesh = indexed[name]
+                indexed_colors[name] = part_colors[name]
             else:
                 mesh = tr.load_mesh(io.BytesIO(payload), file_type="stl", process=True)
             print_parts[str(path)] = mesh_stats(mesh)
@@ -87,7 +108,6 @@ def audit(bundle):
                 mesh = tr.load_mesh(io.BytesIO(archive.read(str(path))), file_type="stl", process=True)
                 coupons[str(path)] = mesh_stats(mesh)
 
-    colors = [base.get("displaycolor") for base in model.findall(".//c:basematerials/c:base", NS)]
     assembly_stats = [mesh_stats(mesh) for mesh in assembly.values()]
     overlap = None
     if all(is_closed_solid(stats) for stats in assembly_stats):
@@ -100,13 +120,17 @@ def audit(bundle):
     return {
         "print_parts": print_parts,
         "print_stl": stl_info | coupons,
-        "assembly_colors": colors,
-        "assembly_units": model.get("unit"),
+        "assembly_colors": list(colors.values()),
+        "assembly_colors_by_part": colors,
+        "indexed_print_colors_by_part": indexed_colors,
+        "assembly_units": "millimeter",
         "assembly_parts": assembly_stats,
         "assembled_overlap_volume_mm3": overlap,
         "print_assembly_volume_difference_mm3": deltas,
         "stl_3mf_volume_difference_mm3": [delta for name, delta in deltas.items() if name in stl_info],
-        "verified": len(set(colors) - {None}) == 2 and overlap is not None and overlap <= 1e-4
+        "verified": len(set(colors.values())) == 2
+                    and all(colors[name] == color for name, color in indexed_colors.items())
+                    and overlap is not None and overlap <= 1e-4
                     and all(delta <= .1 for delta in deltas.values())
                     and all(is_closed_solid(stats) for stats in [*print_parts.values(), *coupons.values()]),
         "limit": "Digital volume check after export; not proof of insertion path or physical fit.",
@@ -119,8 +143,16 @@ def is_closed_solid(stats):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('benchmark_dir',type=Path);a=p.parse_args()
-    base=a.benchmark_dir
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path, help="Benchmark results directory or bundle ZIP with --bundle")
+    parser.add_argument("--bundle", action="store_true", help="Audit one export and print its JSON report")
+    args = parser.parse_args()
+    if args.bundle:
+        result = audit(args.path)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return 0 if result["verified"] else 1
+
+    base = args.path
     j=json.loads((base/'results.json').read_text())
     rows=[]
     for item in j['results']:
