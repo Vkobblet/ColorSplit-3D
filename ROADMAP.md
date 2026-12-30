@@ -1,5 +1,7 @@
 # ColorSplit 3D roadmap
 
+- The potion needs both complete shape evidence and a better color partition. Separate palette feasibility from axial cut feasibility on the same texture reference.
+
 - The shield palette probe rejects 45.95% of the surface at the evaluated cut. Investigate the potion's near-threshold geometry repair for the next native-atlas candidate.
 
 - All-level color validation can certify mipmapped vertex-masked faces. Native, single-atlas holdout models need a separate print-scale reference before evaluating an export mode.

@@ -113,3 +113,12 @@ python -m benchmarks.mip_bounds /path/to/mini-dungeon__shield-round.glb --size 6
 ```
 
 The cut uses glTF world axes, centered on the model bounding box and scaled to the requested size. Palette colors apply below and above the cut, respectively. Proven areas have every RGB value within distance 24 of the assigned color. Excluded areas cannot meet that limit under the diagnostic reference. Ambiguous pieces are subdivided to the chosen depth. Coplanar faces and remaining ambiguous pieces count as unresolved. The reference covers nearest and bilinear magnification when the GLB leaves the filter unspecified. These are area bounds for a specific candidate, independent of the strict export gates.
+
+### Full-surface deviation on sampled outlier islands
+
+```sh
+python -m colorsplit inspect /path/to/mini-dungeon__potion.glb --size 65 --repair-pitch 0.52 \
+  --check-visible-deviation --check-deviation-surface
+```
+
+The optional surface check classifies area on up to five islands with above-limit samples per group. A ball around each triangle bounds its distance to the candidate boundary. It can certify complete interior coverage, proximity within the shape limit, or an exterior patch beyond the limit. Ambiguous patches are subdivided within the work budget, with remaining area reported as unresolved. Other islands still require separate qualification. This diagnostic does not change shape acceptance or export.
