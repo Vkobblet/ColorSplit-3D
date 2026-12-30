@@ -258,3 +258,28 @@ def test_split_reports_corrupt_3mf_compression(tmp_path, capsys):
     assert "Cannot load 3MF model" in report["reason"]
     assert not output.out
     assert not destination.exists()
+
+
+@pytest.mark.parametrize("document", [[], {"asset": None}])
+@pytest.mark.parametrize("suffix", ["glb", "gltf"])
+def test_cli_refuses_invalid_gltf_metadata(tmp_path, capsys, document, suffix):
+    from colorsplit.cli import main
+
+    metadata = json.dumps(document).encode()
+    if suffix == "glb":
+        metadata += b" " * (-len(metadata) % 4)
+        metadata = struct.pack(
+            "<4sIIII", b"glTF", 2, 20 + len(metadata), len(metadata), 0x4E4F534A,
+        ) + metadata
+    source = tmp_path / f"invalid.{suffix}"
+    source.write_bytes(metadata)
+    destination = tmp_path / "output.zip"
+
+    assert main(["split", str(source), "-o", str(destination)]) == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.err) == {
+        "status": "error",
+        "reason": "glTF metadata must contain an asset object.",
+    }
+    assert not captured.out
+    assert not destination.exists()
