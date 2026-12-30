@@ -349,7 +349,9 @@ def _embedded_webp_glb(gl, data, suffix):
 
 def _gl(path, data, suffix, *, geometry_only=False,capture_uv=False):
     gl = _gl_header(data,suffix)
-    if str(gl.get("asset",{}).get("version","")).split(".")[0]!="2":
+    if not isinstance(gl, dict) or not isinstance(gl.get("asset"), dict):
+        raise ValueError("glTF metadata must contain an asset object.")
+    if str(gl["asset"].get("version", "")).split(".")[0] != "2":
         raise ValueError("Only glTF 2.x is supported")
     warnings = ["glTF scene coordinates converted from meters/Y-up to millimeters/Z-up."]
     used = list(gl.get("extensionsUsed",[]))
