@@ -1,5 +1,8 @@
 # Changelog
 
+- Verify assigned assembly and indexed print colors in the independent bundle audit.
+- Gate Windows development ZIPs on independent export checks for 0.2 and 0.4 mm design nozzles, and include a ZIP checksum and source commit.
+
 - Report malformed glTF mesh and primitive arrays as model-load errors.
 
 - Report invalid GLB and glTF asset metadata as a model-load error.
