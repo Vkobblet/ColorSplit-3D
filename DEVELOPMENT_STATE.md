@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Require finite buried-cap clearance
+
+Base `e0809700f2cc6a476d6586b9166c2977ab4ae755` ([PR #204](https://github.com/Vkobblet/ColorSplit-3D/pull/204), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52708822886), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52708821118/artifacts/18224145750)). A synthetic cap spanning a slot in a concave host was accepted when the proximity backend returned infinite distances for the tested interior centers. The cap check now rejects nonfinite distance measurements before comparing clearance. Run `python -m pytest -q tests/test_engine.py -k buried_cap_requires_clearance`.
+
+At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the Kenney CC0 giraffe group 4 -Z cut removes 775.099332 mm³ with six bands and 765.985975 mm³ with eight bands. Both travel 6.490585 mm with zero measured swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Frefuse-nonfinite-buried-cap-clearance)
+
 ## Report unavailable inlay host measurements
 
 Base `82bc44db71413a3c478a4d9010493e5979a60162` ([PR #203](https://github.com/Vkobblet/ColorSplit-3D/pull/203), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52700872278), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52700872504/artifacts/18219743418)). A synthetic two-inlay trial aborted on ValueError and RuntimeError from the host proximity query. It now returns host_surface_measurement_unavailable, a null distance and no geometry for the candidate. Run `python -m pytest -q tests/test_local_inlays.py -k unavailable_host_surface_measurement`.

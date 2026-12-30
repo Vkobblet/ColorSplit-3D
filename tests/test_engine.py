@@ -623,14 +623,21 @@ def test_voxel_refinement_can_trade_error_between_directions(limit, accepts, tmp
         assert json.loads(bundle.read("report.json"))["assembly_roundtrip"]["overlap_mm3"] == 0
 
 
-@pytest.mark.parametrize("attachment_x,slot_xy,expect_union", [
-    (-5., (1.6, .25), True),
-    (0., (1.6, .25), False),  # The pocket crosses the cap.
-    (0., (3.75, 3.75), True),  # One small corner needs deeper certification.
-    (0., (3.72, 3.72), False),  # A closer pocket exhausts the added depth.
+@pytest.mark.parametrize("attachment_x,slot_xy,expect_union,unmeasured", [
+    (-5., (1.6, .25), True, False),
+    (0., (1.6, .25), False, False),  # The pocket crosses the cap.
+    (0., (3.75, 3.75), True, False),  # One small corner needs deeper certification.
+    (0., (3.72, 3.72), False, False),  # A closer pocket exhausts the added depth.
+    (0., (1.6, .25), False, True),
 ])
-def test_buried_cap_requires_clearance_from_concave_host_boundary(attachment_x, slot_xy, expect_union):
+def test_buried_cap_requires_clearance_from_concave_host_boundary(
+    monkeypatch, attachment_x, slot_xy, expect_union, unmeasured,
+):
+    from colorsplit import engine
     from colorsplit.engine import _bool, _buried_interface_union, _one
+
+    if unmeasured:
+        monkeypatch.setattr(engine, "_closest", lambda mesh, points: (np.full(len(points), np.inf), None))
 
     body = tr.creation.box([24, 24, 30]).apply_translation([0, 0, 15])
     slot = tr.creation.box([1.4, 1.4, 32]).apply_translation([*slot_xy, 15])

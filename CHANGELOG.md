@@ -1,5 +1,7 @@
 # Changelog
 
+- Require finite surface distances before certifying a concave buried cap.
+
 - Report an unavailable host surface measurement when an inlay proximity query raises a geometry error.
 
 - Keep the closed-fill voxel candidate when any sampled comparison distance is nonfinite.
