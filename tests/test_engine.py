@@ -1184,3 +1184,34 @@ def test_voxel_screen_keeps_closing_fallback_on_nonfinite_distance(monkeypatch, 
 
     source = color_block().mesh
     assert not engine._voxel_fill_is_closer(source, source.copy(), source.copy())
+
+
+def test_bundle_removes_destination_after_close_failure(monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from pathlib import Path
+
+    result = split(color_block(), Config(samples=1024))
+    assert result.report["status"] == "accepted"
+    destination = tmp_path / "retry.zip"
+    open_path = Path.open
+
+    @contextmanager
+    def fail_on_close(path, mode):
+        with open_path(path, mode) as handle:
+            yield handle
+        raise OSError("Injected destination flush error")
+
+    def open_with_failure(path, mode="r", *args, **kwargs):
+        if path == destination and mode == "xb":
+            return fail_on_close(path, mode)
+        return open_path(path, mode, *args, **kwargs)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(Path, "open", open_with_failure)
+        with pytest.raises(OSError, match="Injected destination flush error"):
+            write_bundle(result, destination)
+    assert not list(tmp_path.iterdir())
+
+    write_bundle(result, destination)
+    with zipfile.ZipFile(destination) as bundle:
+        assert bundle.testzip() is None

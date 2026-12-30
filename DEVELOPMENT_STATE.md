@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Remove failed bundle output on close
+
+Base `2a06c5425db47d92beb3f57b6b3d4e05ab5d861b` ([PR #205](https://github.com/Vkobblet/ColorSplit-3D/pull/205), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52718203893), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52718202316/artifacts/18227397115)). An injected destination flush error left the output ZIP in place and blocked a retry. Export now cleans up the exclusively created destination when copying or closing fails. The regression verifies that a retry can write a readable ZIP to the same path. Run `python -m pytest -q tests/test_engine.py -k bundle_removes_destination`.
+
+At 65 mm, 0.85 mm repair pitch and a 0.25 mm gap, the pinned Kenney CC0 giraffe group 4 -Z cut removes 789.803578 mm³ with four bands, 775.099332 mm³ with six and 765.985975 mm³ with eight. All travel 6.490585 mm and measure zero swept and seated overlap. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fclean-up-incomplete-bundle-on-close)
+
 ## Require finite buried-cap clearance
 
 Base `e0809700f2cc6a476d6586b9166c2977ab4ae755` ([PR #204](https://github.com/Vkobblet/ColorSplit-3D/pull/204), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52708822886), [Windows ZIP](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52708821118/artifacts/18224145750)). A synthetic cap spanning a slot in a concave host was accepted when the proximity backend returned infinite distances for the tested interior centers. The cap check now rejects nonfinite distance measurements before comparing clearance. Run `python -m pytest -q tests/test_engine.py -k buried_cap_requires_clearance`.

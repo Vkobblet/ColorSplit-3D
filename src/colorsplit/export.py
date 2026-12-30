@@ -193,7 +193,7 @@ def _assembly_svg(result):
 
 
 def write_bundle(result,path):
-    """Atomically save an accepted print bundle, never export a refused result."""
+    """Save a verified print bundle without overwriting an existing file."""
     if result.report.get("status")!="accepted" or len(result.parts)!=2 or result.axis not in (0,1,2):
         raise ValueError("A refused result has no print bundle.")
     path=Path(path)
@@ -236,14 +236,14 @@ def write_bundle(result,path):
                 raise RuntimeError("Zip integrity verification failed.")
         # Exclusive destination protects an initial existing or concurrently created user file,
         # without requiring hardlinks (e.g. on FAT/removable Windows media).
-        with path.open("xb") as dest:
-            try:
-                with tmp.open("rb") as src:
-                    import shutil
-                    shutil.copyfileobj(src,dest)
-            except Exception:
-                dest.close();path.unlink(missing_ok=True)
-                raise
+        dest = path.open("xb")
+        try:
+            with dest as output, tmp.open("rb") as src:
+                import shutil
+                shutil.copyfileobj(src, output)
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
     finally:
         if tmp is not None:
             tmp.unlink(missing_ok=True)
