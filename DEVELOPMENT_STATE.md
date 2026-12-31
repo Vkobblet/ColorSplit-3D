@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Measure local inset color on an axial seam
+
+Base `8cdb8481fcb462782baab3aeb52a195075d11fc8` ([PR #219](https://github.com/Vkobblet/ColorSplit-3D/pull/219), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52907553009)). The print-scale diagnostic now assigns a fixed override swatch to the part of a selected node inside a box, keeping the axial palette outside it. Barycentric clipping certifies surface area without centroid-only decisions. A synthetic control verifies that the inset plus the remaining area sum to one, including faces lying on the box and the axial plane.
+
+Five local box trials on the 65 mm cat body each split the repaired volume into three closed solids with zero measured seated overlap. The best front inset, from (−17, −3.4, 29.8) to (17, 4, 31) mm in centered glTF coordinates, uses 6e7085 and reaches 90.60%/90.52% at 0.2/0.4 mm, compared with 89.17%/89.09% for the base seam. The best brow inset reaches 90.37%/90.29%. None qualifies the 95% target. The probe reports are in `../colorsplit-verification/release-baseline/cat-allocation-guard/`. Native export behavior is unchanged.
+
+A single four-swatch assignment to whole source faces certifies 95.25% and 95.16% at 0.2 and 0.4 mm before geometry. Its 48 shared seam edges separate 15 surface components after welding seams. The two yellow eye patches are planar and each has a single 24-vertex boundary enclosing 85.556 mm². Extruding their measured contours at depths of 0.65, 1.2 and 1.8 mm produces four closed solids including two body sections. Maximum seated overlap is at most 4.84e-7 mm³. At 1.2 mm the two inserts are about 90.91 mm³ each. PrusaSlicer 2.8.1 produced 17 layers at 0.1 mm layer height for each isolated insert at both nozzle sizes. The full per-face color partition still needs solid geometry, and the inset candidates still need a verified clearance and extraction path.
+
+Six targeted and 627 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. CI passed on Ubuntu and hosted Windows with Python 3.11 and 3.12. The stacked 65 mm GLB independently reopened its STL/3MF bundle with zero overlap. [PR #220](https://github.com/Vkobblet/ColorSplit-3D/pull/220) · [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52913806992)
+
 ## Localize excluded color at proposed seams
 
 Base `24f806ac42b90db9a8ed8a99ad662db83c2e3b58` ([PR #218](https://github.com/Vkobblet/ColorSplit-3D/pull/218), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52885391856)). The print-scale benchmark can select one scene node while retaining the source model center and scaling. With a fixed palette, it can list the faces with the largest definitely rejected surface area.

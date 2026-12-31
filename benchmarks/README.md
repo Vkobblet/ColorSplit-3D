@@ -116,6 +116,8 @@ The cut uses glTF world axes, centered on the model bounding box and scaled to t
 
 Add `--node leg-back-left --show-failures` to focus on one named scene node and list up to 20 source faces by definitely rejected area. This requires a palette. Face numbers are zero-based within the original node mesh. The face centers and cut retain the full-scene center, world axes and scale. Ranking uses only area proven outside tolerance.
 
+Use `--inset XMIN YMIN ZMIN XMAX YMAX ZMAX RGB` with a selected `--node` and axial palette to test a local override. The box uses the same centered world coordinates in millimeters as the axial offset. The swatch applies to the surface inside the closed box. The remaining surface retains the axial palette. This measures color coverage separately from solid generation and fit.
+
 ### Full-surface deviation on sampled outlier islands
 
 ```sh
