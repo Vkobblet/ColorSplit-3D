@@ -5,7 +5,7 @@
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "Candidate full suite running. The verified base passed 625 local tests.",
+    "full": "626 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. CI passed on Ubuntu and hosted Windows with Python 3.11 and 3.12.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -232,10 +232,12 @@
     "assembly_followup": "Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.",
     "cat_per_node_color": "The tested four swatches certify 59.06% and 59.09% of the surface with one swatch per source node. The corresponding upper bounds are 70.19% and 70.20% at 0.2 and 0.4 mm.",
     "prusa_stacked_control": "PrusaSlicer 2.8.1 CLI sliced both independent STLs at 0.2 and 0.4 mm, with 405/276 layers at 0.1 mm layer height, and listed both manifold objects in each assembly 3MF.",
-    "cat_color_seams": "Centered glTF Y trials certify 89.17%/89.09% on the body and 88.85% at both footprints on the rear-left leg. Both isolated splits produce closed positive solids with zero measured overlap. Leg faces 40 and 41 contribute 64.20 mm² of rejected sole area."
+    "cat_color_seams": "Centered glTF Y trials certify 89.17%/89.09% on the body and 88.85% at both footprints on the rear-left leg. Both isolated splits produce closed positive solids with zero measured overlap. Leg faces 40 and 41 contribute 64.20 mm² of rejected sole area. A full-width third slab on the body at centered glTF Y = 12, 14 or 16 mm worsens certified coverage to 69.13%, 72.33% or 74.83% at 0.4 mm. All three slab trials have zero measured seated overlap, confirming that a more localized seam is needed for this palette.",
+    "cat_sole": "A third swatch (4d505e) on a closed sole raises the isolated leg result to 96.47% at 0.50 mm, 95.72% at 0.60 mm and 95.35% at 0.65 mm, at both footprints. A 0.70 mm sole gives 94.96%. All four trials produce three closed solids and zero measured seated overlap. PrusaSlicer 2.8.1 generated six 0.1 mm layers from the flat 0.65 mm experimental sole at both nozzle sizes. This validates isolated slicing. Fitting the sole and exporting the original cat remain unresolved.",
+    "cat_sole_followup": "Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Trial a closed third-color sole on the pinned cat's leg-back-left. Run `python -m benchmarks.mip_bounds ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb --node leg-back-left --show-failures --axis y --cut-mm -27.844147761243235 --palette 7e8298 6e7085`. Faces 40 and 41 contribute 32.10 mm² each of rejected area on the sole; probe a thin closed Y slab assigned the existing 4d505e swatch. For the body, inspect faces 169, 226, 227 and 170 near Y 14–16 mm for a separate localized seam. Qualify colors at 0.2 and 0.4 mm and keep geometry, clearance and extraction evidence separate.",
+  "next_step": "Investigate a local body seam on the pinned cat. Reproduce the rejected patch coordinates with `python -m benchmarks.mip_bounds ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb --node body --show-failures --axis y --cut-mm -4.828390035856633 --palette 6e7085 7e8298`. Start with faces 169, 226, 227 and 170 near Y 14–16 mm, using their face geometry to bound a symmetric inset or nonplanar seam. Require closed parts and verify both footprints.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -249,5 +251,8 @@
     "pull_request": 218,
     "commit": "24f806ac42b90db9a8ed8a99ad662db83c2e3b58",
     "pr_ci": 52885391856
-  }
+  },
+  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/219",
+  "tested_commit": "5dd4ece42ada258b6aae0cbe5d7ab8d6445672cb",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52907112848"
 }
