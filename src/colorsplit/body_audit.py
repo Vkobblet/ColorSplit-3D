@@ -177,7 +177,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
     scale = target_mm / max(extent)
     origin = np.array([*((bounds.min(axis=0) + bounds.max(axis=0)) / 2)[:2], bounds[:, 2].min()])
     cfg = Config(repair=repair_pitch_mm is not None, repair_pitch_mm=repair_pitch_mm or .85)
-    results, candidates, assembly_sources = [], {}, []
+    results, candidates, sources = [], {}, {}
     for idx, imported in enumerate(groups, 1):
         m = imported.copy()
         m.apply_translation(-origin)
@@ -234,8 +234,8 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                                 piece, m.triangles[faces], cfg.max_shape_error_mm, budget=budget,
                             )
                 candidates[idx] = piece
-                if check_assembly:
-                    assembly_sources.append(m)
+                if check_assembly or (joint_pair is not None and idx in joint_pair):
+                    sources[idx] = m
         results.append(out)
     # Positional overlap only; this deliberately does not claim an insertion path.
     overlaps = []
@@ -270,7 +270,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             )
         else:
             try:
-                trial = audit_assembly(list(candidates.values()), sources=assembly_sources)
+                trial = audit_assembly(list(candidates.values()), sources=list(sources.values()))
                 report["assembly_trial"] = trial
                 report["assembly_checked"] = bool(trial.get("tested_directions"))
             except (ValueError,RuntimeError) as e:
@@ -279,11 +279,14 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
         missing = [unavailable[group] for group in joint if group in unavailable]
         if missing:
             raise ValueError("No single solid candidate for joint source groups: " + ", ".join(missing) + ".")
+        directions = fit_pocket_directions(
+            candidates[base], candidates[insert], gap=joint_gap, bands=joint_bands,
+            direction=joint_direction, original_overlap_mm3=joint_overlap,
+            sources=(sources[base], sources[insert]),
+        )
         report["pocket_trial"] = {
-            "host_group":base, "insert_group":insert, "other_groups_checked":False,
-            "surface_fidelity_checked":False, "physically_printed":False,
-            "directions":fit_pocket_directions(candidates[base], candidates[insert], gap=joint_gap,
-                                               bands=joint_bands, direction=joint_direction,
-                                               original_overlap_mm3=joint_overlap),
+            "host_group": base, "insert_group": insert, "other_groups_checked": False,
+            "surface_fidelity_checked": any("host_shape_deviation" in trial for trial in directions),
+            "physically_printed": False, "directions": directions,
         }
     return report

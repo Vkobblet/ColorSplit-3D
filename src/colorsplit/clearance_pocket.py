@@ -4,7 +4,8 @@ import numpy as np
 from scipy.spatial import ConvexHull, QhullError
 import trimesh
 
-from .engine import _bool, _intersect, _one, _positive
+from .assembly_audit import _shape_p95
+from .engine import Config, _bool, _intersect, _one, _positive, _sample
 
 DIRECTIONS = ("+X", "-X", "+Y", "-Y", "+Z", "-Z")
 _EPS_VOLUME = 1e-5
@@ -106,8 +107,8 @@ def fit_pocket(base, insert, direction, *, gap=.25, removal_budget=_DEFAULT_REMO
 
 
 def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None,
-                          original_overlap_mm3=_OVERLAP_NOT_SUPPLIED):
-    """Report axial trials. A supplied None records an unavailable measurement."""
+                          original_overlap_mm3=_OVERLAP_NOT_SUPPLIED, sources=None):
+    """Report axial trials and optionally gate pair clearance on source shape."""
     validate_joint_options(gap=gap, bands=bands, direction=direction)
     directions = DIRECTIONS if direction is None else (direction,)
     _validate_joint_solids(base, insert, _DEFAULT_REMOVAL_BUDGET)
@@ -118,16 +119,38 @@ def fit_pocket_directions(base, insert, *, gap=.25, bands=1, direction=None,
         except (ValueError, RuntimeError):
             overlap = None
     trials = []
+    host_samples = insert_deviation = None
+    limit = Config().max_shape_error_mm
     for axis in directions:
         try:
-            result, _ = _fit_direction(base, insert, axis, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)
+            result, host = _fit_direction(base, insert, axis, overlap, gap, _DEFAULT_REMOVAL_BUDGET, bands, False)
         except (ValueError, RuntimeError) as error:
             reason = "pocket_hull_failed" if isinstance(error, QhullError) else "pocket_geometry_backend_failed"
             result = dict(direction=axis, envelope_mode="banded_convex", requested_gap_mm=gap,
                           envelope_bands=bands, passed=False, original_overlap_mm3=overlap,
                           reason=reason, host_removal_budget_fraction=_DEFAULT_REMOVAL_BUDGET)
+        if sources is not None and result["passed"]:
+            host_source, insert_source = sources
+            if host_samples is None:
+                host_samples = _sample(host_source, 1200, 1216)[0]
+                insert_deviation = _pocket_deviation(insert_source, insert, _sample(insert_source, 1200, 1216)[0])
+            host_deviation = _pocket_deviation(host_source, host, host_samples)
+            distances = (*host_deviation.values(), *insert_deviation.values())
+            result.update(pair_clearance_passed=True, shape_limit_mm=limit,
+                          host_shape_deviation=host_deviation, insert_shape_deviation=insert_deviation)
+            if any(value is None for value in distances):
+                result.update(passed=False, reason="pocket_shape_measurement_unavailable")
+            elif max(distances) > limit:
+                result.update(passed=False, reason="pocket_shape_deviation_exceeded")
         trials.append(result)
     return trials
+
+
+def _pocket_deviation(source, candidate, source_samples):
+    return {
+        "source_to_candidate_p95_mm": _shape_p95(candidate, source_samples),
+        "candidate_to_source_p95_mm": _shape_p95(source, _sample(candidate, 1200, 4637)[0]),
+    }
 
 
 def validate_joint_options(*, gap, bands, direction=None):
