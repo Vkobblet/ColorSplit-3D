@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Require source shape after a clearance pocket
+
+Base `3e19997c827ce8ec1d8a4ee5c6d4f8d1bfb0dd57` ([PR #217](https://github.com/Vkobblet/ColorSplit-3D/pull/217), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52877658322)). The pocket diagnostic now checks both parts against their normalized source surfaces after confirming continuous pair clearance. It preserves the pair clearance evidence and refuses when either directed sampled p95 exceeds 1.5 mm or a distance is unavailable. A synthetic 40 × 20 × 20 mm host has a collision-free channel that removes only 2.86% of its volume but produces a reverse p95 of 7.735 mm. The CLI still reports pair geometry only.
+
+On the SHA-pinned 65 mm cat, group 4 overlaps the partly allocated host by 19.0885 mm³ out of 25.5885 mm³. Its center is 0.1755 mm from the first host surface along −Y. The existing pocket solver certifies the isolated original 1/4 pair at a 0.85 mm repair pitch, with host p95 0.7889/0.7667 mm and zero swept overlap. With the four leg interfaces and the 0.45 mm host, −Y removes 66.214 mm³ at 0.25 mm gap and eight bands. The swept envelope is clear against all five other parts, but host p95 rises to 1.4790/1.8236 mm. A face-prism pocket removes just 44.533 mm³ in the same direction and still fails at 1.4790/2.1313 mm. The best +X trial at a 0.10 mm gap reaches 1.4790/1.5274 mm. +Y crosses a neighbor and +Z disconnects the host in the banded trials. The fixture, probes and JSON are under `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
+Targeted pocket, body, assembly and face-sweep tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aexperiment%2Fcat-group4-access)
+
 ## Guard shape during assembly overlap allocation
 
 Base `e1b9e4f9289125c3041b220f495f7ff49b939c95` ([PR #216](https://github.com/Vkobblet/ColorSplit-3D/pull/216), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52868884589)). A collision-free Boolean trim could proceed to extraction testing with large surface loss. The audit now tries another priority when either directed sampled p95 against the original normalized source exceeds 1.5 mm or a measurement is unavailable. It reports the measurements or nulls and skips extraction when all priorities fail. The extraction cap remains six solids.

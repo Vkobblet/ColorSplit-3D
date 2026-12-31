@@ -93,6 +93,7 @@ def test_scene_pocket_is_diagnostic_and_does_not_write_parts(tmp_path):
     assert rep["status"] == "diagnostic_only"
     assert not rep["print_files_exported"]
     assert not rep["pocket_trial"]["other_groups_checked"]
+    assert rep["pocket_trial"]["surface_fidelity_checked"]
     directions = rep["pocket_trial"]["directions"]
     assert [result["direction"] for result in directions] == list(DIRECTIONS)
     assert any(result["passed"] for result in directions)
@@ -157,7 +158,13 @@ def test_joint_audit_measures_original_overlap_once(tmp_path, monkeypatch):
     assert len(original_pairs) == 1
     base, insert = original_pairs[0]
     monkeypatch.setattr(clearance_pocket, "_intersect", intersect)
-    assert report["pocket_trial"]["directions"] == [fit_pocket(base, insert, d)[0] for d in DIRECTIONS]
+    for trial, direction in zip(report["pocket_trial"]["directions"], DIRECTIONS, strict=True):
+        expected, _ = fit_pocket(base, insert, direction)
+        clearance_passed = trial.get("pair_clearance_passed", False)
+        assert clearance_passed is expected["passed"]
+        assert {k: trial[k] for k in expected if k not in {"passed", "reason"}} == {
+            k: v for k, v in expected.items() if k not in {"passed", "reason"}
+        }
 
 
 @pytest.mark.parametrize("bands", [1, 6])
@@ -434,3 +441,34 @@ def test_banded_pocket_retries_failed_union_in_double_precision(monkeypatch, ret
     assert report["passed"] and host.is_volume
     assert report["swept_gap_envelope_intersection_mm3"] == 0
     assert report["assembled_overlap_mm3"] == 0
+
+
+
+def test_joint_refuses_collision_free_channel_that_exceeds_source_shape_limit():
+    from colorsplit.clearance_pocket import fit_pocket_directions
+
+    base = trimesh.creation.box(extents=[40, 20, 20])
+    insert = trimesh.creation.box(extents=[4, 4, 4])
+    pair, _ = fit_pocket(base, insert, "+X")
+    assert pair["passed"]
+    assert pair["swept_gap_envelope_intersection_mm3"] <= 1e-5
+
+    trial, = fit_pocket_directions(base, insert, direction="+X", sources=(base, insert))
+    assert trial["pair_clearance_passed"]
+    assert not trial["passed"]
+    assert trial["reason"] == "pocket_shape_deviation_exceeded"
+    assert trial["host_shape_deviation"]["source_to_candidate_p95_mm"] < 1.5
+    assert trial["host_shape_deviation"]["candidate_to_source_p95_mm"] > 1.5
+
+
+def test_joint_refuses_when_shape_measurement_is_unavailable(monkeypatch):
+    from colorsplit import clearance_pocket
+
+    base, insert = shapes()
+    monkeypatch.setattr(clearance_pocket, "_shape_p95", lambda *args: None)
+
+    trial, = clearance_pocket.fit_pocket_directions(base, insert, direction="+Z", sources=(base, insert))
+    assert trial["pair_clearance_passed"]
+    assert not trial["passed"]
+    assert trial["reason"] == "pocket_shape_measurement_unavailable"
+    json.dumps(trial, allow_nan=False)

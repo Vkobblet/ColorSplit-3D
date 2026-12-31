@@ -1,11 +1,11 @@
 {
-  "base_commit": "e1b9e4f9289125c3041b220f495f7ff49b939c95",
-  "branch": "fix/check-allocation-shape",
-  "scope": "Check directed shape deviation after overlap allocation and before extraction.",
+  "base_commit": "3e19997c827ce8ec1d8a4ee5c6d4f8d1bfb0dd57",
+  "branch": "experiment/cat-group4-access",
+  "scope": "Gate continuous pair pocket clearance on both parts' source shape.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "623 tests passed locally in 244.24 seconds. Hosted Ubuntu and Windows passed on Python 3.11 and 3.12.",
+    "full": "Full suite running; the verified base passed 623 local tests.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -226,10 +226,12 @@
     "allocation_shape": "Five synthetic cases cover retry after exposed geometry loss, refusal of both destructive orders, source deviation without overlap, nonfinite distances and failed distances.",
     "cat_allocation_guard": "At 65 mm and 0.85 mm pitch six priorities remove or disconnect a solid. The other two exceed 1.5 mm on group 1 (1.663/2.605 and 1.663/2.131 mm). Four leg cuts combine to 1.663/2.057 mm on the host. All sixteen host-versus-leg priority combinations with groups 4 and 5 first failed.",
     "allocation_roundtrip": "The stacked control at 65 mm passed bundle verification at 0.2 and 0.4 mm with two watertight solids and zero overlap. The pinned cat refused strict export (texture_sampling_unavailable).",
-    "cat_shared_planes": "At host pitch 0.52 mm, common horizontal cuts at 70% of overlap height produce seven single solids and maximum seated overlap 3.8594e-6 mm³. Host p95 is 1.5529/0.8419 mm and all other groups stay at or below 1.3566 mm. At 0.85 mm pitch, the common radial plane tilts also fail the host shape gate. At an exploratory 0.45 mm host pitch and 80% overlap height, the seven solids pass the sampled shape gate with host p95 1.4790/1.0378 mm, other groups at most 0.9894 mm and maximum seated overlap 7.4805e-6 mm³. Clearance and a complete extraction sequence remain unverified. Group 4 collides with the host at sampled positions on all six axial paths."
+    "cat_shared_planes": "At host pitch 0.52 mm, common horizontal cuts at 70% of overlap height produce seven single solids and maximum seated overlap 3.8594e-6 mm³. Host p95 is 1.5529/0.8419 mm and all other groups stay at or below 1.3566 mm. At 0.85 mm pitch, the common radial plane tilts also fail the host shape gate. At an exploratory 0.45 mm host pitch and 80% overlap height, the seven solids pass the sampled shape gate with host p95 1.4790/1.0378 mm, other groups at most 0.9894 mm and maximum seated overlap 7.4805e-6 mm³. Clearance and a complete extraction sequence remain unverified. Group 4 collides with the host at sampled positions on all six axial paths.",
+    "pocket_shape_gate": "87 targeted tests passed. A continuously clear synthetic channel fails at reverse host p95 7.735 mm despite 2.86% volume removal. An unavailable measurement also refuses.",
+    "cat_group4_access": "The original pair passes at 0.85 mm, 0.25 mm gap and −Y. After the leg cuts at 0.45 mm host pitch the same banded pocket clears all neighbor sweeps but host p95 1.4790/1.8236 mm fails. The +X 0.10 mm face-prism trial is still above the limit at 1.5274 mm."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Find an accessible interface for group 4 on the seven-solid cat trial. Reproduce all six witnessed axial collisions against the host with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-path.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.8`. First locate the group 4 cavity relative to the external host surface and the four leg cuts. Only trial routes leaving through a validated existing interface or through a verified bounded pocket. Keep all seven single solids, both directed p95 values at most 1.5 mm, and overlap at most 1e-5 mm³. Test continuous extraction and clearance before comparing against the four-color reference.",
+  "next_step": "Trial the four leg interfaces on hosts with a pre-cut group 4 pocket at a 0.25 mm gap, starting with the −Y eight-band route. Reproduce the co-dependent failure with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-quarter-gap.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.8`. Compare the spatial support of the new pocket and leg faces before choosing per-leg interface heights. Keep seven single solids, both directed p95 values at most 1.5 mm and seated overlap at most 1e-5 mm³, then verify the complete extraction sequence and the four-color print-scale reference.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -240,11 +242,8 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 216,
-    "commit": "e1b9e4f9289125c3041b220f495f7ff49b939c95",
-    "pr_ci": 52868884589
-  },
-  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/217",
-  "tested_commit": "809853a45f3be31e12e3ffaa5e9a334abd28bc3f",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52876854951"
+    "pull_request": 217,
+    "commit": "3e19997c827ce8ec1d8a4ee5c6d4f8d1bfb0dd57",
+    "pr_ci": 52877658322
+  }
 }
