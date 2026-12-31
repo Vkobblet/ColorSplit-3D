@@ -149,17 +149,23 @@ def check_reference(document):
     return sampler.get("magFilter") != 9729
 
 
-def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=3):
+def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=3, node=None, show_failures=False):
     if not np.isfinite(target_mm) or target_mm <= 0 or any(
         not np.isfinite(mm) or mm <= 0 for mm in footprints
     ):
         raise ValueError("Size and footprints must be finite and positive.")
+    if show_failures and (node is None or palette is None):
+        raise ValueError("Face detail requires a node and a palette.")
     raw = _read(path)
     nearest_mag = check_reference(_gl_header(raw, "glb"))
     scene = tr.load_scene(io.BytesIO(raw), file_type="glb", resolver={}, process=False)
     nodes = sorted(scene.graph.nodes_geometry)
     if not nodes or sum(len(scene.geometry[scene.graph[node][1]].faces) for node in nodes) > 100_000:
         raise ValueError("The diagnostic requires 1–100,000 triangles.")
+    if node is not None:
+        if node not in nodes:
+            raise ValueError(f"Unknown scene node: {node}")
+        nodes = [node]
     extent = float(scene.extents.max())
     if not np.isfinite(extent) or extent <= 0:
         raise ValueError("Model has no finite extent.")
@@ -216,12 +222,23 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
             }
             if palette is not None:
                 totals = np.zeros(3)
-                for corners, points, lod, face_area in zip(uv[valid], position[valid], lods, area[valid]):
+                failures = []
+                face_ids = np.flatnonzero(valid)
+                for face, corners, points, lod, face_area in zip(face_ids, uv[valid], position[valid], lods, area[valid]):
                     fractions, budget = palette_areas(
                         corners, None if axis is None else points[:, axis], cut, palette, levels, lod, depth, budget,
                         nearest_mag=nearest_mag,
                     )
                     totals += fractions * face_area
+                    if show_failures and fractions[1] > 0:
+                        failures.append({
+                            "face": int(face),
+                            "center_mm": points.mean(axis=0).tolist(),
+                            "outside_tolerance_mm2": float(fractions[1] * face_area),
+                        })
+                if show_failures:
+                    failures.sort(key=lambda row: (-row["outside_tolerance_mm2"], row["face"]))
+                    by_scale[str(mm)]["largest_rejected_faces"] = failures[:20]
                 by_scale[str(mm)]["palette_area_fractions"] = dict(zip(
                     ("certified", "outside_tolerance", "unresolved"), (totals / area[valid].sum()).tolist(),
                 ))
@@ -251,6 +268,9 @@ def main():
                         help="Six hex digits per color, below then above for a cut")
     parser.add_argument("--palette-only", action="store_true",
                         help="Allow any palette color at each surface patch, without testing a cut")
+    parser.add_argument("--node", help="Measure one named scene node in the original scene coordinates")
+    parser.add_argument("--show-failures", action="store_true",
+                        help="List up to 20 faces of the selected node by rejected area")
     parser.add_argument("--axis", choices="xyz", default="x")
     parser.add_argument("--cut-mm", type=float, default=0)
     parser.add_argument("--depth", type=int, default=3)
@@ -261,7 +281,7 @@ def main():
             palette = np.array([list(bytes.fromhex(color)) for color in args.palette], dtype=float)
         result = measure(args.glb, args.size, args.footprint or [.2, .4], palette=palette,
                          axis=None if args.palette_only else "xyz".index(args.axis),
-                         cut=args.cut_mm, depth=args.depth)
+                         cut=args.cut_mm, depth=args.depth, node=args.node, show_failures=args.show_failures)
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2, allow_nan=False))

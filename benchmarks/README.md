@@ -114,6 +114,8 @@ python -m benchmarks.mip_bounds /path/to/mini-dungeon__shield-round.glb --size 6
 
 The cut uses glTF world axes, centered on the model bounding box and scaled to the requested size. Palette colors apply below and above the cut, respectively. Proven areas have every RGB value within distance 24 of the assigned color. Excluded areas cannot meet that limit under the diagnostic reference. Ambiguous pieces are subdivided to the chosen depth. Coplanar faces and remaining ambiguous pieces count as unresolved. The reference covers nearest and bilinear magnification when the GLB leaves the filter unspecified. These are area bounds for a specific candidate, independent of the strict export gates.
 
+Add `--node leg-back-left --show-failures` to focus on one named scene node and list up to 20 source faces by definitely rejected area. This requires a palette. Face numbers are zero-based within the original node mesh. The face centers and cut retain the full-scene center, world axes and scale. Ranking uses only area proven outside tolerance.
+
 ### Full-surface deviation on sampled outlier islands
 
 ```sh

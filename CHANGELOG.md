@@ -1,5 +1,7 @@
 # Changelog
 
+- Diagnose print-scale color loss on one scene node and list the faces with the most rejected area.
+
 - Refuse diagnostic pockets that clear the paired part but exceed either directed source shape limit.
 
 - Check shape deviation in both directions before an overlap allocation can proceed to extraction testing.
