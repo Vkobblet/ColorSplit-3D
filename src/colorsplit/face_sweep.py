@@ -35,6 +35,13 @@ def face_envelope(moving, axes, top, gap, *, max_faces=1200):
     """
     if not .1<=gap<=.5 or not moving.is_volume:
         raise ValueError("Face sweep requires positive clearance and a closed solid.")
+    axes = np.asarray(axes, dtype=float)
+    if (axes.shape != (3, 3) or not np.isfinite(axes).all()
+            or not np.allclose(axes.T @ axes, np.eye(3), rtol=0., atol=1e-12)
+            or np.linalg.det(axes) <= 0):
+        raise ValueError("Face sweep requires a right-handed orthonormal frame.")
+    if not np.isfinite(top):
+        raise ValueError("Sweep top must be finite.")
     v=moving.vertices @ axes
     if not top>v[:,2].max():
         raise ValueError("Sweep top does not enclose the complete source solid.")

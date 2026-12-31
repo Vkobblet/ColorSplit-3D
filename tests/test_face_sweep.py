@@ -42,3 +42,14 @@ def test_sweep_catches_thin_midpath_obstruction_on_rotated_axis():
 def test_excess_triangle_count_cannot_silently_return_loose_envelope():
     with pytest.raises(ValueError,match="triangle budget"):
         face_envelope(u_shape(),_frame("+Z"),10.,.25,max_faces=1)
+
+
+@pytest.mark.parametrize("frame", [np.diag([.5, .5, 1.]), np.diag([-1., 1., 1.])])
+def test_face_sweep_refuses_frames_that_shrink_or_reflect_the_envelope(frame):
+    with pytest.raises(ValueError, match="right-handed orthonormal frame"):
+        face_envelope(box([2, 2, 2]), frame, 4., .25)
+
+
+def test_face_sweep_rejects_an_infinite_top_plane():
+    with pytest.raises(ValueError, match="top must be finite"):
+        face_envelope(box([2, 2, 2]), np.eye(3), np.inf, .25)

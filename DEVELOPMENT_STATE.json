@@ -1,11 +1,11 @@
 {
-  "base_commit": "8cdb8481fcb462782baab3aeb52a195075d11fc8",
-  "branch": "experiment/measure-local-mip-seams",
-  "scope": "Certify local box color overrides in the print-scale diagnostic.",
+  "base_commit": "c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf",
+  "branch": "fix/validate-clearance-frame",
+  "scope": "Validate swept clearance frames and measure planar eye clearance.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "627 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Hosted CI passed on Ubuntu and Windows with Python 3.11 and 3.12.",
+    "full": "630 full local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. All four Ubuntu and hosted Windows CI jobs passed.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -237,10 +237,12 @@
     "cat_sole_followup": "Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.",
     "cat_body_inset": "The best front inset certifies 90.60%/90.52% at 0.2/0.4 mm. All five trials produce three closed solids with zero measured overlap. None reaches 95%.",
     "cat_body_face_contours": "A single four-swatch assignment to whole source faces certifies 95.25% and 95.16% at 0.2 and 0.4 mm before geometry. Its 48 shared seam edges separate 15 surface components after welding seams. The two yellow eye patches are planar and each has a single 24-vertex boundary enclosing 85.556 mm². Extruding their measured contours at depths of 0.65, 1.2 and 1.8 mm produces four closed solids including two body sections. Maximum seated overlap is at most 4.84e-7 mm³. At 1.2 mm the two inserts are about 90.91 mm³ each. The full per-face color partition still needs solid geometry, and the inset candidates still need a verified clearance and extraction path.",
-    "cat_body_inset_slicer": "PrusaSlicer 2.8.1 produced 17 layers at 0.1 mm layer height for each isolated insert at both nozzle sizes."
+    "cat_body_inset_slicer": "PrusaSlicer 2.8.1 produced 17 layers at 0.1 mm layer height for each isolated insert at both nozzle sizes.",
+    "eye_clearance": "The 0.25 mm +Z eye sweep is clear in the numerical intersection check, both directed body p95 values are below 0.45 mm and 1,200/1,200 source rays hit each intended eye. The upper section fails the single-solid requirement. At 0.25 mm gap the two eye projections each cover the 85.556 mm² source patch to within 6e-9 mm² of numerical error. The reference bounds certify the yellow swatch over both patches at 0.2 and 0.4 mm. Four gap values (0.10 to 0.25 mm), three seam positions and insert depths of 0.65 to 2.4 mm all leave upper-body fragments in the tested configurations. At the base seam and a 0.25 mm gap, the 12 fragments total 0.0261 mm³. Isolating the largest upper solid gives four closed parts with zero measured seated overlap, unchanged body extents and 0.439/0.444 mm directed p95. Convex hull separation then ruled out source-triangle contact for all 12 fragments in this fixture. For triangle and fragment pairs with overlapping bounds, the smallest measured separating margin was 0.30618 mm. The cleared body after fragment removal is a subset of the cut body, so it preserves the checked eye sweep. The complete body color partition and remaining extraction sequence still need qualification.",
+    "clearance_regression": "All 18 SHA-verified native inputs still refuse with texture_sampling_unavailable. The synthetic stacked control reopened without overlap at both nozzle sizes. PrusaSlicer 2.8.1 sliced both control STLs and reopened the assembly 3MF."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Qualify the cat's two yellow planar insets at 1.2 mm depth. From the repository run `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-eye-contours.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-body-face-smoothing.json`. Check that the exact 24-edge contours own the intended source patches after Boolean cutting, using the original two footprint bounds. Then test a +Z extraction clearance against both body sections and the second insert while retaining the 1.5 mm shape limit and checking seated overlap.",
+  "next_step": "Qualify the cleaned cat eye assembly against the remaining body colors. Reproduce the 0.25 mm clearance and four closed solids with colorsplit-cat-eye-fit.py and colorsplit-cat-eye-fragments.py under cat-allocation-guard using the pinned cat GLB and colorsplit-cat-body-face-smoothing.json. Use colorsplit-cat-fragment-separation.py to verify that only fragments separated from the source surface are discarded. Measure the resulting whole-body color partition at both footprints and trial the three dark source contours. Preserve both verified +Z paths, shape limits and the seated overlap limit.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -251,11 +253,11 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 219,
-    "commit": "8cdb8481fcb462782baab3aeb52a195075d11fc8",
-    "pr_ci": 52907553009
+    "pull_request": 220,
+    "commit": "c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf",
+    "pr_ci": 52914235992
   },
-  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/220",
-  "tested_commit": "b88cd8209ef353b6558d194626383bb29389a678",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52913806992"
+  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/221",
+  "tested_commit": "55fadc1e212e890dc2dfe6b73df328c273f78c00",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52921229520"
 }
