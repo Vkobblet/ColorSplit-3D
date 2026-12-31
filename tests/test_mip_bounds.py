@@ -63,3 +63,41 @@ def test_palette_only_separates_cut_loss_from_missing_colors():
     np.testing.assert_allclose(free, [[1, 0, 0], [1, 0, 0]])
     absent, _ = palette_areas(stripes[1], None, 0, palette[:1], levels, 0, 2, 100)
     np.testing.assert_allclose(absent, [0, 1, 0])
+
+
+def test_node_selection_preserves_scene_scale_and_cut_coordinates(tmp_path):
+    import pytest
+    import trimesh as tr
+
+    from benchmarks.mip_bounds import measure
+
+    mesh = tr.creation.box()
+    image = Image.new("RGB", (2, 2), (255, 0, 0))
+    mesh.visual = tr.visual.texture.TextureVisuals(
+        uv=np.full((len(mesh.vertices), 2), .25),
+        material=tr.visual.material.PBRMaterial(baseColorTexture=image),
+    )
+    scene = tr.Scene()
+    scene.add_geometry(mesh, node_name="near", geom_name="box")
+    scene.graph.update(frame_to="far", matrix=tr.transformations.translation_matrix([5, 0, 0]),
+                       geometry="box")
+
+    def add_mipmap_sampler(header):
+        header["samplers"] = [{"minFilter": 9987}]
+        header["textures"][0]["sampler"] = 0
+
+    path = tmp_path / "nodes.glb"
+    path.write_bytes(tr.exchange.gltf.export_glb(scene, tree_postprocessor=add_mipmap_sampler))
+    options = dict(palette=[[255, 0, 0], [0, 0, 255]], axis=0, cut=0.)
+    whole = measure(path, 65, [.4], **options)
+    near = measure(path, 65, [.4], node="near", **options)
+    assert near["regions"] == [region for region in whole["regions"] if region["node"] == "near"]
+    assert near["regions"][0]["footprints_mm"]["0.4"]["palette_area_fractions"]["certified"] == pytest.approx(1)
+    far = measure(path, 65, [.4], node="far", show_failures=True, **options)["regions"][0]
+    failures = far["footprints_mm"]["0.4"]["largest_rejected_faces"]
+    assert sum(row["outside_tolerance_mm2"] for row in failures) == pytest.approx(far["surface_area_mm2"])
+    assert all(row["center_mm"][0] > 0 for row in failures)
+    with pytest.raises(ValueError, match="Unknown scene node"):
+        measure(path, 65, [.4], node="missing", **options)
+    with pytest.raises(ValueError, match="Face detail requires"):
+        measure(path, 65, [.4], show_failures=True, **options)

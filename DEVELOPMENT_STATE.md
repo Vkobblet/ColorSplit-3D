@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Localize excluded color at proposed seams
+
+Base `24f806ac42b90db9a8ed8a99ad662db83c2e3b58` ([PR #218](https://github.com/Vkobblet/ColorSplit-3D/pull/218), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52885391856)). The print-scale benchmark can select one scene node while retaining the source model center and scaling. With a fixed palette, it can list the faces with the largest definitely rejected surface area.
+
+On the SHA-pinned cat at 65 mm, a sample-ranked trial per world axis favors centered glTF Y on both the body and rear-left leg. At body Y = −4.8284 mm, the 6e7085/7e8298 pair certifies 89.17%/89.09% at 0.2/0.4 mm. At leg Y = −27.8441 mm, the reverse pair certifies 88.85% at both footprints. Both Y trials split the respective repaired input volume into two positive watertight solids with zero measured seated overlap. These are isolated geometry trials without joined parts, clearance or extraction checks. At the leg sole, source faces 40 and 41 contribute 64.20 mm² of definitely rejected surface; the body has mirrored contributors around Y = 14–16 mm. A full-width third slab on the body at centered glTF Y = 12, 14 or 16 mm worsens certified coverage to 69.13%, 72.33% or 74.83% at 0.4 mm. All three slab trials have zero measured seated overlap, confirming that a more localized seam is needed for this palette. Native export is unchanged. Raw probes and results are in `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
+A third swatch (4d505e) on a closed sole raises the isolated leg result to 96.47% at 0.50 mm, 95.72% at 0.60 mm and 95.35% at 0.65 mm, at both footprints. A 0.70 mm sole gives 94.96%. All four trials produce three closed solids and zero measured seated overlap. PrusaSlicer 2.8.1 generated six 0.1 mm layers from the flat 0.65 mm experimental sole at both nozzle sizes. This validates isolated slicing. Fitting the sole and exporting the original cat remain unresolved.
+
+Five targeted and 626 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. CI passed on Ubuntu and hosted Windows with Python 3.11 and 3.12. The stacked control at 65 mm and the 0.4 mm design nozzle passed independent bundle verification. [PR #219](https://github.com/Vkobblet/ColorSplit-3D/pull/219) · [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52907112848)
+
 ## Require source shape after a clearance pocket
 
 Base `3e19997c827ce8ec1d8a4ee5c6d4f8d1bfb0dd57` ([PR #217](https://github.com/Vkobblet/ColorSplit-3D/pull/217), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52877658322)). The pocket diagnostic now checks both parts against their normalized source surfaces after confirming continuous pair clearance. It preserves the pair clearance evidence and refuses when either directed sampled p95 exceeds 1.5 mm or a distance is unavailable. A synthetic 40 × 20 × 20 mm host has a collision-free channel that removes only 2.86% of its volume but produces a reverse p95 of 7.735 mm. The CLI still reports pair geometry only.
