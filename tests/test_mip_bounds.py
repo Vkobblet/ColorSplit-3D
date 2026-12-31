@@ -104,6 +104,15 @@ def test_node_selection_preserves_scene_scale_and_cut_coordinates(tmp_path):
     assert fractions["certified"] == pytest.approx(1)
     with pytest.raises(ValueError, match="positive extent"):
         measure(path, 65, [.4], node="far", inset=[inset[1], inset[0], inset[2]], **options)
+    assigned = measure(path, 65, [.4], node="far", axis=None,
+                       palette=[[255, 0, 0], [0, 0, 255]],
+                       face_labels=[0] * 4 + [1] * 4 + [None] * 4)
+    assert assigned["face_palette"]["assigned_faces"] == 8
+    assigned_fractions = assigned["regions"][0]["footprints_mm"]["0.4"]["palette_area_fractions"]
+    assert list(assigned_fractions.values()) == pytest.approx([1/3, 1/3, 1/3])
+    with pytest.raises(ValueError, match="per original face"):
+        measure(path, 65, [.4], node="far", axis=None, palette=[[255, 0, 0]],
+                face_labels=[-1] * 12)
     with pytest.raises(ValueError, match="Unknown scene node"):
         measure(path, 65, [.4], node="missing", **options)
     with pytest.raises(ValueError, match="Face detail requires"):

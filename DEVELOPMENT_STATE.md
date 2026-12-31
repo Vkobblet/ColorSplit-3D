@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Verify fixed source face colors
+
+Base `bd1fe236e583a28be0dd2c1850d7530229f3122f` ([PR #221](https://github.com/Vkobblet/ColorSplit-3D/pull/221), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52922105356)). The mip benchmark accepts one palette index per original source face. A null assignment counts as unresolved area. The reference certifies the supplied swatch per face and reports excluded and unresolved fractions using the existing RGB bounds.
+
+A single declared cat body assignment using 6e7085, ffc356, 4d505e and 7e8298 confirms 95.254% and 95.161% at the 0.2 and 0.4 mm footprints. Three dark contour extrusions at 1.2 mm depth produced separate closed inserts. The two yellow eye sweeps had at most 3.31e-16 mm³ overlap after adding the dark inserts. The upper body failed the single-solid condition, so the candidate remains experimental. The fixed assignment measures source colors before geometric attribution. Local reproduction data is under `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
+Six focused tests passed.
+
 ## Validate clearance frames and measure the eye pockets
 
 Base `c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf` ([PR #220](https://github.com/Vkobblet/ColorSplit-3D/pull/220), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52914235992)). The double precision sweep now rejects invalid frames and nonfinite end planes. A scaled XY frame had narrowed the nominal sweep of a 2 mm solid to 0.75 mm. All 75 targeted tests passed.
