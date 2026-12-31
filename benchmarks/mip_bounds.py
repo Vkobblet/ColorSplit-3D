@@ -82,17 +82,42 @@ def face_color_bounds(uv, levels, lod, budget, *, tight=False, nearest_mag=False
     return np.clip(srgb * 255, 0, 255), budget
 
 
-def palette_areas(uv, coordinates, cut, palette, levels, lod, depth, budget, *, nearest_mag=False):
+def _inset_regions(points, inset):
+    """Partition a source face into a closed box and its disjoint exterior."""
+    lower, upper, _ = inset
+    inside = np.eye(3)
+    outside = []
+    for axis in range(3):
+        for sign, bound in ((1, lower[axis]), (-1, upper[axis])):
+            coordinates = sign * points[:, axis]
+            threshold = sign * bound
+            if not np.all(coordinates == threshold):
+                outside.append(_clip(inside, -coordinates, -threshold))
+                inside = _clip(inside, coordinates, threshold)
+            if len(inside) < 3:
+                return inside, outside
+    return inside, outside
+
+
+def palette_areas(uv, coordinates, cut, palette, levels, lod, depth, budget, *,
+                  nearest_mag=False, points=None, inset=None):
     """Return certified, outside-tolerance and unresolved fractions of a face."""
     fractions = np.zeros(3)
-    corners = np.eye(3)
-    if coordinates is None:
-        regions = [(corners, palette)]
-    elif np.all(coordinates == cut):
-        return np.array([0., 0., 1.]), budget
+    if inset is None:
+        exterior = [np.eye(3)]
+        regions = []
     else:
-        regions = [(_clip(corners, sign * coordinates, sign * cut), color[None, :])
-                   for sign, color in zip((-1, 1), palette)]
+        inside, exterior = _inset_regions(points, inset)
+        regions = [(inside, inset[2][None, :])]
+    if coordinates is None:
+        regions.extend((polygon, palette) for polygon in exterior)
+    elif np.all(coordinates == cut):
+        fractions[2] = sum(abs(float(np.linalg.det(polygon[[0, i, i + 1]])))
+                           for polygon in exterior for i in range(1, len(polygon) - 1))
+    else:
+        regions.extend((_clip(polygon, sign * coordinates, sign * cut), color[None, :])
+                       for polygon in exterior
+                       for sign, color in zip((-1, 1), palette))
     for polygon, colors in regions:
         pending = [(polygon[[0, i, i + 1]], depth) for i in range(1, len(polygon) - 1)]
         while pending:
@@ -149,13 +174,20 @@ def check_reference(document):
     return sampler.get("magFilter") != 9729
 
 
-def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=3, node=None, show_failures=False):
+def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=3, node=None, show_failures=False, inset=None):
     if not np.isfinite(target_mm) or target_mm <= 0 or any(
         not np.isfinite(mm) or mm <= 0 for mm in footprints
     ):
         raise ValueError("Size and footprints must be finite and positive.")
     if show_failures and (node is None or palette is None):
         raise ValueError("Face detail requires a node and a palette.")
+    if inset is not None:
+        if node is None or palette is None or axis is None:
+            raise ValueError("An inset requires a selected node and an axial palette cut.")
+        inset = np.asarray(inset, dtype=float)
+        if (inset.shape != (3, 3) or not np.isfinite(inset).all()
+                or np.any(inset[0] >= inset[1]) or np.any((inset[2] < 0) | (inset[2] > 255))):
+            raise ValueError("Expected finite inset bounds with positive extent and an RGB swatch.")
     raw = _read(path)
     nearest_mag = check_reference(_gl_header(raw, "glb"))
     scene = tr.load_scene(io.BytesIO(raw), file_type="glb", resolver={}, process=False)
@@ -227,7 +259,7 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
                 for face, corners, points, lod, face_area in zip(face_ids, uv[valid], position[valid], lods, area[valid]):
                     fractions, budget = palette_areas(
                         corners, None if axis is None else points[:, axis], cut, palette, levels, lod, depth, budget,
-                        nearest_mag=nearest_mag,
+                        nearest_mag=nearest_mag, points=points, inset=inset,
                     )
                     totals += fractions * face_area
                     if show_failures and fractions[1] > 0:
@@ -256,6 +288,10 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
         else:
             result["palette_cut"] = {**settings, "axis": "xyz"[axis], "offset_mm": cut,
                                      "below_above_rgb": palette.tolist()}
+    if inset is not None:
+        result["palette_cut"]["inset"] = {
+            "bounds_mm": inset[:2].tolist(), "rgb": inset[2].tolist(),
+        }
     return result
 
 
@@ -271,6 +307,9 @@ def main():
     parser.add_argument("--node", help="Measure one named scene node in the original scene coordinates")
     parser.add_argument("--show-failures", action="store_true",
                         help="List up to 20 faces of the selected node by rejected area")
+    parser.add_argument("--inset", nargs=7,
+                        metavar=("XMIN", "YMIN", "ZMIN", "XMAX", "YMAX", "ZMAX", "RGB"),
+                        help="Override the axial palette inside a box on the selected node")
     parser.add_argument("--axis", choices="xyz", default="x")
     parser.add_argument("--cut-mm", type=float, default=0)
     parser.add_argument("--depth", type=int, default=3)
@@ -279,9 +318,13 @@ def main():
         palette = None
         if args.palette is not None:
             palette = np.array([list(bytes.fromhex(color)) for color in args.palette], dtype=float)
+        inset = None
+        if args.inset is not None:
+            bounds = np.array(args.inset[:6], dtype=float).reshape(2, 3)
+            inset = [*bounds, list(bytes.fromhex(args.inset[6]))]
         result = measure(args.glb, args.size, args.footprint or [.2, .4], palette=palette,
                          axis=None if args.palette_only else "xyz".index(args.axis),
-                         cut=args.cut_mm, depth=args.depth, node=args.node, show_failures=args.show_failures)
+                         cut=args.cut_mm, depth=args.depth, node=args.node, show_failures=args.show_failures, inset=inset)
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2, allow_nan=False))

@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint when permitting a new swatch per patch. One tested swatch per source node has an upper bound of 70.20%. A +X group 4 pocket clears the seven-part candidate with sampled shape in tolerance. An isolated third-color sole raises one rear leg to 95.35% at 0.65 mm thickness, while the tested body cut certifies 89.09% at 0.4 mm. Qualify the sole joint and body color seams, then verify the remaining extraction paths and physical fit.
+- The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint when permitting a new swatch per patch. One tested swatch per source node has an upper bound of 70.20%. A +X group 4 pocket clears the seven-part candidate with sampled shape in tolerance. An isolated third-color sole raises one rear leg to 95.35% at 0.65 mm thickness, while the best tested body inset certifies 90.52% at 0.4 mm. Qualify the sole joint and body color seams, then verify the remaining extraction paths and physical fit.
 
 - The potion needs both complete shape evidence and a better color partition. Separate palette feasibility from axial cut feasibility on the same texture reference.
 

@@ -97,7 +97,32 @@ def test_node_selection_preserves_scene_scale_and_cut_coordinates(tmp_path):
     failures = far["footprints_mm"]["0.4"]["largest_rejected_faces"]
     assert sum(row["outside_tolerance_mm2"] for row in failures) == pytest.approx(far["surface_area_mm2"])
     assert all(row["center_mm"][0] > 0 for row in failures)
+    inset = [[20, -6, -6], [34, 6, 6], [255, 0, 0]]
+    corrected = measure(path, 65, [.4], node="far", inset=inset, **options)
+    assert corrected["palette_cut"]["inset"]["bounds_mm"] == inset[:2]
+    fractions = corrected["regions"][0]["footprints_mm"]["0.4"]["palette_area_fractions"]
+    assert fractions["certified"] == pytest.approx(1)
+    with pytest.raises(ValueError, match="positive extent"):
+        measure(path, 65, [.4], node="far", inset=[inset[1], inset[0], inset[2]], **options)
     with pytest.raises(ValueError, match="Unknown scene node"):
         measure(path, 65, [.4], node="missing", **options)
     with pytest.raises(ValueError, match="Face detail requires"):
         measure(path, 65, [.4], show_failures=True, **options)
+
+
+def test_local_inset_accounts_for_area_on_both_sides_of_axial_cut():
+    from benchmarks.mip_bounds import palette_areas
+
+    levels = box_mipmaps(Image.new("RGB", (2, 2), (255, 0, 0)))
+    uv = np.full((3, 2), .25)
+    points = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]])
+    palette = np.array([[255, 0, 0], [255, 0, 0]])
+    inset = np.array([[.5, -1, 0], [2, 2, 1], [0, 0, 255]])
+
+    areas, _ = palette_areas(uv, points[:, 1], .25, palette, levels, 0, 0, 100,
+                             points=points, inset=inset)
+    np.testing.assert_allclose(areas, [.75, .25, 0])
+
+    coplanar, _ = palette_areas(uv, points[:, 2], 0, palette, levels, 0, 0, 100,
+                                points=points, inset=inset)
+    np.testing.assert_allclose(coplanar, [0, .25, .75])

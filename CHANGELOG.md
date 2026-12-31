@@ -1,5 +1,7 @@
 # Changelog
 
+- Measure a localized print-scale color override inside a specified box.
+
 - Diagnose print-scale color loss on one scene node and list the faces with the most rejected area.
 
 - Refuse diagnostic pockets that clear the paired part but exceed either directed source shape limit.

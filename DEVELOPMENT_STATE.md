@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Measure local inset color on an axial seam
+
+Base `8cdb8481fcb462782baab3aeb52a195075d11fc8` ([PR #219](https://github.com/Vkobblet/ColorSplit-3D/pull/219), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52907553009)). The print-scale diagnostic now assigns a fixed override swatch to the part of a selected node inside a box, keeping the axial palette outside it. Barycentric clipping certifies surface area without centroid-only decisions. A synthetic control verifies that the inset plus the remaining area sum to one, including faces lying on the box and the axial plane.
+
+Five local box trials on the 65 mm cat body each split the repaired volume into three closed solids with zero measured seated overlap. The best front inset, from (−17, −3.4, 29.8) to (17, 4, 31) mm in centered glTF coordinates, uses 6e7085 and reaches 90.60%/90.52% at 0.2/0.4 mm, compared with 89.17%/89.09% for the base seam. The best brow inset reaches 90.37%/90.29%. None qualifies the 95% target. The probe reports are in `../colorsplit-verification/release-baseline/cat-allocation-guard/`. Native export behavior is unchanged.
+
+Six targeted tests passed. [Candidate changes](https://github.com/Vkobblet/ColorSplit-3D/compare/experiment/localize-mip-seams...experiment/measure-local-mip-seams)
+
 ## Localize excluded color at proposed seams
 
 Base `24f806ac42b90db9a8ed8a99ad662db83c2e3b58` ([PR #218](https://github.com/Vkobblet/ColorSplit-3D/pull/218), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52885391856)). The print-scale benchmark can select one scene node while retaining the source model center and scaling. With a fixed palette, it can list the faces with the largest definitely rejected surface area.
