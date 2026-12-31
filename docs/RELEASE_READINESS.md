@@ -20,7 +20,7 @@ All 18 pinned LINEAR_MIPMAP_LINEAR inputs with omitted magnification use one opa
 
 The first [print-scale diagnostic](../benchmarks/README.md#print-scale-atlas-bounds) measured 16 of the 18 inputs and left both skinned models outside its static reference. The first shield palette probe certifies 53.19% and excludes 45.95% at a candidate axial cut. The potion's first axial palette certifies 52.54% at both footprints, and its repaired island retains unresolved surface area. Palette feasibility and shape qualification still need independent evidence.
 
-The native cat is the stronger combined candidate. Its tested four-color palette covers 99.4% at the 0.4 mm reference and its seven parts pass sampled shape checks individually. The diagnostic's allocation step rejected all eight tested priorities on the seven solids. Six disconnected or removed a part, and two exceeded the 1.5 mm shape limit on the body. Complementary leg cuts at a 0.45 mm host pitch pass sampled shape, but group 4 has collisions along all six straight axes. An exploratory −Y pocket clears its sweep and fails the host shape limit. The full assembly remains outside the six-solid extraction audit limit.
+The native cat's tested four-color palette covers 99.4% at the 0.4 mm reference when swatches can vary within a source node. One swatch per node cannot exceed 70.20% with this palette. An exploratory seven-solid allocation meets sampled shape and has a continuously clear first step for group 4, using a +X pocket at 0.25 mm clearance. The remaining extraction paths and the color partition are open. The CLI extraction audit supports up to six solids.
 
 ## Order of work
 

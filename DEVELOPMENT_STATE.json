@@ -5,7 +5,7 @@
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "Full suite running; the verified base passed 623 local tests.",
+    "full": "625 local tests passed in 242.27 seconds. Ubuntu and hosted Windows passed on Python 3.11 and 3.12.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -228,10 +228,13 @@
     "allocation_roundtrip": "The stacked control at 65 mm passed bundle verification at 0.2 and 0.4 mm with two watertight solids and zero overlap. The pinned cat refused strict export (texture_sampling_unavailable).",
     "cat_shared_planes": "At host pitch 0.52 mm, common horizontal cuts at 70% of overlap height produce seven single solids and maximum seated overlap 3.8594e-6 mm³. Host p95 is 1.5529/0.8419 mm and all other groups stay at or below 1.3566 mm. At 0.85 mm pitch, the common radial plane tilts also fail the host shape gate. At an exploratory 0.45 mm host pitch and 80% overlap height, the seven solids pass the sampled shape gate with host p95 1.4790/1.0378 mm, other groups at most 0.9894 mm and maximum seated overlap 7.4805e-6 mm³. Clearance and a complete extraction sequence remain unverified. Group 4 collides with the host at sampled positions on all six axial paths.",
     "pocket_shape_gate": "87 targeted tests passed. A continuously clear synthetic channel fails at reverse host p95 7.735 mm despite 2.86% volume removal. An unavailable measurement also refuses.",
-    "cat_group4_access": "The original pair passes at 0.85 mm, 0.25 mm gap and −Y. After the leg cuts at 0.45 mm host pitch the same banded pocket clears all neighbor sweeps but host p95 1.4790/1.8236 mm fails. The +X 0.10 mm face-prism trial is still above the limit at 1.5274 mm."
+    "cat_group4_access": "The original pair passes at 0.85 mm, 0.25 mm gap and −Y. After the leg cuts at 0.45 mm host pitch the same banded pocket clears all neighbor sweeps but host p95 1.4790/1.8236 mm fails. The +X 0.10 mm face-prism trial is still above the limit at 1.5274 mm. Reducing the leg cut fraction to 70% gives a face-prism +X route at 0.25 mm. Host p95 is 1.4790/1.0370 mm and maximum seated overlap is 5.4104e-6 mm³ for seven single solids. Group 4 has zero continuous sweep overlap over 30.350 mm against all other pieces.",
+    "assembly_followup": "Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.",
+    "cat_per_node_color": "The tested four swatches certify 59.06% and 59.09% of the surface with one swatch per source node. The corresponding upper bounds are 70.19% and 70.20% at 0.2 and 0.4 mm.",
+    "prusa_stacked_control": "PrusaSlicer 2.8.1 CLI sliced both independent STLs at 0.2 and 0.4 mm, with 405/276 layers at 0.1 mm layer height, and listed both manifold objects in each assembly 3MF."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Trial the four leg interfaces on hosts with a pre-cut group 4 pocket at a 0.25 mm gap, starting with the −Y eight-band route. Reproduce the co-dependent failure with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-quarter-gap.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.8`. Compare the spatial support of the new pocket and leg faces before choosing per-leg interface heights. Keep seven single solids, both directed p95 values at most 1.5 mm and seated overlap at most 1e-5 mm³, then verify the complete extraction sequence and the four-color print-scale reference.",
+  "next_step": "Locate the color regions that require new seams on the pinned cat. From the repository, reproduce the per-node reference with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group-color.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb`. The four tested swatches have an upper bound of 70.20% at 0.4 mm for one swatch per source node. Start with the body and a single leg. Use the same print-scale bounds to localize each incompatible region, propose a closed two-color partition and compare geometry, seated overlap and color at both footprints.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -245,5 +248,8 @@
     "pull_request": 217,
     "commit": "3e19997c827ce8ec1d8a4ee5c6d4f8d1bfb0dd57",
     "pr_ci": 52877658322
-  }
+  },
+  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/218",
+  "tested_commit": "1351408938a5ca2bf621d11ff0b51a80e43ed9d4",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52884790779"
 }
