@@ -120,6 +120,8 @@ Use `--inset XMIN YMIN ZMIN XMAX YMAX ZMAX RGB` with a selected `--node` and axi
 
 Use `--face-labels labels.json` with `--node` and `--palette` to check a fixed surface assignment. Supply a JSON array in original mesh face order. Each entry is a zero-based palette index or null for unknown ownership. Unknown positive-area faces count as unresolved. Use the same assignment at both footprints when comparing candidates.
 
+A face label can also be an array of four child labels, with up to five levels. For face vertices A, B, C and edge midpoints AB, BC, CA, the order is (A, AB, CA), (AB, B, BC), (CA, BC, C), (AB, BC, CA). Each child covers one quarter of its parent surface area and uses the original face texture density. The diagnostic measures the provided labels. Qualify the geometry that produced them separately.
+
 ### Full-surface deviation on sampled outlier islands
 
 ```sh

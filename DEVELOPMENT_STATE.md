@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Measure color below source-face resolution
+
+Base `120b88e21d3bc538bbfc92e52b1a9f27030329e2` ([PR #222](https://github.com/Vkobblet/ColorSplit-3D/pull/222), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52954149573)). The print-scale benchmark accepts a four-child midpoint subdivision in a source face label. Each child carries its own swatch index or unresolved assignment. The measurement preserves original face texture density and weights children by area. The RGB bounds apply to the supplied assignment. The cat probe uses normal-ray samples to propose that assignment.
+
+Six focused tests passed, including nested labels with known area fractions and malformed label rejection.
+
 ## Verify fixed source face colors
 
 Base `bd1fe236e583a28be0dd2c1850d7530229f3122f` ([PR #221](https://github.com/Vkobblet/ColorSplit-3D/pull/221), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52922105356)). The mip benchmark accepts one palette index per original source face. A null assignment counts as unresolved area. The reference certifies the supplied swatch per face and reports excluded and unresolved fractions using the existing RGB bounds.

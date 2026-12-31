@@ -1,11 +1,11 @@
 {
-  "base_commit": "bd1fe236e583a28be0dd2c1850d7530229f3122f",
-  "branch": "experiment/measure-face-palette",
-  "scope": "Measure a fixed palette assignment for source faces.",
+  "base_commit": "120b88e21d3bc538bbfc92e52b1a9f27030329e2",
+  "branch": "experiment/measure-subface-palette",
+  "scope": "Measure print-scale color on subdivided source assignments.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "Six focused tests and all 630 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. The four hosted Ubuntu and Windows jobs passed on Python 3.11 and 3.12.",
+    "full": "Six focused tests passed. Full suite running.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -246,7 +246,7 @@
     "dark_insert_slicing": "PrusaSlicer 2.8.1 generated G-code for all three inverted dark inserts at 0.2 and 0.4 mm nozzles, with 0.1 mm layers. The first insert produced 23/22 layers and the other two produced 15/15. In the original orientation the first insert had no extrusions on its first layer. The stacked export control independently reopened as a verified STL/3MF bundle."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure the color ownership of the cut cat body at a finer spatial resolution. Reproduce the seven closed solids and five +Z sweeps with colorsplit-cat-dark-pocket.py under cat-allocation-guard using the pinned cat GLB and colorsplit-cat-body-face-smoothing.json. Refine source faces with mixed owners in colorsplit-cat-dark-pocket-color.py and report certified, rejected and unresolved areas for both footprints. Preserve the two directed shape limits, body extents and seated overlap limit. Qualify the body section joint separately before joining the remaining model parts.",
+  "next_step": "Measure the remaining unresolved color on the cat body using subface assignments. Reproduce the adaptive ray attribution with colorsplit-cat-subface-color.py under cat-allocation-guard and the pinned cat GLB and colorsplit-cat-body-face-smoothing.json. Inspect patches with no valid normal hit and verify the gray section join independently.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -257,11 +257,8 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 221,
-    "commit": "bd1fe236e583a28be0dd2c1850d7530229f3122f",
-    "pr_ci": 52922105356
-  },
-  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/222",
-  "tested_commit": "23c5a1641120b9bd76b665ef0d327a21f5019e7d",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52929340573"
+    "pull_request": 222,
+    "commit": "120b88e21d3bc538bbfc92e52b1a9f27030329e2",
+    "pr_ci": 52954149573
+  }
 }
