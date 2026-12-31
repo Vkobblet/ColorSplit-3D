@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Guard shape during assembly overlap allocation
+
+Base `e1b9e4f9289125c3041b220f495f7ff49b939c95` ([PR #216](https://github.com/Vkobblet/ColorSplit-3D/pull/216), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52868884589)). A collision-free Boolean trim could proceed to extraction testing with large surface loss. The audit now tries another priority when either directed sampled p95 against the original normalized source exceeds 1.5 mm or a measurement is unavailable. It reports the measurements or nulls and skips extraction when all priorities fail. The extraction cap remains six solids.
+
+At 65 mm and 0.85 mm repair pitch, the licensed cat's seven prepared solids have a maximum directed p95 of 0.789 mm. The allocation-only probe refused all eight priorities. Six removed or disconnected a solid, and two exceeded the host's shape limit. The best guarded order measured 1.663/2.131 mm. Each of the four leg cuts tested in isolation passed the host bound, but their combined cut measured 1.663/2.057 mm. A separate probe placed groups 4 and 5 first and tried all sixteen ways of prioritizing the legs relative to the host. None met the limit on all parts. The probe scripts and JSON are under `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
+Local Debian 13.7, Python 3.12.14, Qt offscreen. The two-color stacked control exported at 65 mm at 0.2 and 0.4 mm design nozzles. Run `python -m pytest -q tests/test_assembly_audit.py tests/test_body_audit.py` for targeted tests. No new native exports. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Afix%2Fcheck-allocation-shape)
+
 ## Compare print-scale palettes without a cut
 
 Base `61dc64998229894b1389ff5ba0fe0b0c1c950a9d` ([PR #215](https://github.com/Vkobblet/ColorSplit-3D/pull/215), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52831444162)). The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.

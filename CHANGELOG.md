@@ -1,5 +1,7 @@
 # Changelog
 
+- Check shape deviation in both directions before an overlap allocation can proceed to extraction testing.
+
 - Measure print-scale palette coverage without requiring an axial cut.
 
 - Optionally bound surface deviation area on islands with above-limit samples in inspect.

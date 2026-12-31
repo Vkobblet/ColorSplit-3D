@@ -5,7 +5,7 @@ from itertools import chain, permutations
 
 import numpy as np
 
-from .engine import _bool, _intersect, _one
+from .engine import Config, _bool, _closest, _intersect, _one, _sample
 
 _VOLUME_EPS = 1e-5  # mm³ numerical tolerance; not mechanical clearance
 _DILATION_PAD = .002  # mm: only sweep robustness, not a print-fit allowance
@@ -106,7 +106,24 @@ def _envelope(moving, axis, distance):
     return None
 
 
-def _allocate(meshes):
+def _shape_p95(mesh, points):
+    try:
+        distances, _ = _closest(mesh, points)
+    except (ValueError, RuntimeError):
+        return None
+    return float(np.quantile(distances, .95)) if np.isfinite(distances).all() else None
+
+
+def _allocate(meshes, *, sources=None):
+    sources = meshes if sources is None else sources
+    if len(sources) != len(meshes):
+        raise ValueError("Assembly allocation requires one source per solid.")
+    limit = Config().max_shape_error_mm
+
+    @lru_cache(maxsize=len(meshes))
+    def source_samples(index):
+        return _sample(sources[index], 1200, 1216)[0]
+
     indices = tuple(range(len(meshes)))
     # Bound trials; two arbitrary shapes can demand a designed joint, not
     # endless permutations of destructive subtractions.
@@ -130,21 +147,43 @@ def _allocate(meshes):
             failures.append({"priority_order":[i+1 for i in order],"reason":str(e)})
             continue
         ordered = [pieces[order.index(i)] for i in indices]
+        shape = []
+        blocked = False
+        for i, (source, piece) in enumerate(zip(sources, ordered)):
+            if piece is source:
+                forward = backward = 0.0
+            else:
+                forward = _shape_p95(piece, source_samples(i))
+                backward = _shape_p95(source, _sample(piece, 1200, 4637)[0])
+            shape.append({
+                "group": i + 1,
+                "source_to_trimmed_p95_mm": forward,
+                "trimmed_to_source_p95_mm": backward,
+            })
+            if any(value is None or value > limit for value in (forward, backward)):
+                blocked = True
+        if blocked:
+            failures.append({
+                "priority_order": [i + 1 for i in order],
+                "reason": "Post-allocation shape deviation exceeds the limit or could not be measured.",
+                "shape_deviation": shape,
+            })
+            continue
         for pair in pairs:
             pair["groups"] = sorted(order[position - 1] + 1 for position in pair["groups"])
         pairs.sort(key=lambda pair: pair["groups"])
-        return ordered, pairs, order, failures
-    return None, [], (), failures
+        return ordered, pairs, order, failures, shape
+    return None, [], (), failures, []
 
 
-def audit_assembly(meshes):
+def audit_assembly(meshes, *, sources=None):
     """Try six axial directions and look for a sequence in reverse assembly order."""
     if not 2 <= len(meshes) <= 6 or sum(len(s.faces) for s in meshes) > 160_000:
         raise ValueError("Assembly audit supports 2–6 solid candidates and at most 160,000 faces.")
     original = sum(float(m.volume) for m in meshes)
-    pieces, pairs, order, failures = _allocate(meshes)
+    pieces, pairs, order, failures, shape = _allocate(meshes, sources=sources)
     if pieces is None:
-        return dict(allocation_failures=failures, certified_digital_extraction_order=None,
+        return dict(allocation_failures=failures, shape_limit_mm=Config().max_shape_error_mm, certified_digital_extraction_order=None,
                     sampled_extraction_order_not_certified=None,
                     mounting_clearance_verified=False, physical_fit_verified=False)
     lo = np.min([m.bounds[0] for m in pieces],axis=0)
@@ -213,6 +252,7 @@ def audit_assembly(meshes):
     sampled = plan(tuple(range(len(pieces))),True)
     return dict(trimmed_pair_intersections=pairs, trimmed_volume_mm3=original-sum(p.volume for p in pieces),
                 priority_order=[i+1 for i in order], allocation_failures=failures,
+                shape_deviation=shape, shape_limit_mm=Config().max_shape_error_mm,
                 tested_directions=attempts, certified_digital_extraction_order=certified,
                 sampled_extraction_order_not_certified=sampled if certified is None else None,
                 mounting_clearance_verified=False, physical_fit_verified=False)

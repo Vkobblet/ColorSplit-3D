@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint. First preserve host shape during overlap allocation; reverse priority leaves trimmed-to-source p95 2.605 mm.
+- The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint. The guarded allocation rejects the native seven-solid assembly. In isolation, each leg cut meets the body shape limit, while their combined cut exceeds it in both directions. Evaluate a shared body/leg interface before raising the extraction audit limit.
 
 - The potion needs both complete shape evidence and a better color partition. Separate palette feasibility from axial cut feasibility on the same texture reference.
 
