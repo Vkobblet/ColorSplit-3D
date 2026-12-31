@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Guard shape during assembly overlap allocation
+
+Base `e1b9e4f9289125c3041b220f495f7ff49b939c95` ([PR #216](https://github.com/Vkobblet/ColorSplit-3D/pull/216), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52868884589)). A collision-free Boolean trim could proceed to extraction testing with large surface loss. The audit now tries another priority when either directed sampled p95 against the original normalized source exceeds 1.5 mm or a measurement is unavailable. It reports the measurements or nulls and skips extraction when all priorities fail. The extraction cap remains six solids.
+
+At 65 mm and 0.85 mm repair pitch, the licensed cat's seven prepared solids have a maximum directed p95 of 0.789 mm. The allocation-only probe refused all eight priorities. Six removed or disconnected a solid, and two exceeded the host's shape limit. The best guarded order measured 1.663/2.131 mm. Each of the four leg cuts tested in isolation passed the host bound, but their combined cut measured 1.663/2.057 mm. A separate probe placed groups 4 and 5 first and tried all sixteen ways of prioritizing the legs relative to the host. None met the limit on all parts. The probe scripts and JSON are under `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
+In the follow-up, four shared horizontal interfaces at 70% of the overlap heights and a finer 0.52 mm host pitch preserve seven single solids. The maximum seated overlap is 3.8594e-6 mm³. The host p95 is 1.5529/0.8419 mm and all other groups stay at or below 1.3566 mm. Common radial plane tilts at 0.85 mm pitch did not pass. At 0.45 mm host pitch and 80% overlap height, all seven solids pass the sampled shape gate: host p95 1.4790/1.0378 mm, at most 0.9894 mm on other groups and maximum seated overlap 7.4805e-6 mm³. Group 4 collides with the host at sampled positions in all six axial directions. This candidate has no verified clearance or complete extraction sequence.
+
+Code commit `809853a45f3be31e12e3ffaa5e9a334abd28bc3f` passed 40 targeted tests and the full 623-test suite on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. CI passed on Ubuntu and hosted Windows with Python 3.11 and 3.12. The two-color stacked control at 65 mm independently reopened two closed solids at both design nozzles (0.2 and 0.4 mm), with zero seated overlap. The pinned cat still refuses strict export with texture_sampling_unavailable. [PR #217](https://github.com/Vkobblet/ColorSplit-3D/pull/217) · [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52876854951)
+
 ## Compare print-scale palettes without a cut
 
 Base `61dc64998229894b1389ff5ba0fe0b0c1c950a9d` ([PR #215](https://github.com/Vkobblet/ColorSplit-3D/pull/215), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52831444162)). The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.

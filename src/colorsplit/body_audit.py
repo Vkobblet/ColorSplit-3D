@@ -177,7 +177,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
     scale = target_mm / max(extent)
     origin = np.array([*((bounds.min(axis=0) + bounds.max(axis=0)) / 2)[:2], bounds[:, 2].min()])
     cfg = Config(repair=repair_pitch_mm is not None, repair_pitch_mm=repair_pitch_mm or .85)
-    results, candidates = [], {}
+    results, candidates, assembly_sources = [], {}, []
     for idx, imported in enumerate(groups, 1):
         m = imported.copy()
         m.apply_translation(-origin)
@@ -234,6 +234,8 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                                 piece, m.triangles[faces], cfg.max_shape_error_mm, budget=budget,
                             )
                 candidates[idx] = piece
+                if check_assembly:
+                    assembly_sources.append(m)
         results.append(out)
     # Positional overlap only; this deliberately does not claim an insertion path.
     overlaps = []
@@ -268,7 +270,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             )
         else:
             try:
-                trial = audit_assembly(list(candidates.values()))
+                trial = audit_assembly(list(candidates.values()), sources=assembly_sources)
                 report["assembly_trial"] = trial
                 report["assembly_checked"] = bool(trial.get("tested_directions"))
             except (ValueError,RuntimeError) as e:

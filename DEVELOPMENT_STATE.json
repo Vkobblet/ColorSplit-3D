@@ -1,11 +1,11 @@
 {
-  "base_commit": "61dc64998229894b1389ff5ba0fe0b0c1c950a9d",
-  "branch": "experiment/compare-mip-palettes",
-  "scope": "Separate palette feasibility from axial cut feasibility.",
+  "base_commit": "e1b9e4f9289125c3041b220f495f7ff49b939c95",
+  "branch": "fix/check-allocation-shape",
+  "scope": "Check directed shape deviation after overlap allocation and before extraction.",
   "verification": {
-    "environment": "Debian 13, Python 3.12.14, Qt offscreen",
+    "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "618 local tests passed on Debian 13.7 with Python 3.12.14 and Qt offscreen.",
+    "full": "623 tests passed locally in 244.24 seconds. Hosted Ubuntu and Windows passed on Python 3.11 and 3.12.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -222,10 +222,14 @@
     "native_palette_bounds": "The potion certifies 58.09% with two centroid-proposed colors without a cut and 98.64% with eight at both footprints. The pinned Kenney cat certifies 65.49%/65.48% with two and 99.50%/99.40% with four at 0.2/0.4 mm.",
     "cat_native_assembly": "At 65 mm and 0.85 mm pitch all seven cat groups yield solids within the 1.5 mm directed shape limit (highest p95 0.789 mm). The complete assembly audit stops at its six-solid limit. Single joint 1/2 at -Z, 0.25 mm gap and eight bands passes with 626.344 mm³ removed and zero measured seated and swept overlap. The other five joints and complete extraction order remain unresolved.",
     "native_palette_corpus": "Matched SHA-verified candidates reach at least 95% certified area at both footprints on 0/16 models with two colors, 3/16 with four and 16/16 with eight. Two skinned models are outside the static reference. These are candidate-specific palette bounds, not exports.",
-    "cat_trimmed_shape": "The cat's reverse priority 7,6,5,4,3,2,1 yields seven solids after removing 2191.378 mm³ with maximum seated overlap 1.2622e-6 mm³. The trimmed host fails shape with directed p95 values 1.663 and 2.605 mm; all other groups remain within 1.5 mm."
+    "cat_trimmed_shape": "The cat's reverse priority 7,6,5,4,3,2,1 yields seven solids after removing 2191.378 mm³ with maximum seated overlap 1.2622e-6 mm³. The trimmed host fails shape with directed p95 values 1.663 and 2.605 mm; all other groups remain within 1.5 mm.",
+    "allocation_shape": "Five synthetic cases cover retry after exposed geometry loss, refusal of both destructive orders, source deviation without overlap, nonfinite distances and failed distances.",
+    "cat_allocation_guard": "At 65 mm and 0.85 mm pitch six priorities remove or disconnect a solid. The other two exceed 1.5 mm on group 1 (1.663/2.605 and 1.663/2.131 mm). Four leg cuts combine to 1.663/2.057 mm on the host. All sixteen host-versus-leg priority combinations with groups 4 and 5 first failed.",
+    "allocation_roundtrip": "The stacked control at 65 mm passed bundle verification at 0.2 and 0.4 mm with two watertight solids and zero overlap. The pinned cat refused strict export (texture_sampling_unavailable).",
+    "cat_shared_planes": "At host pitch 0.52 mm, common horizontal cuts at 70% of overlap height produce seven single solids and maximum seated overlap 3.8594e-6 mm³. Host p95 is 1.5529/0.8419 mm and all other groups stay at or below 1.3566 mm. At 0.85 mm pitch, the common radial plane tilts also fail the host shape gate. At an exploratory 0.45 mm host pitch and 80% overlap height, the seven solids pass the sampled shape gate with host p95 1.4790/1.0378 mm, other groups at most 0.9894 mm and maximum seated overlap 7.4805e-6 mm³. Clearance and a complete extraction sequence remain unverified. Group 4 collides with the host at sampled positions on all six axial paths."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Protect the cat host's geometry during overlap allocation before enabling a seven-solid assembly audit. Reproduce the source groups with `python -m colorsplit inspect ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb --size 65 --repair-pitch 0.85 --check-assembly`. The reverse-priority allocation and both post-trim directional p95 values are in the local cat-native-seven-part-*.json reports. Localize the exceeded samples and add a regression where a collision-free cut removes exposed geometry. Keep 1.5 mm as the limit and use the four-color reference only after geometry passes.",
+  "next_step": "Find an accessible interface for group 4 on the seven-solid cat trial. Reproduce all six witnessed axial collisions against the host with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-path.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.8`. First locate the group 4 cavity relative to the external host surface and the four leg cuts. Only trial routes leaving through a validated existing interface or through a verified bounded pocket. Keep all seven single solids, both directed p95 values at most 1.5 mm, and overlap at most 1e-5 mm³. Test continuous extraction and clearance before comparing against the four-color reference.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -236,8 +240,11 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 215,
-    "commit": "61dc64998229894b1389ff5ba0fe0b0c1c950a9d",
-    "pr_ci": 52831444162
-  }
+    "pull_request": 216,
+    "commit": "e1b9e4f9289125c3041b220f495f7ff49b939c95",
+    "pr_ci": 52868884589
+  },
+  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/217",
+  "tested_commit": "809853a45f3be31e12e3ffaa5e9a334abd28bc3f",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52876854951"
 }

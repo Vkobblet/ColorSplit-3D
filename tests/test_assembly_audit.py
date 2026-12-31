@@ -10,12 +10,12 @@ def box(extents, center):
 
 
 def test_overlapping_solids_keep_priority_without_inventing_clearance():
-    a, b = box([10,10,10],[0,0,0]), box([10,10,10],[8,0,0])
+    a, b = box([10,10,10],[0,0,0]), box([10,10,10],[8.75,0,0])
     parts, pairs = trim_overlaps([a,b])
-    assert [p.volume for p in parts] == pytest.approx([1000,800])
+    assert [p.volume for p in parts] == pytest.approx([1000,875])
     assert pairs[0]["intersection_mm3"] < 1e-6
     trial = audit_assembly([a,b])
-    assert trial["trimmed_volume_mm3"] == pytest.approx(200)
+    assert trial["trimmed_volume_mm3"] == pytest.approx(125)
     assert not trial["mounting_clearance_verified"]
     assert not trial["physical_fit_verified"]
 
@@ -81,8 +81,8 @@ def test_allocation_reuses_verified_pair_intersections(monkeypatch):
 
     monkeypatch.setattr(assembly_audit, "_intersect", measure)
     base = box([10, 10, 10], [0, 0, 0])
-    insert = box([10, 10, 10], [8, 0, 0])
-    parts, pairs, order, failures = assembly_audit._allocate([base, insert])
+    insert = box([10, 10, 10], [8.75, 0, 0])
+    parts, pairs, order, failures, _ = assembly_audit._allocate([base, insert])
     assert order == (0, 1)
     assert not failures
     assert pairs == [{"groups": [1, 2], "intersection_mm3": 0.0}]
@@ -105,10 +105,10 @@ def test_disjoint_swept_bounds_skip_envelope_construction(monkeypatch):
 def test_direction_trials_reuse_verified_seated_pairs(monkeypatch):
     from colorsplit import assembly_audit
 
-    meshes = [box([10, 10, 10], [0, 0, 0]), box([10, 10, 10], [8, 0, 0])]
+    meshes = [box([10, 10, 10], [0, 0, 0]), box([10, 10, 10], [8.75, 0, 0])]
     allocated = assembly_audit._allocate(meshes)
     first, second = allocated[0]
-    monkeypatch.setattr(assembly_audit, "_allocate", lambda meshes: allocated)
+    monkeypatch.setattr(assembly_audit, "_allocate", lambda meshes, *, sources: allocated)
     intersect = assembly_audit._intersect
 
     def measure(moving, fixed):
@@ -262,3 +262,64 @@ def test_assembly_isolates_failed_path_measurements(monkeypatch, all_failing):
         assert report["sampled_extraction_order_not_certified"] is None
     else:
         assert report["certified_digital_extraction_order"]
+
+
+
+def test_allocation_retries_when_collision_free_trim_removes_surface():
+    host = box([40, 40, 10], [0, 0, 0])
+    insert = box([8, 8, 8], [18, 0, 0])
+    _, pairs = trim_overlaps([host, insert])
+    assert pairs[0]["intersection_mm3"] < 1e-6
+
+    trial = audit_assembly([host, insert])
+
+    assert trial["priority_order"] == [2, 1]
+    failed_insert = trial["allocation_failures"][0]["shape_deviation"][1]
+    assert failed_insert["source_to_trimmed_p95_mm"] > 1.5
+    assert all(row["source_to_trimmed_p95_mm"] <= 1.5
+               and row["trimmed_to_source_p95_mm"] <= 1.5
+               for row in trial["shape_deviation"])
+
+
+def test_allocation_refuses_extraction_when_both_orders_damage_surface():
+    meshes = [box([10, 10, 10], [x, 0, 0]) for x in (0, 4)]
+
+    trial = audit_assembly(meshes)
+
+    assert len(trial["allocation_failures"]) == 2
+    assert trial["shape_limit_mm"] == 1.5
+    assert "tested_directions" not in trial
+    assert trial["certified_digital_extraction_order"] is None
+
+
+def test_allocation_checks_repaired_geometry_against_source_without_overlap():
+    source = box([20, 20, 20], [0, 0, 0])
+    repaired = box([10, 10, 10], [0, 0, 0])
+    neighbor = box([10, 10, 10], [30, 0, 0])
+
+    trial = audit_assembly([repaired, neighbor], sources=[source, neighbor])
+
+    assert "tested_directions" not in trial
+    directions = trial["allocation_failures"][0]["shape_deviation"][0]
+    assert directions["source_to_trimmed_p95_mm"] > 1.5
+    assert directions["trimmed_to_source_p95_mm"] > 1.5
+
+
+@pytest.mark.parametrize("mode", ["nonfinite", "failed"])
+def test_allocation_refuses_unavailable_shape_measurement(monkeypatch, mode):
+    from colorsplit import assembly_audit
+
+    def measure(mesh, points):
+        if mode == "failed":
+            raise RuntimeError("Distance measurement failed")
+        return np.full(len(points), np.nan), None
+
+    monkeypatch.setattr(assembly_audit, "_closest", measure)
+    meshes = [box([10, 10, 10], [x, 0, 0]) for x in (0, 9)]
+
+    trial = audit_assembly(meshes)
+
+    assert "tested_directions" not in trial
+    failed = trial["allocation_failures"][0]["shape_deviation"][1]
+    assert failed["source_to_trimmed_p95_mm"] is None
+    assert failed["trimmed_to_source_p95_mm"] is None
