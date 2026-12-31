@@ -5,6 +5,12 @@
 Base `c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf` ([PR #220](https://github.com/Vkobblet/ColorSplit-3D/pull/220), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52914235992)). The double precision sweep now rejects invalid frames and nonfinite end planes. A scaled XY frame had narrowed the nominal sweep of a 2 mm solid to 0.75 mm. All 75 targeted tests passed.
 
 On the 65 mm cat, 1.2 mm eye inserts with a 0.25 mm +Z gap have zero measured seated overlap and at most 1.20e-15 mm³ swept overlap against the two body sections and the other insert. Both body shape p95 measurements remain below 0.45 mm. All 1,200 sampled rays per eye patch hit the intended insert. The upper section fails the single-solid check, so the trial does not qualify the assembly. Probes and results are in `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+At 0.25 mm gap the two eye projections each cover the 85.556 mm² source patch to within 6e-9 mm² of numerical error. The reference bounds certify the yellow swatch over both patches at 0.2 and 0.4 mm. Four gap values (0.10 to 0.25 mm), three seam positions and insert depths of 0.65 to 2.4 mm all leave upper-body fragments in the tested configurations. At the base seam and a 0.25 mm gap, the 12 fragments total 0.0261 mm³. Isolating the largest upper solid gives four closed parts with zero measured seated overlap, unchanged body extents and 0.439/0.444 mm directed p95. Convex hull separation then ruled out source-triangle contact for all 12 fragments in this fixture. For triangle and fragment pairs with overlapping bounds, the smallest measured separating margin was 0.30618 mm. The cleared body after fragment removal is a subset of the cut body, so it preserves the checked eye sweep. The complete body color partition and remaining extraction sequence still need qualification.
+
+All 18 SHA-verified native inputs still refuse with texture_sampling_unavailable. The synthetic stacked control reopened without overlap at both nozzle sizes. PrusaSlicer 2.8.1 sliced both control STLs and reopened the assembly 3MF.
+
+630 full local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. All four Ubuntu and hosted Windows CI jobs passed. [PR #221](https://github.com/Vkobblet/ColorSplit-3D/pull/221) · [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52921229520)
+
 
 ## Measure local inset color on an axial seam
 
