@@ -1,5 +1,7 @@
 # ColorSplit 3D roadmap
 
+- The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint. Qualify all seven parts and the complete extraction path before considering export.
+
 - The potion needs both complete shape evidence and a better color partition. Separate palette feasibility from axial cut feasibility on the same texture reference.
 
 - The shield palette probe rejects 45.95% of the surface at the evaluated cut. Investigate the potion's near-threshold geometry repair for the next native-atlas candidate.

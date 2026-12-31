@@ -1,11 +1,11 @@
 {
-  "base_commit": "0b9ba0dce0a71884a01b2b19986c1966bd003a35",
-  "branch": "experiment/audit-deviation-surface",
-  "scope": "Bound patch containment and distance on outlier islands without changing acceptance.",
+  "base_commit": "61dc64998229894b1389ff5ba0fe0b0c1c950a9d",
+  "branch": "experiment/compare-mip-palettes",
+  "scope": "Separate palette feasibility from axial cut feasibility.",
   "verification": {
     "environment": "Debian 13, Python 3.12.14, Qt offscreen",
-    "synthetic": "CLI nested-shell control certifies 100% buried area. The exposed triangle control detects outside-limit area despite an interior centroid.",
-    "full": "616 tests passed on the verified base. Candidate results are recorded in the draft PR.",
+    "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
+    "full": "617 tests passed on the verified base. Candidate results are recorded in the draft PR.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -218,10 +218,12 @@
     "mip_potion_geometry": "At 0.85 mm voxel pitch the CC0 potion bounded interface repair has source-to-prepared p95 1.796 mm against 1.5 mm. Parrot and panda measure 3.545 and 8.851 mm. The chest exceeded the 55 s diagnostic limit.",
     "mip_potion_apparent_hidden_island": "At 0.52 mm the potion's bounded interface candidate has source-to-candidate p95 of 2.376 mm (1,200 audit samples). All 67 above-limit samples belong to the island with clean face anchor 54. None was a first hit in 26 tested directions. This is sampled visibility evidence, not proof of complete burial.",
     "potion_whole_island": "At 65 mm and 0.52 mm pitch, the potion island at clean face 54 is 17.87% certified buried, 36.58% within 1.5 mm, 0% certified outside beyond the limit and 45.55% unresolved. A separate double-precision Boolean difference leaves 0.000667 mm³ outside the candidate, so full burial remains unproved.",
-    "potion_axial_palette": "For the potion's centroid-proposed palette DD684F/AAB0D0 and centered glTF world Y cut at -12.1875 mm, both footprints certify 52.54% of surface area, exclude 46.69%, and leave 0.77% unresolved. This tests one axial candidate and supplies no export."
+    "potion_axial_palette": "For the potion's centroid-proposed palette DD684F/AAB0D0 and centered glTF world Y cut at -12.1875 mm, both footprints certify 52.54% of surface area, exclude 46.69%, and leave 0.77% unresolved. This tests one axial candidate and supplies no export.",
+    "native_palette_bounds": "The potion certifies 58.09% with two centroid-proposed colors without a cut and 98.64% with eight at both footprints. The pinned Kenney cat certifies 65.49%/65.48% with two and 99.50%/99.40% with four at 0.2/0.4 mm.",
+    "cat_native_assembly": "At 65 mm and 0.85 mm pitch all seven cat groups yield solids within the 1.5 mm directed shape limit (highest p95 0.789 mm). The complete assembly audit stops at its six-solid limit. Single joint 1/2 at -Z, 0.25 mm gap and eight bands passes with 626.344 mm³ removed and zero measured seated and swept overlap. The other five joints and complete extraction order remain unresolved."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Check whether the pinned potion needs additional color regions before spending more time on repair. Reproduce the rejected axial candidate with `python -m benchmarks.mip_bounds ../colorsplit-verification/release-baseline/strict-corpus/inputs/mini-dungeon__potion.glb --size 65 --axis y --cut-mm -12.1875 --palette dd684f aab0d0 --depth 5`. Extend the diagnostic to compare the same bounded reference against a palette without an axial constraint. Use a synthetic off-axis stripe control to distinguish palette losses from cut losses, then measure the pinned atlas group. Keep the 1.5 mm geometry rule.",
+  "next_step": "Qualify the seven-group cat without lifting the existing assembly safety and work limits blindly. Run `python -m colorsplit inspect ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb --size 65 --repair-pitch 0.85 --check-assembly` to reproduce the group cap. Prototype a bounded seven-group check under an explicit work budget and test it on synthetic seven-body positive and trapped cases. Keep the per-pair 1/2 digital result separate from the complete assembly, and retain the four-color bounds for a later connected-region check.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -232,8 +234,8 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 214,
-    "commit": "0b9ba0dce0a71884a01b2b19986c1966bd003a35",
-    "pr_ci": 52822182945
+    "pull_request": 215,
+    "commit": "61dc64998229894b1389ff5ba0fe0b0c1c950a9d",
+    "pr_ci": 52831444162
   }
 }

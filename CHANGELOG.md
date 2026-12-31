@@ -1,5 +1,7 @@
 # Changelog
 
+- Measure print-scale palette coverage without requiring an axial cut.
+
 - Optionally bound surface deviation area on islands with above-limit samples in inspect.
 
 - Refine print-scale mip color bounds against a proposed cut and palette.
