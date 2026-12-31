@@ -1,5 +1,19 @@
 # Development checkpoint
 
+## Verify fixed source face colors
+
+Base `bd1fe236e583a28be0dd2c1850d7530229f3122f` ([PR #221](https://github.com/Vkobblet/ColorSplit-3D/pull/221), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52922105356)). The mip benchmark accepts one palette index per original source face. A null assignment counts as unresolved area. The reference certifies the supplied swatch per face and reports excluded and unresolved fractions using the existing RGB bounds.
+
+A single declared cat body assignment using 6e7085, ffc356, 4d505e and 7e8298 confirms 95.254% and 95.161% at the 0.2 and 0.4 mm footprints. Three dark contour extrusions at 1.2 mm depth produced separate closed inserts. The two yellow eye sweeps had at most 3.31e-16 mm³ overlap after adding the dark inserts. The upper body failed the single-solid condition, so the candidate remains experimental. The fixed assignment measures source colors before geometric attribution. Local reproduction data is under `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
+Six focused tests and all 630 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. The four hosted Ubuntu and Windows jobs passed on Python 3.11 and 3.12. [PR #222](https://github.com/Vkobblet/ColorSplit-3D/pull/222) · [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52929340573)
+
+At 1.2 mm dark insert depth, removing one 0.000434 mm³ remnant with no source triangles overlapping its expanded bounds leaves seven closed bodies. Cutting the combined +Z envelopes into the two gray sections keeps all seven closed at both 0.10 and 0.25 mm dark gaps, with no new fragments, unchanged extents and zero seated overlap. At 0.25 mm the five measured sweep intersections are at most 2.37e-15 mm³ across all blockers. Body p95 is 0.4364/0.4640 mm. These checks cover the insert paths within the isolated body assembly. The join between gray sections and other model parts remain open.
+The assembled-surface screen used four normal rays per original triangle. It hit 998 of 1,100 samples within the distance band and accepted a face label only when all four agreed. It assigns 205 of 275 faces. The atlas bounds certify 50.52%/50.42% at 0.2/0.4 mm, reject 1.67%/1.76% and leave 47.81%/47.82% unresolved. A mixed or missed sample marks its entire face unresolved. This sampled attribution is a diagnostic, so the 95% assembled color target remains open.
+
+PrusaSlicer 2.8.1 generated G-code for all three inverted dark inserts at 0.2 and 0.4 mm nozzles, with 0.1 mm layers. The first insert produced 23/22 layers and the other two produced 15/15. In the original orientation the first insert had no extrusions on its first layer. The stacked export control independently reopened as a verified STL/3MF bundle.
+
+
 ## Validate clearance frames and measure the eye pockets
 
 Base `c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf` ([PR #220](https://github.com/Vkobblet/ColorSplit-3D/pull/220), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52914235992)). The double precision sweep now rejects invalid frames and nonfinite end planes. A scaled XY frame had narrowed the nominal sweep of a 2 mm solid to 0.75 mm. All 75 targeted tests passed.

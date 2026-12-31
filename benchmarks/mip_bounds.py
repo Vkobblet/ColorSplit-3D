@@ -174,13 +174,16 @@ def check_reference(document):
     return sampler.get("magFilter") != 9729
 
 
-def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=3, node=None, show_failures=False, inset=None):
+def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=3,
+            node=None, show_failures=False, inset=None, face_labels=None):
     if not np.isfinite(target_mm) or target_mm <= 0 or any(
         not np.isfinite(mm) or mm <= 0 for mm in footprints
     ):
         raise ValueError("Size and footprints must be finite and positive.")
     if show_failures and (node is None or palette is None):
         raise ValueError("Face detail requires a node and a palette.")
+    if face_labels is not None and (node is None or palette is None or axis is not None):
+        raise ValueError("Face labels require a selected node and a palette without an axial cut.")
     if inset is not None:
         if node is None or palette is None or axis is None:
             raise ValueError("An inset requires a selected node and an axial palette cut.")
@@ -225,6 +228,12 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
         transform, geometry = scene.graph[node]
         mesh = scene.geometry[geometry]
         position = ((tr.transform_points(mesh.vertices, transform) - center) * scale)[mesh.faces]
+        if face_labels is not None:
+            if (not isinstance(face_labels, (list, tuple)) or len(face_labels) != len(mesh.faces)
+                    or any(label is not None and
+                           (type(label) is not int or not 0 <= label < len(palette))
+                           for label in face_labels)):
+                raise ValueError("Expected one palette index or null per original face.")
         uv = mesh.visual.uv[mesh.faces]
         if not np.isfinite(position).all() or not np.isfinite(uv).all() or np.max(np.abs(uv)) >= 2**30:
             raise ValueError("UVs or positions exceed the diagnostic range.")
@@ -257,8 +266,15 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
                 failures = []
                 face_ids = np.flatnonzero(valid)
                 for face, corners, points, lod, face_area in zip(face_ids, uv[valid], position[valid], lods, area[valid]):
+                    colors = palette
+                    if face_labels is not None:
+                        label = face_labels[face]
+                        if label is None:
+                            totals[2] += face_area
+                            continue
+                        colors = palette[label:label + 1]
                     fractions, budget = palette_areas(
-                        corners, None if axis is None else points[:, axis], cut, palette, levels, lod, depth, budget,
+                        corners, None if axis is None else points[:, axis], cut, colors, levels, lod, depth, budget,
                         nearest_mag=nearest_mag, points=points, inset=inset,
                     )
                     totals += fractions * face_area
@@ -283,7 +299,10 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
     if palette is not None:
         settings = {"subdivision_depth": depth, "tolerance_rgb": 24,
                     "includes_nearest_magnification": nearest_mag}
-        if axis is None:
+        if face_labels is not None:
+            result["face_palette"] = {**settings, "rgb": palette.tolist(),
+                                      "assigned_faces": sum(label is not None for label in face_labels)}
+        elif axis is None:
             result["palette_only"] = {**settings, "rgb": palette.tolist()}
         else:
             result["palette_cut"] = {**settings, "axis": "xyz"[axis], "offset_mm": cut,
@@ -302,7 +321,9 @@ def main():
     parser.add_argument("--footprint", type=float, action="append")
     parser.add_argument("--palette", nargs="+", metavar="RGB",
                         help="Six hex digits per color, below then above for a cut")
-    parser.add_argument("--palette-only", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--face-labels", type=Path, help="JSON array of palette indices or nulls in source face order")
+    mode.add_argument("--palette-only", action="store_true",
                         help="Allow any palette color at each surface patch, without testing a cut")
     parser.add_argument("--node", help="Measure one named scene node in the original scene coordinates")
     parser.add_argument("--show-failures", action="store_true",
@@ -322,9 +343,15 @@ def main():
         if args.inset is not None:
             bounds = np.array(args.inset[:6], dtype=float).reshape(2, 3)
             inset = [*bounds, list(bytes.fromhex(args.inset[6]))]
+        face_labels = None
+        if args.face_labels is not None:
+            face_labels = json.loads(args.face_labels.read_text())
+            if not isinstance(face_labels, list):
+                raise ValueError("Expected a JSON array of source face labels.")
         result = measure(args.glb, args.size, args.footprint or [.2, .4], palette=palette,
-                         axis=None if args.palette_only else "xyz".index(args.axis),
-                         cut=args.cut_mm, depth=args.depth, node=args.node, show_failures=args.show_failures, inset=inset)
+                         axis=None if args.palette_only or args.face_labels is not None else "xyz".index(args.axis),
+                         cut=args.cut_mm, depth=args.depth, node=args.node, show_failures=args.show_failures, inset=inset,
+                         face_labels=face_labels)
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2, allow_nan=False))

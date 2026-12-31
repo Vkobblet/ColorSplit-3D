@@ -1,11 +1,11 @@
 {
-  "base_commit": "c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf",
-  "branch": "fix/validate-clearance-frame",
-  "scope": "Validate swept clearance frames and measure planar eye clearance.",
+  "base_commit": "bd1fe236e583a28be0dd2c1850d7530229f3122f",
+  "branch": "experiment/measure-face-palette",
+  "scope": "Measure a fixed palette assignment for source faces.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "630 full local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. All four Ubuntu and hosted Windows CI jobs passed.",
+    "full": "Six focused tests and all 630 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. The four hosted Ubuntu and Windows jobs passed on Python 3.11 and 3.12.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -239,10 +239,14 @@
     "cat_body_face_contours": "A single four-swatch assignment to whole source faces certifies 95.25% and 95.16% at 0.2 and 0.4 mm before geometry. Its 48 shared seam edges separate 15 surface components after welding seams. The two yellow eye patches are planar and each has a single 24-vertex boundary enclosing 85.556 mm². Extruding their measured contours at depths of 0.65, 1.2 and 1.8 mm produces four closed solids including two body sections. Maximum seated overlap is at most 4.84e-7 mm³. At 1.2 mm the two inserts are about 90.91 mm³ each. The full per-face color partition still needs solid geometry, and the inset candidates still need a verified clearance and extraction path.",
     "cat_body_inset_slicer": "PrusaSlicer 2.8.1 produced 17 layers at 0.1 mm layer height for each isolated insert at both nozzle sizes.",
     "eye_clearance": "The 0.25 mm +Z eye sweep is clear in the numerical intersection check, both directed body p95 values are below 0.45 mm and 1,200/1,200 source rays hit each intended eye. The upper section fails the single-solid requirement. At 0.25 mm gap the two eye projections each cover the 85.556 mm² source patch to within 6e-9 mm² of numerical error. The reference bounds certify the yellow swatch over both patches at 0.2 and 0.4 mm. Four gap values (0.10 to 0.25 mm), three seam positions and insert depths of 0.65 to 2.4 mm all leave upper-body fragments in the tested configurations. At the base seam and a 0.25 mm gap, the 12 fragments total 0.0261 mm³. Isolating the largest upper solid gives four closed parts with zero measured seated overlap, unchanged body extents and 0.439/0.444 mm directed p95. Convex hull separation then ruled out source-triangle contact for all 12 fragments in this fixture. For triangle and fragment pairs with overlapping bounds, the smallest measured separating margin was 0.30618 mm. The cleared body after fragment removal is a subset of the cut body, so it preserves the checked eye sweep. The complete body color partition and remaining extraction sequence still need qualification.",
-    "clearance_regression": "All 18 SHA-verified native inputs still refuse with texture_sampling_unavailable. The synthetic stacked control reopened without overlap at both nozzle sizes. PrusaSlicer 2.8.1 sliced both control STLs and reopened the assembly 3MF."
+    "clearance_regression": "All 18 SHA-verified native inputs still refuse with texture_sampling_unavailable. The synthetic stacked control reopened without overlap at both nozzle sizes. PrusaSlicer 2.8.1 sliced both control STLs and reopened the assembly 3MF.",
+    "fixed_body_face_palette": "95.254%/95.161% at 0.2/0.4 mm. All three dark inserts close individually. The upper body fails the single-solid condition, while both yellow eye sweeps remain clear.",
+    "dark_insert_clearance": "At 1.2 mm dark insert depth, removing one 0.000434 mm³ remnant with no source triangles overlapping its expanded bounds leaves seven closed bodies. Cutting the combined +Z envelopes into the two gray sections keeps all seven closed at both 0.10 and 0.25 mm dark gaps, with no new fragments, unchanged extents and zero seated overlap. At 0.25 mm the five measured sweep intersections are at most 2.37e-15 mm³ across all blockers. Body p95 is 0.4364/0.4640 mm. These checks cover the insert paths within the isolated body assembly. The join between gray sections and other model parts remain open.",
+    "assembled_body_color_screen": "The assembled-surface screen used four normal rays per original triangle. It hit 998 of 1,100 samples within the distance band and accepted a face label only when all four agreed. It assigns 205 of 275 faces. The atlas bounds certify 50.52%/50.42% at 0.2/0.4 mm, reject 1.67%/1.76% and leave 47.81%/47.82% unresolved. A mixed or missed sample marks its entire face unresolved. This sampled attribution is a diagnostic, so the 95% assembled color target remains open.",
+    "dark_insert_slicing": "PrusaSlicer 2.8.1 generated G-code for all three inverted dark inserts at 0.2 and 0.4 mm nozzles, with 0.1 mm layers. The first insert produced 23/22 layers and the other two produced 15/15. In the original orientation the first insert had no extrusions on its first layer. The stacked export control independently reopened as a verified STL/3MF bundle."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Qualify the cleaned cat eye assembly against the remaining body colors. Reproduce the 0.25 mm clearance and four closed solids with colorsplit-cat-eye-fit.py and colorsplit-cat-eye-fragments.py under cat-allocation-guard using the pinned cat GLB and colorsplit-cat-body-face-smoothing.json. Use colorsplit-cat-fragment-separation.py to verify that only fragments separated from the source surface are discarded. Measure the resulting whole-body color partition at both footprints and trial the three dark source contours. Preserve both verified +Z paths, shape limits and the seated overlap limit.",
+  "next_step": "Measure the color ownership of the cut cat body at a finer spatial resolution. Reproduce the seven closed solids and five +Z sweeps with colorsplit-cat-dark-pocket.py under cat-allocation-guard using the pinned cat GLB and colorsplit-cat-body-face-smoothing.json. Refine source faces with mixed owners in colorsplit-cat-dark-pocket-color.py and report certified, rejected and unresolved areas for both footprints. Preserve the two directed shape limits, body extents and seated overlap limit. Qualify the body section joint separately before joining the remaining model parts.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -253,11 +257,11 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 220,
-    "commit": "c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf",
-    "pr_ci": 52914235992
+    "pull_request": 221,
+    "commit": "bd1fe236e583a28be0dd2c1850d7530229f3122f",
+    "pr_ci": 52922105356
   },
-  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/221",
-  "tested_commit": "55fadc1e212e890dc2dfe6b73df328c273f78c00",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52921229520"
+  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/222",
+  "tested_commit": "23c5a1641120b9bd76b665ef0d327a21f5019e7d",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52929340573"
 }

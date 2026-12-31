@@ -118,6 +118,8 @@ Add `--node leg-back-left --show-failures` to focus on one named scene node and 
 
 Use `--inset XMIN YMIN ZMIN XMAX YMAX ZMAX RGB` with a selected `--node` and axial palette to test a local override. The box uses the same centered world coordinates in millimeters as the axial offset. The swatch applies to the surface inside the closed box. The remaining surface retains the axial palette. This measures color coverage separately from solid generation and fit.
 
+Use `--face-labels labels.json` with `--node` and `--palette` to check a fixed surface assignment. Supply a JSON array in original mesh face order. Each entry is a zero-based palette index or null for unknown ownership. Unknown positive-area faces count as unresolved. Use the same assignment at both footprints when comparing candidates.
+
 ### Full-surface deviation on sampled outlier islands
 
 ```sh
