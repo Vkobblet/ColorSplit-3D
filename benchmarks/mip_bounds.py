@@ -86,10 +86,14 @@ def palette_areas(uv, coordinates, cut, palette, levels, lod, depth, budget, *, 
     """Return certified, outside-tolerance and unresolved fractions of a face."""
     fractions = np.zeros(3)
     corners = np.eye(3)
-    if np.all(coordinates == cut):
+    if coordinates is None:
+        regions = [(corners, palette)]
+    elif np.all(coordinates == cut):
         return np.array([0., 0., 1.]), budget
-    for sign, color in zip((-1, 1), palette):
-        polygon = _clip(corners, sign * coordinates, sign * cut)
+    else:
+        regions = [(_clip(corners, sign * coordinates, sign * cut), color[None, :])
+                   for sign, color in zip((-1, 1), palette)]
+    for polygon, colors in regions:
         pending = [(polygon[[0, i, i + 1]], depth) for i in range(1, len(polygon) - 1)]
         while pending:
             triangle, remaining = pending.pop()
@@ -98,11 +102,11 @@ def palette_areas(uv, coordinates, cut, palette, levels, lod, depth, budget, *, 
                 continue
             box, budget = face_color_bounds(triangle @ uv, levels, lod, budget,
                                             tight=True, nearest_mag=nearest_mag)
-            upper = np.linalg.norm(np.max(np.abs(box - color), axis=0))
-            lower = np.linalg.norm(np.maximum.reduce([box[0] - color, color - box[1], np.zeros(3)]))
-            if upper <= 24:
+            upper = np.linalg.norm(np.max(np.abs(box[:, None, :] - colors), axis=0), axis=1)
+            lower = np.linalg.norm(np.maximum(np.maximum(box[0] - colors, colors - box[1]), 0), axis=1)
+            if np.any(upper <= 24):
                 fractions[0] += area
-            elif lower > 24:
+            elif np.all(lower > 24):
                 fractions[1] += area
             elif remaining:
                 a, b, c = triangle
@@ -161,10 +165,16 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
         raise ValueError("Model has no finite extent.")
     scale = target_mm / extent
     center = scene.bounds.mean(axis=0)
-    if palette is not None and (
-        not np.isfinite(cut) or axis not in range(3) or not 0 <= depth <= 5
-    ):
-        raise ValueError("Expected a finite axial cut and depth between 0 and 5.")
+    if palette is not None:
+        palette = np.asarray(palette, dtype=float)
+        expected_counts = range(1, 9) if axis is None else (2,)
+        if (palette.ndim != 2 or palette.shape[1] != 3 or len(palette) not in expected_counts
+                or not np.all((palette >= 0) & (palette <= 255))):
+            raise ValueError("Expected two RGB colors for a cut or one to eight colors without a cut.")
+        if not 0 <= depth <= 5 or (axis is not None and (axis not in range(3) or not np.isfinite(cut))):
+            raise ValueError("Expected depth between 0 and 5 and a finite axial cut if specified.")
+    elif axis is None:
+        raise ValueError("A palette is required to measure color coverage without a cut.")
     image = scene.geometry[scene.graph[nodes[0]][1]].visual.material.baseColorTexture
     if (image.width * image.height > 512 * 512
             or any(length & (length - 1) for length in image.size)):
@@ -208,21 +218,27 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
                 totals = np.zeros(3)
                 for corners, points, lod, face_area in zip(uv[valid], position[valid], lods, area[valid]):
                     fractions, budget = palette_areas(
-                        corners, points[:, axis], cut, palette, levels, lod, depth, budget, nearest_mag=nearest_mag,
+                        corners, None if axis is None else points[:, axis], cut, palette, levels, lod, depth, budget,
+                        nearest_mag=nearest_mag,
                     )
                     totals += fractions * face_area
                 by_scale[str(mm)]["palette_area_fractions"] = dict(zip(
                     ("certified", "outside_tolerance", "unresolved"), (totals / area[valid].sum()).tolist(),
                 ))
-        reports.append({"node": node, "triangles": int(valid.sum()),
+        reports.append({"node": node, "surface_area_mm2": float(area[valid].sum()),
+                        "triangles": int(valid.sum()),
                         "zero_area_triangles": int((~valid).sum()), "footprints_mm": by_scale})
     result = {"input_sha256": hashlib.sha256(raw).hexdigest(), "target_mm": target_mm,
             "atlas_size": list(image.size), "regions": reports,
             "scope": "Linear RGB box-generated mipmaps, isotropic footprint, conservative RGB boxes. Digital diagnostic only."}
     if palette is not None:
-        result["palette_cut"] = {"axis": "xyz"[axis], "offset_mm": cut, "subdivision_depth": depth,
-                                 "below_above_rgb": palette.tolist(), "tolerance_rgb": 24,
-                                 "includes_nearest_magnification": nearest_mag}
+        settings = {"subdivision_depth": depth, "tolerance_rgb": 24,
+                    "includes_nearest_magnification": nearest_mag}
+        if axis is None:
+            result["palette_only"] = {**settings, "rgb": palette.tolist()}
+        else:
+            result["palette_cut"] = {**settings, "axis": "xyz"[axis], "offset_mm": cut,
+                                     "below_above_rgb": palette.tolist()}
     return result
 
 
@@ -231,8 +247,10 @@ def main():
     parser.add_argument("glb", type=Path)
     parser.add_argument("--size", type=float, default=65)
     parser.add_argument("--footprint", type=float, action="append")
-    parser.add_argument("--palette", nargs=2, metavar=("BELOW_RGB", "ABOVE_RGB"),
-                        help="Six hex digits per sRGB color, below then above the cut")
+    parser.add_argument("--palette", nargs="+", metavar="RGB",
+                        help="Six hex digits per color, below then above for a cut")
+    parser.add_argument("--palette-only", action="store_true",
+                        help="Allow any palette color at each surface patch, without testing a cut")
     parser.add_argument("--axis", choices="xyz", default="x")
     parser.add_argument("--cut-mm", type=float, default=0)
     parser.add_argument("--depth", type=int, default=3)
@@ -241,10 +259,9 @@ def main():
         palette = None
         if args.palette is not None:
             palette = np.array([list(bytes.fromhex(color)) for color in args.palette], dtype=float)
-            if palette.shape != (2, 3):
-                raise ValueError("Expected two six-digit RGB colors.")
         result = measure(args.glb, args.size, args.footprint or [.2, .4], palette=palette,
-                         axis="xyz".index(args.axis), cut=args.cut_mm, depth=args.depth)
+                         axis=None if args.palette_only else "xyz".index(args.axis),
+                         cut=args.cut_mm, depth=args.depth)
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2, allow_nan=False))

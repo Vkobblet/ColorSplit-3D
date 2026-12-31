@@ -122,3 +122,12 @@ python -m colorsplit inspect /path/to/mini-dungeon__potion.glb --size 65 --repai
 ```
 
 The optional surface check classifies area on up to five islands with above-limit samples per group. A ball around each triangle bounds its distance to the candidate boundary. It can certify complete interior coverage, proximity within the shape limit, or an exterior patch beyond the limit. Ambiguous patches are subdivided within the work budget, with remaining area reported as unresolved. Other islands still require separate qualification. This diagnostic does not change shape acceptance or export.
+
+To separate palette limitations from the position of the cut, rerun the same reference with no cut:
+
+```sh
+python -m benchmarks.mip_bounds /path/to/mini-dungeon__potion.glb --size 65 --palette-only \
+  --palette dd684f aab0d0 --footprint 0.2 --footprint 0.4 --depth 5
+```
+
+Palette-only mode accepts one to eight fixed sRGB colors. A patch is certified if its complete RGB box is within distance 24 of one swatch. It is outside tolerance if its box cannot reach any swatch within that distance. Other patches are subdivided within the same depth and work limits. Reports include the surface area of each node in mm² so results can be combined across nodes. This mode places no constraints on where colors touch, and gives no evidence of printable part count, geometry, or assembly.

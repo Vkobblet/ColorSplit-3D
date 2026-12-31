@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Compare print-scale palettes without a cut
+
+Base `61dc64998229894b1389ff5ba0fe0b0c1c950a9d` ([PR #215](https://github.com/Vkobblet/ColorSplit-3D/pull/215), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52831444162)). The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.
+
+The potion certifies 58.09% with two centroid-proposed colors without a cut and 98.64% with eight at both footprints. The pinned Kenney cat certifies 65.49%/65.48% with two and 99.50%/99.40% with four at 0.2/0.4 mm. At 65 mm and 0.85 mm pitch all seven cat groups yield solids within the 1.5 mm directed shape limit (highest p95 0.789 mm). The complete assembly audit stops at its six-solid limit. Single joint 1/2 at -Z, 0.25 mm gap and eight bands passes with 626.344 mm³ removed and zero measured seated and swept overlap. The other five joints and complete extraction order remain unresolved.
+
+Matched SHA-verified candidates reach at least 95% certified area at both footprints on 0/16 models with two colors, 3/16 with four and 16/16 with eight. Two skinned models are outside the static reference. These are candidate-specific palette bounds, not exports. The cat's reverse priority 7,6,5,4,3,2,1 yields seven solids after removing 2191.378 mm³ with maximum seated overlap 1.2622e-6 mm³. The trimmed host fails shape with directed p95 values 1.663 and 2.605 mm; all other groups remain within 1.5 mm.
+
+Run `python -m pytest -q tests/test_mip_bounds.py`. [Candidate PR and CI](https://github.com/Vkobblet/ColorSplit-3D/pulls?q=head%3Aexperiment%2Fcompare-mip-palettes)
+
 ## Bound deviation across complete island surfaces
 
 Base `0b9ba0dce0a71884a01b2b19986c1966bd003a35` ([PR #214](https://github.com/Vkobblet/ColorSplit-3D/pull/214), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52822182945)). The optional inspect surface audit bounds patch distances and containment using subdivided triangle enclosures. It reports buried, within-limit, outside-limit and unresolved area for islands with above-limit samples. Budget exhaustion preserves unresolved area. Shape acceptance and export are unchanged.

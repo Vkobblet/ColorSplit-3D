@@ -20,6 +20,8 @@ All 18 pinned LINEAR_MIPMAP_LINEAR inputs with omitted magnification use one opa
 
 The first [print-scale diagnostic](../benchmarks/README.md#print-scale-atlas-bounds) measured 16 of the 18 inputs and left both skinned models outside its static reference. The first shield palette probe certifies 53.19% and excludes 45.95% at a candidate axial cut. The potion's first axial palette certifies 52.54% at both footprints, and its repaired island retains unresolved surface area. Palette feasibility and shape qualification still need independent evidence.
 
+The native cat is the stronger combined candidate. Its tested four-color palette covers 99.4% at the 0.4 mm reference and its seven parts pass sampled shape checks individually. The full assembly remains outside the six-solid audit limit.
+
 ## Order of work
 
 1. **Verify outputs.** Run the hash-pinned corpus and independent round-trip audit on the proposed integration revision. Keep import failures, timeouts and refusals in the denominator. Preserve the file-level findings for each mode.

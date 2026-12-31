@@ -45,3 +45,21 @@ def test_tight_bounds_allow_omitted_nearest_magnification():
     omitted, _ = face_color_bounds(uv, levels, 0, 50, tight=True, nearest_mag=True)
     assert linear[1, 0] < 255 and linear[0, 2] > 0
     np.testing.assert_allclose(omitted[[1, 0], [0, 2]], [255, 0])
+
+
+def test_palette_only_separates_cut_loss_from_missing_colors():
+    from benchmarks.mip_bounds import palette_areas
+
+    image = Image.fromarray(np.array([[[255, 0, 0]] * 4 + [[0, 0, 255]] * 4], dtype=np.uint8))
+    levels = box_mipmaps(image)
+    # Both colored stripes span the same range along the proposed cut axis.
+    positions = np.array([-1., 1., 1.])
+    palette = np.array([[255, 0, 0], [0, 0, 255]])
+    stripes = [np.full((3, 2), u) for u in (.2, .8)]
+
+    axial = [palette_areas(uv, positions, 0, palette, levels, 0, 2, 100)[0] for uv in stripes]
+    free = [palette_areas(uv, None, 0, palette, levels, 0, 2, 100)[0] for uv in stripes]
+    np.testing.assert_allclose(np.mean(axial, axis=0), [.5, .5, 0])
+    np.testing.assert_allclose(free, [[1, 0, 0], [1, 0, 0]])
+    absent, _ = palette_areas(stripes[1], None, 0, palette[:1], levels, 0, 2, 100)
+    np.testing.assert_allclose(absent, [0, 1, 0])
