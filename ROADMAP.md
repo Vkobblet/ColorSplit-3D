@@ -1,6 +1,6 @@
 # ColorSplit 3D roadmap
 
-- The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint. The guarded allocation rejects the native seven-solid assembly. In isolation, each leg cut meets the body shape limit, while their combined cut exceeds it in both directions. Evaluate a shared body/leg interface before raising the extraction audit limit.
+- The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint. The guarded allocation rejects the native seven-solid assembly. In isolation, each leg cut meets the body shape limit, while their combined cut exceeds it in both directions. Complementary cuts between the body and legs pass sampled shape at 0.45 mm host pitch. Group 4 collides with the host in all six sampled axial trials. Resolve access to that group before raising the extraction audit limit.
 
 - The potion needs both complete shape evidence and a better color partition. Separate palette feasibility from axial cut feasibility on the same texture reference.
 
