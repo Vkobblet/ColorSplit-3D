@@ -1,5 +1,7 @@
 # Changelog
 
+- Reject invalid coordinate frames and nonfinite end planes for continuous clearance sweeps.
+
 - Measure a localized print-scale color override inside a specified box.
 
 - Diagnose print-scale color loss on one scene node and list the faces with the most rejected area.

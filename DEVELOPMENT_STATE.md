@@ -1,5 +1,11 @@
 # Development checkpoint
 
+## Validate clearance frames and measure the eye pockets
+
+Base `c9bfcdaf6961d32bd7fbe12a0db0656f1177c0cf` ([PR #220](https://github.com/Vkobblet/ColorSplit-3D/pull/220), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52914235992)). The double precision sweep now rejects invalid frames and nonfinite end planes. A scaled XY frame had narrowed the nominal sweep of a 2 mm solid to 0.75 mm. All 75 targeted tests passed.
+
+On the 65 mm cat, 1.2 mm eye inserts with a 0.25 mm +Z gap have zero measured seated overlap and at most 1.20e-15 mm³ swept overlap against the two body sections and the other insert. Both body shape p95 measurements remain below 0.45 mm. All 1,200 sampled rays per eye patch hit the intended insert. The upper section fails the single-solid check, so the trial does not qualify the assembly. Probes and results are in `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
 ## Measure local inset color on an axial seam
 
 Base `8cdb8481fcb462782baab3aeb52a195075d11fc8` ([PR #219](https://github.com/Vkobblet/ColorSplit-3D/pull/219), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52907553009)). The print-scale diagnostic now assigns a fixed override swatch to the part of a selected node inside a box, keeping the axial palette outside it. Barycentric clipping certifies surface area without centroid-only decisions. A synthetic control verifies that the inset plus the remaining area sum to one, including faces lying on the box and the axial plane.
