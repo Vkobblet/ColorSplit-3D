@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Separate cat joint limits and certify potion patch colors
+
+Base and tested commit `db96110aa8e5716ea41a350aca3e698d5bec7e9b` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53150767369)).
+
+Matched dense body points show baseline p95 of 1.8822/1.7903 mm and tapered p95 of 1.7999/1.7528 mm for the two seeds. The taper recovered 9 and 6 above-limit points and added none. Source faces 91 and 92 account for 160 and 136 retained exceedances. Those points were within tolerance on the raw repaired and pre-allocation stocks. All 487 and 468 retained body exceedances were inside the assembled candidate by oriented winding and had no first hit from the 26 tested source-union directions. The tested leg reverse baselines measured 1.4841 mm. All 402–429 above-limit reverse samples per tapered leg and seed were on new taper surfaces. A 0.05 mm step with a 0.025 mm Lipschitz margin excluded a shared point within 1.5 mm of both sources in 98 of 100 tested columns over z = 6.0–11.5 mm. One column had a feasible midpoint and one stayed unresolved. This is a pointwise local result and does not replace either p95 gate.
+
+Resumed native texture work on the SHA-pinned 65 mm potion. With the same eight print-scale swatches, one label per 120 source faces certifies 94.0368% of area at both 0.2 and 0.4 mm footprints. One four-way subdivision on 48 source faces raises fixed-label coverage to 97.0685%, with 2.4414% outside tolerance and 0.4901% unresolved. This step certifies texture agreement on the assigned source surface. It does not construct separate printable solids. At 0.52 mm repair pitch the candidate still fails its forward shape p95 at 2.3759 mm. Strict native exports remain 0/18.
+
+44 focused and 634 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows jobs passed at the base revision and Windows packaging was skipped. The 65 mm, 0.4 mm stacked control passed independent STL/3MF verification. The native cat still refused with texture_sampling_unavailable and no bundle. No new slicer, clean Windows or physical A1 evidence was collected. Application code was unchanged.
+
 ## Fit a source-guided taper on the cat leg interface
 
 Base and tested commit `cf00b6f9ee142b2fb8555794edf86de917c0e4ea` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53144118745)).
