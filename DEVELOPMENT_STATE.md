@@ -1,5 +1,17 @@
 # Development checkpoint
 
+## Close the bunny rim at anchor 266 locally
+
+Base and tested commit `d5f1a1dcbe8022436ccbdeebc0f9353a25a63afc` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53207575729)).
+
+At bunny anchor 266, the unshifted planar cap has 15.22659 mm² total area. The local area bound certifies 9.54423 mm² inside the host and leaves 5.68236 mm² unresolved. Each unshifted padded triangle prism has positive exterior volume. All three cap triangles certify inside at +Y 0.25 mm. The existing sweep declines because the original rim starts inside or on the host. An explicit diagnostic collar at that depth restores assembled body extents within 0.00000063 mm.
+
+Carving 0.10 mm envelopes with opposite lateral extraction paths gives a closed host at forward/reverse p95 of 1.5049/0.8776 mm. With mirrored 10° tilt, the host p95 is 1.4107/0.8192 mm in the standard samples and forward p95 is 1.5183 and 1.4942 mm in two independent 8,000-point samples. The seated three-solid union reaches 1.1570/0.1436 mm against the complete body. Seated and insert-to-insert overlap are zero. Sweep-to-host residuals are at most 2.0e-14 mm³ at 10°. Shape remains unresolved at the 1.5 mm limit. With a 140,000-triangle refinement cap, the independent forward area bound at 10° certifies 94.7506% within 1.5 mm and 4.9988% above it, leaving 0.2506% unresolved. The bounds still straddle the 95% requirement.
+
+After adding the collar, six of fifteen vertices on each rim at anchors 345 and 355 are outside and farther than the 1 mm extension limit. The worst witness on either rim is 2.9597 mm from the host. Both stock repairs refuse. The central shell at anchor 0 is the closest other body shell at all 12 witnesses. The nearest alternative shell is at least 6.3783 mm away, so the original neighboring body shells supply no closer support at those vertices.
+
+136 focused tests and 634 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Windows and Ubuntu test jobs passed at the base revision. Windows packaging was skipped. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. Native bunny export refused with texture_sampling_unavailable and produced no bundle. Native strict texture exports remain 0/18. The experiments ran outside the application. Clean Windows 10/11, Bambu Studio, PrusaSlicer and physical A1 checks were not rerun.
+
 ## Localize bunny shell repair and clearance
 
 Base and tested commit `483f6c9a9329c5b81e07b31d3f010a690908a8ee` ([PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53186781040)).

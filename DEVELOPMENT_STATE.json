@@ -1,11 +1,11 @@
 {
-  "base_commit": "483f6c9a9329c5b81e07b31d3f010a690908a8ee",
+  "base_commit": "d5f1a1dcbe8022436ccbdeebc0f9353a25a63afc",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Localize bunny shell repair and clearance.",
+  "scope": "Close the bunny rim at anchor 266 locally.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "50 targeted and 634 full tests passed. The Debian 13.7 environment used Python 3.12.14 and Qt 6.12.1 offscreen. Base CI succeeded. The 65 mm stacked 0.4 mm control independently passed STL/3MF verification. The native bunny refused with texture_sampling_unavailable and emitted no bundle. Native exports remain 0/18. Application code was unchanged. New slicer, clean Windows and physical A1 evidence remains unavailable.",
+    "full": "136 focused tests and 634 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Windows and Ubuntu test jobs passed at the base revision. Windows packaging was skipped. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. Native bunny export refused with texture_sampling_unavailable and produced no bundle. Native strict texture exports remain 0/18. The experiments ran outside the application. Clean Windows 10/11, Bambu Studio, PrusaSlicer and physical A1 checks were not rerun.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -287,10 +287,14 @@
     "bunny_subdivided_palette": "The pinned 65 mm cube-pets bunny with eight fixed print-scale swatches certifies 99.4507% at 0.2 mm and 99.4636% at 0.4 mm on its five source nodes. The method subdivides 86 source faces once. Four leg nodes certify essentially all area and the body certifies 99.3440% at 0.4 mm. These results qualify the source assignments used in the print-scale diagnostic. Production still applies the all-level texture gate.",
     "bunny_045_geometry": "The 0.45 mm bunny repair yields plausible leg geometry and body p95 of 3.5347/0.4176 mm. Four body-leg intersections measure 379.16–379.36 mm³. All eight tested assembly allocation orders still refuse shape. The 399-face cleaned body has ten islands and 59 open edges. Of 127 above-limit body witnesses, 25 each lie on the islands anchored at faces 60 and 106. The 26-direction source-group visibility probe finds zero first hits. The area check remains unresolved under its current budget.",
     "bunny_exact_shells": "The 50 above-limit witnesses on cleaned anchors 60 and 106 belong to closed upper body shells. All were inside the voxel body and farther than 1.5 mm from any original leg. Each shell overlaps the central body by about 490.817 mm³, and the two shells do not overlap each other. Exact union of four closed shells gives one solid. The bounded repair also retains three of six open attachments (152, 190 and 228). The partial exact body has p95 of 2.9873/0.000001 mm against the complete body reference. Anchors 266, 345 and 355 remain open. The rims at 345 and 355 are planar and only 9 of 15 vertices enter the support at the best tested 1 mm offset. The planar five-vertex rim at 266 still fails the full-cap proof although all endpoint vertices enter.",
-    "bunny_shell_clearance": "On the partial exact host, carving 0.10 mm envelopes for both original upper shells produced one closed host and zero seated overlap. Opposite lateral directions +X/−X clear the tested envelopes within numerical tolerance and give host p95 of 1.5542/0.8778 mm against the corresponding partial host reference. The reunited parts measure 1.1835/0.1483 mm against the complete body, with a 0.9645 mm loss in the Y extent because three attachments are still absent. The candidate remains local. The all-level texture check continues to refuse the native input."
+    "bunny_shell_clearance": "On the partial exact host, carving 0.10 mm envelopes for both original upper shells produced one closed host and zero seated overlap. Opposite lateral directions +X/−X clear the tested envelopes within numerical tolerance and give host p95 of 1.5542/0.8778 mm against the corresponding partial host reference. The reunited parts measure 1.1835/0.1483 mm against the complete body, with a 0.9645 mm loss in the Y extent because three attachments are still absent. The candidate remains local. The all-level texture check continues to refuse the native input.",
+    "bunny_rim266_cap": "At bunny anchor 266, the unshifted planar cap has 15.22659 mm² total area. The local area bound certifies 9.54423 mm² inside the host and leaves 5.68236 mm² unresolved. Each unshifted padded triangle prism has positive exterior volume. All three cap triangles certify inside at +Y 0.25 mm. The existing sweep declines because the original rim starts inside or on the host. An explicit diagnostic collar at that depth restores assembled body extents within 0.00000063 mm.",
+    "bunny_rim266_pockets": "Carving 0.10 mm envelopes with opposite lateral extraction paths gives a closed host at forward/reverse p95 of 1.5049/0.8776 mm. With mirrored 10° tilt, the host p95 is 1.4107/0.8192 mm in the standard samples and forward p95 is 1.5183 and 1.4942 mm in two independent 8,000-point samples. The seated three-solid union reaches 1.1570/0.1436 mm against the complete body. Seated and insert-to-insert overlap are zero. Sweep-to-host residuals are at most 2.0e-14 mm³ at 10°. Shape remains unresolved at the 1.5 mm limit.",
+    "bunny_remaining_rim_support": "After adding the collar, six of fifteen vertices on each rim at anchors 345 and 355 are outside and farther than the 1 mm extension limit. The worst witness on either rim is 2.9597 mm from the host. Both stock repairs refuse. The central shell at anchor 0 is the closest other body shell at all 12 witnesses. The nearest alternative shell is at least 6.3783 mm away, so the original neighboring body shells supply no closer support at those vertices.",
+    "bunny_rim266_pocket_area": "With a 140,000-triangle refinement cap, the independent forward area bound at 10° certifies 94.7506% within 1.5 mm and 4.9988% above it, leaving 0.2506% unresolved. The bounds still straddle the 95% requirement."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Inspect the planar five-vertex rim at bunny anchor 266 on the partial exact host. Find the unsupported part of its triangulated cap despite the five inside endpoints. Test a bounded local cap or reject it with an area witness, then preserve the lateral upper-shell paths and run both directed shape checks.",
+  "next_step": "Reproduce the nearest-source distances for bunny rims 345 and 355. Test a local reconstruction between each rim and central shell 0 with a separately measured geometry bound. Preserve the 0.10 mm upper-shell extraction paths and run both directed shape checks.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -302,10 +306,10 @@
   ],
   "previous_checkpoint": {
     "pull_request": 224,
-    "commit": "483f6c9a9329c5b81e07b31d3f010a690908a8ee",
-    "pr_ci": 53186781040
+    "commit": "d5f1a1dcbe8022436ccbdeebc0f9353a25a63afc",
+    "pr_ci": 53207575729
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "483f6c9a9329c5b81e07b31d3f010a690908a8ee",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53186781040"
+  "tested_commit": "d5f1a1dcbe8022436ccbdeebc0f9353a25a63afc",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53207575729"
 }
