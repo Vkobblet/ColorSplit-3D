@@ -1,11 +1,11 @@
 {
-  "base_commit": "827a21763ebccb19ade6655274c1c06dc48798da",
+  "base_commit": "232f9bb6f3b3b0bdf49f6600f5936e5d4a316b6b",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Check candidate visibility and localize occupancy ambiguity in the assembled cat.",
+  "scope": "Resolve contact parity ambiguity in the optional surface-area diagnostic.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "19 focused and 632 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows test jobs passed with Python 3.11 and 3.12. Windows packaging was skipped. The 65 mm stacked 0.4 mm control passed independent STL/3MF round-trip verification. The native cat inspect diagnostic measured all seven groups, with zero candidate outliers before assembly. Native texture exports remain 0/18. This run added no clean Windows, slicer or physical A1 evidence.",
+    "full": "43 body and assembly tests, six targeted occupancy and deviation tests, and all 633 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. All four hosted Ubuntu and Windows test jobs passed. Windows packaging was skipped. The 65 mm synthetic control at 0.4 mm independently verified its STL/3MF bundle. No new clean Windows, slicer or physical A1 evidence was collected.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -260,10 +260,13 @@
     "direct_leg_cuts": "Subtracting the four fitted leg solids directly from both gray sections and removing the three detached remnants produced 13 closed solids with no seated overlap above 0.00001 mm³ and five unobstructed 0.10 mm insert sweeps. The mixed plane settings were 0.65/+0.25, 0.62/+0.25, 0.62/−0.25 and 0.62/−0.25 for groups 2, 3, 6 and 7. Body p95 worsened to 1.4793/3.0187 mm. The horizontal re-cut also failed shape and the seated intersection check returned 8.6421 mm³ after rebuilding the largest component, despite reporting no intersection before the rebuild.",
     "assembled_cat_visibility": "For the mixed direct re-cut, whole-assembly p95 was 2.1413/0.8401 mm against the concatenated source groups. Of 86 forward samples above 1.5 mm, 0 were first hits from the tested view directions. Reverse samples had 0 first hits out of 15 above 1.5 mm. This sampled visibility probe does not certify occlusion. The strict CLI on the same GLB at 65 mm and 0.4 mm still returned `texture_sampling_unavailable` with exit 2 and no bundle. The 18-input native export count remains unchanged. No geometry candidate was enabled for export.",
     "candidate_visibility": "The opt-in inspect visibility audit now measures candidate-to-source samples on the candidate mesh. It reports a first-hit count and flags for up to eight existing witnesses, with separate source and candidate ray budgets. This diagnostic leaves strict color and shape acceptance in effect.",
-    "cat_assembly_occupancy": "For the 65 mm cat, the mixed direct re-cut had 86 source samples above 1.5 mm and the cleaned baseline had 94. The initial containment classified 84/86 and 91/94 inside, respectively. There were four and eight disagreements between containment and the nearest-surface sign. None of the initially outside points was a first hit from the 26 fixed or two local face-normal directions. Six additional ray directions found conflicting parity on four of five retested mixed witnesses and eight of ten retested baseline witnesses. Direct triangle intersection reproduced every hit count for all 15 retested points. The ambiguous points remain unresolved, and the shape gates still reject both assemblies."
+    "cat_assembly_occupancy": "For the 65 mm cat, the mixed direct re-cut had 86 source samples above 1.5 mm and the cleaned baseline had 94. The initial containment classified 84/86 and 91/94 inside, respectively. There were four and eight disagreements between containment and the nearest-surface sign. None of the initially outside points was a first hit from the 26 fixed or two local face-normal directions. Six additional ray directions found conflicting parity on four of five retested mixed witnesses and eight of ten retested baseline witnesses. Direct triangle intersection reproduced every hit count for all 15 retested points. The ambiguous points remain unresolved, and the shape gates still reject both assemblies.",
+    "cat_ray_crossings": "On the cat source face 92 witness at 2.5379 mm, the mixed assembly union produced entering and leaving intersections at the same distance to within 2e-15 mm. The section trace found similar opposing pairs at the gray seam before cleanup and in the cut lower section after cleanup. Collapsing close hits to one changed parity on 5/30 mixed and 17/60 baseline rays. Retaining oriented crossings gave net +1 on all six directions for all 15 retested points.",
+    "cat_winding": "The optional surface-area diagnostic now uses oriented solid-angle sums on positive closed meshes. Opposing contacts cancel and non-unit, nonzero winding stays unresolved. On the pinned 65 mm cat, all 86 mixed and 94 baseline above-limit source-to-assembly samples returned inside winding. This is sampled evidence for the assembled volume. Whole-assembly and per-part distance limits still apply. The native CLI still refused with texture_sampling_unavailable at 0.4 mm and produced no bundle. Native strict exports remain 0/18.",
+    "cat_reverse_assembly_surfaces": "Of 104 reverse body outliers on the mixed re-cut, 63 touch the four leg cutters, 24 the key or socket and five the tail. Twelve have no cutter match at 0.00001 mm. On the cleaned baseline, all 75 reverse outliers match a cutter: 52 leg, 22 key or socket and one tail. Neither set has a first hit on its assembled union across 26 directions. These sampled visibility results do not establish unmeasured exterior fidelity."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Trace the inconsistent cat assembly ray intersections to the generating Boolean surfaces. Start with group 1 source face 92 and the mixed re-cut witness above 2.5 mm. Record intersected face IDs, distances and crossing signs for the six rays at each stage before and after section cleanup and the assembly union. Compare both candidates and retest both shape directions, closure, seated intersection and the five insert paths after any repair. Reproduction command in NEXT_STEPS.md.",
+  "next_step": "Test a shallower internal key and socket on the cleaned cat baseline. Reproduce the reverse-surface attribution below. Keep the exterior gray seam and compare shorter pin protrusions against the 3 mm trial, preserving the verified pocket and leg settings. Check digital registration, overlap, wall thickness, both directed shape limits, 13-solid closure and the five 0.10 mm insert sweeps. Reproduction command in NEXT_STEPS.md.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -275,10 +278,10 @@
   ],
   "previous_checkpoint": {
     "pull_request": 224,
-    "commit": "827a21763ebccb19ade6655274c1c06dc48798da",
-    "pr_ci": 53104812118
+    "commit": "232f9bb6f3b3b0bdf49f6600f5936e5d4a316b6b",
+    "pr_ci": 53111992788
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "c6358f576f0dc7d7b982fced9ac3858424d42ce3",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53111562203"
+  "tested_commit": "b06167d8661491e9d3cc206635c3f64aa03ef726",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53117776014"
 }

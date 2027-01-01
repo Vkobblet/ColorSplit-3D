@@ -1,9 +1,9 @@
 # Next steps
 
-- Trace the inconsistent cat assembly ray intersections to the generating Boolean surfaces. Start with group 1 source face 92 and the mixed re-cut witness above 2.5 mm. Record intersected face IDs, distances and crossing signs for the six rays at each stage before and after section cleanup and the assembly union. Compare both candidates and retest both shape directions, closure, seated intersection and the five insert paths after any repair.
+- Test a shallower internal key and socket on the cleaned cat baseline. Reproduce the reverse-surface attribution below. Keep the exterior gray seam and compare shorter pin protrusions against the 3 mm trial, preserving the verified pocket and leg settings. Check digital registration, overlap, wall thickness, both directed shape limits, 13-solid closure and the five 0.10 mm insert sweeps.
   ```bash
   probe=../colorsplit-verification/release-baseline/cat-allocation-guard
-  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-assembly-parity-reference.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-reverse-assembly-surfaces.py" \
     "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
     "$probe/colorsplit-cat-body-face-smoothing.json"
   ```

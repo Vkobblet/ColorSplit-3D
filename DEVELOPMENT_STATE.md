@@ -1,5 +1,17 @@
 # Development checkpoint
 
+## Trace opposite contact crossings and fix diagnostic occupancy
+
+Base `232f9bb6f3b3b0bdf49f6600f5936e5d4a316b6b` ([base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53111992788)). Tested `b06167d8661491e9d3cc206635c3f64aa03ef726` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53117776014)).
+
+On the cat source face 92 witness at 2.5379 mm, the mixed assembly union produced entering and leaving intersections at the same distance to within 2e-15 mm. The section trace found similar opposing pairs at the gray seam before cleanup and in the cut lower section after cleanup. Collapsing close hits to one changed parity on 5/30 mixed and 17/60 baseline rays. Retaining oriented crossings gave net +1 on all six directions for all 15 retested points.
+
+The optional surface-area diagnostic now uses oriented solid-angle sums on positive closed meshes. Opposing contacts cancel and non-unit, nonzero winding stays unresolved. On the pinned 65 mm cat, all 86 mixed and 94 baseline above-limit source-to-assembly samples returned inside winding. This is sampled evidence for the assembled volume. Whole-assembly and per-part distance limits still apply. The native CLI still refused with texture_sampling_unavailable at 0.4 mm and produced no bundle. Native strict exports remain 0/18.
+
+Of 104 reverse body outliers on the mixed re-cut, 63 touch the four leg cutters, 24 the key or socket and five the tail. Twelve have no cutter match at 0.00001 mm. On the cleaned baseline, all 75 reverse outliers match a cutter: 52 leg, 22 key or socket and one tail. Neither set has a first hit on its assembled union across 26 directions. These sampled visibility results do not establish unmeasured exterior fidelity.
+
+43 body and assembly tests, six targeted occupancy and deviation tests, and all 633 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. All four hosted Ubuntu and Windows test jobs passed. Windows packaging was skipped. The 65 mm synthetic control at 0.4 mm independently verified its STL/3MF bundle. No new clean Windows, slicer or physical A1 evidence was collected.
+
 ## Check candidate visibility and cat assembly occupancy
 
 Base `827a21763ebccb19ade6655274c1c06dc48798da` ([Draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53104812118)). Tested `c6358f576f0dc7d7b982fced9ac3858424d42ce3` ([CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53111562203)).
