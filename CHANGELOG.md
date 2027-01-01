@@ -1,5 +1,7 @@
 # Changelog
 
+- Measure print-scale color for subdivided source face palette assignments.
+
 - Check explicit source face palette assignments in the print-scale benchmark.
 
 - Reject invalid coordinate frames and nonfinite end planes for continuous clearance sweeps.

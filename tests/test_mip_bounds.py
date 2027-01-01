@@ -107,6 +107,13 @@ def test_node_selection_preserves_scene_scale_and_cut_coordinates(tmp_path):
     assigned = measure(path, 65, [.4], node="far", axis=None,
                        palette=[[255, 0, 0], [0, 0, 255]],
                        face_labels=[0] * 4 + [1] * 4 + [None] * 4)
+    refined = measure(path, 65, [.4], node="far", axis=None,
+                      palette=[[255, 0, 0], [0, 0, 255]],
+                      face_labels=[[0, 1, None, [0, 1, 0, 1]]] * 12)
+    refined_fractions = refined["regions"][0]["footprints_mm"]["0.4"]["palette_area_fractions"]
+    assert list(refined_fractions.values()) == pytest.approx([.375, .375, .25])
+    with pytest.raises(ValueError, match="subdivision"):
+        measure(path, 65, [.4], node="far", axis=None, palette=[[255, 0, 0]], face_labels=[[0]] * 12)
     assert assigned["face_palette"]["assigned_faces"] == 8
     assigned_fractions = assigned["regions"][0]["footprints_mm"]["0.4"]["palette_area_fractions"]
     assert list(assigned_fractions.values()) == pytest.approx([1/3, 1/3, 1/3])

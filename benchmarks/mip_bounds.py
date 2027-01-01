@@ -99,6 +99,36 @@ def _inset_regions(points, inset):
     return inside, outside
 
 
+def _subtriangles(triangle):
+    a, b, c = triangle
+    ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+    return np.array(((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))
+
+
+def _valid_face_label(label, count, remaining=5):
+    if isinstance(label, list):
+        return (remaining > 0 and len(label) == 4
+                and all(_valid_face_label(child, count, remaining - 1) for child in label))
+    return label is None or (type(label) is int and 0 <= label < count)
+
+
+def _has_assignment(label):
+    return any(map(_has_assignment, label)) if isinstance(label, list) else label is not None
+
+
+def _assigned_areas(uv, label, palette, levels, lod, depth, budget, nearest_mag):
+    if label is None:
+        return np.array([0., 0., 1.]), budget
+    if isinstance(label, list):
+        total = np.zeros(3)
+        for triangle, child in zip(_subtriangles(uv), label, strict=True):
+            fractions, budget = _assigned_areas(triangle, child, palette, levels, lod, depth, budget, nearest_mag)
+            total += .25 * fractions
+        return total, budget
+    return palette_areas(uv, None, 0., palette[label:label + 1], levels, lod, depth, budget,
+                         nearest_mag=nearest_mag)
+
+
 def palette_areas(uv, coordinates, cut, palette, levels, lod, depth, budget, *,
                   nearest_mag=False, points=None, inset=None):
     """Return certified, outside-tolerance and unresolved fractions of a face."""
@@ -134,10 +164,7 @@ def palette_areas(uv, coordinates, cut, palette, levels, lod, depth, budget, *,
             elif np.all(lower > 24):
                 fractions[1] += area
             elif remaining:
-                a, b, c = triangle
-                ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
-                pending.extend((np.array(piece), remaining - 1) for piece in
-                               ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))
+                pending.extend((piece, remaining - 1) for piece in _subtriangles(triangle))
             else:
                 fractions[2] += area
     return fractions, budget
@@ -230,10 +257,8 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
         position = ((tr.transform_points(mesh.vertices, transform) - center) * scale)[mesh.faces]
         if face_labels is not None:
             if (not isinstance(face_labels, (list, tuple)) or len(face_labels) != len(mesh.faces)
-                    or any(label is not None and
-                           (type(label) is not int or not 0 <= label < len(palette))
-                           for label in face_labels)):
-                raise ValueError("Expected one palette index or null per original face.")
+                    or not all(_valid_face_label(label, len(palette)) for label in face_labels)):
+                raise ValueError("Expected one palette index, null, or four-child subdivision per original face.")
         uv = mesh.visual.uv[mesh.faces]
         if not np.isfinite(position).all() or not np.isfinite(uv).all() or np.max(np.abs(uv)) >= 2**30:
             raise ValueError("UVs or positions exceed the diagnostic range.")
@@ -266,17 +291,15 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
                 failures = []
                 face_ids = np.flatnonzero(valid)
                 for face, corners, points, lod, face_area in zip(face_ids, uv[valid], position[valid], lods, area[valid]):
-                    colors = palette
                     if face_labels is not None:
-                        label = face_labels[face]
-                        if label is None:
-                            totals[2] += face_area
-                            continue
-                        colors = palette[label:label + 1]
-                    fractions, budget = palette_areas(
-                        corners, None if axis is None else points[:, axis], cut, colors, levels, lod, depth, budget,
-                        nearest_mag=nearest_mag, points=points, inset=inset,
-                    )
+                        fractions, budget = _assigned_areas(
+                            corners, face_labels[face], palette, levels, lod, depth, budget, nearest_mag,
+                        )
+                    else:
+                        fractions, budget = palette_areas(
+                            corners, None if axis is None else points[:, axis], cut, palette, levels, lod, depth, budget,
+                            nearest_mag=nearest_mag, points=points, inset=inset,
+                        )
                     totals += fractions * face_area
                     if show_failures and fractions[1] > 0:
                         failures.append({
@@ -301,7 +324,7 @@ def measure(path, target_mm, footprints, *, palette=None, axis=0, cut=0., depth=
                     "includes_nearest_magnification": nearest_mag}
         if face_labels is not None:
             result["face_palette"] = {**settings, "rgb": palette.tolist(),
-                                      "assigned_faces": sum(label is not None for label in face_labels)}
+                                      "assigned_faces": sum(_has_assignment(label) for label in face_labels)}
         elif axis is None:
             result["palette_only"] = {**settings, "rgb": palette.tolist()}
         else:
