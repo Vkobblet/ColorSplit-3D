@@ -4,7 +4,7 @@
 
 - The potion certifies 97.0685% print-scale area with eight fixed swatches and 48 subdivided source faces. The three-solid gapped build reaches 97.0685% in the fixed-label transfer screen and clears a continuous upward sequence. Host reverse p95 stays 2.3442 mm because of the cavity wall.
 
-- The shield palette probe rejects 45.95% of the surface at the evaluated cut. Investigate the potion's near-threshold geometry repair for the next native-atlas candidate.
+- The bunny fixed print-scale assignment certifies 99.4636% at 0.4 mm. Resolve the 3.5347 mm forward body deviation and the four body-leg interfaces.
 
 - All-level color validation can certify mipmapped vertex-masked faces. Native, single-atlas holdout models need a separate print-scale reference before evaluating an export mode.
 

@@ -1,5 +1,19 @@
 # Development checkpoint
 
+## Bound potion relief limits and check bunny source colors
+
+Base and tested commit `ba483fd3eaceb4a596076d189880702ffef4305c` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53178476269)).
+
+On the fixed 0.10 mm potion cavity, the floor contributes at least 3.7326% of total host area beyond 1.5 mm and the ceiling contributes another 2.5785%. The other triangles contribute less than 0.00001 percentage points in this bound. On the original insert, at least 240.998 mm² of the lower disk and 401.540 mm² of the upper disk are farther than 3 mm from the host reference. By the triangle inequality, each such fixed original point has no common point within 1.5 mm of both it and the host reference. This excludes a local correspondence for those source points and leaves independent sampled gates in effect.
+
+Vertical relief of 0.35, 0.75 and 1.20 mm preserves three closed solids, exterior dimensions and the continuous upward travel bound. The host area certified beyond 1.5 mm rises to 9.8872%, 10.5678% and 11.3365%, respectively, from 6.3111% in the matched control. Radial relief of 0.35 or 0.70 mm and the combined relief fail single-solid host closure and leave more than 23% of host area beyond tolerance. All modified host candidates fail. The rebuilt control p95 was 1.9112 mm versus 2.3442 mm in the previous reconstruction. Its independently bounded error area was unchanged, so the comparative decision does not depend on the triangulation-sensitive sample.
+
+The pinned 65 mm cube-pets bunny with eight fixed print-scale swatches certifies 99.4507% at 0.2 mm and 99.4636% at 0.4 mm on its five source nodes. The method subdivides 86 source faces once. Four leg nodes certify essentially all area and the body certifies 99.3440% at 0.4 mm. These results qualify the source assignments used in the print-scale diagnostic. Production still applies the all-level texture gate.
+
+The 0.45 mm bunny repair yields plausible leg geometry and body p95 of 3.5347/0.4176 mm. Four body-leg intersections measure 379.16–379.36 mm³. All eight tested assembly allocation orders still refuse shape. The 399-face cleaned body has ten islands and 59 open edges. Of 127 above-limit body witnesses, 25 each lie on the islands anchored at faces 60 and 106. The 26-direction source-group visibility probe finds zero first hits. The area check remains unresolved under its current budget.
+
+27 targeted and 634 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows jobs passed at the base revision and Windows packaging was skipped. The 65 mm stacked 0.4 mm control passed independent STL/3MF verification. The native bunny refused with texture_sampling_unavailable and no bundle. Native strict texture exports remain 0/18. Application code was unchanged. No new clean Windows, slicer or physical A1 check was run.
+
 ## Measure potion cavity deviation and verify extraction
 
 Base and tested commit `d8d7efefd9c14ff79c8e92009960dc2ffaae1449` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53171490741)).

@@ -1,10 +1,10 @@
 # Next steps
 
-- Identify host cavity strips that can be reduced while retaining the verified insert position and 70 mm extraction. Reproduce the 0.10 mm attribution below and isolate the cavity regions whose lower distance bound exceeds 1.5 mm. Test a locally reduced or segmented insert boundary on a separate geometry candidate. Keep both host shape checks, three closed solids, exterior dimensions, 95% transferred print-scale color and continuous clearance in effect.
+- Localize the bunny body error on the islands anchored at cleaned faces 60 and 106. Reproduce the 0.45 mm body report below, then compare their sampled positions to the four original leg volumes and the 99.4636% fixed source color assignment. Test a local interface repair only where it can preserve both directed shape limits and the verified colors. Keep the potion candidate and the all-level texture guard in place.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/potion-gapped-host-attribution.py" \
-    "$probe/strict-corpus/inputs/mini-dungeon__potion.glb"
+  .venv/bin/python -m colorsplit inspect "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" \
+    --size 65 --repair-pitch 0.45 --check-visible-deviation --check-deviation-surface
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.
 - Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.
