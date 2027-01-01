@@ -1,11 +1,11 @@
 {
-  "base_commit": "fe83f34de62c1518a57b3417edb32da087bfcab6",
+  "base_commit": "f363d528bc9d4e74f03d3e27e95ac71683c4dad6",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Locate reverse shape error witnesses and isolate interface loss.",
+  "scope": "Fit independent cat leg interfaces and measure assembled exterior losses.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "18 focused tests and 631 full tests passed locally. All four Ubuntu and Windows test jobs passed on the tested commit. The Windows package job was skipped. The 65 mm synthetic stacked control at 0.4 mm passed independent STL and 3MF verification.",
+    "full": "18 focused and 631 full local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows test jobs passed for the base revision. Windows packaging was skipped. The real cat build has no new slicer or physical A1 evidence. The probe scripts and JSONL are in `../colorsplit-verification/release-baseline/cat-allocation-guard/`.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -255,10 +255,13 @@
     "reverse_shape_witnesses": "The 1.6689 mm seating candidate had 65 of 1,200 reverse samples above 1.5 mm. 36 of those samples lie on the four leg cutter surfaces and two lie on the tail cutter. 27 samples have no cutter contact under the numeric tolerance used in this probe. The isolated keyed body has only 11 above-limit samples and reverse p95 of 0.4734 mm when compared in the same frame.",
     "leg_cut_trial": "Complementary planar leg cuts were swept across five overlap-height fractions from 0.60 to 0.80. None passed closure and shape together. Fraction 0.60 passes sampled body shape at 1.274/1.228 mm, while all four legs exceed the 1.5 mm gate at 1.910 mm. Fraction 0.70 passes all four leg shape checks at 1.433 mm, while the body's reverse p95 is 1.718 mm. The lower section has 32 connected components in all five trials.",
     "fragment_cause": "The +X group 4 clearance cut alone creates three detached components totaling 0.2953 mm³. For these components the separating-axis probe found separation from all nearby original source triangles. The tail and four seated leg cuts each leave the lower section as one solid when applied in isolation. Tilts of ±0.25 at fraction 0.70 pass the sampled leg shape checks and worsen body reverse p95 to 2.011–2.337 mm.",
-    "refined_leg_and_cleanup_trials": "The refined −0.25 tilt at fraction 0.62 passes all leg shape checks, with a maximum p95 of 1.4651 mm, but leaves 32 lower-section components and body reverse p95 of 2.1881 mm. Deleting the three detached group 4 remnants in the original seating trial yields 13 closed solids. Seated intersections stay below the 0.00001 mm³ measurement tolerance, and all five small inserts have a clear sampled extraction in application −Y at a 0.10 mm margin. Body p95 is 1.4793/1.9152 mm, still above 1.5 mm in reverse. This was a local probe. Full assembly, target slicers, clean Windows 10/11 and physical A1 tests remain unconfirmed. All 18 strict mipmapped exports still refuse."
+    "refined_leg_and_cleanup_trials": "The refined −0.25 tilt at fraction 0.62 passes all leg shape checks, with a maximum p95 of 1.4651 mm, but leaves 32 lower-section components and body reverse p95 of 2.1881 mm. Deleting the three detached group 4 remnants in the original seating trial yields 13 closed solids. Seated intersections stay below the 0.00001 mm³ measurement tolerance, and all five small inserts have a clear sampled extraction in application −Y at a 0.10 mm margin. Body p95 is 1.4793/1.9152 mm, still above 1.5 mm in reverse. This was a local probe. Full assembly, target slicers, clean Windows 10/11 and physical A1 tests remain unconfirmed. All 18 strict mipmapped exports still refuse.",
+    "independent_leg_cap_sweep": "On the SHA-pinned CC0 cat, the cleaned 65 mm baseline reproduced 13 closed solids, no seated overlap above 0.00001 mm³, and five unobstructed 0.10 mm insert paths. Body p95 reproduced at 1.4793/1.9152 mm. The individual sweep scans overlap-height fractions 0.50–0.80 and plane tilts 0 and ±0.25, retaining the first passing fraction per tilt. No already-trimmed leg had a passing option. Raw leg stock yielded three passing planes for each leg. All 81 combinations reported overlap and exceeded both shape comparisons. The best body p95 was 1.2450/2.0671 mm. The best whole-assembly p95 against the concatenated source groups was 1.9904/0.8401 mm.",
+    "direct_leg_cuts": "Subtracting the four fitted leg solids directly from both gray sections and removing the three detached remnants produced 13 closed solids with no seated overlap above 0.00001 mm³ and five unobstructed 0.10 mm insert sweeps. The mixed plane settings were 0.65/+0.25, 0.62/+0.25, 0.62/−0.25 and 0.62/−0.25 for groups 2, 3, 6 and 7. Body p95 worsened to 1.4793/3.0187 mm. The horizontal re-cut also failed shape and the seated intersection check returned 8.6421 mm³ after rebuilding the largest component, despite reporting no intersection before the rebuild.",
+    "assembled_cat_visibility": "For the mixed direct re-cut, whole-assembly p95 was 2.1413/0.8401 mm against the concatenated source groups. Of 86 forward samples above 1.5 mm, 0 were first hits from the tested view directions. Reverse samples had 0 first hits out of 15 above 1.5 mm. This sampled visibility probe does not certify occlusion. The strict CLI on the same GLB at 65 mm and 0.4 mm still returned `texture_sampling_unavailable` with exit 2 and no bundle. The 18-input native export count remains unchanged. No geometry candidate was enabled for export."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Optimize local paw interfaces in the integrated cat model. Reproduce colorsplit-cat-shape-witnesses.py and colorsplit-cat-leg-allocation.py under cat-allocation-guard using the pinned GLB and colorsplit-cat-body-face-smoothing.json. Use per-leg body contact to move the interface, keep all pieces closed and check both directed p95 values and seated intersection. Preserve the small inserts before group 4 order at the verified pairwise margin.",
+  "next_step": "Classify the cat's above-limit assembly samples by source group and solid occupancy. Reproduce colorsplit-cat-assembled-visibility.py using the command in NEXT_STEPS.md. For the mixed leg re-cut and the cleaned seating baseline, record positions and source group IDs for source-to-assembly distances above 1.5 mm. Test those points against the watertight assembled solid to distinguish buried original surfaces from points outside it. For outside samples, add face-normal ray directions and record witnessed exterior losses. Keep both existing shape gates and repeat closure, seated overlap and insert sweep checks for any repair.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -269,11 +272,11 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 223,
-    "commit": "fe83f34de62c1518a57b3417edb32da087bfcab6",
-    "pr_ci": 53074558022
+    "pull_request": 224,
+    "commit": "f363d528bc9d4e74f03d3e27e95ac71683c4dad6",
+    "pr_ci": 53080742358
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "78b149892ac827f7bda52df2b439342a0c59056c",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53080182817"
+  "tested_commit": "f363d528bc9d4e74f03d3e27e95ac71683c4dad6",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53080742358"
 }

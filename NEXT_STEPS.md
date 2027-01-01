@@ -1,9 +1,17 @@
 # Next steps
 
+- Classify the cat's above-limit assembly samples by source group and solid occupancy. Reproduce the mixed direct-cut trial from the repo root.
+  ```bash
+  probe=../colorsplit-verification/release-baseline/cat-allocation-guard
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-assembled-visibility.py" \
+    "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
+    "$probe/colorsplit-cat-body-face-smoothing.json"
+  ```
+  For the mixed leg re-cut and the cleaned seating baseline, record positions and source group IDs for source-to-assembly distances above 1.5 mm. Test those points against the watertight assembled solid to distinguish buried original surfaces from points outside it. For outside samples, add face-normal ray directions and record witnessed exterior losses. Keep both existing shape gates and repeat closure, seated overlap and insert sweep checks for any repair.
 - Reproduce the 13-solid cat baseline from the repo root with the SHA-pinned GLB and the existing body face smoothing result.
   ```bash
   probe=../colorsplit-verification/release-baseline/cat-allocation-guard
-  .venv/bin/python "$probe/colorsplit-cat-seating-cleaned.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-seating-cleaned.py" \
     "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
     "$probe/colorsplit-cat-body-face-smoothing.json"
   ```

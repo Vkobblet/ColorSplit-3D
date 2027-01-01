@@ -1,5 +1,17 @@
 # Development checkpoint
 
+## Fit the cat leg interfaces independently
+
+Base `f363d528bc9d4e74f03d3e27e95ac71683c4dad6` ([Draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53080742358)).
+
+On the SHA-pinned CC0 cat, the cleaned 65 mm baseline reproduced 13 closed solids, no seated overlap above 0.00001 mm³, and five unobstructed 0.10 mm insert paths. Body p95 reproduced at 1.4793/1.9152 mm. The individual sweep scans overlap-height fractions 0.50–0.80 and plane tilts 0 and ±0.25, retaining the first passing fraction per tilt. No already-trimmed leg had a passing option. Raw leg stock yielded three passing planes for each leg. All 81 combinations reported overlap and exceeded both shape comparisons. The best body p95 was 1.2450/2.0671 mm. The best whole-assembly p95 against the concatenated source groups was 1.9904/0.8401 mm.
+
+Subtracting the four fitted leg solids directly from both gray sections and removing the three detached remnants produced 13 closed solids with no seated overlap above 0.00001 mm³ and five unobstructed 0.10 mm insert sweeps. The mixed plane settings were 0.65/+0.25, 0.62/+0.25, 0.62/−0.25 and 0.62/−0.25 for groups 2, 3, 6 and 7. Body p95 worsened to 1.4793/3.0187 mm. The horizontal re-cut also failed shape and the seated intersection check returned 8.6421 mm³ after rebuilding the largest component, despite reporting no intersection before the rebuild.
+
+For the mixed direct re-cut, whole-assembly p95 was 2.1413/0.8401 mm against the concatenated source groups. Of 86 forward samples above 1.5 mm, 0 were first hits from the tested view directions. Reverse samples had 0 first hits out of 15 above 1.5 mm. This sampled visibility probe does not certify occlusion. The strict CLI on the same GLB at 65 mm and 0.4 mm still returned `texture_sampling_unavailable` with exit 2 and no bundle. The 18-input native export count remains unchanged. No geometry candidate was enabled for export.
+
+18 focused and 631 full local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows test jobs passed for the base revision. Windows packaging was skipped. The real cat build has no new slicer or physical A1 evidence. The probe scripts and JSONL are in `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
 ## Localize reverse shape errors on the integrated cat
 
 Base `fe83f34de62c1518a57b3417edb32da087bfcab6` ([PR #223](https://github.com/Vkobblet/ColorSplit-3D/pull/223), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53074558022)). The reverse body diagnostic reports the count and up to eight farthest sampled points, with positions in normalized millimeters and their reconstructed face indices. A synthetic regression checks strict threshold comparison, stable ranking and the output limit.
