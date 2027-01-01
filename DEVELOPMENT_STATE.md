@@ -6,7 +6,14 @@ Base `fe83f34de62c1518a57b3417edb32da087bfcab6` ([PR #223](https://github.com/Vk
 
 The 1.6689 mm seating candidate had 65 of 1,200 reverse samples above 1.5 mm. 36 of those samples lie on the four leg cutter surfaces and two lie on the tail cutter. 27 samples have no cutter contact under the numeric tolerance used in this probe. The isolated keyed body has only 11 above-limit samples and reverse p95 of 0.4734 mm when compared in the same frame. The seeded comparison is saved under `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
 
-18 focused tests passed. The full suite is running.
+18 focused tests and all 631 local tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. All four hosted Ubuntu and Windows test jobs passed for `78b149892ac827f7bda52df2b439342a0c59056c`. The packaging job was skipped. The synthetic stacked control at 65 mm and 0.4 mm passed independent STL and 3MF verification. [Draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224) · [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53080182817).
+
+Complementary planar leg cuts were swept across five overlap-height fractions from 0.60 to 0.80. None passed closure and shape together. Fraction 0.60 passes sampled body shape at 1.274/1.228 mm, while all four legs exceed the 1.5 mm gate at 1.910 mm. Fraction 0.70 passes all four leg shape checks at 1.433 mm, while the body's reverse p95 is 1.718 mm. The lower section has 32 connected components in all five trials.
+
+The +X group 4 clearance cut alone creates three detached components totaling 0.2953 mm³. For these components the separating-axis probe found separation from all nearby original source triangles. The tail and four seated leg cuts each leave the lower section as one solid when applied in isolation. Tilts of ±0.25 at fraction 0.70 pass the sampled leg shape checks and worsen body reverse p95 to 2.011–2.337 mm.
+
+The refined −0.25 tilt at fraction 0.62 passes all leg shape checks, with a maximum p95 of 1.4651 mm, but leaves 32 lower-section components and body reverse p95 of 2.1881 mm. Deleting the three detached group 4 remnants in the original seating trial yields 13 closed solids. Seated intersections stay below the 0.00001 mm³ measurement tolerance, and all five small inserts have a clear sampled extraction in application −Y at a 0.10 mm margin. Body p95 is 1.4793/1.9152 mm, still above 1.5 mm in reverse. This was a local probe. Full assembly, target slicers, clean Windows 10/11 and physical A1 tests remain unconfirmed. All 18 strict mipmapped exports still refuse.
+
 
 ## Check the keyed body with the leg and tail allocation
 
