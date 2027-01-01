@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Measure shallower and narrower cat registration keys
+
+Base and tested commit `6ed8a03eb1908735cae8c0544894371aea9010dd` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53118608634)).
+
+On the SHA-pinned 65 mm CC0 cat, tested seven pin protrusions from 0.5 to 3 mm with a 2.5 mm radius. All cases retained 13 single closed solids, seated intersections below 0.00001 mm³, five unobstructed 0.10 mm insert envelopes and the modeled 0.8 mm radial and back wall bands. No exterior volume change above tolerance was found outside the joint envelope. The 1,200-sample reverse p95 still exceeded 1.5 mm throughout the sweep. Independent reconstruction of the nominal 3 mm geometry had the same face count and area as the original yet changed the sampled percentile. Dense repeats on broad 0.5 and 1.0 mm pins bracketed 1.5 mm. The unkeyed control measured 1.1905 and 1.2780 mm reverse p95 on two 8,000-point seeds.
+
+The second sweep tested 1.5, 1.75 and 2.0 mm radii with 0.75–1.5 mm protrusion. The 1.5 mm radius and 1.0 mm protrusion had the best worst-case dense reverse result of 1.4711 mm across seeds 4637 and 7301 (1.4711/1.4210 mm). It kept the 13 solids, 0.25 mm guarded pin clearance, wall bands, outer seam and five insert envelopes. Its standard directed samples were 1.4793/1.7131 mm, so the 1.5 mm shape gate still refused it. No trial was promoted. Full extraction, mechanical strength, slicer behavior and physical fit remain unverified.
+
+43 targeted and 633 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows test jobs passed at the base revision with Python 3.11/3.12. Windows packaging was skipped. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. The native cat CLI still returned texture_sampling_unavailable with exit 2 and no bundle. Native strict exports remain 0/18. This run changed the checkpoint and kept application code unchanged.
+
 ## Trace opposite contact crossings and fix diagnostic occupancy
 
 Base `232f9bb6f3b3b0bdf49f6600f5936e5d4a316b6b` ([base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53111992788)). Tested `b06167d8661491e9d3cc206635c3f64aa03ef726` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53117776014)).

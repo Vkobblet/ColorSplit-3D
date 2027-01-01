@@ -1,9 +1,9 @@
 # Next steps
 
-- Test a shallower internal key and socket on the cleaned cat baseline. Reproduce the reverse-surface attribution below. Keep the exterior gray seam and compare shorter pin protrusions against the 3 mm trial, preserving the verified pocket and leg settings. Check digital registration, overlap, wall thickness, both directed shape limits, 13-solid closure and the five 0.10 mm insert sweeps.
+- Test a compact key with a smaller contact perimeter on the cleaned cat baseline. Start from the 1.5 mm radius, 1.0 mm protrusion trial below. Sweep 1.0 and 1.25 mm radii, using the same radial and axial gaps and wall bands. Keep the exterior seam, both standard directed shape tests, two dense seeds, seated overlap and five insert checks. If a trial clears all checks, verify the cap extraction sequence and slice the key locally at 0.4 mm before evaluating physical fit.
   ```bash
   probe=../colorsplit-verification/release-baseline/cat-allocation-guard
-  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-reverse-assembly-surfaces.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-narrow-key.py" \
     "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
     "$probe/colorsplit-cat-body-face-smoothing.json"
   ```
