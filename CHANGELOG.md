@@ -1,5 +1,7 @@
 # Changelog
 
+- Report bounded candidate-to-source surface deviation area in the optional body diagnostic.
+
 - Use oriented winding for buried and exposed area in the optional body diagnostic.
 
 - Measure which above-limit candidate samples are visible in the body diagnostic.

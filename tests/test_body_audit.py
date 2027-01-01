@@ -122,6 +122,9 @@ def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
     assert group["candidate_deviation"]["visibility"] == {
         "status": "measured", "directions": 26, "first_hit_samples": 0,
     }
+    reverse_area = group["candidate_deviation"]["surface_area_fractions"]
+    assert reverse_area["above_limit"] == 0
+    assert sum(reverse_area.values()) == pytest.approx(1)
     assert list(tmp_path.iterdir()) == [path]
 
 def test_visible_deviation_counts_exposed_sample_only_once():
@@ -266,6 +269,23 @@ def test_surface_deviation_detects_exposed_area_with_interior_centroid():
     assert result["outside_limit"] > 0
     assert result["within_limit"] > 0
     assert sum(result.values()) == pytest.approx(1)
+
+
+def test_reverse_area_certifies_large_parallel_patch_and_preserves_budget_uncertainty():
+    from colorsplit.body_audit import _bound_reverse_area
+
+    triangle = np.array([[0., 0., 0.], [10., 0., 0.], [0., 10., 0.]])
+    source = trimesh.Trimesh(vertices=triangle, faces=[[0, 1, 2]], process=False)
+    near = triangle + [0, 0, .5]
+    far = triangle + [0, 0, 10.]
+    patches = np.stack((near, far))
+
+    assert _bound_reverse_area(source, patches, 1.5, budget=8) == pytest.approx({
+        "within_limit": .5, "above_limit": .5, "unresolved": 0,
+    })
+    assert _bound_reverse_area(source, patches, 1.5, budget=4) == pytest.approx({
+        "within_limit": .5, "above_limit": 0, "unresolved": .5,
+    })
 
 
 

@@ -94,6 +94,62 @@ def _triangle_areas(triangles):
     return np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1) / 2
 
 
+def _subdivide_triangles(triangles):
+    a, b, c = triangles.transpose(1, 0, 2)
+    ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+    return np.concatenate([np.stack(corners, axis=1) for corners in (
+        (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca),
+    )])
+
+
+def _bound_reverse_area(source, triangles, limit, *, budget):
+    """Bound candidate area by unsigned distance to the source surface."""
+    area = _triangle_areas(triangles)
+    total = area.sum()
+    within = above = 0.0
+    margin = 1e-5
+    if np.isfinite(total) and total > 0:
+        for _ in range(6):
+            count = min(len(triangles), budget // 4)
+            if not count:
+                break
+            if count < len(triangles):
+                selected = np.argsort(-area, kind="stable")[:count]
+                triangles, area = triangles[selected], area[selected]
+            budget -= 4 * count
+            centers = triangles.mean(axis=1)
+            try:
+                distances, center_faces = _closest(source, centers)
+            except (ValueError, RuntimeError):
+                break
+            if not np.isfinite(distances).all():
+                break
+            radii = np.linalg.norm(triangles - centers[:, None], axis=2).max(axis=1)
+            close = distances + radii + margin <= limit
+            far = distances - radii - margin > limit
+            pending = np.flatnonzero(~(close | far))
+            if len(pending):
+                patches = triangles[pending]
+                vertices = patches.reshape(-1, 3)
+                try:
+                    _, faces = _closest(source, vertices)
+                except (ValueError, RuntimeError):
+                    break
+                # Any one source triangle can bound the whole patch by convexity.
+                references = np.column_stack((center_faces[pending], faces.reshape(-1, 3)))
+                for reference_faces in references.T:
+                    facets = np.repeat(source.triangles[reference_faces], 3, axis=0)
+                    nearest = trimesh.triangles.closest_point(facets, vertices)
+                    vertex_errors = np.linalg.norm(nearest - vertices, axis=1).reshape(-1, 3)
+                    close[pending] |= vertex_errors.max(axis=1) + margin <= limit
+            within += area[close].sum() / total
+            above += area[far].sum() / total
+            triangles = _subdivide_triangles(triangles[~(close | far)])
+            area = _triangle_areas(triangles)
+    return {"within_limit": float(within), "above_limit": float(above),
+            "unresolved": float(max(0.0, 1 - within - above))}
+
+
 def _solid_occupancy(mesh, points):
     """Return 1 inside, -1 outside and 0 for unresolved off-surface points."""
     result = np.zeros(len(points), dtype=np.int8)
@@ -146,11 +202,7 @@ def _bound_deviation_surface(candidate, triangles, limit, *, budget):
         pending = pending[~(covered | close | exposed)]
         if depth == 5 or not len(pending):
             break
-        a, b, c = pending.transpose(1, 0, 2)
-        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
-        pending = np.concatenate([np.stack(corners, axis=1) for corners in (
-            (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca),
-        )])
+        pending = _subdivide_triangles(pending)
         area = _triangle_areas(pending)
     return {"buried": float(buried / total), "within_limit": float(within / total),
             "outside_limit": float(outside / total),
@@ -290,6 +342,11 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                             island["surface_area_fractions"] = _bound_deviation_surface(
                                 piece, m.triangles[faces], cfg.max_shape_error_mm, budget=budget,
                             )
+                if check_deviation_surface and out["candidate_deviation"] is not None:
+                    budget = min(16384, _MAX_SURFACE_FACE_SAMPLES // len(m.faces))
+                    out["candidate_deviation"]["surface_area_fractions"] = _bound_reverse_area(
+                        m, piece.triangles, cfg.max_shape_error_mm, budget=budget,
+                    )
                 candidates[idx] = piece
                 if check_assembly or (joint_pair is not None and idx in joint_pair):
                     sources[idx] = m
