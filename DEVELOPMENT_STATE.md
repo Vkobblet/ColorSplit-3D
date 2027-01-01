@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Check candidate visibility and cat assembly occupancy
+
+Base `827a21763ebccb19ade6655274c1c06dc48798da` ([Draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53104812118)). Tested `c6358f576f0dc7d7b982fced9ac3858424d42ce3` ([CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53111562203)).
+
+The opt-in inspect visibility audit now measures candidate-to-source samples on the candidate mesh. It reports a first-hit count and flags for up to eight existing witnesses, with separate source and candidate ray budgets. This diagnostic leaves strict color and shape acceptance in effect.
+
+For the 65 mm cat, the mixed direct re-cut had 86 source samples above 1.5 mm and the cleaned baseline had 94. The initial containment classified 84/86 and 91/94 inside, respectively. There were four and eight disagreements between containment and the nearest-surface sign. None of the initially outside points was a first hit from the 26 fixed or two local face-normal directions. Six additional ray directions found conflicting parity on four of five retested mixed witnesses and eight of ten retested baseline witnesses. Direct triangle intersection reproduced every hit count for all 15 retested points. The ambiguous points remain unresolved, and the shape gates still reject both assemblies.
+
+19 focused and 632 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows test jobs passed with Python 3.11 and 3.12. Windows packaging was skipped. The 65 mm stacked 0.4 mm control passed independent STL/3MF round-trip verification. The native cat inspect diagnostic measured all seven groups, with zero candidate outliers before assembly. Native texture exports remain 0/18. This run added no clean Windows, slicer or physical A1 evidence.
+
 ## Fit the cat leg interfaces independently
 
 Base `f363d528bc9d4e74f03d3e27e95ac71683c4dad6` ([Draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53080742358)).
