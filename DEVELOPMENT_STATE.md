@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Localize bunny shell repair and clearance
+
+Base and tested commit `483f6c9a9329c5b81e07b31d3f010a690908a8ee` ([PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53186781040)).
+
+The 50 above-limit witnesses on cleaned anchors 60 and 106 belong to closed upper body shells. All were inside the voxel body and farther than 1.5 mm from any original leg. Each shell overlaps the central body by about 490.817 mm³, and the two shells do not overlap each other. Exact union of four closed shells gives one solid. The bounded repair also retains three of six open attachments (152, 190 and 228). The partial exact body has p95 of 2.9873/0.000001 mm against the complete body reference. Anchors 266, 345 and 355 remain open. The rims at 345 and 355 are planar and only 9 of 15 vertices enter the support at the best tested 1 mm offset. The planar five-vertex rim at 266 still fails the full-cap proof although all endpoint vertices enter.
+
+On the partial exact host, carving 0.10 mm envelopes for both original upper shells produced one closed host and zero seated overlap. Opposite lateral directions +X/−X clear the tested envelopes within numerical tolerance and give host p95 of 1.5542/0.8778 mm against the corresponding partial host reference. The reunited parts measure 1.1835/0.1483 mm against the complete body, with a 0.9645 mm loss in the Y extent because three attachments are still absent. The candidate remains local. The all-level texture check continues to refuse the native input.
+
+50 targeted and 634 full tests passed. The Debian 13.7 environment used Python 3.12.14 and Qt 6.12.1 offscreen. Base CI succeeded. The 65 mm stacked 0.4 mm control independently passed STL/3MF verification. The native bunny refused with texture_sampling_unavailable and emitted no bundle. Native exports remain 0/18. Application code was unchanged. New slicer, clean Windows and physical A1 evidence remains unavailable.
+
 ## Bound potion relief limits and check bunny source colors
 
 Base and tested commit `ba483fd3eaceb4a596076d189880702ffef4305c` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53178476269)).

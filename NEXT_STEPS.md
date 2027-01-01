@@ -1,10 +1,10 @@
 # Next steps
 
-- Localize the bunny body error on the islands anchored at cleaned faces 60 and 106. Reproduce the 0.45 mm body report below, then compare their sampled positions to the four original leg volumes and the 99.4636% fixed source color assignment. Test a local interface repair only where it can preserve both directed shape limits and the verified colors. Keep the potion candidate and the all-level texture guard in place.
+- Inspect the planar five-vertex rim at bunny anchor 266 on the partial exact host. Find the unsupported part of its triangulated cap despite the five inside endpoints. Test a bounded local cap or reject it with an area witness, then preserve the lateral upper-shell paths and run both directed shape checks.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  .venv/bin/python -m colorsplit inspect "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" \
-    --size 65 --repair-pitch 0.45 --check-visible-deviation --check-deviation-surface
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-unsupported-rims.py" \
+    "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" "$probe/bunny-subdivided-print-palette-1.json"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.
 - Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.
