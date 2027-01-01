@@ -1,9 +1,9 @@
 # Next steps
 
-- Attribute the potion host reverse p95 after the 0.10 mm enclosure cut. Reproduce the three-solid candidate below. Separate above-limit samples on the cavity, the horizontal split faces and the original external shell using the same normalized mesh. Compare both directed shape checks with the unsplit control, locate the largest offending surface and preserve the color labels, seated closure and sampled cap-then-insert order. Keep this candidate local until reverse shape, transferred color and continuous extraction qualify.
+- Identify host cavity strips that can be reduced while retaining the verified insert position and 70 mm extraction. Reproduce the 0.10 mm attribution below and isolate the cavity regions whose lower distance bound exceeds 1.5 mm. Test a locally reduced or segmented insert boundary on a separate geometry candidate. Keep both host shape checks, three closed solids, exterior dimensions, 95% transferred print-scale color and continuous clearance in effect.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/potion-anchor-gapped-host.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/potion-gapped-host-attribution.py" \
     "$probe/strict-corpus/inputs/mini-dungeon__potion.glb"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.

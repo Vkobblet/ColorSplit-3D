@@ -1,5 +1,17 @@
 # Development checkpoint
 
+## Measure potion cavity deviation and verify extraction
+
+Base and tested commit `d8d7efefd9c14ff79c8e92009960dc2ffaae1449` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53171490741)).
+
+The 0.10 mm gapped potion host reproduced reverse p95 of 2.3442 mm. All 71 standard and 536 dense above-limit points lie on the cavity wall. They are within 1.5 mm of the retained island and none was a first hit on the seated union in the 26 tested directions. The unsplit gapped host has the same failure class, with reverse p95 of 2.4088 mm. Conservative area bounds already put 6.3111% of the rejoined host beyond the 1.5 mm reference and leave 0.7711% unresolved. The seated three-solid union independently has forward/reverse p95 of about 0.000001/0.1000 mm and all reverse area bounded within 1.5 mm. The host shape criterion remains a refusal.
+
+For 0.05, 0.10 and 0.20 mm gap trials, continuous axis-aligned Minkowski bounds for 70 mm travel with 0.001 mm XY padding returned empty intersections for the cap relative to the insert and then the insert relative to the base. The cap stays on the upper side of the split plane during its lift. This models the stated straight sequence at the checked scale. Mechanical fit remains unverified.
+
+Use the fixed eight-swatch source assignment and the known host and insert lineage to label the three reconstructed solids. The four-point screen matches 88.0398% certified source area at the original triangulation. After one geometry-preserving subdivision, all 368 host subfaces and all 112 island subfaces match their label and a single connected candidate component, restoring the 97.0685% source color score. A second subdivision does not improve the score. About 827.2 mm² of host surface remains unlabeled after the first subdivision. This is a sampled color-transfer check with five connected host colors and four connected insert colors. Printable part separation still needs qualification. The four local `potion-gapped-*` probes and JSONL results are in the release-baseline directory referenced by NEXT_STEPS.md.
+
+27 targeted and 634 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows test jobs passed at the base revision. Windows packaging was skipped. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. The native potion still refused with texture_sampling_unavailable and produced no bundle. Native exports remain 0/18. Application code was unchanged. No new clean Windows, slicer or physical A1 tests were run.
+
 ## Map potion colors to connected patches and open the buried insert
 
 Base and tested commit `ca0936671c01c75ab779480da702049969cae67f` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53157728777)).

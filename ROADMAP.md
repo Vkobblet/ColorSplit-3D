@@ -2,7 +2,7 @@
 
 - The native cat's four-color reference certifies 99.40% at a 0.4 mm footprint when permitting a new swatch per patch. One tested swatch per source node has an upper bound of 70.20%. A +X group 4 pocket clears the seven-part candidate with sampled shape in tolerance. An isolated third-color sole raises one rear leg to 95.35% at 0.65 mm thickness, while the best tested body inset certifies 90.52% at 0.4 mm. A four-swatch source-face assignment reaches 95.16% at 0.4 mm and the first two planar eye contours produce separate closed solids. Resolve remaining sampled color ownership and resolve the dense shape deviations on the paired tapered leg interfaces, apply the verified removal of detached fragments on the eye trial and qualify the sole joint, then verify the remaining extraction paths and physical fit.
 
-- The potion certifies 97.0685% print-scale area with eight fixed swatches and 48 subdivided source faces. Connected transfer reaches 85.7833% in the sampled screen. A split, gapped host yields three closed solids with a sampled upward extraction order and still fails reverse shape at 2.3442 mm.
+- The potion certifies 97.0685% print-scale area with eight fixed swatches and 48 subdivided source faces. The three-solid gapped build reaches 97.0685% in the fixed-label transfer screen and clears a continuous upward sequence. Host reverse p95 stays 2.3442 mm because of the cavity wall.
 
 - The shield palette probe rejects 45.95% of the surface at the evaluated cut. Investigate the potion's near-threshold geometry repair for the next native-atlas candidate.
 
