@@ -1,9 +1,9 @@
 # Next steps
 
-- Check which candidate surfaces dominate the refused standard reverse sample on the 1.0 mm cat pin. Reproduce the 95.0792% area lower bound below, then locate the standard above-limit witnesses relative to the leg interfaces, key/socket and tail using the same reconstructed candidate. Compare single-reference and dense results on the same fixed mesh, and seek a smaller error contribution from the largest offending interface while preserving the 1.5 mm gate, wall bands, seated overlap and insert paths.
+- Try a source-guided tapered group-7 allocation instead of enlarging the rectangular clip. Reproduce the x = 7.25 mm and 1.25 mm depth control, then identify source leg faces newly above 1.5 mm in the forward direction. Keep leg material below those faces while transferring the distal patches that moved the body reverse p95 toward its limit. Check both directed p95 values on both parts, closure, seated intersections, the five insert sweeps and the protected group-4 envelope. Keep rejected variants local.
   ```bash
   probe=../colorsplit-verification/release-baseline/cat-allocation-guard
-  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-compact-key-area-paired.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-compact-key-leg-transfer-refine.py" \
     "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
     "$probe/colorsplit-cat-body-face-smoothing.json"
   ```

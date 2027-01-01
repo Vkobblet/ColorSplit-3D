@@ -1,5 +1,17 @@
 # Development checkpoint
 
+## Attribute compact joint outliers and transfer buried leg stock
+
+Base and tested commit `037a9f20122223a313f030c3fc81d1e673a292cc` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53136856513)).
+
+On the pinned compact cat key at 65 mm, the standard reverse seed reproduced 1.6929 mm and 65 of 1,200 samples above the 1.5 mm gate. The leg cutters accounted for 57 (15, 12, 11 and 19 from groups 2, 3, 6 and 7). The key and socket accounted for four, tail for three and one point was unmatched at 0.00001 mm. On the same mesh, seed 4637 at 8,000 points measured 1.3208 mm with 370 above-limit samples. Legs accounted for 334, distributed 87, 84, 82 and 81. No standard or first dense outlier was a first hit on the assembled union from the tested 26 directions. The dense distribution does not support treating group 7 as a unique geometric cause. The additional second-seed visibility pass was stopped to bound runtime. Its earlier distance-only result remains in the previous checkpoint.
+
+The first group-7 trial transferred a clipped volume inside the pre-cut gray stock from the leg to the lower body. All five variants left both changed bodies closed, their combined assembly extents unchanged, no seated overlap above 0.00001 mm³ and all five checked insert envelopes clear. With the clip capped at x = 8.25 mm and depth 1.25 mm, the body passed at 1.4744/1.4379 mm but the leg failed at 1.9403/1.6239 mm. With x = 6.25 mm and depths 0.75 and 1.25 mm, the leg passed at 1.4841/1.4841 mm while the body failed the reverse check.
+
+Six intermediate clips with x caps of 6.75–7.75 mm and depths of 1.10 or 1.25 mm also preserved the seated and insert checks. The lowest worst directed p95 was 1.5890 mm at x = 7.25 and depth = 1.25 mm (body 1.4744/1.5860 mm, leg 1.5890/1.4841 mm). No variant passed both shape checks. The joint dimensions and production acceptance remained unchanged.
+
+44 focused and 634 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows jobs passed at the base revision. The 65 mm stacked 0.4 mm control independently verified its STL/3MF bundle. The pinned native cat still refused with texture_sampling_unavailable and emitted no bundle. Strict native texture exports remain 0/18. No new clean Windows, slicer or physical A1 evidence was collected. Application code was unchanged.
+
 ## Refine reverse surface area and expose diagnostic bounds
 
 Base `13c03804708c0e1556b5dc9ac6c75344f3ded524` ([base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53131581503)). Tested `9158330d55c1fbc3d0da3c87140688123fc2383c` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53136300845)).
