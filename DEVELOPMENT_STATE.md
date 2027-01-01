@@ -1,5 +1,17 @@
 # Development checkpoint
 
+## Check the keyed body with the leg and tail allocation
+
+Base `7e745848d6df113f6de33d9a025fbcd3b7eb8097` ([PR #223](https://github.com/Vkobblet/ColorSplit-3D/pull/223), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53067256531)). The isolated keyed gray sections were registered to the existing leg and tail allocation. Seating subtraction removed positive pair overlap. The lower gray section failed the single-solid test, and its assembled body directed p95 values were 1.4793/1.6689 mm. Opening the four −Z leg paths with 0.25 mm swept envelopes cleared those paths and increased body p95 to 1.6591/2.2495 mm. The 0.25 mm facial insert and eye insert envelopes also reported mutual contacts when the other parts were fixed. Neither integration candidate passes the existing shape gate.
+
+An unpadded +X sweep of group 4 intersects the first yellow insert by 0.06592 mm³, so that order has a witnessed geometric collision. The five small inserts have zero measured intersection against group 4 in their own sweeps with 0.10 mm clearance. The small inserts can therefore precede group 4 in this pairwise test. At 0.25 mm, the corresponding paths encounter mutual envelope contacts. The all-part sequence remains unverified.
+
+Applying the insert pockets and pin to the already allocated host instead of cutting the keyed host afterward also failed. The stock provides the pin anchor and socket wall, and the five inserts close individually. Both gray sections retain fragments, and reverse shape p95 is 1.7328 mm with zero seated overlap. The two approaches establish a lower-body shape and closure blocker.
+
+29 focused local tests passed on Debian 13.7 and Python 3.12.14. The full Ubuntu and Windows CI results apply to the unchanged code on the tested PR base.
+
+The local comparison is in `../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-key-integrated.jsonl`.
+
 ## Measure color below source-face resolution
 
 Base `120b88e21d3bc538bbfc92e52b1a9f27030329e2` ([PR #222](https://github.com/Vkobblet/ColorSplit-3D/pull/222), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52954149573)). The print-scale benchmark accepts a four-child midpoint subdivision in a source face label. Each child carries its own swatch index or unresolved assignment. The measurement preserves original face texture density and weights children by area. The RGB bounds apply to the supplied assignment. The cat probe uses normal-ray samples to propose that assignment.
