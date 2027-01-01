@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Map potion colors to connected patches and open the buried insert
+
+Base and tested commit `ca0936671c01c75ab779480da702049969cae67f` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53157728777)).
+
+The SHA-pinned 65 mm potion maps to nine edge-connected source components across eight fixed swatches. The closed source island anchored at cleaned face 54 contains 28 original faces and 112 conforming subfaces in four color components, with no edge connection to the other five. All island area meets the fixed-label print-scale color bound on the original surface. The closed 0.52 mm repaired mesh has 140 faces. Four-point nearest-patch matching assigns seven candidate components. It matches 22 of 112 island subfaces, for 76.7546% of total source area both color-certified and sample-matched to a single candidate component. Geometry-preserving subdivision to 560 faces recovers nine components and 86 island subfaces, reaching 85.7833% of total area. Subdivision to 2,240 faces does not improve that result. Forward p95 stays 2.3759 mm and the 95% transferred color target remains open.
+
+Direct island subtraction preserved the insert shape (both p95 about 0.0000015 mm) and zero seated overlap. The host failed single-solid closure, had reverse p95 of 6.2950 mm and blocked all six sampled insert translations at 0.05 mm. Five horizontal host splits opened a sampled upward sequence but left four near-zero-volume shells in the lower host. Cutting the host with a box-expanded island and splitting it at z = 42.9200 mm produced three closed solids for 0.05, 0.10 and 0.20 mm expansion radii. No overlap was measured at seating or at 11 positions for the cap and then the insert along +Z. At 0.10 mm, the cut removes 86.0324 mm³ beyond the insert and the recombined host has the best reverse p95 at 2.3442 mm, above 1.5 mm. Continuous extraction, color ownership after separation and physical fit remain unverified. No native bundle was emitted. The local probes and JSON results use the `potion-connected-*` and `potion-anchor-*` names in the release-baseline directory in NEXT_STEPS.md.
+
+27 targeted and 634 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. All four hosted Ubuntu and Windows test jobs passed on the base revision. Windows packaging was skipped. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. The native potion still refused with texture_sampling_unavailable and no bundle. Native exports remain 0/18. Application code was unchanged. No new clean Windows, slicer or physical A1 results were collected.
+
 ## Separate cat joint limits and certify potion patch colors
 
 Base and tested commit `db96110aa8e5716ea41a350aca3e698d5bec7e9b` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53150767369)).
