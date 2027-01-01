@@ -1,5 +1,7 @@
 # Changelog
 
+- Report the worst candidate-to-source shape samples in the body diagnostic.
+
 - Measure print-scale color for subdivided source face palette assignments.
 
 - Check explicit source face palette assignments in the print-scale benchmark.

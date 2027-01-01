@@ -33,6 +33,8 @@ def test_audit_glb_distinguishes_scene_instances_and_reports_overlap(tmp_path):
         assert g["source_to_candidate_p95_mm"] < 1e-5
         assert g["source_deviation"]["above_threshold_samples"] == 0
         assert g["source_deviation"]["islands"] == []
+        assert g["candidate_deviation"]["above_threshold_samples"] == 0
+        assert g["candidate_deviation"]["sample_count"] == 1200
         assert "visibility" not in g["source_deviation"]
     assert rep["candidate_pair_intersections"] == [
         {"groups":[1,2],"intersection_mm3":pytest.approx(500.,rel=1e-5)}]
@@ -223,3 +225,18 @@ def test_surface_deviation_detects_exposed_area_with_interior_centroid():
     assert result["outside_limit"] > 0
     assert result["within_limit"] > 0
     assert sum(result.values()) == pytest.approx(1)
+
+
+
+def test_reverse_deviation_preserves_count_and_ranks_bounded_witnesses():
+    from colorsplit.body_audit import _reverse_deviation
+
+    points = np.column_stack((np.arange(12), np.zeros((12, 2))))
+    distances = np.array([0., 1.5, 3., 4., 2., 5., 6., 7., 8., 8., 9., 10.])
+    report = _reverse_deviation(points, np.arange(100, 112), distances, 1.5)
+
+    assert report["sample_count"] == 12
+    assert report["above_threshold_samples"] == 10
+    assert [row["candidate_face"] for row in report["witnesses"]] == [111, 110, 108, 109, 107, 106, 105, 103]
+    assert report["witnesses"][0]["position_mm"] == [11., 0., 0.]
+    assert report["witnesses"][0]["distance_mm"] == 10.

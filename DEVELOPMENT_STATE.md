@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## Localize reverse shape errors on the integrated cat
+
+Base `fe83f34de62c1518a57b3417edb32da087bfcab6` ([PR #223](https://github.com/Vkobblet/ColorSplit-3D/pull/223), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53074558022)). The reverse body diagnostic reports the count and up to eight farthest sampled points, with positions in normalized millimeters and their reconstructed face indices. A synthetic regression checks strict threshold comparison, stable ranking and the output limit.
+
+The 1.6689 mm seating candidate had 65 of 1,200 reverse samples above 1.5 mm. 36 of those samples lie on the four leg cutter surfaces and two lie on the tail cutter. 27 samples have no cutter contact under the numeric tolerance used in this probe. The isolated keyed body has only 11 above-limit samples and reverse p95 of 0.4734 mm when compared in the same frame. The seeded comparison is saved under `../colorsplit-verification/release-baseline/cat-allocation-guard/`.
+
+18 focused tests passed. The full suite is running.
+
 ## Check the keyed body with the leg and tail allocation
 
 Base `7e745848d6df113f6de33d9a025fbcd3b7eb8097` ([PR #223](https://github.com/Vkobblet/ColorSplit-3D/pull/223), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53067256531)). The isolated keyed gray sections were registered to the existing leg and tail allocation. Seating subtraction removed positive pair overlap. The lower gray section failed the single-solid test, and its assembled body directed p95 values were 1.4793/1.6689 mm. Opening the four −Z leg paths with 0.25 mm swept envelopes cleared those paths and increased body p95 to 1.6591/2.2495 mm. The 0.25 mm facial insert and eye insert envelopes also reported mutual contacts when the other parts were fixed. Neither integration candidate passes the existing shape gate.

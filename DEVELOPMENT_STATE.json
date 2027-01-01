@@ -1,11 +1,11 @@
 {
-  "base_commit": "120b88e21d3bc538bbfc92e52b1a9f27030329e2",
-  "branch": "experiment/measure-subface-palette",
-  "scope": "Measure print-scale color on subdivided source assignments.",
+  "base_commit": "fe83f34de62c1518a57b3417edb32da087bfcab6",
+  "branch": "experiment/localize-reverse-shape",
+  "scope": "Locate reverse shape error witnesses and isolate interface loss.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "Six focused tests and all 630 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. All four Ubuntu and hosted Windows CI jobs passed on Python 3.11 and 3.12. The stacked 65 mm control at 0.4 mm passed independent bundle verification.",
+    "full": "18 focused tests passed. Full suite running.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -251,10 +251,11 @@
     "keyed_body_integration": "The isolated keyed gray sections were registered to the existing leg and tail allocation. Seating subtraction removed positive pair overlap. The lower gray section failed the single-solid test, and its assembled body directed p95 values were 1.4793/1.6689 mm. Opening the four −Z leg paths with 0.25 mm swept envelopes cleared those paths and increased body p95 to 1.6591/2.2495 mm. The 0.25 mm facial insert and eye insert envelopes also reported mutual contacts when the other parts were fixed. Neither integration candidate passes the existing shape gate.",
     "front_insert_order": "An unpadded +X sweep of group 4 intersects the first yellow insert by 0.06592 mm³, so that order has a witnessed geometric collision. The five small inserts have zero measured intersection against group 4 in their own sweeps with 0.10 mm clearance. The small inserts can therefore precede group 4 in this pairwise test. At 0.25 mm, the corresponding paths encounter mutual envelope contacts. The all-part sequence remains unverified.",
     "integration_targeted": "29 benchmark, sweep and body audit tests passed locally on Debian with Python 3.12.14. The full code and documentation base passed hosted Ubuntu and Windows CI (52962646368 and 53067256531 for the respective revisions).",
-    "keyed_stock_first": "Applying the insert pockets and pin to the already allocated host instead of cutting the keyed host afterward also failed. The stock provides the pin anchor and socket wall, and the five inserts close individually. Both gray sections retain fragments, and reverse shape p95 is 1.7328 mm with zero seated overlap. The two approaches establish a lower-body shape and closure blocker."
+    "keyed_stock_first": "Applying the insert pockets and pin to the already allocated host instead of cutting the keyed host afterward also failed. The stock provides the pin anchor and socket wall, and the five inserts close individually. Both gray sections retain fragments, and reverse shape p95 is 1.7328 mm with zero seated overlap. The two approaches establish a lower-body shape and closure blocker.",
+    "reverse_shape_witnesses": "The 1.6689 mm seating candidate had 65 of 1,200 reverse samples above 1.5 mm. 36 of those samples lie on the four leg cutter surfaces and two lie on the tail cutter. 27 samples have no cutter contact under the numeric tolerance used in this probe. The isolated keyed body has only 11 above-limit samples and reverse p95 of 0.4734 mm when compared in the same frame."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Localize the >1.5 mm reverse-shape errors in the integrated cat host. Run colorsplit-cat-key-integrated.py and colorsplit-cat-stock-first.py under cat-allocation-guard with the pinned GLB and colorsplit-cat-body-face-smoothing.json. Attribute the errors to leg cuts, colored pockets or the gray seam and trial smaller local interfaces while preserving the shape and seated-overlap criteria. Check 0.10 mm pairwise clearance for the five small inserts before extracting group 4. Keep the all-area color denominator and report any unverified path.",
+  "next_step": "Optimize local paw interfaces in the integrated cat model. Reproduce colorsplit-cat-shape-witnesses.py and colorsplit-cat-leg-allocation.py under cat-allocation-guard using the pinned GLB and colorsplit-cat-body-face-smoothing.json. Use per-leg body contact to move the interface, keep all pieces closed and check both directed p95 values and seated intersection. Preserve the small inserts before group 4 order at the verified pairwise margin.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -265,11 +266,8 @@
     "Matched competing-tool benchmark"
   ],
   "previous_checkpoint": {
-    "pull_request": 222,
-    "commit": "120b88e21d3bc538bbfc92e52b1a9f27030329e2",
-    "pr_ci": 52954149573
-  },
-  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/223",
-  "tested_commit": "eee6d0c5a227072d9474e1e8578a8265ddd82a9d",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52962646368"
+    "pull_request": 223,
+    "commit": "fe83f34de62c1518a57b3417edb32da087bfcab6",
+    "pr_ci": 53074558022
+  }
 }

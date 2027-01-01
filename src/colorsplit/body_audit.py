@@ -53,6 +53,25 @@ def _measured_distances(mesh, points):
     return distances if np.isfinite(distances).all() else None
 
 
+def _reverse_deviation(points, face_ids, distances, limit):
+    """Summarize sampled candidate surface outside the source distance limit."""
+    exceeded = np.flatnonzero(distances > limit)
+    order = np.argsort(-distances[exceeded], kind="stable")
+    return {
+        "threshold_mm": float(limit),
+        "sample_count": len(points),
+        "above_threshold_samples": len(exceeded),
+        "witnesses": [
+            {
+                "candidate_face": int(face_ids[index]),
+                "position_mm": points[index].tolist(),
+                "distance_mm": float(distances[index]),
+            }
+            for index in exceeded[order[:8]]
+        ],
+    }
+
+
 def _triangle_areas(triangles):
     edges = triangles[:, 1:] - triangles[:, :1]
     return np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1) / 2
@@ -207,7 +226,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             out["volume_method"] = method
             if piece is not None:
                 source, face_ids = _sample(m, 1200, 1216)
-                candidate, _ = _sample(piece, 1200, 4637)
+                candidate, candidate_faces = _sample(piece, 1200, 4637)
                 source_distances = _measured_distances(piece, source)
                 candidate_distances = _measured_distances(m, candidate)
                 out.update(
@@ -215,6 +234,10 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                     candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)) if candidate_distances is not None else None,
                     candidate_volume_mm3=float(piece.volume),
                     source_deviation=None,
+                    candidate_deviation=(
+                        _reverse_deviation(candidate, candidate_faces, candidate_distances, cfg.max_shape_error_mm)
+                        if candidate_distances is not None else None
+                    ),
                 )
                 if source_distances is not None:
                     out["source_deviation"] = _source_deviation(
