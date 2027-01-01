@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Fit a source-guided taper on the cat leg interface
+
+Base and tested commit `cf00b6f9ee142b2fb8555794edf86de917c0e4ea` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53144118745)).
+
+The pinned cat group-7 rectangular control reproduced body p95 of 1.4744/1.5860 mm and leg p95 of 1.5890/1.4841 mm. The clip created 74 new above-limit source-leg witnesses. Faces 28, 37 and 7 accounted for 32, 13 and 11 points. The mean of the new witnesses was (4.8169, 0.7897) mm in the XY plane, compared with (8.3111, −0.3805) mm for the previous reverse body witnesses. A taper toward the leg-loss region preserved additional leg material. The best single-leg trial used x = 8.35 mm, depth 1.43 mm and slope 0.34. It reached body p95 of 1.4744/1.5190 mm and leg p95 of 1.4893/1.4841 mm, with both changed solids closed, zero seated overlap above 0.00001 mm³, unchanged extents, five clear insert envelopes and no group-4 envelope overlap. The body reverse check still exceeds 1.5 mm.
+
+The mirrored group-6/7 taper at x cap 8.35 mm, depth 1.36 mm and slope 0.34 passed the standard directed checks. Body p95 was 1.4744/1.2688 mm and both legs were 1.4841/1.4841 mm. All 13 solids were closed with unchanged assembly extents, no seated overlap above 0.00001 mm³ and all five insert envelopes clear. Seven translations per modified leg between 0.15 and 20 mm along −Z found no overlap after omitting the five inserts and group 4. This is a discrete check of a conditional sequence. At 8,000 points, body forward p95 was 1.7999 and 1.7528 mm on two seeds, and the leg reverse worst cases were 1.5730 and 1.5757 mm. The dense checks therefore refused the candidate and it was not promoted. The unchanged application continued to refuse the native cat export.
+
+44 focused and 634 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Base CI passed four hosted Ubuntu and Windows jobs and skipped packaging. The stacked synthetic control at 65 mm and 0.4 mm passed independent STL/3MF verification. PrusaSlicer 2.8.1 produced G-code for both control STLs with a 0.4 mm nozzle and 0.2 mm layer height. The native cat still refused with texture_sampling_unavailable and produced no bundle. Native strict exports remain 0/18. No new Bambu Studio, clean Windows or physical A1 evidence was collected.
+
 ## Attribute compact joint outliers and transfer buried leg stock
 
 Base and tested commit `037a9f20122223a313f030c3fc81d1e673a292cc` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53136856513)).

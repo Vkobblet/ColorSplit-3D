@@ -1,9 +1,9 @@
 # Next steps
 
-- Try a source-guided tapered group-7 allocation instead of enlarging the rectangular clip. Reproduce the x = 7.25 mm and 1.25 mm depth control, then identify source leg faces newly above 1.5 mm in the forward direction. Keep leg material below those faces while transferring the distal patches that moved the body reverse p95 toward its limit. Check both directed p95 values on both parts, closure, seated intersections, the five insert sweeps and the protected group-4 envelope. Keep rejected variants local.
+- Locate the dense forward body failure and reverse leg failures on the mirrored 6/7 taper. Reproduce the paired result below and compare those witnesses against the same dense seeds on the compact-key baseline, separating pre-existing missing body surfaces from the new tapered faces. Preserve the standard 1.5 mm checks, all 13 solids and the verified insert envelopes. Use the resulting surface attribution before changing either joint or investigating continuous extraction.
   ```bash
   probe=../colorsplit-verification/release-baseline/cat-allocation-guard
-  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-compact-key-leg-transfer-refine.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-paired-taper-verify.py" \
     "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
     "$probe/colorsplit-cat-body-face-smoothing.json"
   ```
