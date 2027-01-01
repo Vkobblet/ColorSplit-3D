@@ -1,9 +1,9 @@
 # Next steps
 
-- Tighten the reverse-area bound for the cat pin of radius 1.0 mm and protrusion 1.0 mm. Reproduce the bound below, then prioritize the largest unresolved subtriangles and test the source faces nearest their vertices as additional common references. Report the certified lower and upper area bounds against 95%, especially the additional 0.1041 percentage points needed. If a compact pin still fails the standard 1.5 mm check, keep it out of export and preserve the independent area evidence.
+- Check which candidate surfaces dominate the refused standard reverse sample on the 1.0 mm cat pin. Reproduce the 95.0792% area lower bound below, then locate the standard above-limit witnesses relative to the leg interfaces, key/socket and tail using the same reconstructed candidate. Compare single-reference and dense results on the same fixed mesh, and seek a smaller error contribution from the largest offending interface while preserving the 1.5 mm gate, wall bands, seated overlap and insert paths.
   ```bash
   probe=../colorsplit-verification/release-baseline/cat-allocation-guard
-  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-compact-key-area-refined.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-compact-key-area-paired.py" \
     "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
     "$probe/colorsplit-cat-body-face-smoothing.json"
   ```

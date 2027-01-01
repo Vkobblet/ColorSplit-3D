@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Refine reverse surface area and expose diagnostic bounds
+
+Base `13c03804708c0e1556b5dc9ac6c75344f3ded524` ([base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53131581503)). Tested `9158330d55c1fbc3d0da3c87140688123fc2383c` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53136300845)).
+
+On the pinned 65 mm cat with a 1.0 mm radius and protrusion, adding source faces nearest the patch vertices at the original refinement budget reproduced the 94.8959% lower bound. Refining the largest remaining patches raised it to 95.0792% within 1.5 mm, 4.3772% above and 0.5436% unresolved. The implied within-limit area interval is 95.0792–95.6228%. A paired run on one fixed reconstruction produced standard p95 of 1.4793/1.6929 mm, dense reverse values of 1.3208/1.4541 mm and the same area interval. The earlier 1.8712 mm result used a separate reconstruction of the same dimensions. The standard reverse check refused both. The diagnostic geometry run produces no printable export.
+
+The optional inspect surface check now reports candidate-to-source area bounds. It checks patch centers and nearest source faces from the centers and vertices, uses largest patches first when limited by the query budget, and reports unmeasured area as unresolved. It does not participate in production acceptance. The stacked control inspected with 0.85 mm repair reported unresolved area on both groups and independently verified its strict STL/3MF export. On the native cat, the diagnostic certified all candidate area for groups 2–7 and left 80.41% unresolved for the voxelized body under the CLI budget. The native cat still refused with texture_sampling_unavailable and emitted no bundle. Strict native exports remain 0/18.
+
+44 focused and 634 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows jobs passed with Python 3.11/3.12. Packaging was skipped. No new clean Windows, slicer or physical A1 evidence was collected.
+
 ## Verify compact cat keys against the sampled shape gate
 
 Base and tested commit `a7140d4a8fdf5bd672b7cf4b4ae67bf9c78c7a4c` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53125060774)).
