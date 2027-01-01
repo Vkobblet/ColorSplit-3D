@@ -1,5 +1,7 @@
 # Changelog
 
+- Use oriented winding for buried and exposed area in the optional body diagnostic.
+
 - Measure which above-limit candidate samples are visible in the body diagnostic.
 
 - Report the worst candidate-to-source shape samples in the body diagnostic.

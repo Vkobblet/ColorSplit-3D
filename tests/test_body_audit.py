@@ -153,6 +153,25 @@ def test_candidate_deviation_counts_only_above_limit_first_hits(monkeypatch):
     assert all("first_hit" not in row for row in report["witnesses"])
 
 
+def test_solid_occupancy_cancels_opposing_contact_surfaces():
+    from colorsplit.body_audit import _solid_occupancy
+
+    left = trimesh.creation.box().apply_translation([-0.5, 0, 0])
+    right = trimesh.creation.box().apply_translation([0.5, 0, 0])
+    touching = trimesh.util.concatenate([left, right])
+    points = np.array([[-0.6, 0.13, 0.27], [0.6, 0.13, 0.27], [1.2, 0.13, 0.27]])
+    assert _solid_occupancy(touching, points).tolist() == [1, 1, -1]
+
+    overlap = trimesh.util.concatenate([left, right.copy().apply_translation([-0.25, 0, 0])])
+    assert _solid_occupancy(overlap, np.array([[-0.1, 0.13, 0.27]])).tolist() == [0]
+    cavity = trimesh.creation.box(extents=[0.2, 0.2, 0.2]).apply_translation([-0.5, 0, 0])
+    cavity.invert()
+    hollow = trimesh.util.concatenate([left, cavity])
+    assert _solid_occupancy(hollow, np.array([[-0.5, 0, 0]])).tolist() == [-1]
+    left.update_faces(np.arange(len(left.faces)) != 0)
+    assert _solid_occupancy(left, points).tolist() == [0, 0, 0]
+
+
 @pytest.mark.parametrize("count", [5, 6, 7])
 def test_inspect_bounds_straight_extraction_to_six_groups(tmp_path, count):
     scene = trimesh.Scene()

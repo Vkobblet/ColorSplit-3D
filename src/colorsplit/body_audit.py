@@ -94,6 +94,29 @@ def _triangle_areas(triangles):
     return np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1) / 2
 
 
+def _solid_occupancy(mesh, points):
+    """Return 1 inside, -1 outside and 0 for unresolved off-surface points."""
+    result = np.zeros(len(points), dtype=np.int8)
+    if not len(points) or not mesh.is_volume:
+        return result
+    triangles = mesh.triangles[mesh.area_faces > 0]
+    batch_size = max(1, min(16, 100_000 // max(1, len(triangles))))
+    for start in range(0, len(points), batch_size):
+        batch = points[start:start + batch_size]
+        a, b, c = np.moveaxis(triangles[None] - batch[:, None, None], 2, 0)
+        la, lb, lc = (np.linalg.norm(vectors, axis=-1) for vectors in (a, b, c))
+        ab = np.einsum("...i,...i->...", a, b)
+        bc = np.einsum("...i,...i->...", b, c)
+        ca = np.einsum("...i,...i->...", c, a)
+        det = np.einsum("...i,...i->...", a, np.cross(b, c))
+        denominator = la * lb * lc + ab * lc + bc * la + ca * lb
+        winding = np.arctan2(det, denominator).sum(axis=1) / (2 * np.pi)
+        out = result[start:start + len(batch)]
+        out[np.abs(winding - 1) <= 1e-6] = 1
+        out[np.abs(winding) <= 1e-6] = -1
+    return result
+
+
 def _bound_deviation_surface(candidate, triangles, limit, *, budget):
     """Enclose each surface patch in a ball and bound its nearest-surface distance."""
     pending = triangles
@@ -110,14 +133,13 @@ def _bound_deviation_surface(candidate, triangles, limit, *, budget):
         if distances is None:
             break
         radius = np.linalg.norm(pending - centers[:, None], axis=2).max(axis=1)
-        try:
-            inside = candidate.contains(centers)
-        except (ValueError, RuntimeError):
-            break
         # A ball clear of the boundary lies wholly on the center's side.
-        covered = inside & (distances > radius + margin)
+        away = distances > radius + margin
+        occupancy = np.zeros(len(centers), dtype=np.int8)
+        occupancy[away] = _solid_occupancy(candidate, centers[away])
+        covered = occupancy == 1
         close = ~covered & (distances + radius + margin <= limit)
-        exposed = ~inside & (distances - radius - margin > limit)
+        exposed = (occupancy == -1) & (distances - radius - margin > limit)
         buried += area[covered].sum()
         within += area[close].sum()
         outside += area[exposed].sum()
