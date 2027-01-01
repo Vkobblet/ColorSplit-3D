@@ -4,7 +4,17 @@
 
 Base `120b88e21d3bc538bbfc92e52b1a9f27030329e2` ([PR #222](https://github.com/Vkobblet/ColorSplit-3D/pull/222), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52954149573)). The print-scale benchmark accepts a four-child midpoint subdivision in a source face label. Each child carries its own swatch index or unresolved assignment. The measurement preserves original face texture density and weights children by area. The RGB bounds apply to the supplied assignment. The cat probe uses normal-ray samples to propose that assignment.
 
-Six focused tests passed, including nested labels with known area fractions and malformed label rejection.
+Three subdivision levels reach 89.21%/89.11% color certified against the sampled labels at 0.2/0.4 mm. The largest unresolved faces are 137 and 138. Projecting the original triangles in +Z finds 97.94 mm² of unresolved area already covered by other original faces in that direction. The diagnostic still counts those faces in total area. Normal-ray labels are sampled ownership.
+
+The 0.10 and 0.25 mm flat gray section gaps keep all seven pieces closed and produce their nominal axial clearance. They remove 184.75 and 461.96 mm³, respectively. The reverse directed p95 against the source rises to 13.52 and 12.86 mm because the gaps expose interior faces. Neither candidate passes the 1.5 mm shape limit.
+
+Five subdivision levels reached 90.994% and 90.898% at the 0.2 and 0.4 mm footprints. At 0.4 mm the diagnostic rejected 4.365% and left 4.737% unresolved. These bounds qualify the sampled labels. The 95% assembled color target is still open.
+
+Six focused tests and all 630 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. All four Ubuntu and hosted Windows CI jobs passed on Python 3.11 and 3.12. The stacked 65 mm control at 0.4 mm passed independent bundle verification. [PR #223](https://github.com/Vkobblet/ColorSplit-3D/pull/223) · [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52962646368)
+On the five-level labels, source faces 137 and 138 still have 46.45 mm² unresolved. In the +Z projected comparison, 26.01 mm² is occluded in both meshes, 10.40 mm² only in the original, 3.80 mm² only in the assembly and 6.24 mm² in neither. These numbers diagnose directional visibility and do not change the all-area score.
+
+A 2.5 mm radius internal pin spanning 3.0 mm into the upper section, with a 2.8 mm radius socket and a closed external seam, gave seven closed parts and unchanged overall extents at three tested centers. The center at X=0 and Z=0 yielded bidirectional body p95 of 0.4364/0.5139 mm and 2.25e-14 mm³ seated overlap. A circumscribed envelope for 0.25 mm radial pin clearance had zero measured intersection with the upper section. The five insert sweeps remained clear against the gray sections. Physical registration and fit remain unverified.
+
 
 ## Verify fixed source face colors
 

@@ -5,7 +5,7 @@
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "Six focused tests passed. Full suite running.",
+    "full": "Six focused tests and all 630 local tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. All four Ubuntu and hosted Windows CI jobs passed on Python 3.11 and 3.12. The stacked 65 mm control at 0.4 mm passed independent bundle verification.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -243,10 +243,14 @@
     "fixed_body_face_palette": "95.254%/95.161% at 0.2/0.4 mm. All three dark inserts close individually. The upper body fails the single-solid condition, while both yellow eye sweeps remain clear.",
     "dark_insert_clearance": "At 1.2 mm dark insert depth, removing one 0.000434 mm³ remnant with no source triangles overlapping its expanded bounds leaves seven closed bodies. Cutting the combined +Z envelopes into the two gray sections keeps all seven closed at both 0.10 and 0.25 mm dark gaps, with no new fragments, unchanged extents and zero seated overlap. At 0.25 mm the five measured sweep intersections are at most 2.37e-15 mm³ across all blockers. Body p95 is 0.4364/0.4640 mm. These checks cover the insert paths within the isolated body assembly. The join between gray sections and other model parts remain open.",
     "assembled_body_color_screen": "The assembled-surface screen used four normal rays per original triangle. It hit 998 of 1,100 samples within the distance band and accepted a face label only when all four agreed. It assigns 205 of 275 faces. The atlas bounds certify 50.52%/50.42% at 0.2/0.4 mm, reject 1.67%/1.76% and leave 47.81%/47.82% unresolved. A mixed or missed sample marks its entire face unresolved. This sampled attribution is a diagnostic, so the 95% assembled color target remains open.",
-    "dark_insert_slicing": "PrusaSlicer 2.8.1 generated G-code for all three inverted dark inserts at 0.2 and 0.4 mm nozzles, with 0.1 mm layers. The first insert produced 23/22 layers and the other two produced 15/15. In the original orientation the first insert had no extrusions on its first layer. The stacked export control independently reopened as a verified STL/3MF bundle."
+    "dark_insert_slicing": "PrusaSlicer 2.8.1 generated G-code for all three inverted dark inserts at 0.2 and 0.4 mm nozzles, with 0.1 mm layers. The first insert produced 23/22 layers and the other two produced 15/15. In the original orientation the first insert had no extrusions on its first layer. The stacked export control independently reopened as a verified STL/3MF bundle.",
+    "subface_palette": "Three subdivision levels reach 89.21%/89.11% color certified against the sampled labels at 0.2/0.4 mm. The largest unresolved faces are 137 and 138. Projecting the original triangles in +Z finds 97.94 mm² of unresolved area already covered by other original faces in that direction. The diagnostic still counts those faces in total area. Normal-ray labels are sampled ownership. Five subdivision levels reached 90.994% and 90.898% at the 0.2 and 0.4 mm footprints. At 0.4 mm the diagnostic rejected 4.365% and left 4.737% unresolved. These bounds qualify the sampled labels. The 95% assembled color target is still open.",
+    "gray_section_joint": "The 0.10 and 0.25 mm flat gray section gaps keep all seven pieces closed and produce their nominal axial clearance. They remove 184.75 and 461.96 mm³, respectively. The reverse directed p95 against the source rises to 13.52 and 12.86 mm because the gaps expose interior faces. Neither candidate passes the 1.5 mm shape limit.",
+    "subface_occlusion": "On the five-level labels, source faces 137 and 138 still have 46.45 mm² unresolved. In the +Z projected comparison, 26.01 mm² is occluded in both meshes, 10.40 mm² only in the original, 3.80 mm² only in the assembly and 6.24 mm² in neither. These numbers diagnose directional visibility and do not change the all-area score.",
+    "gray_section_key": "A 2.5 mm radius internal pin spanning 3.0 mm into the upper section, with a 2.8 mm radius socket and a closed external seam, gave seven closed parts and unchanged overall extents at three tested centers. The center at X=0 and Z=0 yielded bidirectional body p95 of 0.4364/0.5139 mm and 2.25e-14 mm³ seated overlap. A circumscribed envelope for 0.25 mm radial pin clearance had zero measured intersection with the upper section. The five insert sweeps remained clear against the gray sections. Physical registration and fit remain unverified."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Measure the remaining unresolved color on the cat body using subface assignments. Reproduce the adaptive ray attribution with colorsplit-cat-subface-color.py under cat-allocation-guard and the pinned cat GLB and colorsplit-cat-body-face-smoothing.json. Inspect patches with no valid normal hit and verify the gray section join independently.",
+  "next_step": "Integrate the keyed gray-section trial with the remaining cat body parts. Reproduce the center X=0, Z=0 trial using colorsplit-cat-gray-key.py under cat-allocation-guard with the pinned cat GLB and colorsplit-cat-body-face-smoothing.json. Check the gray section assembly order, clearance against neighboring legs and tail, and contact with the five inserts. In parallel localize visible color attribution failures with colorsplit-cat-compared-occlusion.py and cat-body-subface-refined-5.json. Keep the all-area color denominator and the original shape criteria.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -260,5 +264,8 @@
     "pull_request": 222,
     "commit": "120b88e21d3bc538bbfc92e52b1a9f27030329e2",
     "pr_ci": 52954149573
-  }
+  },
+  "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/223",
+  "tested_commit": "eee6d0c5a227072d9474e1e8578a8265ddd82a9d",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/52962646368"
 }
