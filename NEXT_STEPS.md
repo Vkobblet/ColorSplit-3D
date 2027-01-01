@@ -1,9 +1,9 @@
 # Next steps
 
-- Test a compact key with a smaller contact perimeter on the cleaned cat baseline. Start from the 1.5 mm radius, 1.0 mm protrusion trial below. Sweep 1.0 and 1.25 mm radii, using the same radial and axial gaps and wall bands. Keep the exterior seam, both standard directed shape tests, two dense seeds, seated overlap and five insert checks. If a trial clears all checks, verify the cap extraction sequence and slice the key locally at 0.4 mm before evaluating physical fit.
+- Tighten the reverse-area bound for the cat pin of radius 1.0 mm and protrusion 1.0 mm. Reproduce the bound below, then prioritize the largest unresolved subtriangles and test the source faces nearest their vertices as additional common references. Report the certified lower and upper area bounds against 95%, especially the additional 0.1041 percentage points needed. If a compact pin still fails the standard 1.5 mm check, keep it out of export and preserve the independent area evidence.
   ```bash
   probe=../colorsplit-verification/release-baseline/cat-allocation-guard
-  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-narrow-key.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/colorsplit-cat-compact-key-area-refined.py" \
     "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
     "$probe/colorsplit-cat-body-face-smoothing.json"
   ```

@@ -1,5 +1,15 @@
 # Development checkpoint
 
+## Verify compact cat keys against the sampled shape gate
+
+Base and tested commit `a7140d4a8fdf5bd672b7cf4b4ae67bf9c78c7a4c` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53125060774)).
+
+Tested four compact pin variants on the SHA-pinned 65 mm CC0 cat. The 1.0 and 1.25 mm radii used 0.75 and 1.0 mm protrusions. All four kept 13 closed parts, five unobstructed 0.10 mm insert envelopes, 0.25 mm guarded clearance and the modeled 0.8 mm socket wall bands. No seated intersection or change outside the joint envelope exceeded 0.00001 mm³. At radius 1.0 mm and protrusion 0.75 mm, reverse p95 was 1.3174/1.3470 mm on the two 8,000-point seeds. The lowest standard reverse p95 among the compact trials was 1.7850 mm at radius 1.25 mm and protrusion 0.75 mm. Every standard forward p95 was 1.4793 mm. All four refused at the existing 1.5 mm limit.
+
+The reverse-area diagnostic used centroid distances with a patch radius bound, then bounded each remaining patch against a single convex source triangle using its vertex distances. At a 1.0 mm protrusion, the 1.0 mm radius certified 94.8959% within 1.5 mm, 4.0002% above and 1.1039% unresolved. The 1.25 mm radius certified 94.8259% within, 4.0711% above and 1.1030% unresolved. Both area intervals straddle 95%. The tighter geometric bounds corroborate sample sensitivity and do not establish a passing shape gate. The checked candidates were withheld from slicer and extraction qualification. Strict texture exports remain 0/18.
+
+43 focused and 633 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. Base CI passed four hosted Ubuntu and Windows test jobs. Windows packaging was skipped. Application code was unchanged. Clean Windows, slicer and physical A1 checks for the compact joint remain unverified. The probe scripts and JSONL are in the cat-allocation-guard directory referenced in NEXT_STEPS.md.
+
 ## Measure shallower and narrower cat registration keys
 
 Base and tested commit `6ed8a03eb1908735cae8c0544894371aea9010dd` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53118608634)).

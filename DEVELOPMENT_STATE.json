@@ -1,11 +1,11 @@
 {
-  "base_commit": "6ed8a03eb1908735cae8c0544894371aea9010dd",
+  "base_commit": "a7140d4a8fdf5bd672b7cf4b4ae67bf9c78c7a4c",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Check shorter and narrower cat pin and socket geometry.",
+  "scope": "Check compact cat keys and the disagreement between standard and dense shape samples.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "43 targeted and 633 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Ubuntu and Windows test jobs passed at the base revision with Python 3.11/3.12. Windows packaging was skipped. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. The native cat CLI still returned texture_sampling_unavailable with exit 2 and no bundle. Native strict exports remain 0/18. This run changed the checkpoint and kept application code unchanged.",
+    "full": "43 focused and 633 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. The 65 mm stacked control at 0.4 mm passed independent STL/3MF verification. Base CI passed four hosted Ubuntu and Windows test jobs. Windows packaging was skipped. Application code was unchanged. Clean Windows, slicer and physical A1 checks for the compact joint remain unverified. The probe scripts and JSONL are in the cat-allocation-guard directory referenced in NEXT_STEPS.md.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -265,10 +265,12 @@
     "cat_winding": "The optional surface-area diagnostic now uses oriented solid-angle sums on positive closed meshes. Opposing contacts cancel and non-unit, nonzero winding stays unresolved. On the pinned 65 mm cat, all 86 mixed and 94 baseline above-limit source-to-assembly samples returned inside winding. This is sampled evidence for the assembled volume. Whole-assembly and per-part distance limits still apply. The native CLI still refused with texture_sampling_unavailable at 0.4 mm and produced no bundle. Native strict exports remain 0/18.",
     "cat_reverse_assembly_surfaces": "Of 104 reverse body outliers on the mixed re-cut, 63 touch the four leg cutters, 24 the key or socket and five the tail. Twelve have no cutter match at 0.00001 mm. On the cleaned baseline, all 75 reverse outliers match a cutter: 52 leg, 22 key or socket and one tail. Neither set has a first hit on its assembled union across 26 directions. These sampled visibility results do not establish unmeasured exterior fidelity.",
     "cat_shallow_key": "On the SHA-pinned 65 mm CC0 cat, tested seven pin protrusions from 0.5 to 3 mm with a 2.5 mm radius. All cases retained 13 single closed solids, seated intersections below 0.00001 mm³, five unobstructed 0.10 mm insert envelopes and the modeled 0.8 mm radial and back wall bands. No exterior volume change above tolerance was found outside the joint envelope. The 1,200-sample reverse p95 still exceeded 1.5 mm throughout the sweep. Independent reconstruction of the nominal 3 mm geometry had the same face count and area as the original yet changed the sampled percentile. Dense repeats on broad 0.5 and 1.0 mm pins bracketed 1.5 mm. The unkeyed control measured 1.1905 and 1.2780 mm reverse p95 on two 8,000-point seeds.",
-    "cat_narrow_key": "The second sweep tested 1.5, 1.75 and 2.0 mm radii with 0.75–1.5 mm protrusion. The 1.5 mm radius and 1.0 mm protrusion had the best worst-case dense reverse result of 1.4711 mm across seeds 4637 and 7301 (1.4711/1.4210 mm). It kept the 13 solids, 0.25 mm guarded pin clearance, wall bands, outer seam and five insert envelopes. Its standard directed samples were 1.4793/1.7131 mm, so the 1.5 mm shape gate still refused it. No trial was promoted. Full extraction, mechanical strength, slicer behavior and physical fit remain unverified."
+    "cat_narrow_key": "The second sweep tested 1.5, 1.75 and 2.0 mm radii with 0.75–1.5 mm protrusion. The 1.5 mm radius and 1.0 mm protrusion had the best worst-case dense reverse result of 1.4711 mm across seeds 4637 and 7301 (1.4711/1.4210 mm). It kept the 13 solids, 0.25 mm guarded pin clearance, wall bands, outer seam and five insert envelopes. Its standard directed samples were 1.4793/1.7131 mm, so the 1.5 mm shape gate still refused it. No trial was promoted. Full extraction, mechanical strength, slicer behavior and physical fit remain unverified.",
+    "cat_compact_key": "Tested four compact pin variants on the SHA-pinned 65 mm CC0 cat. The 1.0 and 1.25 mm radii used 0.75 and 1.0 mm protrusions. All four kept 13 closed parts, five unobstructed 0.10 mm insert envelopes, 0.25 mm guarded clearance and the modeled 0.8 mm socket wall bands. No seated intersection or change outside the joint envelope exceeded 0.00001 mm³. At radius 1.0 mm and protrusion 0.75 mm, reverse p95 was 1.3174/1.3470 mm on the two 8,000-point seeds. The lowest standard reverse p95 among the compact trials was 1.7850 mm at radius 1.25 mm and protrusion 0.75 mm. Every standard forward p95 was 1.4793 mm. All four refused at the existing 1.5 mm limit.",
+    "cat_compact_reverse_area": "The reverse-area diagnostic used centroid distances with a patch radius bound, then bounded each remaining patch against a single convex source triangle using its vertex distances. At a 1.0 mm protrusion, the 1.0 mm radius certified 94.8959% within 1.5 mm, 4.0002% above and 1.1039% unresolved. The 1.25 mm radius certified 94.8259% within, 4.0711% above and 1.1030% unresolved. Both area intervals straddle 95%. The tighter geometric bounds corroborate sample sensitivity and do not establish a passing shape gate. The checked candidates were withheld from slicer and extraction qualification. Strict texture exports remain 0/18."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Test a compact key with a smaller contact perimeter on the cleaned cat baseline. Start from the 1.5 mm radius, 1.0 mm protrusion trial below. Sweep 1.0 and 1.25 mm radii, using the same radial and axial gaps and wall bands. Keep the exterior seam, both standard directed shape tests, two dense seeds, seated overlap and five insert checks. If a trial clears all checks, verify the cap extraction sequence and slice the key locally at 0.4 mm before evaluating physical fit. Reproduction command in NEXT_STEPS.md.",
+  "next_step": "Tighten the reverse-area bound for the cat pin of radius 1.0 mm and protrusion 1.0 mm. Reproduce the bound below, then prioritize the largest unresolved subtriangles and test the source faces nearest their vertices as additional common references. Report the certified lower and upper area bounds against 95%, especially the additional 0.1041 percentage points needed. If a compact pin still fails the standard 1.5 mm check, keep it out of export and preserve the independent area evidence. Reproduction command in NEXT_STEPS.md.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -280,10 +282,10 @@
   ],
   "previous_checkpoint": {
     "pull_request": 224,
-    "commit": "6ed8a03eb1908735cae8c0544894371aea9010dd",
-    "pr_ci": 53118608634
+    "commit": "a7140d4a8fdf5bd672b7cf4b4ae67bf9c78c7a4c",
+    "pr_ci": 53125060774
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "6ed8a03eb1908735cae8c0544894371aea9010dd",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53118608634"
+  "tested_commit": "a7140d4a8fdf5bd672b7cf4b4ae67bf9c78c7a4c",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53125060774"
 }
