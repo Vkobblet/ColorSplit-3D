@@ -1,6 +1,13 @@
 # Next steps
 
-- Reproduce the 13-solid cat baseline with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-seating-cleaned.py` from the repo root. Use the SHA-pinned GLB and the existing body face smoothing result in that directory. Fit each leg cap depth independently to its body contact, retaining the original exterior. Compare both sampled shape directions (1.5 mm limit), closure, seated overlap and the five 0.10 mm insert paths against the cleaned baseline (body p95 1.4793/1.9152 mm). Then verify the full extraction sequence if shape passes.
+- Reproduce the 13-solid cat baseline from the repo root with the SHA-pinned GLB and the existing body face smoothing result.
+  ```bash
+  probe=../colorsplit-verification/release-baseline/cat-allocation-guard
+  .venv/bin/python "$probe/colorsplit-cat-seating-cleaned.py" \
+    "$probe/../strict-corpus/inputs/cube-pets__animal-cat.glb" \
+    "$probe/colorsplit-cat-body-face-smoothing.json"
+  ```
+  Fit each leg cap depth independently to its body contact, retaining the original exterior. Compare both sampled shape directions (1.5 mm limit), closure, seated overlap and the five 0.10 mm insert paths against the cleaned baseline (body p95 1.4793/1.9152 mm). Then verify the full extraction sequence if shape passes.
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.
 - Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.
 - Cow group 1 has no single solid at 0.85 or 0.55 mm voxel pitch. At 1 mm the four-edge rims 20 and 22 have 0/36 samples inside the 396-face host, and their farthest sampled points are 7.465768 mm away. Rims 24 and 34 have 7/13 cap triangles certified at the same offset. Resume with separately verified support.
