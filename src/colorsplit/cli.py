@@ -27,7 +27,7 @@ def main(argv=None):
     inspect.add_argument("--size",type=float,default=65)
     inspect.add_argument("--repair-pitch",type=float,help="opt into per-group bounded voxel trials")
     inspect.add_argument("--check-visible-deviation",action="store_true",
-                         help="check above-reference source samples for first hits in 26 directions")
+                         help="check above-reference source and candidate samples for first hits in 26 directions")
     inspect.add_argument("--check-deviation-surface",action="store_true",
                          help="bound buried or exposed area on islands with above-limit samples")
     inspect.add_argument("--check-assembly",action="store_true",help="trial overlap trimming and straight extraction without exporting")

@@ -53,11 +53,22 @@ def _measured_distances(mesh, points):
     return distances if np.isfinite(distances).all() else None
 
 
-def _reverse_deviation(points, face_ids, distances, limit):
+def _sample_visibility(mesh, points):
+    if len(mesh.faces) * len(points) > _MAX_VISIBILITY_FACE_SAMPLES:
+        return {"status": "ray_budget_exceeded"}, None
+    visible = _first_hit_samples(mesh, points)
+    return {
+        "status": "measured",
+        "directions": len(_VIEW_DIRECTIONS),
+        "first_hit_samples": int(np.count_nonzero(visible)),
+    }, visible
+
+
+def _reverse_deviation(points, face_ids, distances, limit, *, visibility_mesh=None):
     """Summarize sampled candidate surface outside the source distance limit."""
     exceeded = np.flatnonzero(distances > limit)
     order = np.argsort(-distances[exceeded], kind="stable")
-    return {
+    report = {
         "threshold_mm": float(limit),
         "sample_count": len(points),
         "above_threshold_samples": len(exceeded),
@@ -70,6 +81,12 @@ def _reverse_deviation(points, face_ids, distances, limit):
             for index in exceeded[order[:8]]
         ],
     }
+    if visibility_mesh is not None:
+        report["visibility"], visible = _sample_visibility(visibility_mesh, points[exceeded])
+        if visible is not None:
+            for witness, index in zip(report["witnesses"], order[:8]):
+                witness["first_hit"] = bool(visible[index])
+    return report
 
 
 def _triangle_areas(triangles):
@@ -129,15 +146,7 @@ def _source_deviation(mesh, components, points, face_ids, distances, limit, *, c
     }
     visible = None
     if check_visibility:
-        if len(mesh.faces) * report["above_threshold_samples"] > _MAX_VISIBILITY_FACE_SAMPLES:
-            report["visibility"] = {"status": "ray_budget_exceeded"}
-        else:
-            visible = _first_hit_samples(mesh, points[outliers])
-            report["visibility"] = {
-                "status": "measured",
-                "directions": len(_VIEW_DIRECTIONS),
-                "first_hit_samples": int(np.count_nonzero(visible)),
-            }
+        report["visibility"], visible = _sample_visibility(mesh, points[outliers])
     if not report["above_threshold_samples"]:
         return report
 
@@ -235,7 +244,10 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                     candidate_volume_mm3=float(piece.volume),
                     source_deviation=None,
                     candidate_deviation=(
-                        _reverse_deviation(candidate, candidate_faces, candidate_distances, cfg.max_shape_error_mm)
+                        _reverse_deviation(
+                            candidate, candidate_faces, candidate_distances, cfg.max_shape_error_mm,
+                            visibility_mesh=piece if check_visible_deviation else None,
+                        )
                         if candidate_distances is not None else None
                     ),
                 )

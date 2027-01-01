@@ -119,6 +119,9 @@ def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
     assert deviation["visibility"] == {
         "status": "measured", "directions": 26, "first_hit_samples": 0,
     }
+    assert group["candidate_deviation"]["visibility"] == {
+        "status": "measured", "directions": 26, "first_hit_samples": 0,
+    }
     assert list(tmp_path.iterdir()) == [path]
 
 def test_visible_deviation_counts_exposed_sample_only_once():
@@ -129,6 +132,25 @@ def test_visible_deviation_counts_exposed_sample_only_once():
     source = trimesh.util.concatenate([outer, inner])
     points = np.array([[5., .4, .3], [1., .4, .3], [12., 12., 12.]])
     assert _first_hit_samples(source, points).tolist() == [True, False, False]
+
+
+def test_candidate_deviation_counts_only_above_limit_first_hits(monkeypatch):
+    from colorsplit import body_audit
+
+    outer = trimesh.creation.box(extents=[10.] * 3)
+    inner = trimesh.creation.box(extents=[2.] * 3)
+    candidate = trimesh.util.concatenate([outer, inner])
+    points = np.array([[5., .4, .3], [1., .4, .3], [-5., .4, .3]])
+    args = (points, np.array([4, 16, 0]), np.array([2., 3., 1.5]), 1.5)
+
+    report = body_audit._reverse_deviation(*args, visibility_mesh=candidate)
+    assert report["visibility"]["first_hit_samples"] == 1
+    assert [row["first_hit"] for row in report["witnesses"]] == [False, True]
+
+    monkeypatch.setattr(body_audit, "_MAX_VISIBILITY_FACE_SAMPLES", 47)
+    report = body_audit._reverse_deviation(*args, visibility_mesh=candidate)
+    assert report["visibility"] == {"status": "ray_budget_exceeded"}
+    assert all("first_hit" not in row for row in report["witnesses"])
 
 
 @pytest.mark.parametrize("count", [5, 6, 7])

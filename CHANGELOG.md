@@ -1,5 +1,7 @@
 # Changelog
 
+- Measure which above-limit candidate samples are visible in the body diagnostic.
+
 - Report the worst candidate-to-source shape samples in the body diagnostic.
 
 - Measure print-scale color for subdivided source face palette assignments.
