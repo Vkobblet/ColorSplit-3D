@@ -3,6 +3,7 @@ import pytest
 import trimesh
 
 from benchmarks.planar_color_shell import planar_color_shell
+from benchmarks.register_planar_panel import fit_panel_registration
 from colorsplit.clearance_pocket import _frame, fit_pocket
 from colorsplit.engine import _bool
 from colorsplit.face_sweep import boolean64, boolean64_with_sources, face_envelope
@@ -87,3 +88,17 @@ def test_planar_color_shell_closes_inward_and_stays_inside_stock():
     assert shell.volume == pytest.approx(3.6)
     with pytest.raises(ValueError, match="protrudes"):
         planar_color_shell(stock, face_ids, 4.1)
+
+
+def test_panel_registration_preserves_exterior_and_checks_key_attachment():
+    stock = box([6, 6, 5])
+    top = np.flatnonzero(stock.face_normals[:, 2] > .99)
+    panel, _ = planar_color_shell(stock, top, .6)
+    keyed, retained, _, report = fit_panel_registration(stock, panel, "+Z", [[0, 0, 1, 1, .6]])
+    assert keyed.is_volume and retained.is_volume
+    assert keyed.bounds[1, 2] == pytest.approx(panel.bounds[1, 2])
+    assert keyed.volume == pytest.approx(panel.volume + .6)
+    assert report["seated_overlap_mm3"] == pytest.approx(0, abs=1e-9)
+    assert report["sweep_host_mm3"] == pytest.approx(0, abs=1e-9)
+    with pytest.raises(ValueError, match="beyond the panel back"):
+        fit_panel_registration(stock, panel, "+Z", [[3, 0, 1, 1, .6]])

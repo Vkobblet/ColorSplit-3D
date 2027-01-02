@@ -53,6 +53,15 @@ The input holds `host_vertices`, `host_faces`, `triangles` with three 3D corners
 
 Use `python -m benchmarks.planar_color_shell conformed.npz shell.npz --rank 4 --thickness 0.6` to close a single planar color patch. Patches are ranked by connected surface area. The shell extends inward by the requested millimeters and retains the patch's swatch index. The diagnostic verifies a closed solid and checks containment in the host. Pocket clearance, extraction and sliced toolpaths are measured separately.
 
+The registration diagnostic fits rectangular keys to an axial panel.
+
+```sh
+python -m benchmarks.register_planar_panel conformed.npz shell.npz mounted.npz \
+  --direction=-X --gap 0.10 --key -3 0 2.2 1.8 0.65 --key 3.5 0 1.6 1.8 0.65
+```
+
+Each key takes two signed offsets from the panel vertex mean in the extraction frame, then its width, length and inward depth in millimeters. The command checks attachment, host containment, closed solids, directed shape and clearance against the pocketed host. The NPZ retains the seated panel, pocketed host and continuous verification envelope for checks against neighboring parts.
+
 Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Linux path:
 
 ```sh
