@@ -1,9 +1,9 @@
 # Next steps
 
-- Map the lower-leg pocket failures to specific contact or overlap faces, then test a smaller swept interface that restores reference coverage at 0.10 mm clearance. Keep both directed shape checks and verify the seating against the other three legs and two upper inserts. Then close the largest assigned host color patches.
+- Reproduce the keyed-leg ownership bound. Allocate the excessive central-shell overlap to a leg interface with a smaller guided profile and check the body, leg and seated assembly together at 0.10 mm clearance. Add registration to the proved 0.60 mm planar panel while preserving its exterior swatch and −X path.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/bunny-leg-pocket-attribution.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-leg-ownership-bound.py" \
     "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" "$probe/bunny-subdivided-print-palette-1.json"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.

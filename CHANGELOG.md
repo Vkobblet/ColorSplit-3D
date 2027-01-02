@@ -1,5 +1,7 @@
 # Changelog
 
+- Close a selected coplanar color patch inside its host in the planar shell benchmark.
+
 - Conform coplanar source color boundaries on a closed mesh in the optional overlay benchmark.
 
 - Check all part pairs when verifying a reopened 3MF assembly.

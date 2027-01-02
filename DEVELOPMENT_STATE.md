@@ -1,5 +1,19 @@
 # Development checkpoint
 
+## Close a planar bunny panel and bound lower-leg ownership
+
+Base commit `af5754a243e14be3b3327717e2352d910cb68add`. Tested implementation `9fbc8e31fd3edc7b73538db28413c09d545c32a6` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53246981812), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53253243710)).
+
+The 8,000-point seed-7301 sample assigns all 66 new lower-pocket failures to central shell 0 inside the keyed leg. At the original seating, 49 points are more than 1.4 mm inside the leg. With 0.10 mm clearance their distance to any disjoint host surface exceeds 1.5 mm. Trimming the leg cap by 1.35 mm preserves 49 such witnesses and lowers the removed host volume from 369.72 to 239.10 mm³. The best host p95 is 1.7557/1.4408 mm, still above tolerance.
+
+The nine open-top leg reliefs preserve the lower keyed seams. The best closed-host trial starts at Z=7.20 mm with a 5.50 mm square relief and p95 1.6169/1.5225 mm. It restores 51 of the 66 baseline above-limit witnesses. The leg reverse p95 reaches 2.7034 mm in that trial, so joint ownership remains open.
+
+The new planar-shell benchmark creates one closed inward shell for a connected coplanar swatch. The rank-four bunny patch spans 408.04 mm² of swatch 0. At 0.60 mm thickness the stock and shell remain closed, and the host-to-pocket comparison gives p95 0.7000/0.0475 mm. The seated stock-shell union gives p95 1.139e-14/0.6000 mm against the pre-pocket host. All sampled color witnesses stay on the shell exterior within 0.000001 mm.
+
+The panel clears the host, both upper inserts and all four seated source legs during an outward −X sweep with 0.10 mm clearance. The STL round trip retains the single shell and the 3MF round trip retains RGB (208, 124, 87). PrusaSlicer 2.8.1 imports the 44-facet manifold 3MF and slices the flat STL panel in six layers at a 0.2 mm nozzle and three at a 0.4 mm nozzle. Mounting the panel and preserving whole-body shape remain required. The larger rank-two patch clips outside its source and still fails swept clearance or host closure at the tested thicknesses.
+
+32 focused and 640 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen with local Shapely 2.1.2. The fresh strict corpus remains at 0/18 SHA-pinned LINEAR_MIPMAP_LINEAR exports. The stacked control passes independent STL/3MF verification. Bambu Studio, clean Windows 10/11 and physical A1 fit for the diagnostic panel remain unverified.
+
 ## Conform the bunny color overlay and qualify its indexed geometry
 
 Base commit `09cf4bf42975bb70fb84c59f235fb10ee4cc47a1`. Tested implementation `5ff599d0f8ceabc97b2c0eb3dbfb272e6849003a` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53241696649), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53246795224)).
