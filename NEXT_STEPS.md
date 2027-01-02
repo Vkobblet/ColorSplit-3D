@@ -1,9 +1,9 @@
 # Next steps
 
-- Reproduce the nearest-source distances for bunny rims 345 and 355. Test a local reconstruction between each rim and central shell 0 with a separately measured geometry bound. Preserve the 0.10 mm upper-shell extraction paths and run both directed shape checks.
+- Reproduce the failed mirrored-azimuth sweep. Attribute exposed witnesses to each upper-shell tool, then test independent extraction directions while preserving 0.10 mm continuous clearance. Rerun both directed shape gates and the fixed-palette transfer screen.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/bunny-rim266-rim-neighbors.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-paired-rim-azimuth.py" \
     "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" "$probe/bunny-subdivided-print-palette-1.json"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.

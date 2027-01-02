@@ -39,6 +39,8 @@ python -m benchmarks.verify_exports --bundle /tmp/colorsplit-print.zip
 
 The audit reopens both STL and indexed 3MF print parts and matches each filename to its named assembly object. It checks watertightness, positive volume, positive face areas and one shell for parts and fit coupons. It also checks the material assigned to each assembly object, matches indexed print colors to their assembly objects, checks millimeter units, compares volumes, and recalculates assembled overlap. Indexed 3MF checks use the direct named meshes written by ColorSplit. The result is `roundtrip-audit.json`. Use the assembly reference to check alignment and a separate physical test to measure fit.
 
+On the SHA-pinned 65 mm stacked control, PrusaSlicer 2.8.1 on Linux generated 405 and 276 layers for the two STLs at a 0.2 mm nozzle with 0.1 mm layer height, and 202 and 138 layers at a 0.4 mm nozzle with 0.2 mm layer height. It recognized both manifold objects in each assembly 3MF. The run used generic settings and provides digital compatibility evidence for this control.
+
 Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Linux path:
 
 ```sh

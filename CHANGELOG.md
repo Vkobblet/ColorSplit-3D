@@ -1,5 +1,7 @@
 # Changelog
 
+- Record new bunny body reconstruction, strict corpus and PrusaSlicer control results.
+
 - Report bounded candidate-to-source surface deviation area in the optional body diagnostic.
 
 - Use oriented winding for buried and exposed area in the optional body diagnostic.

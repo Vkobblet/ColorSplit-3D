@@ -1,5 +1,25 @@
 # Development checkpoint
 
+## Close the remaining bunny body rims
+
+Base and tested commit `b17474ab192a29688b1687d3b3e979e24762e713` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53214569031)).
+
+On the pinned 65 mm bunny, local collars at anchors 345 and 355 reach the central support in 3.00 mm along each mirrored direction toward shell 0. A straight +Y translation reaches in 3.75 mm on both sides. All 13 padded cap triangles per rim fit inside the host in the passing cap checks. The trials use the prior anchor-266 collar and retain the production 1 mm limit.
+
+With opposed paths tilted 15° and 0.10 mm clearance, the host and both upper shells are closed solids. The assembled body preserves extents within 0.00000063 mm and measures 1.0940/0.1414 mm directed p95. Seated overlap and sweep-to-other-insert overlap are zero. The host sweep residual is at most 2.86e-14 mm³. Host p95 is 1.6169/0.8938 mm in the standard sample. The two 8,000-point forward host samples give 1.4608/1.4574 mm. Independent area bounds certify 95.0241% of the source host and 95.5328% of the reconstructed host within 1.5 mm of their counterpart. The standard sampled gate still refuses.
+
+The standard forward host sample has 65 points above 1.5 mm. None is on either new rim. 21 are first hits on the original source in the 26-direction screen and lie outside the seated three-solid body. Of those, 21 lie in the upper-shell sweep tools, 15 lie in the uncarved stock and 18 stay more than 1.5 mm from the seated body surface.
+
+Six additional mirrored azimuth trials keep the 15° tilt. At +10° azimuth, the number of the 89 baseline visible witnesses still outside and above 1.5 mm falls from 73 to 49, but both dense forward host p95 values rise to 1.6169 mm. Three azimuth trials split the host. No trial meets both the shape and clearance criteria.
+
+At 0.4 mm, the four-point body color transfer screen reaches 81.1609% of source body area after 2 candidate subdivisions. 1215/1596 source subfaces match a single connected color patch. 460.99 mm² of candidate surface has no label in the screen. The prior fixed source-only bunny score is 99.4636% across all five nodes. Leg transfer and printable color separation still need verification.
+
+The fresh SHA-verified strict run refused all 30 native models, including all 18 with declared LINEAR_MIPMAP_LINEAR and omitted magnification. All 18 returned texture_sampling_unavailable. The only export, a stacked synthetic control, passed independent STL/3MF verification. A single opaque atlas becomes spatially constant at the coarsest level, so a print-scale color reference is necessary to qualify a multicolor result on these inputs.
+
+PrusaSlicer 2.8.1 on Linux generated G-code for both control STLs at 0.2 and 0.4 mm nozzle sizes with generic 0.1 and 0.2 mm layer heights. At each nozzle size it recognized two manifold 206-facet objects in the assembly 3MF. New Bambu Studio, clean Windows 10/11 and physical A1 results remain unavailable.
+
+385 focused and 634 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Windows and Ubuntu test jobs passed at the base revision. Windows packaging was skipped. The reconstruction and new measurements were run outside the application.
+
 ## Close the bunny rim at anchor 266 locally
 
 Base and tested commit `d5f1a1dcbe8022436ccbdeebc0f9353a25a63afc` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53207575729)).
