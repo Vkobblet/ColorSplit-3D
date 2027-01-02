@@ -30,6 +30,18 @@ def test_continuous_clearance_distinguishes_an_under_gap_path():
     assert not report["steps"][0]["passed"]
 
 
+def test_rounded_clearance_distinguishes_two_diagonal_gaps():
+    moving = trimesh.creation.box()
+    far = moving.copy().apply_translation([1.08, 1.08, 0])
+    near = moving.copy().apply_translation([1.06, 1.06, 0])
+    step = [("moving", "+Z", .1)]
+    assert not staged_clearance({"moving": moving, "neighbor": far}, step)["steps"][0]["passed"]
+    assert staged_clearance({"moving": moving, "neighbor": far}, step,
+                            gap_profile="rounded")["steps"][0]["passed"]
+    assert not staged_clearance({"moving": moving, "neighbor": near}, step,
+                                gap_profile="rounded")["steps"][0]["passed"]
+
+
 def test_duplicate_steps_refuse_before_extraction():
     with pytest.raises(ValueError, match="distinct"):
         staged_clearance({"part": trimesh.creation.box()}, [("part", "+Z", .1), ("part", "+X", .2)])

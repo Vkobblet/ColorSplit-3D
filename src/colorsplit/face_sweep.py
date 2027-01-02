@@ -74,14 +74,31 @@ def boolean64_with_sources(operation, *meshes):
     return _from_mesh_data(data), operands, faces
 
 
-def face_envelope(moving, axes, top, gap, *, max_faces=1200):
-    """Sweep every lower triangle to a top plane, expanding by a box of radius gap.
+def _gap_vertices(profile):
+    if profile == "box":
+        return np.array(list(itertools.product((-1., 1.), repeat=3)))
+    if profile == "rounded":
+        # Coordinate, face-diagonal, and body-diagonal planes are tangent
+        # to the unit ball. In sorted absolute coordinates the vertices
+        # saturate the first, first two, and all three coordinate sums.
+        distances = np.diff(np.sqrt(np.arange(4)))
+        signs = list(itertools.product((-1., 1.), repeat=3))
+        return np.array([
+            np.multiply(vertex, sign)
+            for vertex in itertools.permutations(distances)
+            for sign in signs
+        ])
+    raise ValueError("Unknown face sweep gap profile.")
+
+
+def face_envelope(moving, axes, top, gap, *, max_faces=1200, gap_profile="box"):
+    """Sweep every lower triangle to a top plane with bounded clearance.
 
     For a closed oriented solid and fixed local XY, the first boundary reached
     travelling in +Z faces -Z. Sweeping those boundary triangles therefore
     includes all intermediate volume. The Minkowski sum distributes over the
     triangle-prism union; using convex hulls per triangle preserves concave
-    footprints. A cube contains the clearance ball.
+    footprints. Both supported gap profiles contain the Euclidean clearance ball.
     """
     if not .1<=gap<=.5 or not moving.is_volume:
         raise ValueError("Face sweep requires positive clearance and a closed solid.")
@@ -100,7 +117,7 @@ def face_envelope(moving, axes, top, gap, *, max_faces=1200):
     selected=t[signed<0]
     if not 1<=len(selected)<=max_faces:
         raise ValueError("Nonconvex sweep exceeds its bounded triangle budget.")
-    corners=gap*np.array(list(itertools.product((-1.,1.),repeat=3)))
+    corners = gap * _gap_vertices(gap_profile)
     volumes=[]
     for tri in selected:
         upper=tri.copy()

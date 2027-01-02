@@ -25,7 +25,7 @@ def _overlap(first, second):
     return volume
 
 
-def staged_clearance(parts, steps):
+def staged_clearance(parts, steps, *, gap_profile="box"):
     """Return the proved prefix of explicit (name, direction, gap in mm) steps."""
     if not parts or any(not _one(mesh) or not _positive_face_areas(mesh) for mesh in parts.values()):
         raise ValueError("Expected one closed solid with positive face areas per part.")
@@ -52,7 +52,7 @@ def staged_clearance(parts, steps):
         top = max(float((mesh.vertices @ axes)[:, 2].max()) for mesh in remaining.values()) + 2.
         result = {"part": name, "direction": direction, "gap_mm": gap, "passed": False}
         try:
-            envelope = face_envelope(moving, axes, top, gap)
+            envelope = face_envelope(moving, axes, top, gap, gap_profile=gap_profile)
             overlaps = {other: _overlap(envelope, mesh) for other, mesh in remaining.items() if other != name}
         except ValueError as error:
             result.update(status="geometry_unavailable", reason=str(error))
@@ -71,12 +71,13 @@ def staged_clearance(parts, steps):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path, help="JSON with part mesh paths and explicit removal steps")
+    parser.add_argument("--gap-profile", choices=("box", "rounded"), default="box")
     args = parser.parse_args()
     try:
         with args.plan.open(encoding="utf-8") as stream:
             plan = json.load(stream)
         parts = {name: tr.load_mesh(args.plan.parent / path) for name, path in plan["parts"].items()}
-        report = staged_clearance(parts, plan["steps"])
+        report = staged_clearance(parts, plan["steps"], gap_profile=args.gap_profile)
     except (KeyError, TypeError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(report, allow_nan=False))

@@ -1,5 +1,7 @@
 # Changelog
 
+- Add a tighter continuous sweep envelope that preserves the full Euclidean clearance in staged assembly checks.
+
 - Verify explicit axial removal sequences with continuous clearance in the benchmark.
 
 - Bound source area that conflicts with seated part ownership in the benchmark.

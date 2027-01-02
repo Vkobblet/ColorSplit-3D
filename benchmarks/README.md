@@ -188,3 +188,8 @@ direction, and clearance between 0.10 and 0.50 mm. The report checks all seated
 pairs, then intersects a conservative continuous sweep envelope with the parts
 still seated. It stops at the first failed step and lists the parts still in
 place. Check shape against the source, color retention and physical fit separately.
+
+Use `--gap-profile rounded` to verify against a tighter envelope. Its planes
+along the coordinate axes, face diagonals and body diagonals enclose the full
+Euclidean clearance ball. The default box profile also enforces that clearance
+and is more conservative at corners.
