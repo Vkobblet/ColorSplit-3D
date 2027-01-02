@@ -1,5 +1,7 @@
 # Changelog
 
+- Record independent bunny extraction trials and measured color transfer with source-shell ownership.
+
 - Record new bunny body reconstruction, strict corpus and PrusaSlicer control results.
 
 - Report bounded candidate-to-source surface deviation area in the optional body diagnostic.

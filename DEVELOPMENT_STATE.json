@@ -1,11 +1,11 @@
 {
-  "base_commit": "b17474ab192a29688b1687d3b3e979e24762e713",
+  "base_commit": "24eba41c63c9273d235e50ff78a329d51e0b3f54",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Close the remaining bunny body rims.",
+  "scope": "Test independent bunny extraction paths and source color ownership.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "385 focused and 634 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. Four hosted Windows and Ubuntu test jobs passed at the base revision. Windows packaging was skipped. The reconstruction and new measurements were run outside the application.",
+    "full": "27 targeted and 634 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. Prior-head CI passed four Ubuntu and Windows jobs. The Windows package job was skipped. The stacked control passed an independent STL/3MF audit. The strict bunny still refused with texture_sampling_unavailable and emitted no bundle. The last SHA-verified cohort result remains 0/18. The work is diagnostic. PrusaSlicer retains the prior stacked-control evidence. Bambu Studio, clean Windows 10/11 and physical A1 checks have no new evidence.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -297,10 +297,14 @@
     "bunny_paired_rim_exterior": "The standard forward host sample has 65 points above 1.5 mm. None is on either new rim. 21 are first hits on the original source in the 26-direction screen and lie outside the seated three-solid body. Of those, 21 lie in the upper-shell sweep tools, 15 lie in the uncarved stock and 18 stay more than 1.5 mm from the seated body surface.",
     "bunny_paired_rim_azimuth": "Six additional mirrored azimuth trials keep the 15° tilt. At +10° azimuth, the number of the 89 baseline visible witnesses still outside and above 1.5 mm falls from 73 to 49, but both dense forward host p95 values rise to 1.6169 mm. Three azimuth trials split the host. No trial meets both the shape and clearance criteria.",
     "bunny_paired_rim_color": "At 0.4 mm, the four-point body color transfer screen reaches 81.1609% of source body area after 2 candidate subdivisions. 1215/1596 source subfaces match a single connected color patch. 460.99 mm² of candidate surface has no label in the screen. The prior fixed source-only bunny score is 99.4636% across all five nodes. Leg transfer and printable color separation still need verification.",
-    "fresh_strict_corpus": "The fresh SHA-verified strict run refused all 30 native models, including all 18 with declared LINEAR_MIPMAP_LINEAR and omitted magnification. All 18 returned texture_sampling_unavailable. The only export, a stacked synthetic control, passed independent STL/3MF verification. A single opaque atlas becomes spatially constant at the coarsest level, so a print-scale color reference is necessary to qualify a multicolor result on these inputs."
+    "fresh_strict_corpus": "The fresh SHA-verified strict run refused all 30 native models, including all 18 with declared LINEAR_MIPMAP_LINEAR and omitted magnification. All 18 returned texture_sampling_unavailable. The only export, a stacked synthetic control, passed independent STL/3MF verification. A single opaque atlas becomes spatially constant at the coarsest level, so a print-scale color reference is necessary to qualify a multicolor result on these inputs.",
+    "bunny_independent_straight": "At 65 mm, the 73 baseline visible witnesses more than 1.5 mm from the seated body split into 39 within the +X upper-shell tool and 34 within the −X tool, with no intersection between those witness sets. Of 81 independently steered straight pairs, 62 kept a single closed host and clear 0.10 mm sweeps. The best standard host p95 was 1.5167/0.9215 mm. Its dense forward samples were 1.5652 and 1.5546 mm. It retains source body dimensions and has zero seated and insert-to-insert sweep overlap.",
+    "bunny_independent_refinement": "All 81 pairs in the local refinement retained a closed host. None passed the standard forward shape check. The closest pair used tilts of 17.5° and 7.5° and azimuths of −2.5° and 7.5°. Its standard p95 was 1.5005/1.0057 mm. Its two dense forward samples were 1.5158 and 1.5245 mm, both above the 1.5 mm limit.",
+    "bunny_two_segment": "Of 15 two-segment paths, 14 formed one closed host with clear 0.10 mm sweeps. One joined envelope refused. The best host p95 was 1.5209/0.9530 mm, using a 7.5 mm first segment and a 10° tilt on the second. The result still exceeds the 1.5 mm limit.",
+    "bunny_color_lineage": "On the existing symmetric 15° body, restricting candidate color matches to known source-shell ownership increased the 0.4 mm four-point transfer score from 81.1609% to 85.8944% of body area at the same subdivision. All 480 source subfaces on the two upper shells match one connected patch each. The host matches 920/1116 subfaces and still has 474.57 mm² of unlabeled candidate surface. As fractions of full body area, 7.8072% was color-certified at source and failed the distance test, 2.4747% failed due to missing assignments, and 3.1676% failed with another assigned swatch. Leg transfer, closed per-color parts and complete assembly remain open."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the failed mirrored-azimuth sweep. Attribute exposed witnesses to each upper-shell tool, then test independent extraction directions while preserving 0.10 mm continuous clearance. Rerun both directed shape gates and the fixed-palette transfer screen.",
+  "next_step": "Reproduce the lineage-restricted bunny color transfer. Map the 24 conflicting and 13 unlabeled host subfaces to the Boolean source faces or newly exposed cut surfaces and test oriented source-face attribution. Keep the directed shape limits, then qualify leg color transfer on the same fixed palette.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -312,10 +316,10 @@
   ],
   "previous_checkpoint": {
     "pull_request": 224,
-    "commit": "b17474ab192a29688b1687d3b3e979e24762e713",
-    "pr_ci": 53214569031
+    "commit": "24eba41c63c9273d235e50ff78a329d51e0b3f54",
+    "pr_ci": 53221403035
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "b17474ab192a29688b1687d3b3e979e24762e713",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53214569031"
+  "tested_commit": "24eba41c63c9273d235e50ff78a329d51e0b3f54",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53221403035"
 }

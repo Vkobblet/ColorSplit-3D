@@ -4,7 +4,7 @@
 
 - The potion certifies 97.0685% print-scale area with eight fixed swatches and 48 subdivided source faces. The three-solid gapped build reaches 97.0685% in the fixed-label transfer screen and clears a continuous upward sequence. Host reverse p95 stays 2.3442 mm because of the cavity wall.
 
-- The bunny fixed print-scale assignment certifies 99.4636% at 0.4 mm. All six open body attachments now have a local closed trial. At 15° tilt two dense forward samples and the bidirectional area checks meet the 1.5 mm limit, while standard forward p95 is 1.6169 mm. Recover the remaining exposed surface and verify body and leg color transfer.
+- The fixed bunny source palette certifies 99.4636% at 0.4 mm. Known shell ownership raises measured transfer to 85.8944% of the reconstructed body and matches all upper-shell subfaces. Resolve the remaining host assignments and preserve the directed shape and 0.10 mm extraction requirements.
 
 - All-level color validation can certify mipmapped vertex-masked faces. Native, single-atlas holdout models need a separate print-scale reference before evaluating an export mode.
 

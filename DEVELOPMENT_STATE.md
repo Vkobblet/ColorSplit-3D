@@ -1,5 +1,19 @@
 # Development checkpoint
 
+## Test independent bunny extraction paths and source color ownership
+
+Base and tested commit `24eba41c63c9273d235e50ff78a329d51e0b3f54` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53221403035)).
+
+At 65 mm, the 73 baseline visible witnesses more than 1.5 mm from the seated body split into 39 within the +X upper-shell tool and 34 within the −X tool, with no intersection between those witness sets. Of 81 independently steered straight pairs, 62 kept a single closed host and clear 0.10 mm sweeps. The best standard host p95 was 1.5167/0.9215 mm. Its dense forward samples were 1.5652 and 1.5546 mm. It retains source body dimensions and has zero seated and insert-to-insert sweep overlap.
+
+All 81 pairs in the local refinement retained a closed host. None passed the standard forward shape check. The closest pair used tilts of 17.5° and 7.5° and azimuths of −2.5° and 7.5°. Its standard p95 was 1.5005/1.0057 mm. Its two dense forward samples were 1.5158 and 1.5245 mm, both above the 1.5 mm limit.
+
+Of 15 two-segment paths, 14 formed one closed host with clear 0.10 mm sweeps. One joined envelope refused. The best host p95 was 1.5209/0.9530 mm, using a 7.5 mm first segment and a 10° tilt on the second. The result still exceeds the 1.5 mm limit.
+
+On the existing symmetric 15° body, restricting candidate color matches to known source-shell ownership increased the 0.4 mm four-point transfer score from 81.1609% to 85.8944% of body area at the same subdivision. All 480 source subfaces on the two upper shells match one connected patch each. The host matches 920/1116 subfaces and still has 474.57 mm² of unlabeled candidate surface. As fractions of full body area, 7.8072% was color-certified at source and failed the distance test, 2.4747% failed due to missing assignments, and 3.1676% failed with another assigned swatch. Leg transfer, closed per-color parts and complete assembly remain open.
+
+27 targeted and 634 full tests passed on Debian 13.7 with Python 3.12.14 and Qt 6.12.1 offscreen. Prior-head CI passed four Ubuntu and Windows jobs. The Windows package job was skipped. The stacked control passed an independent STL/3MF audit. The strict bunny still refused with texture_sampling_unavailable and emitted no bundle. The last SHA-verified cohort result remains 0/18. The work is diagnostic. PrusaSlicer retains the prior stacked-control evidence. Bambu Studio, clean Windows 10/11 and physical A1 checks have no new evidence.
+
 ## Close the remaining bunny body rims
 
 Base and tested commit `b17474ab192a29688b1687d3b3e979e24762e713` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53214569031)).
