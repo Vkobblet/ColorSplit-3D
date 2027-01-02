@@ -1,5 +1,19 @@
 # Development checkpoint
 
+## Bound hind-leg ownership and register the isolated cat sole
+
+Base commit `2a24cc6c046ff808decd84aea848749c5c544f42`. Tested implementation `8e2ff3405b4f6bf5bd0ec742931e02e7374ca25b` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53259104476), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53276773849)).
+
+The ownership benchmark bounds authored host area deeper inside a seated obstruction than the shape limit minus required clearance. At 65 mm and 0.10 mm clearance, the fixed bunny hind leg blocks at least 0.5612% of the host reference. A 1.35 mm trim still blocks 0.5612%. Combining stock exterior and leg interior witnesses certifies 3.5730% of irrecoverable area for a subtract-only host with that leg seating. That geometric lower bound alone falls short of the 5% shape criterion.
+
+Twelve shallow flank chamfers leave closed host and leg pieces. At most 1 of the 66 original lower-pocket witnesses return to tolerance. The tested shifts of the whole keyed leg preserve its original swatches and lower key seams in the translated geometry. The best forward host p95 is 1.7009 mm, with leg p95 1.2297/1.2297 mm and a whole-assembly forward p95 of 2.0470 mm. The largest recovery is 19 witnesses. All tested variants still refuse the whole-model shape gate. The best host trial keeps the full bounds within 0.000001 mm.
+
+On the pinned cat hind leg, the 0.65 mm sole with two keys of 0.35 mm depth preserves all three closed solids and the original dimensions. The isolated seated p95 against the prepared leg is 3.608e-15/0.7650 mm. The 0.10 mm −Y sweep clears both other leg sections and the bounding boxes of all six static source neighbors. The original fixed-swatch print-scale certificate for the isolated unregistered leg is 95.3453% at 0.4 mm. The new result verifies registration separately.
+
+The keyed sole and its two neighboring segments reopen as three manifold 3MF objects with their original diagnostic swatches and zero seated overlap. Both 8,000-point screens compare the reopened labels to the fixed source bands and require the 1.5 mm shape limit. They match 7967 and 7971 witnesses. PrusaSlicer 2.8.1 generates 10 and 5 layers for the sole STL at 0.2 and 0.4 mm nozzles. Complete cat assembly, Bambu Studio, clean Windows 10/11 and physical A1 fit remain open.
+
+35 targeted and 643 full tests passed on Debian 13.7 with Python 3.12.14, Qt 6.12.1 offscreen and local Shapely 2.1.2. The fresh SHA-verified LINEAR_MIPMAP_LINEAR cohort remains at 0/18. The stacked control passes independent STL/3MF verification.
+
 ## Register the bunny panel and qualify the upper-leg guide limits
 
 Base commit `4e371ecdb4406a0663b13373fbfd31c62f65f7ba`. Tested implementation `7ed92369404102e102090e88b3a8b3480b5a9eda` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53253538645), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53258775759)).

@@ -1,5 +1,7 @@
 # Changelog
 
+- Bound source area that conflicts with seated part ownership in the benchmark.
+
 - Verify rectangular registration keys and continuous clearance on a planar color panel in the benchmark.
 
 - Close a selected coplanar color patch inside its host in the planar shell benchmark.
