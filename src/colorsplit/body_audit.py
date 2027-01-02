@@ -53,9 +53,124 @@ def _measured_distances(mesh, points):
     return distances if np.isfinite(distances).all() else None
 
 
+def _sample_visibility(mesh, points):
+    if len(mesh.faces) * len(points) > _MAX_VISIBILITY_FACE_SAMPLES:
+        return {"status": "ray_budget_exceeded"}, None
+    visible = _first_hit_samples(mesh, points)
+    return {
+        "status": "measured",
+        "directions": len(_VIEW_DIRECTIONS),
+        "first_hit_samples": int(np.count_nonzero(visible)),
+    }, visible
+
+
+def _reverse_deviation(points, face_ids, distances, limit, *, visibility_mesh=None):
+    """Summarize sampled candidate surface outside the source distance limit."""
+    exceeded = np.flatnonzero(distances > limit)
+    order = np.argsort(-distances[exceeded], kind="stable")
+    report = {
+        "threshold_mm": float(limit),
+        "sample_count": len(points),
+        "above_threshold_samples": len(exceeded),
+        "witnesses": [
+            {
+                "candidate_face": int(face_ids[index]),
+                "position_mm": points[index].tolist(),
+                "distance_mm": float(distances[index]),
+            }
+            for index in exceeded[order[:8]]
+        ],
+    }
+    if visibility_mesh is not None:
+        report["visibility"], visible = _sample_visibility(visibility_mesh, points[exceeded])
+        if visible is not None:
+            for witness, index in zip(report["witnesses"], order[:8]):
+                witness["first_hit"] = bool(visible[index])
+    return report
+
+
 def _triangle_areas(triangles):
     edges = triangles[:, 1:] - triangles[:, :1]
     return np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1) / 2
+
+
+def _subdivide_triangles(triangles):
+    a, b, c = triangles.transpose(1, 0, 2)
+    ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+    return np.concatenate([np.stack(corners, axis=1) for corners in (
+        (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca),
+    )])
+
+
+def _bound_reverse_area(source, triangles, limit, *, budget):
+    """Bound candidate area by unsigned distance to the source surface."""
+    area = _triangle_areas(triangles)
+    total = area.sum()
+    within = above = 0.0
+    margin = 1e-5
+    if np.isfinite(total) and total > 0:
+        for _ in range(6):
+            count = min(len(triangles), budget // 4)
+            if not count:
+                break
+            if count < len(triangles):
+                selected = np.argsort(-area, kind="stable")[:count]
+                triangles, area = triangles[selected], area[selected]
+            budget -= 4 * count
+            centers = triangles.mean(axis=1)
+            try:
+                distances, center_faces = _closest(source, centers)
+            except (ValueError, RuntimeError):
+                break
+            if not np.isfinite(distances).all():
+                break
+            radii = np.linalg.norm(triangles - centers[:, None], axis=2).max(axis=1)
+            close = distances + radii + margin <= limit
+            far = distances - radii - margin > limit
+            pending = np.flatnonzero(~(close | far))
+            if len(pending):
+                patches = triangles[pending]
+                vertices = patches.reshape(-1, 3)
+                try:
+                    _, faces = _closest(source, vertices)
+                except (ValueError, RuntimeError):
+                    break
+                # Any one source triangle can bound the whole patch by convexity.
+                references = np.column_stack((center_faces[pending], faces.reshape(-1, 3)))
+                for reference_faces in references.T:
+                    facets = np.repeat(source.triangles[reference_faces], 3, axis=0)
+                    nearest = trimesh.triangles.closest_point(facets, vertices)
+                    vertex_errors = np.linalg.norm(nearest - vertices, axis=1).reshape(-1, 3)
+                    close[pending] |= vertex_errors.max(axis=1) + margin <= limit
+            within += area[close].sum() / total
+            above += area[far].sum() / total
+            triangles = _subdivide_triangles(triangles[~(close | far)])
+            area = _triangle_areas(triangles)
+    return {"within_limit": float(within), "above_limit": float(above),
+            "unresolved": float(max(0.0, 1 - within - above))}
+
+
+def _solid_occupancy(mesh, points):
+    """Return 1 inside, -1 outside and 0 for unresolved off-surface points."""
+    result = np.zeros(len(points), dtype=np.int8)
+    if not len(points) or not mesh.is_volume:
+        return result
+    triangles = mesh.triangles[mesh.area_faces > 0]
+    batch_size = max(1, min(16, 100_000 // max(1, len(triangles))))
+    for start in range(0, len(points), batch_size):
+        batch = points[start:start + batch_size]
+        a, b, c = np.moveaxis(triangles[None] - batch[:, None, None], 2, 0)
+        la, lb, lc = (np.linalg.norm(vectors, axis=-1) for vectors in (a, b, c))
+        ab = np.einsum("...i,...i->...", a, b)
+        bc = np.einsum("...i,...i->...", b, c)
+        ca = np.einsum("...i,...i->...", c, a)
+        det = np.einsum("...i,...i->...", a, np.cross(b, c))
+        denominator = la * lb * lc + ab * lc + bc * la + ca * lb
+        winding = np.arctan2(det, denominator).sum(axis=1) / (2 * np.pi)
+        out = result[start:start + len(batch)]
+        out[np.abs(winding - 1) <= 1e-6] = 1
+        out[np.abs(winding) <= 1e-6] = -1
+    return result
 
 
 def _bound_deviation_surface(candidate, triangles, limit, *, budget):
@@ -74,25 +189,20 @@ def _bound_deviation_surface(candidate, triangles, limit, *, budget):
         if distances is None:
             break
         radius = np.linalg.norm(pending - centers[:, None], axis=2).max(axis=1)
-        try:
-            inside = candidate.contains(centers)
-        except (ValueError, RuntimeError):
-            break
         # A ball clear of the boundary lies wholly on the center's side.
-        covered = inside & (distances > radius + margin)
+        away = distances > radius + margin
+        occupancy = np.zeros(len(centers), dtype=np.int8)
+        occupancy[away] = _solid_occupancy(candidate, centers[away])
+        covered = occupancy == 1
         close = ~covered & (distances + radius + margin <= limit)
-        exposed = ~inside & (distances - radius - margin > limit)
+        exposed = (occupancy == -1) & (distances - radius - margin > limit)
         buried += area[covered].sum()
         within += area[close].sum()
         outside += area[exposed].sum()
         pending = pending[~(covered | close | exposed)]
         if depth == 5 or not len(pending):
             break
-        a, b, c = pending.transpose(1, 0, 2)
-        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
-        pending = np.concatenate([np.stack(corners, axis=1) for corners in (
-            (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca),
-        )])
+        pending = _subdivide_triangles(pending)
         area = _triangle_areas(pending)
     return {"buried": float(buried / total), "within_limit": float(within / total),
             "outside_limit": float(outside / total),
@@ -110,15 +220,7 @@ def _source_deviation(mesh, components, points, face_ids, distances, limit, *, c
     }
     visible = None
     if check_visibility:
-        if len(mesh.faces) * report["above_threshold_samples"] > _MAX_VISIBILITY_FACE_SAMPLES:
-            report["visibility"] = {"status": "ray_budget_exceeded"}
-        else:
-            visible = _first_hit_samples(mesh, points[outliers])
-            report["visibility"] = {
-                "status": "measured",
-                "directions": len(_VIEW_DIRECTIONS),
-                "first_hit_samples": int(np.count_nonzero(visible)),
-            }
+        report["visibility"], visible = _sample_visibility(mesh, points[outliers])
     if not report["above_threshold_samples"]:
         return report
 
@@ -207,7 +309,7 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
             out["volume_method"] = method
             if piece is not None:
                 source, face_ids = _sample(m, 1200, 1216)
-                candidate, _ = _sample(piece, 1200, 4637)
+                candidate, candidate_faces = _sample(piece, 1200, 4637)
                 source_distances = _measured_distances(piece, source)
                 candidate_distances = _measured_distances(m, candidate)
                 out.update(
@@ -215,6 +317,13 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                     candidate_to_source_p95_mm=float(np.quantile(candidate_distances, .95)) if candidate_distances is not None else None,
                     candidate_volume_mm3=float(piece.volume),
                     source_deviation=None,
+                    candidate_deviation=(
+                        _reverse_deviation(
+                            candidate, candidate_faces, candidate_distances, cfg.max_shape_error_mm,
+                            visibility_mesh=piece if check_visible_deviation else None,
+                        )
+                        if candidate_distances is not None else None
+                    ),
                 )
                 if source_distances is not None:
                     out["source_deviation"] = _source_deviation(
@@ -233,6 +342,11 @@ def audit(path, *, target_mm=65., repair_pitch_mm=None, check_assembly=False,
                             island["surface_area_fractions"] = _bound_deviation_surface(
                                 piece, m.triangles[faces], cfg.max_shape_error_mm, budget=budget,
                             )
+                if check_deviation_surface and out["candidate_deviation"] is not None:
+                    budget = min(16384, _MAX_SURFACE_FACE_SAMPLES // len(m.faces))
+                    out["candidate_deviation"]["surface_area_fractions"] = _bound_reverse_area(
+                        m, piece.triangles, cfg.max_shape_error_mm, budget=budget,
+                    )
                 candidates[idx] = piece
                 if check_assembly or (joint_pair is not None and idx in joint_pair):
                     sources[idx] = m

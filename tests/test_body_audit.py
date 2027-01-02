@@ -33,6 +33,8 @@ def test_audit_glb_distinguishes_scene_instances_and_reports_overlap(tmp_path):
         assert g["source_to_candidate_p95_mm"] < 1e-5
         assert g["source_deviation"]["above_threshold_samples"] == 0
         assert g["source_deviation"]["islands"] == []
+        assert g["candidate_deviation"]["above_threshold_samples"] == 0
+        assert g["candidate_deviation"]["sample_count"] == 1200
         assert "visibility" not in g["source_deviation"]
     assert rep["candidate_pair_intersections"] == [
         {"groups":[1,2],"intersection_mm3":pytest.approx(500.,rel=1e-5)}]
@@ -117,6 +119,12 @@ def test_inspect_localizes_deviation_hidden_by_group_percentile(tmp_path):
     assert deviation["visibility"] == {
         "status": "measured", "directions": 26, "first_hit_samples": 0,
     }
+    assert group["candidate_deviation"]["visibility"] == {
+        "status": "measured", "directions": 26, "first_hit_samples": 0,
+    }
+    reverse_area = group["candidate_deviation"]["surface_area_fractions"]
+    assert reverse_area["above_limit"] == 0
+    assert sum(reverse_area.values()) == pytest.approx(1)
     assert list(tmp_path.iterdir()) == [path]
 
 def test_visible_deviation_counts_exposed_sample_only_once():
@@ -127,6 +135,44 @@ def test_visible_deviation_counts_exposed_sample_only_once():
     source = trimesh.util.concatenate([outer, inner])
     points = np.array([[5., .4, .3], [1., .4, .3], [12., 12., 12.]])
     assert _first_hit_samples(source, points).tolist() == [True, False, False]
+
+
+def test_candidate_deviation_counts_only_above_limit_first_hits(monkeypatch):
+    from colorsplit import body_audit
+
+    outer = trimesh.creation.box(extents=[10.] * 3)
+    inner = trimesh.creation.box(extents=[2.] * 3)
+    candidate = trimesh.util.concatenate([outer, inner])
+    points = np.array([[5., .4, .3], [1., .4, .3], [-5., .4, .3]])
+    args = (points, np.array([4, 16, 0]), np.array([2., 3., 1.5]), 1.5)
+
+    report = body_audit._reverse_deviation(*args, visibility_mesh=candidate)
+    assert report["visibility"]["first_hit_samples"] == 1
+    assert [row["first_hit"] for row in report["witnesses"]] == [False, True]
+
+    monkeypatch.setattr(body_audit, "_MAX_VISIBILITY_FACE_SAMPLES", 47)
+    report = body_audit._reverse_deviation(*args, visibility_mesh=candidate)
+    assert report["visibility"] == {"status": "ray_budget_exceeded"}
+    assert all("first_hit" not in row for row in report["witnesses"])
+
+
+def test_solid_occupancy_cancels_opposing_contact_surfaces():
+    from colorsplit.body_audit import _solid_occupancy
+
+    left = trimesh.creation.box().apply_translation([-0.5, 0, 0])
+    right = trimesh.creation.box().apply_translation([0.5, 0, 0])
+    touching = trimesh.util.concatenate([left, right])
+    points = np.array([[-0.6, 0.13, 0.27], [0.6, 0.13, 0.27], [1.2, 0.13, 0.27]])
+    assert _solid_occupancy(touching, points).tolist() == [1, 1, -1]
+
+    overlap = trimesh.util.concatenate([left, right.copy().apply_translation([-0.25, 0, 0])])
+    assert _solid_occupancy(overlap, np.array([[-0.1, 0.13, 0.27]])).tolist() == [0]
+    cavity = trimesh.creation.box(extents=[0.2, 0.2, 0.2]).apply_translation([-0.5, 0, 0])
+    cavity.invert()
+    hollow = trimesh.util.concatenate([left, cavity])
+    assert _solid_occupancy(hollow, np.array([[-0.5, 0, 0]])).tolist() == [-1]
+    left.update_faces(np.arange(len(left.faces)) != 0)
+    assert _solid_occupancy(left, points).tolist() == [0, 0, 0]
 
 
 @pytest.mark.parametrize("count", [5, 6, 7])
@@ -223,3 +269,35 @@ def test_surface_deviation_detects_exposed_area_with_interior_centroid():
     assert result["outside_limit"] > 0
     assert result["within_limit"] > 0
     assert sum(result.values()) == pytest.approx(1)
+
+
+def test_reverse_area_certifies_large_parallel_patch_and_preserves_budget_uncertainty():
+    from colorsplit.body_audit import _bound_reverse_area
+
+    triangle = np.array([[0., 0., 0.], [10., 0., 0.], [0., 10., 0.]])
+    source = trimesh.Trimesh(vertices=triangle, faces=[[0, 1, 2]], process=False)
+    near = triangle + [0, 0, .5]
+    far = triangle + [0, 0, 10.]
+    patches = np.stack((near, far))
+
+    assert _bound_reverse_area(source, patches, 1.5, budget=8) == pytest.approx({
+        "within_limit": .5, "above_limit": .5, "unresolved": 0,
+    })
+    assert _bound_reverse_area(source, patches, 1.5, budget=4) == pytest.approx({
+        "within_limit": .5, "above_limit": 0, "unresolved": .5,
+    })
+
+
+
+def test_reverse_deviation_preserves_count_and_ranks_bounded_witnesses():
+    from colorsplit.body_audit import _reverse_deviation
+
+    points = np.column_stack((np.arange(12), np.zeros((12, 2))))
+    distances = np.array([0., 1.5, 3., 4., 2., 5., 6., 7., 8., 8., 9., 10.])
+    report = _reverse_deviation(points, np.arange(100, 112), distances, 1.5)
+
+    assert report["sample_count"] == 12
+    assert report["above_threshold_samples"] == 10
+    assert [row["candidate_face"] for row in report["witnesses"]] == [111, 110, 108, 109, 107, 106, 105, 103]
+    assert report["witnesses"][0]["position_mm"] == [11., 0., 0.]
+    assert report["witnesses"][0]["distance_mm"] == 10.

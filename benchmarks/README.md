@@ -39,6 +39,37 @@ python -m benchmarks.verify_exports --bundle /tmp/colorsplit-print.zip
 
 The audit reopens both STL and indexed 3MF print parts and matches each filename to its named assembly object. It checks watertightness, positive volume, positive face areas and one shell for parts and fit coupons. It also checks the material assigned to each assembly object, matches indexed print colors to their assembly objects, checks millimeter units, compares volumes, and recalculates assembled overlap. Indexed 3MF checks use the direct named meshes written by ColorSplit. The result is `roundtrip-audit.json`. Use the assembly reference to check alignment and a separate physical test to measure fit.
 
+On the SHA-pinned 65 mm stacked control, PrusaSlicer 2.8.1 on Linux generated 405 and 276 layers for the two STLs at a 0.2 mm nozzle with 0.1 mm layer height, and 202 and 138 layers at a 0.4 mm nozzle with 0.2 mm layer height. It recognized both manifold objects in each assembly 3MF. The run used generic settings and provides digital compatibility evidence for this control.
+
+### Conform a coplanar color overlay
+
+Install Shapely 2.1 in the benchmark environment to triangulate color boundaries on a closed host.
+
+```sh
+python -m benchmarks.conforming_overlay overlay.npz conformed.npz
+```
+
+The input holds `host_vertices`, `host_faces`, `triangles` with three 3D corners per fragment, `parent` with one host face index per fragment, and integer `labels`. Use `-1` for unassigned fragments. The output holds `vertices`, `faces`, `labels`, and `uncolored_faces` listing any original faces left uncolored after the local retry. Uncovered surfaces and conflicting labels remain `-1`. The command checks closure, winding, face area, bounds and volume before writing the diagnostic mesh. It does not qualify a strict export.
+
+Use `python -m benchmarks.planar_color_shell conformed.npz shell.npz --rank 4 --thickness 0.6` to close a single planar color patch. Patches are ranked by connected surface area. The shell extends inward by the requested millimeters and retains the patch's swatch index. The diagnostic verifies a closed solid and checks containment in the host. Pocket clearance, extraction and sliced toolpaths are measured separately.
+
+The registration diagnostic fits rectangular keys to an axial panel.
+
+```sh
+python -m benchmarks.register_planar_panel conformed.npz shell.npz mounted.npz \
+  --direction=-X --gap 0.10 --key -3 0 2.2 1.8 0.65 --key 3.5 0 1.6 1.8 0.65
+```
+
+Each key takes two signed offsets from the panel vertex mean in the extraction frame, then its width, length and inward depth in millimeters. The command checks attachment, host containment, closed solids, directed shape and clearance against the pocketed host. The NPZ retains the seated panel, pocketed host and continuous verification envelope for checks against neighboring parts.
+
+Measure source surfaces that conflict with an already assigned solid in the same millimeter coordinate frame.
+
+```sh
+python -m benchmarks.ownership_bound source.stl seated-part.stl --limit 1.5 --gap 0.10
+```
+
+The reported interior conflict fraction is a lower bound on the area where a new part cannot meet both the shape limit and the requested clearance from the seated solid. Areas excluded from this bound can still fail shape or extraction checks. The diagnostic reports the area left unresolved by its subdivision budget.
+
 Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Linux path:
 
 ```sh
@@ -139,3 +170,26 @@ python -m benchmarks.mip_bounds /path/to/mini-dungeon__potion.glb --size 65 --pa
 ```
 
 Palette-only mode accepts one to eight fixed sRGB colors. A patch is certified if its complete RGB box is within distance 24 of one swatch. It is outside tolerance if its box cannot reach any swatch within that distance. Other patches are subdivided within the same depth and work limits. Reports include the surface area of each node in mm² so results can be combined across nodes. This mode places no constraints on where colors touch, and gives no evidence of printable part count, geometry, or assembly.
+
+### Staged axial clearance
+
+Run `python -m benchmarks.staged_clearance plan.json` to verify an explicit removal order:
+
+```json
+{
+  "parts": {"host": "host.stl", "insert": "insert.stl"},
+  "steps": [["insert", "+Z", 0.1]]
+}
+```
+
+The paths are relative to the plan. Supply one closed solid per mesh in seated
+coordinates and millimeters. Each step specifies the moving part, an axial
+direction, and clearance between 0.10 and 0.50 mm. The report checks all seated
+pairs, then intersects a conservative continuous sweep envelope with the parts
+still seated. It stops at the first failed step and lists the parts still in
+place. Check shape against the source, color retention and physical fit separately.
+
+Use `--gap-profile rounded` to verify against a tighter envelope. Its planes
+along the coordinate axes, face diagonals and body diagonals enclose the full
+Euclidean clearance ball. The default box profile also enforces that clearance
+and is more conservative at corners.

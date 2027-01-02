@@ -1,8 +1,11 @@
 # Next steps
 
-- Localize the >1.5 mm reverse-shape errors in the integrated cat host. Run colorsplit-cat-key-integrated.py and colorsplit-cat-stock-first.py under cat-allocation-guard with the pinned GLB and colorsplit-cat-body-face-smoothing.json. Attribute the errors to leg cuts, colored pockets or the gray seam and trial smaller local interfaces while preserving the shape and seated-overlap criteria. Check 0.10 mm pairwise clearance for the five small inserts before extracting group 4. Keep the all-area color denominator and report any unverified path.
-- Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.
-- Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.
+- Map the above-1.5 mm source witnesses at cat leg pockets 2 and 7 to the seated leg faces and pocket walls on the 0.100 mm trial. Test a less conservative sweep envelope with the same minimum clearance or reassign the affected stock. Preserve all seven verified moves and the independent bidirectional 1.5 mm source gate. Recheck the smallest passing candidate at both print footprints.
+  ```bash
+  probe=../colorsplit-verification/release-baseline
+  PYTHONPATH=. .venv/bin/python "$probe/cat-staged-minimum-gap.py" \
+    "$probe/strict-corpus/inputs/cube-pets__animal-cat.glb" .45 .7
+  ```
 - Cow group 1 has no single solid at 0.85 or 0.55 mm voxel pitch. At 1 mm the four-edge rims 20 and 22 have 0/36 samples inside the 396-face host, and their farthest sampled points are 7.465768 mm away. Rims 24 and 34 have 7/13 cap triangles certified at the same offset. Resume with separately verified support.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.

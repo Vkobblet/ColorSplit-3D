@@ -85,6 +85,25 @@ def test_assembled_3mf_distinguishes_clearance_contact_and_overlap(offset):
         assert _verify_assembly(parts,payload) == {"roundtrip":"verified","overlap_mm3":0.0}
 
 
+def test_assembled_3mf_checks_each_pair_in_a_three_part_assembly():
+    box = trimesh.creation.box()
+    parts = [
+        Part(box.copy().apply_translation([x, 0, 0]), color, name)
+        for x, color, name in (
+            (0, (8, 9, 10), "sole"),
+            (2, (20, 30, 40), "middle"),
+            (3, (70, 80, 90), "top"),
+        )
+    ]
+    assert _verify_assembly(parts, assembly_3mf(parts)) == {
+        "roundtrip": "verified",
+        "overlap_mm3": 0.0,
+    }
+    parts[-1].mesh.apply_translation([-.25, 0, 0])
+    with pytest.raises(ValueError, match="Assembly 3MF parts overlap"):
+        _verify_assembly(parts, assembly_3mf(parts))
+
+
 def test_print_part_cannot_move_socket_while_preserving_volume_and_bounds():
     from colorsplit.engine import _bool, _sphere_cylinder
     block = trimesh.creation.box([10,10,6]).apply_translation([0,0,3])

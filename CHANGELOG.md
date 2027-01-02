@@ -1,5 +1,33 @@
 # Changelog
 
+- Add a tighter continuous sweep envelope that preserves the full Euclidean clearance in staged assembly checks.
+
+- Verify explicit axial removal sequences with continuous clearance in the benchmark.
+
+- Bound source area that conflicts with seated part ownership in the benchmark.
+
+- Verify rectangular registration keys and continuous clearance on a planar color panel in the benchmark.
+
+- Close a selected coplanar color patch inside its host in the planar shell benchmark.
+
+- Conform coplanar source color boundaries on a closed mesh in the optional overlay benchmark.
+
+- Check all part pairs when verifying a reopened 3MF assembly.
+
+- Track source faces in double-precision Boolean diagnostics and verify isolated three-color bunny leg splits.
+
+- Record independent bunny extraction trials and measured color transfer with source-shell ownership.
+
+- Record new bunny body reconstruction, strict corpus and PrusaSlicer control results.
+
+- Report bounded candidate-to-source surface deviation area in the optional body diagnostic.
+
+- Use oriented winding for buried and exposed area in the optional body diagnostic.
+
+- Measure which above-limit candidate samples are visible in the body diagnostic.
+
+- Report the worst candidate-to-source shape samples in the body diagnostic.
+
 - Measure print-scale color for subdivided source face palette assignments.
 
 - Check explicit source face palette assignments in the print-scale benchmark.
