@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+from itertools import combinations
 import json
 from pathlib import Path
 import tempfile
@@ -94,9 +95,12 @@ def _verify_assembly(parts, payload, witnesses=None):
         vertex_offset, face_offset = vertex_end, face_end
     if vertex_offset != len(loaded.mesh.vertices) or face_offset != len(loaded.mesh.faces):
         raise ValueError("Assembly 3MF contains unexpected geometry.")
-    overlap = _intersect(*solids)
-    if not np.isfinite(overlap) or overlap > OVERLAP_TOL_MM3:
-        raise ValueError("Assembly 3MF parts overlap beyond the allowed tolerance.")
+    overlap = 0.0
+    for first, second in combinations(solids, 2):
+        pair_overlap = _intersect(first, second)
+        if not np.isfinite(pair_overlap) or pair_overlap > OVERLAP_TOL_MM3:
+            raise ValueError("Assembly 3MF parts overlap beyond the allowed tolerance.")
+        overlap = max(overlap, pair_overlap)
     check = {"roundtrip":"verified", "overlap_mm3":overlap}
     if witnesses is not None:
         from .engine import _closest
