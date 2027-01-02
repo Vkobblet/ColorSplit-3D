@@ -1,5 +1,19 @@
 # Development checkpoint
 
+## Conform the bunny color overlay and qualify its indexed geometry
+
+Base commit `09cf4bf42975bb70fb84c59f235fb10ee4cc47a1`. Tested implementation `5ff599d0f8ceabc97b2c0eb3dbfb272e6849003a` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53241696649), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53246795224)).
+
+The new optional benchmark triangulates the labeled coplanar graph on every original host triangle. Adjacent triangles share edge nodes. The first closed bunny trial had seven zero-area faces after projection. Leaving the four affected original triangles and their neighbors (14 total) out of the affected color subdivision yielded 4330 faces with consistent winding, no open or overbooked edges and no zero-area faces. The closed overlay preserves bounds and signed volume, with bidirectional p95 below 0.000001 mm against the pre-overlay host.
+
+The resulting body has 6762.75 mm² of assigned surface and 1050.22 mm² unassigned. The retained-host four-point connected check matches 679 subfaces and 60.0833% of full source body area. Uncovered fragments and overlapping swatches remain unassigned. Closed per-color host solids and whole-body qualification remain open.
+
+The solid uses indexed 3MF after STL re-import rejects collapsed topology. PrusaSlicer 2.8.1 recognizes one manifold object with 4,330 facets. The round-trip 3MF verifies geometry with a single display color. The actual per-face swatches are stored in the diagnostic NPZ. No new Bambu Studio, clean Windows 10/11 or physical A1 validation was run.
+
+Thirteen lower-leg directions were tested at 0.10 mm clearance. 12 keep the host closed. The best forward host p95 against the original source is 1.7644 mm. The straight downward direction preserves the clearance checks against both upper shells and all three other legs. It adds 15 above-limit witnesses to the standard forward sample. Of those, 4 are inside the 1.5 mm tolerance after seating the existing parts, and 0 are first hits on the original source. The area audit certifies 94.2808% within 1.5 mm, 5.4232% above it and 0.2960% unresolved.
+
+37 targeted and 639 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen, including both overlay tests with local Shapely 2.1.2. Hosted CI uses the default dependencies. The fresh full SHA-verified run retains 0/18 native strict LINEAR_MIPMAP_LINEAR exports. The stacked control remains the sole strict export and passes the independent STL/3MF audit.
+
 ## Verify an isolated keyed leg and diagnose coplanar color seams
 
 Base commit `3f8964d55ee63a7a7f7b49ae6279e3e733bc85de`. Tested implementation `a7168b4e84dd06932aa016e116ac4d3cfac379f9` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53234860036), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53241281870)).

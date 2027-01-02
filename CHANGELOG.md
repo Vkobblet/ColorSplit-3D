@@ -1,5 +1,7 @@
 # Changelog
 
+- Conform coplanar source color boundaries on a closed mesh in the optional overlay benchmark.
+
 - Check all part pairs when verifying a reopened 3MF assembly.
 
 - Track source faces in double-precision Boolean diagnostics and verify isolated three-color bunny leg splits.

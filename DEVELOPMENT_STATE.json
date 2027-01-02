@@ -1,11 +1,11 @@
 {
-  "base_commit": "3f8964d55ee63a7a7f7b49ae6279e3e733bc85de",
+  "base_commit": "09cf4bf42975bb70fb84c59f235fb10ee4cc47a1",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Verify the isolated keyed bunny leg and audit the coplanar color overlay.",
+  "scope": "Conform the bunny overlay and verify indexed geometry.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "55 focused and 637 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. CI on the implementation passed four Ubuntu and Windows jobs and skipped Windows packaging. The fresh strict run confirms 0/18 on the SHA-verified LINEAR_MIPMAP_LINEAR cohort and independently verifies the stacked control. Bambu Studio, clean Windows 10/11 and physical A1 fit were not checked for the keyed parts.",
+    "full": "37 targeted and 639 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen, including both overlay tests with local Shapely 2.1.2. Hosted CI uses the default dependencies. The fresh full SHA-verified run retains 0/18 native strict LINEAR_MIPMAP_LINEAR exports. The stacked control remains the sole strict export and passes the independent STL/3MF audit.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -311,10 +311,14 @@
     "bunny_coplanar_conformance": "The initial edge-conformance trial still has 585 boundary and 445 overbooked edges. Six weld tolerance trials also fail solid validation. The shared original-edge registry reduces overbooked edges to 109, while 1,051 boundary edges remain. Of these, 670 are along the original host edges and 381 lie within the original triangles. The color overlay remains a surface diagnostic.",
     "bunny_rectangular_leg_key": "One offset 1.4 × 1.0 mm rectangular key per seam with 0.60 mm height and 0.20 mm radial clearance keeps all three hind-leg parts closed and preserves the assembled dimensions. All five sample sets, including 16,000 points, report both p95 values below 0.000001 mm. Independent area bounds put 100.00% of the source and 95.6491% of the assembled surface within 1.5 mm. Seated overlap and the maximum overlap over 61 samples of each axial lift are below 0.000001 mm³. Exact slice bounds also verify the continuous top-then-middle axial sequence by enclosing every protrusion in the receiver clearance until it exits.",
     "bunny_leg_host_pocket": "The matching downward whole-leg pocket has a closed host and zero measured seated overlap. Its 0.10 mm sweep has no intersection above numerical tolerance with the host or either upper insert. Host p95 increases to 1.7644/1.2648 mm. The original shape gate still rejects the integrated body.",
-    "bunny_keyed_leg_roundtrip": "The assembly verifier now checks all pairs when reopening an externally assembled 3MF with more than two parts. The regression fixture accepts a three-part contact and rejects a collision between parts two and three. The isolated keyed hind leg reopens with three original swatches and 0 mm³ maximum pairwise overlap. The reopened leg matches its fixed palette exactly at all 704 source witnesses. All three print parts pass the STL round trip. PrusaSlicer 2.8.1 recognizes three manifold 3MF objects and generates G-code for all three at both 0.2 and 0.4 mm nozzles. Current strict CLI packaging supports its existing two-part export."
+    "bunny_keyed_leg_roundtrip": "The assembly verifier now checks all pairs when reopening an externally assembled 3MF with more than two parts. The regression fixture accepts a three-part contact and rejects a collision between parts two and three. The isolated keyed hind leg reopens with three original swatches and 0 mm³ maximum pairwise overlap. The reopened leg matches its fixed palette exactly at all 704 source witnesses. All three print parts pass the STL round trip. PrusaSlicer 2.8.1 recognizes three manifold 3MF objects and generates G-code for all three at both 0.2 and 0.4 mm nozzles. Current strict CLI packaging supports its existing two-part export.",
+    "bunny_coplanar_closed_overlay": "The new optional benchmark triangulates the labeled coplanar graph on every original host triangle. Adjacent triangles share edge nodes. The first closed bunny trial had seven zero-area faces after projection. Leaving the four affected original triangles and their neighbors (14 total) out of the affected color subdivision yielded 4330 faces with consistent winding, no open or overbooked edges and no zero-area faces. The closed overlay preserves bounds and signed volume, with bidirectional p95 below 0.000001 mm against the pre-overlay host.",
+    "bunny_overlay_color_audit": "The resulting body has 6762.75 mm² of assigned surface and 1050.22 mm² unassigned. The retained-host four-point connected check matches 679 subfaces and 60.0833% of full source body area. Uncovered fragments and overlapping swatches remain unassigned. Closed per-color host solids and whole-body qualification remain open.",
+    "bunny_overlay_roundtrip": "The solid uses indexed 3MF after STL re-import rejects collapsed topology. PrusaSlicer 2.8.1 recognizes one manifold object with 4,330 facets. The round-trip 3MF verifies geometry with a single display color. The actual per-face swatches are stored in the diagnostic NPZ. No new Bambu Studio, clean Windows 10/11 or physical A1 validation was run.",
+    "bunny_lower_leg_pocket_attribution": "Thirteen lower-leg directions were tested at 0.10 mm clearance. 12 keep the host closed. The best forward host p95 against the original source is 1.7644 mm. The straight downward direction preserves the clearance checks against both upper shells and all three other legs. It adds 15 above-limit witnesses to the standard forward sample. Of those, 4 are inside the 1.5 mm tolerance after seating the existing parts, and 0 are first hits on the original source. The area audit certifies 94.2808% within 1.5 mm, 5.4232% above it and 0.2960% unresolved."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the coplanar edge attribution. Triangulate the partition as a single constrained graph in each original host triangle, with its boundary determined by the shared edge registry. Require edge valence, winding and both directed shape checks before using the overlay. Then refine the lower body pocket.",
+  "next_step": "Map the lower-leg pocket failures to specific contact or overlap faces, then test a smaller swept interface that restores reference coverage at 0.10 mm clearance. Keep both directed shape checks and verify the seating against the other three legs and two upper inserts. Then close the largest assigned host color patches.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -326,10 +330,10 @@
   ],
   "previous_checkpoint": {
     "pull_request": 224,
-    "commit": "3f8964d55ee63a7a7f7b49ae6279e3e733bc85de",
-    "pr_ci": 53234860036
+    "commit": "09cf4bf42975bb70fb84c59f235fb10ee4cc47a1",
+    "pr_ci": 53241696649
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "a7168b4e84dd06932aa016e116ac4d3cfac379f9",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53241281870"
+  "tested_commit": "5ff599d0f8ceabc97b2c0eb3dbfb272e6849003a",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53246795224"
 }

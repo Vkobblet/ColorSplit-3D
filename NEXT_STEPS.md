@@ -1,11 +1,10 @@
 # Next steps
 
-- Reproduce the coplanar edge attribution. Triangulate the partition as a single constrained graph in each original host triangle, with its boundary determined by the shared edge registry. Require edge valence, winding and both directed shape checks before using the overlay. Then refine the lower body pocket.
+- Map the lower-leg pocket failures to specific contact or overlap faces, then test a smaller swept interface that restores reference coverage at 0.10 mm clearance. Keep both directed shape checks and verify the seating against the other three legs and two upper inserts. Then close the largest assigned host color patches.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/bunny-coplanar-overlay.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-leg-pocket-attribution.py" \
     "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" "$probe/bunny-subdivided-print-palette-1.json"
-  PYTHONPATH=. .venv/bin/python "$probe/bunny-coplanar-edge-attribution.py"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.
 - Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.

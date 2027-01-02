@@ -43,7 +43,7 @@ On the SHA-pinned 65 mm stacked control, PrusaSlicer 2.8.1 on Linux generated 40
 
 ### Conform a coplanar color overlay
 
-The optional overlay diagnostic uses Shapely 2.1 to triangulate color boundaries on a closed host. Install Shapely in the benchmark environment and run:
+Install Shapely 2.1 in the benchmark environment to triangulate color boundaries on a closed host.
 
 ```sh
 python -m benchmarks.conforming_overlay overlay.npz conformed.npz
