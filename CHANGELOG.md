@@ -1,5 +1,7 @@
 # Changelog
 
+- Check all part pairs when verifying a reopened 3MF assembly.
+
 - Track source faces in double-precision Boolean diagnostics and verify isolated three-color bunny leg splits.
 
 - Record independent bunny extraction trials and measured color transfer with source-shell ownership.

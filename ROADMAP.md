@@ -4,7 +4,7 @@
 
 - The potion certifies 97.0685% print-scale area with eight fixed swatches and 48 subdivided source faces. The three-solid gapped build reaches 97.0685% in the fixed-label transfer screen and clears a continuous upward sequence. Host reverse p95 stays 2.3442 mm because of the cavity wall.
 
-- The fixed bunny source palette certifies 99.4636% at 0.4 mm. All four legs split at two authored planes into 12 closed single-color solids and slice in PrusaSlicer. Finish the registration trial and transfer the original color boundaries on retained host faces.
+- A three-color keyed bunny hind leg passes isolated geometry, round-trip and PrusaSlicer checks. The matching body pocket still exceeds the host shape limit. Make the coplanar source palette overlay conforming and refine the pocket.
 
 - All-level color validation can certify mipmapped vertex-masked faces. Native, single-atlas holdout models need a separate print-scale reference before evaluating an export mode.
 

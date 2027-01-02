@@ -1,10 +1,11 @@
 # Next steps
 
-- Reproduce the coplanar stock-face audit. Split retained host faces at the original subface boundaries before transferring swatches and compare the same signed geometry and connected color checks. Retest registration of the isolated three-color leg with a smaller enclosed interface surface, then check its lift against the body.
+- Reproduce the coplanar edge attribution. Triangulate the partition as a single constrained graph in each original host triangle, with its boundary determined by the shared edge registry. Require edge valence, winding and both directed shape checks before using the overlay. Then refine the lower body pocket.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/bunny-source-face-support.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-coplanar-overlay.py" \
     "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" "$probe/bunny-subdivided-print-palette-1.json"
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-coplanar-edge-attribution.py"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.
 - Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.

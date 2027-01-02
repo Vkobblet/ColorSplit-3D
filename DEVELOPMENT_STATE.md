@@ -1,5 +1,21 @@
 # Development checkpoint
 
+## Verify an isolated keyed leg and diagnose coplanar color seams
+
+Base commit `3f8964d55ee63a7a7f7b49ae6279e3e733bc85de`. Tested implementation `a7168b4e84dd06932aa016e116ac4d3cfac379f9` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53234860036), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53241281870)).
+
+Coplanar clipping splits the retained host surface at the source subface boundaries and assigns 6764.38 mm² of stock. It leaves 168.35 mm² of stock and 880.24 mm² of cut surfaces unassigned. The source-side lower bound for certified coplanar overlap is 6703.13 mm² or 65.1581% of full body area. Total surface area changes by 7.6e-11 mm² and signed volume by 1.3e-10 mm³. Both directed p95 values against the unsplit host are below 0.000001 mm.
+
+The initial edge-conformance trial still has 585 boundary and 445 overbooked edges. Six weld tolerance trials also fail solid validation. The shared original-edge registry reduces overbooked edges to 109, while 1,051 boundary edges remain. Of these, 670 are along the original host edges and 381 lie within the original triangles. The color overlay remains a surface diagnostic.
+
+One offset 1.4 × 1.0 mm rectangular key per seam with 0.60 mm height and 0.20 mm radial clearance keeps all three hind-leg parts closed and preserves the assembled dimensions. All five sample sets, including 16,000 points, report both p95 values below 0.000001 mm. Independent area bounds put 100.00% of the source and 95.6491% of the assembled surface within 1.5 mm. Seated overlap and the maximum overlap over 61 samples of each axial lift are below 0.000001 mm³. Exact slice bounds also verify the continuous top-then-middle axial sequence by enclosing every protrusion in the receiver clearance until it exits.
+
+The matching downward whole-leg pocket has a closed host and zero measured seated overlap. Its 0.10 mm sweep has no intersection above numerical tolerance with the host or either upper insert. Host p95 increases to 1.7644/1.2648 mm. The original shape gate still rejects the integrated body.
+
+The assembly verifier now checks all pairs when reopening an externally assembled 3MF with more than two parts. The regression fixture accepts a three-part contact and rejects a collision between parts two and three. The isolated keyed hind leg reopens with three original swatches and 0 mm³ maximum pairwise overlap. The reopened leg matches its fixed palette exactly at all 704 source witnesses. All three print parts pass the STL round trip. PrusaSlicer 2.8.1 recognizes three manifold 3MF objects and generates G-code for all three at both 0.2 and 0.4 mm nozzles. Current strict CLI packaging supports its existing two-part export.
+
+55 focused and 637 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. CI on the implementation passed four Ubuntu and Windows jobs and skipped Windows packaging. The fresh strict run confirms 0/18 on the SHA-verified LINEAR_MIPMAP_LINEAR cohort and independently verifies the stacked control. Bambu Studio, clean Windows 10/11 and physical A1 fit were not checked for the keyed parts.
+
 ## Track Boolean face origins and separate three colors on the bunny legs
 
 Base commit `568a05cd3553d4cd9bbb2c29d98dfb4071106561`. Tested implementation `fbdde4a60d4b46cac7bab4c8d3894c91af6b85bc` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53228406451)).
