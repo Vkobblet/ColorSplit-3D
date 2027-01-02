@@ -62,6 +62,14 @@ python -m benchmarks.register_planar_panel conformed.npz shell.npz mounted.npz \
 
 Each key takes two signed offsets from the panel vertex mean in the extraction frame, then its width, length and inward depth in millimeters. The command checks attachment, host containment, closed solids, directed shape and clearance against the pocketed host. The NPZ retains the seated panel, pocketed host and continuous verification envelope for checks against neighboring parts.
 
+Measure source surfaces that conflict with an already assigned solid in the same millimeter coordinate frame.
+
+```sh
+python -m benchmarks.ownership_bound source.stl seated-part.stl --limit 1.5 --gap 0.10
+```
+
+The reported interior conflict fraction is a lower bound on the area where a new part cannot meet both the shape limit and the requested clearance from the seated solid. Areas excluded from this bound can still fail shape or extraction checks. The diagnostic reports the area left unresolved by its subdivision budget.
+
 Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Linux path:
 
 ```sh
