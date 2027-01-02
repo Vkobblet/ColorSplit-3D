@@ -1,5 +1,21 @@
 # Development checkpoint
 
+## Track Boolean face origins and separate three colors on the bunny legs
+
+Base commit `568a05cd3553d4cd9bbb2c29d98dfb4071106561`. Tested implementation `fbdde4a60d4b46cac7bab4c8d3894c91af6b85bc` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53228406451)).
+
+The optional double-precision Boolean now returns operand and triangle ancestry. Tests distinguish the retained stock faces from inward-facing cut-tool faces and cover an empty Boolean result. The tagged symmetric bunny host differs from the untagged host in volume by 2.91e-11 mm³. Its standard directed p95 is 1.6169/0.8900 mm, so the original geometry refusal still applies.
+
+On the tagged host, the nearest-face screen finds 23 wrong-swatch subfaces, all on retained stock, and 16 unassigned subfaces, including five with samples on cut-tool faces. Masking the new walls reduces matched body area from 65.6283% to 60.0551% for the host contribution, with both percentages normalized to the full body. Requiring aligned stock normals at cosines 0.5 or 0.9 gives the same 60.0551%. A total of 11,366 subdivided stock triangles covering 4,684.52 mm² lie within 0.000001 mm of one oriented source subface at every corner. All 23 wrong-swatch subfaces touch at least one such triangle. The color region boundaries still need to be transferred before triangulating the retained surfaces.
+
+The four closed welded legs match all 704 authored subfaces to the fixed swatches with less than 0.000001 mm of sampled deviation. Each has three connected colors and two separate planar 16-edge seams, at Z 2.0211 and 5.9622 mm from the sole. Splitting on the planes forms 12 closed single-color solids with zero seated intersection, volume error and extent error at recorded precision.
+
+One hind leg with paired 0.80 mm pins and 0.20 mm radial clearance retained its extents. Exact staged geometry estimates report seated overlap 6.61859e-15 mm³ and maximum overlap during 61 samples of each upward stage 2.91081e-15 mm³. Reverse p95 is 3.0211 mm, above the 1.5 mm gate. Three smaller trials still refuse, with a best reverse p95 of 2.6215 mm. On that variant all 91 above-limit sampled points are inside the original closed leg and none is visible in the 26-direction screen.
+
+29 focused and 636 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen. The base CI passed four Windows and Ubuntu jobs with Windows packaging skipped. An independent STL/3MF control audit passed. The fresh strict run refused all 30 native assets. The 18 SHA-verified LINEAR_MIPMAP_LINEAR inputs all returned texture_sampling_unavailable and produced no bundle.
+
+PrusaSlicer 2.8.1 on Linux produced G-code for all 12 unregistered leg pieces at both 0.2 and 0.4 mm nozzles with generic 0.1 and 0.2 mm layer heights. Bambu Studio, clean Windows 10/11 and A1 physical fit remain unverified for these pieces.
+
 ## Test independent bunny extraction paths and source color ownership
 
 Base and tested commit `24eba41c63c9273d235e50ff78a329d51e0b3f54` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53221403035)).

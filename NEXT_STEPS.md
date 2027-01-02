@@ -1,9 +1,9 @@
 # Next steps
 
-- Reproduce the lineage-restricted bunny color transfer. Map the 24 conflicting and 13 unlabeled host subfaces to the Boolean source faces or newly exposed cut surfaces and test oriented source-face attribution. Keep the directed shape limits, then qualify leg color transfer on the same fixed palette.
+- Reproduce the coplanar stock-face audit. Split retained host faces at the original subface boundaries before transferring swatches and compare the same signed geometry and connected color checks. Retest registration of the isolated three-color leg with a smaller enclosed interface surface, then check its lift against the body.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/bunny-independent-lineage-color.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-source-face-support.py" \
     "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" "$probe/bunny-subdivided-print-palette-1.json"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.

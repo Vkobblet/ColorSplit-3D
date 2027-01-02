@@ -1,5 +1,7 @@
 # Changelog
 
+- Track source faces in double-precision Boolean diagnostics and verify isolated three-color bunny leg splits.
+
 - Record independent bunny extraction trials and measured color transfer with source-shell ownership.
 
 - Record new bunny body reconstruction, strict corpus and PrusaSlicer control results.
