@@ -1,9 +1,9 @@
 # Next steps
 
-- Reproduce the keyed-leg ownership bound. Allocate the excessive central-shell overlap to a leg interface with a smaller guided profile and check the body, leg and seated assembly together at 0.10 mm clearance. Add registration to the proved 0.60 mm planar panel while preserving its exterior swatch and −X path.
+- Reproduce the reverse upper-guide witness map. Move relief from the deep guide recess to a shallower contact interface, preserving the colored exterior and existing lower registration seams. Require both directed host and leg p95 checks, full seated geometry and continuous 0.10 mm extraction.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/bunny-leg-ownership-bound.py" \
+  PYTHONPATH=. .venv/bin/python "$probe/bunny-guided-leg-reverse.py" \
     "$probe/strict-corpus/inputs/cube-pets__animal-bunny.glb" "$probe/bunny-subdivided-print-palette-1.json"
   ```
 - Qualify mounting for the cat's 0.65 mm sole. Reproduce the 95.35% isolated color and three-solid trial with `PYTHONPATH=. python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-sole-probe.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb .65`. Preserve the printable sole when introducing a registration and clearance interface. Check its travel against the seated leg and the rest of the assembly.

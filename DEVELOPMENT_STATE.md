@@ -1,5 +1,19 @@
 # Development checkpoint
 
+## Register the bunny panel and qualify the upper-leg guide limits
+
+Base commit `4e371ecdb4406a0663b13373fbfd31c62f65f7ba`. Tested implementation `7ed92369404102e102090e88b3a8b3480b5a9eda` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53253538645), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53258775759)).
+
+The registered-panel benchmark adds bounded rectangular keys and verifies the seated and swept result. The successful 0.60 mm bunny panel uses asymmetric keys of width 2.2 and 1.6 mm, length 1.8 mm and depth 0.65 mm. The 0.115 mm cutter avoids the zero-area face seen at 0.101 mm. The separate 0.100 mm check confirms clear continuous −X travel against the receiver, both upper inserts and all four source legs. Both solids remain closed. Seating after a 180° rotation produces 6.7058 mm³ of overlap. Against the pre-pocket stock, receiver p95 is 0.7150/0.1081 mm and the seated shape is 1.137e-14/0.6000 mm.
+
+The receiver and registered panel reopen in one diagnostic 3MF with zero seated overlap and 52 exact RGB witnesses on the panel surface. The receiver retains a display swatch for the geometry check. Against the original source it still exceeds the host shape limit at 1.6169 mm forward p95. The registered panel STL round trip passes. PrusaSlicer 2.8.1 sees two manifold 3MF objects and produces 12 layers at a 0.2 mm nozzle and six at a 0.4 mm nozzle for the panel STL. Bambu Studio, clean Windows 10/11 installations and physical A1 fit remain open.
+
+All twelve tapered upper-leg profiles retain a closed host and pass the numerical seated and downward clearance checks. The profile with the smallest leg reverse p95 gives 1.7000/1.2479 mm for the host, 2.2041 mm reverse for the leg, and 2.0336/0.1422 mm for the seated model. The normal shape rule refuses. The remaining deviation is concentrated in the upper guide recess.
+
+All 93 reverse outliers in the standard leg sample lie inside the original leg. The 26-direction check sees 34 on the separated leg and 0 in the seated model. The area bound verifies 92.8287% within 1.5 mm and 7.1413% above it. 0.0300% remains unresolved.
+
+33 focused and 641 full tests passed on Debian 13.7 with Python 3.12.14, Qt 6.12.1 offscreen and local Shapely 2.1.2. The fresh SHA-verified LINEAR_MIPMAP_LINEAR cohort remains 0/18 strict exports. The stacked control passed independent STL/3MF verification.
+
 ## Close a planar bunny panel and bound lower-leg ownership
 
 Base commit `af5754a243e14be3b3327717e2352d910cb68add`. Tested implementation `9fbc8e31fd3edc7b73538db28413c09d545c32a6` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53246981812), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53253243710)).

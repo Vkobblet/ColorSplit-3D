@@ -4,7 +4,7 @@
 
 - The potion certifies 97.0685% print-scale area with eight fixed swatches and 48 subdivided source faces. The three-solid gapped build reaches 97.0685% in the fixed-label transfer screen and clears a continuous upward sequence. Host reverse p95 stays 2.3442 mm because of the cavity wall.
 
-- The bunny has a closed color overlay, a qualified isolated keyed hind leg and a 0.60 mm planar color panel with a clear −X sweep. Register the panel and resolve the central-shell ownership of the lower-leg overlap.
+- The bunny planar color panel has verified two-key registration, continuous −X travel and a two-object 3MF round trip. The upper-leg guide still exceeds the source shape tolerance. Refine the guide before qualifying whole-model assembly.
 
 - All-level color validation can certify mipmapped vertex-masked faces. Native, single-atlas holdout models need a separate print-scale reference before evaluating an export mode.
 

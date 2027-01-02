@@ -1,11 +1,11 @@
 {
-  "base_commit": "af5754a243e14be3b3327717e2352d910cb68add",
+  "base_commit": "4e371ecdb4406a0663b13373fbfd31c62f65f7ba",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Qualify a planar bunny color panel and measure lower-leg ownership.",
+  "scope": "Register a bunny color panel and bound tapered leg relief.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "32 focused and 640 full tests passed on Debian 13.7, Python 3.12.14 and Qt 6.12.1 offscreen with local Shapely 2.1.2. The fresh strict corpus remains at 0/18 SHA-pinned LINEAR_MIPMAP_LINEAR exports. The stacked control passes independent STL/3MF verification. Bambu Studio, clean Windows 10/11 and physical A1 fit for the diagnostic panel remain unverified.",
+    "full": "33 focused and 641 full tests passed on Debian 13.7 with Python 3.12.14, Qt 6.12.1 offscreen and local Shapely 2.1.2. The fresh SHA-verified LINEAR_MIPMAP_LINEAR cohort remains 0/18 strict exports. The stacked control passed independent STL/3MF verification.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -319,10 +319,14 @@
     "bunny_leg_ownership": "The 8,000-point seed-7301 sample assigns all 66 new lower-pocket failures to central shell 0 inside the keyed leg. At the original seating, 49 points are more than 1.4 mm inside the leg. With 0.10 mm clearance their distance to any disjoint host surface exceeds 1.5 mm. Trimming the leg cap by 1.35 mm preserves 49 such witnesses and lowers the removed host volume from 369.72 to 239.10 mm³. The best host p95 is 1.7557/1.4408 mm, still above tolerance.",
     "bunny_open_leg_relief": "The nine open-top leg reliefs preserve the lower keyed seams. The best closed-host trial starts at Z=7.20 mm with a 5.50 mm square relief and p95 1.6169/1.5225 mm. It restores 51 of the 66 baseline above-limit witnesses. The leg reverse p95 reaches 2.7034 mm in that trial, so joint ownership remains open.",
     "bunny_planar_color_panel": "The new planar-shell benchmark creates one closed inward shell for a connected coplanar swatch. The rank-four bunny patch spans 408.04 mm² of swatch 0. At 0.60 mm thickness the stock and shell remain closed, and the host-to-pocket comparison gives p95 0.7000/0.0475 mm. The seated stock-shell union gives p95 1.139e-14/0.6000 mm against the pre-pocket host. All sampled color witnesses stay on the shell exterior within 0.000001 mm.",
-    "bunny_panel_clearance": "The panel clears the host, both upper inserts and all four seated source legs during an outward −X sweep with 0.10 mm clearance. The STL round trip retains the single shell and the 3MF round trip retains RGB (208, 124, 87). PrusaSlicer 2.8.1 imports the 44-facet manifold 3MF and slices the flat STL panel in six layers at a 0.2 mm nozzle and three at a 0.4 mm nozzle. Mounting the panel and preserving whole-body shape remain required. The larger rank-two patch clips outside its source and still fails swept clearance or host closure at the tested thicknesses."
+    "bunny_panel_clearance": "The panel clears the host, both upper inserts and all four seated source legs during an outward −X sweep with 0.10 mm clearance. The STL round trip retains the single shell and the 3MF round trip retains RGB (208, 124, 87). PrusaSlicer 2.8.1 imports the 44-facet manifold 3MF and slices the flat STL panel in six layers at a 0.2 mm nozzle and three at a 0.4 mm nozzle. Mounting the panel and preserving whole-body shape remain required. The larger rank-two patch clips outside its source and still fails swept clearance or host closure at the tested thicknesses.",
+    "bunny_panel_registration": "The registered-panel benchmark adds bounded rectangular keys and verifies the seated and swept result. The successful 0.60 mm bunny panel uses asymmetric keys of width 2.2 and 1.6 mm, length 1.8 mm and depth 0.65 mm. The 0.115 mm cutter avoids the zero-area face seen at 0.101 mm. The separate 0.100 mm check confirms clear continuous −X travel against the receiver, both upper inserts and all four source legs. Both solids remain closed. Seating after a 180° rotation produces 6.7058 mm³ of overlap. Against the pre-pocket stock, receiver p95 is 0.7150/0.1081 mm and the seated shape is 1.137e-14/0.6000 mm.",
+    "bunny_panel_registration_roundtrip": "The receiver and registered panel reopen in one diagnostic 3MF with zero seated overlap and 52 exact RGB witnesses on the panel surface. The receiver retains a display swatch for the geometry check. Against the original source it still exceeds the host shape limit at 1.6169 mm forward p95. The registered panel STL round trip passes. PrusaSlicer 2.8.1 sees two manifold 3MF objects and produces 12 layers at a 0.2 mm nozzle and six at a 0.4 mm nozzle for the panel STL. Bambu Studio, clean Windows 10/11 installations and physical A1 fit remain open.",
+    "bunny_tapered_leg_guides": "All twelve tapered upper-leg profiles retain a closed host and pass the numerical seated and downward clearance checks. The profile with the smallest leg reverse p95 gives 1.7000/1.2479 mm for the host, 2.2041 mm reverse for the leg, and 2.0336/0.1422 mm for the seated model. The normal shape rule refuses. The remaining deviation is concentrated in the upper guide recess.",
+    "bunny_tapered_leg_reverse": "All 93 reverse outliers in the standard leg sample lie inside the original leg. The 26-direction check sees 34 on the separated leg and 0 in the seated model. The area bound verifies 92.8287% within 1.5 mm and 7.1413% above it. 0.0300% remains unresolved."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the keyed-leg ownership bound. Allocate the excessive central-shell overlap to a leg interface with a smaller guided profile and check the body, leg and seated assembly together at 0.10 mm clearance. Add registration to the proved 0.60 mm planar panel while preserving its exterior swatch and −X path.",
+  "next_step": "Reproduce the reverse upper-guide witness map. Move relief from the deep guide recess to a shallower contact interface, preserving the colored exterior and existing lower registration seams. Require both directed host and leg p95 checks, full seated geometry and continuous 0.10 mm extraction.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -334,10 +338,10 @@
   ],
   "previous_checkpoint": {
     "pull_request": 224,
-    "commit": "af5754a243e14be3b3327717e2352d910cb68add",
-    "pr_ci": 53246981812
+    "commit": "4e371ecdb4406a0663b13373fbfd31c62f65f7ba",
+    "pr_ci": 53253538645
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "9fbc8e31fd3edc7b73538db28413c09d545c32a6",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53253243710"
+  "tested_commit": "7ed92369404102e102090e88b3a8b3480b5a9eda",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53258775759"
 }

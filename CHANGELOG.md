@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify rectangular registration keys and continuous clearance on a planar color panel in the benchmark.
+
 - Close a selected coplanar color patch inside its host in the planar shell benchmark.
 
 - Conform coplanar source color boundaries on a closed mesh in the optional overlay benchmark.
