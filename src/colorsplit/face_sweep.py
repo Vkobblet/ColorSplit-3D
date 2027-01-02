@@ -6,22 +6,72 @@ import numpy as np
 import trimesh
 
 
-def _mesh(m):
+def _checked_mesh_data(m):
     if m.status()!=md.Error.NoError:
         raise ValueError(f"Double-precision Boolean failed: {m.status()}.")
-    data=m.to_mesh64()
+    return m.to_mesh64()
+
+
+def _from_mesh_data(data):
     return trimesh.Trimesh(vertices=data.vert_properties[:,:3],faces=data.tri_verts,process=False)
 
 
-def boolean64(operation,*meshes):
+def _mesh(m):
+    return _from_mesh_data(_checked_mesh_data(m))
+
+
+def _boolean64(operation, meshes, first_source=None):
     if not hasattr(md,"Mesh64"):
         raise ValueError("This diagnostic requires double-precision Manifold.")
-    solids=[md.Manifold(md.Mesh64(np.array(m.vertices,dtype=np.float64,order="C",copy=True),
-                                 np.array(m.faces,dtype=np.uint64,order="C",copy=True))) for m in meshes]
+    solids = []
+    for operand, mesh in enumerate(meshes):
+        vertices = np.array(mesh.vertices, dtype=np.float64, order="C", copy=True)
+        faces = np.array(mesh.faces, dtype=np.uint64, order="C", copy=True)
+        if first_source is None:
+            data = md.Mesh64(vertices, faces)
+        else:
+            data = md.Mesh64(
+                vertices,
+                faces,
+                run_index=np.array([0, faces.size], dtype=np.uint64),
+                run_original_id=np.array([first_source + operand], dtype=np.uint32),
+                face_id=np.arange(len(faces), dtype=np.uint64),
+            )
+        solids.append(md.Manifold(data))
     if any(s.status()!=md.Error.NoError for s in solids):
         raise ValueError("Invalid input to double-precision Manifold.")
     op={"union":md.OpType.Add,"difference":md.OpType.Subtract,"intersection":md.OpType.Intersect}[operation]
-    return _mesh(md.Manifold.batch_boolean(solids,op))
+    return md.Manifold.batch_boolean(solids,op)
+
+
+def boolean64(operation, *meshes):
+    return _mesh(_boolean64(operation, meshes))
+
+
+def boolean64_with_sources(operation, *meshes):
+    """Return a mesh and per-face operand and triangle indices reported by Manifold.
+
+    Difference faces sourced from a cutting tool have the tool's operand index.
+    The indices identify contributing faces and do not carry UVs or colors.
+    """
+    if not hasattr(md, "Mesh64"):
+        raise ValueError("This diagnostic requires double-precision Manifold.")
+    first_source = md.Manifold.reserve_ids(len(meshes))
+    data = _checked_mesh_data(_boolean64(operation, meshes, first_source))
+    runs = np.asarray(data.run_index, dtype=np.intp)
+    operands = np.asarray(data.run_original_id, dtype=np.intp) - first_source
+    faces = np.asarray(data.face_id, dtype=np.intp)
+    counts = np.diff(runs)
+    if (len(runs) != len(operands) + 1 or runs[0] != 0
+            or runs[-1] != 3 * len(data.tri_verts) or np.any(counts < 0)
+            or np.any(counts % 3) or len(faces) != len(data.tri_verts)
+            or np.any((operands < 0) | (operands >= len(meshes)))):
+        raise ValueError("Invalid source metadata from double-precision Boolean.")
+    operands = np.repeat(operands, counts // 3)
+    face_counts = np.array([len(mesh.faces) for mesh in meshes], dtype=np.intp)
+    if np.any((faces < 0) | (faces >= face_counts[operands])):
+        raise ValueError("Invalid source triangle indices from double-precision Boolean.")
+    return _from_mesh_data(data), operands, faces
 
 
 def face_envelope(moving, axes, top, gap, *, max_faces=1200):

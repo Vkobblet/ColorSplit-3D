@@ -4,7 +4,7 @@ import trimesh
 
 from colorsplit.clearance_pocket import _frame, fit_pocket
 from colorsplit.engine import _bool
-from colorsplit.face_sweep import boolean64, face_envelope
+from colorsplit.face_sweep import boolean64, boolean64_with_sources, face_envelope
 
 
 def box(extents, at=(0,0,0)):
@@ -53,3 +53,24 @@ def test_face_sweep_refuses_frames_that_shrink_or_reflect_the_envelope(frame):
 def test_face_sweep_rejects_an_infinite_top_plane():
     with pytest.raises(ValueError, match="top must be finite"):
         face_envelope(box([2, 2, 2]), np.eye(3), np.inf, .25)
+
+
+def test_boolean_sources_distinguish_stock_from_inverted_cut_faces():
+    stock = box([4, 4, 4])
+    cutter = box([2, 2, 4], at=(.5, 0, 1))
+    result, operands, faces = boolean64_with_sources("difference", stock, cutter)
+    assert result.is_volume
+    assert result.volume == pytest.approx(boolean64("difference", stock, cutter).volume)
+    assert set(operands) == {0, 1}
+    for operand, mesh, sign in ((0, stock, 1), (1, cutter, -1)):
+        selected = operands == operand
+        normals = mesh.face_normals[faces[selected]]
+        offsets = result.triangles[selected] - mesh.triangles[faces[selected], :1]
+        assert np.allclose(np.einsum("fvi,fi->fv", offsets, normals), 0)
+        assert np.allclose(result.face_normals[selected], sign * normals)
+
+
+def test_empty_boolean_preserves_empty_source_arrays():
+    stock = box([2, 2, 2])
+    result, operands, faces = boolean64_with_sources("difference", stock, stock)
+    assert len(result.faces) == len(operands) == len(faces) == 0
