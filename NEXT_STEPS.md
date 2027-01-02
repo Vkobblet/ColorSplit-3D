@@ -1,12 +1,11 @@
 # Next steps
 
-- Reproduce the keyed 0.65 mm cat sole. Align the sole's glTF −Y extraction with the body audit's −Z direction and insert that move before the existing cat group 4 extraction and check the body-to-leg pocket and the following group 5 path against the same reference. Preserve the 0.10 mm clearance and the independent shape checks.
+- Map the above-1.5 mm source witnesses at cat leg pockets 2 and 7 to the seated leg faces and pocket walls on the 0.100 mm trial. Test a less conservative sweep envelope with the same minimum clearance or reassign the affected stock. Preserve all seven verified moves and the independent bidirectional 1.5 mm source gate. Recheck the smallest passing candidate at both print footprints.
   ```bash
   probe=../colorsplit-verification/release-baseline
-  PYTHONPATH=. .venv/bin/python "$probe/cat-sole-registration.py" \
-    "$probe/strict-corpus/inputs/cube-pets__animal-cat.glb"
+  PYTHONPATH=. .venv/bin/python "$probe/cat-staged-minimum-gap.py" \
+    "$probe/strict-corpus/inputs/cube-pets__animal-cat.glb" .45 .7
   ```
-- Reproduce the cleared group 4 path with `python ../colorsplit-verification/release-baseline/cat-allocation-guard/colorsplit-cat-group4-sequence.py ../colorsplit-verification/release-baseline/strict-corpus/inputs/cube-pets__animal-cat.glb 0.45 0.7`. For the four legs, −Z has no witnessed collision and an uncertified envelope contact with the host. Measure exact face-prism sweeps and a positive gap along −Z, then qualify group 5 and run a full sequence check.
 - Cow group 1 has no single solid at 0.85 or 0.55 mm voxel pitch. At 1 mm the four-edge rims 20 and 22 have 0/36 samples inside the 396-face host, and their farthest sampled points are 7.465768 mm away. Rims 24 and 34 have 7/13 cap triangles certified at the same offset. Resume with separately verified support.
 - Deer anchors 526 and 536 do not reach the 554-face host within the 1 mm sweep bound. Their exterior witnesses are 2.985337 mm from the host surface and enter at 3.587929 mm along the cap axis. Resume only with a separately validated supporting host or reconstruction.
 - The CC0 penguin torso has an open two-face patch and genuine uncovered rim segments. Keep it as an exact seam refusal. Resume this geometry only with a validated covered interface or a separate bounded surface reconstruction.

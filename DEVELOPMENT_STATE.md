@@ -1,5 +1,17 @@
 # Development checkpoint
 
+## Verify the staged cat extraction and isolate the remaining shape refusal
+
+Base commit `44e370b0cf578ffdd0ac57bf108a3279fcdbc742`. Tested implementation `7259c159832beb269f49887f6b5dd1bd06792e7e` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53277045613), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53283167628)).
+
+At 65 mm the eight seated cat solids pass the continuous sequence sole −Z (0.10 mm), group 4 +X (0.25 mm), group 5 +Y (0.10 mm), then groups 2, 3, 6 and 7 −Z (0.10 mm). No swept intersection exceeds numerical tolerance. The four downward pockets remove 108.4925 mm³, leave one closed host and preserve its extents. The original-host p95 rises from 1.4790/1.0255 mm after the first three steps to 1.5756/1.2320 mm with all pockets, so the 1.5 mm source shape criterion still refuses the complete trial.
+
+The separate 0.115 mm pocket cuts give forward host p95 of 1.5671, 1.5057, 1.4790 and 1.5671 mm for groups 2, 3, 6 and 7. Group 2 also exceeds the reverse limit at 1.5755 mm. Each of the four three-pocket combinations still exceeds the forward limit. Cutting the four leg pockets at 0.100 and 0.105 mm preserves all seven checks. Host p95 is 1.5587/1.0318 mm and 1.5642/1.0503 mm respectively. The 0.100 mm pockets for groups 2 and 7 still fail forward shape individually at 1.5552 and 1.5587 mm.
+
+Bambu Studio 02.09.02.65 on Linux sliced the isolated keyed sole STL with the A1 profile at 0.2 and 0.4 mm nozzles in 10 and 5 layers, matching PrusaSlicer 2.8.1. Clean Windows 10/11, full-model color and slicer acceptance, and physical A1 fit remain open.
+
+34 targeted tests, 646 full tests and the benchmark CLI smoke check passed on Debian 13.7 with Python 3.12.14, Qt 6.12.1 offscreen and Shapely 2.1.2. A fresh SHA-verified strict run remains at 0/30 native inputs. All 18 LINEAR_MIPMAP_LINEAR inputs return texture_sampling_unavailable. The stacked synthetic control passes independent STL/3MF verification.
+
 ## Bound hind-leg ownership and register the isolated cat sole
 
 Base commit `2a24cc6c046ff808decd84aea848749c5c544f42`. Tested implementation `8e2ff3405b4f6bf5bd0ec742931e02e7374ca25b` ([draft PR #224](https://github.com/Vkobblet/ColorSplit-3D/pull/224), [base CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53259104476), [implementation CI](https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53276773849)).

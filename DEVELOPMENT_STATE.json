@@ -1,11 +1,11 @@
 {
-  "base_commit": "2a24cc6c046ff808decd84aea848749c5c544f42",
+  "base_commit": "44e370b0cf578ffdd0ac57bf108a3279fcdbc742",
   "branch": "experiment/localize-reverse-shape",
-  "scope": "Bound seated ownership and register the cat sole.",
+  "scope": "Verify the seven-step digital extraction sequence of the cat while retaining the source-shape refusal.",
   "verification": {
     "environment": "Debian 13.7, Python 3.12.14, Qt 6.12.1 offscreen",
     "synthetic": "The print-scale diagnostic now compares a fixed palette without a spatial cut, reusing its existing subdivision bounds. Opposite synthetic stripes share the same axial coordinates: the fixed cut certifies 50%, the unconstrained pair certifies 100%, and a missing swatch is still excluded. Strict export is unchanged.",
-    "full": "35 targeted and 643 full tests passed on Debian 13.7 with Python 3.12.14, Qt 6.12.1 offscreen and local Shapely 2.1.2. The fresh SHA-verified LINEAR_MIPMAP_LINEAR cohort remains at 0/18. The stacked control passes independent STL/3MF verification.",
+    "full": "34 targeted tests, 646 full tests and the benchmark CLI smoke check passed on Debian 13.7 with Python 3.12.14, Qt 6.12.1 offscreen and Shapely 2.1.2. A fresh SHA-verified strict run remains at 0/30 native inputs. All 18 LINEAR_MIPMAP_LINEAR inputs return texture_sampling_unavailable. The stacked synthetic control passes independent STL/3MF verification.",
     "linear_uniform_neighborhood": "Closed controls with nonconstant UVs pass on uniform neighborhoods, including repeat offsets. Color boundary, repeat seam and mipmapped controls refuse. BoxTextured repaint reopens both colors with 32 checked footprints and zero overlap.",
     "fixed_texel_center_magnification": "Synthetic and repainted BoxTextured controls exported with both colors, 20 footprints and zero overlap. Off-center, partial scale and invalid filter controls refuse. The original varying penguin atlas still refuses.",
     "larger_constant_texture": "Uniform 512x512 mipmapped swatches export. A changed last texel, color-key transparency and a 513x513 texture prevent the proof. Repainted BoxTextured reopens both colors and zero assembly overlap. The original varying penguin atlas still refuses.",
@@ -327,10 +327,13 @@
     "bunny_source_ownership_area": "The ownership benchmark bounds authored host area deeper inside a seated obstruction than the shape limit minus required clearance. At 65 mm and 0.10 mm clearance, the fixed bunny hind leg blocks at least 0.5612% of the host reference. A 1.35 mm trim still blocks 0.5612%. Combining stock exterior and leg interior witnesses certifies 3.5730% of irrecoverable area for a subtract-only host with that leg seating. That geometric lower bound alone falls short of the 5% shape criterion.",
     "bunny_flank_and_seating": "Twelve shallow flank chamfers leave closed host and leg pieces. At most 1 of the 66 original lower-pocket witnesses return to tolerance. The tested shifts of the whole keyed leg preserve its original swatches and lower key seams in the translated geometry. The best forward host p95 is 1.7009 mm, with leg p95 1.2297/1.2297 mm and a whole-assembly forward p95 of 2.0470 mm. The largest recovery is 19 witnesses. All tested variants still refuse the whole-model shape gate. The best host trial keeps the full bounds within 0.000001 mm.",
     "cat_sole_registered": "On the pinned cat hind leg, the 0.65 mm sole with two keys of 0.35 mm depth preserves all three closed solids and the original dimensions. The isolated seated p95 against the prepared leg is 3.608e-15/0.7650 mm. The 0.10 mm −Y sweep clears both other leg sections and the bounding boxes of all six static source neighbors. The original fixed-swatch print-scale certificate for the isolated unregistered leg is 95.3453% at 0.4 mm. The new result verifies registration separately.",
-    "cat_sole_registered_roundtrip": "The keyed sole and its two neighboring segments reopen as three manifold 3MF objects with their original diagnostic swatches and zero seated overlap. Both 8,000-point screens compare the reopened labels to the fixed source bands and require the 1.5 mm shape limit. They match 7967 and 7971 witnesses. PrusaSlicer 2.8.1 generates 10 and 5 layers for the sole STL at 0.2 and 0.4 mm nozzles. Complete cat assembly, Bambu Studio, clean Windows 10/11 and physical A1 fit remain open."
+    "cat_sole_registered_roundtrip": "The keyed sole and its two neighboring segments reopen as three manifold 3MF objects with their original diagnostic swatches and zero seated overlap. Both 8,000-point screens compare the reopened labels to the fixed source bands and require the 1.5 mm shape limit. They match 7967 and 7971 witnesses. PrusaSlicer 2.8.1 generates 10 and 5 layers for the sole STL at 0.2 and 0.4 mm nozzles. Complete cat assembly, Bambu Studio, clean Windows 10/11 and physical A1 fit remain open.",
+    "cat_staged_clearance": "At 65 mm the eight seated cat solids pass the continuous sequence sole −Z (0.10 mm), group 4 +X (0.25 mm), group 5 +Y (0.10 mm), then groups 2, 3, 6 and 7 −Z (0.10 mm). No swept intersection exceeds numerical tolerance. The four downward pockets remove 108.4925 mm³, leave one closed host and preserve its extents. The original-host p95 rises from 1.4790/1.0255 mm after the first three steps to 1.5756/1.2320 mm with all pockets, so the 1.5 mm source shape criterion still refuses the complete trial.",
+    "cat_staged_pocket_attribution": "The separate 0.115 mm pocket cuts give forward host p95 of 1.5671, 1.5057, 1.4790 and 1.5671 mm for groups 2, 3, 6 and 7. Group 2 also exceeds the reverse limit at 1.5755 mm. Each of the four three-pocket combinations still exceeds the forward limit. Cutting the four leg pockets at 0.100 and 0.105 mm preserves all seven checks. Host p95 is 1.5587/1.0318 mm and 1.5642/1.0503 mm respectively. The 0.100 mm pockets for groups 2 and 7 still fail forward shape individually at 1.5552 and 1.5587 mm.",
+    "cat_sole_bambu_a1_slicing": "Bambu Studio 02.09.02.65 on Linux sliced the isolated keyed sole STL with the A1 profile at 0.2 and 0.4 mm nozzles in 10 and 5 layers, matching PrusaSlicer 2.8.1. Clean Windows 10/11, full-model color and slicer acceptance, and physical A1 fit remain open."
   },
   "upstream_audit": "docs/UPSTREAM_COMPARISON.md",
-  "next_step": "Reproduce the keyed 0.65 mm cat sole. Align the sole's glTF −Y extraction with the body audit's −Z direction and insert that move before the existing cat group 4 extraction and check the body-to-leg pocket and the following group 5 path against the same reference. Preserve the 0.10 mm clearance and the independent shape checks.",
+  "next_step": "Map the above-1.5 mm source witnesses at cat leg pockets 2 and 7 to the seated leg faces and pocket walls on the 0.100 mm trial. Test a less conservative sweep envelope with the same minimum clearance or reassign the affected stock. Preserve all seven verified moves and the independent bidirectional 1.5 mm source gate. Recheck the smallest passing candidate at both print footprints.",
   "pending": [
     "Print-scale texture reference and native-atlas acceptance on the 18-model group",
     "Review and integrate the draft stack",
@@ -342,10 +345,10 @@
   ],
   "previous_checkpoint": {
     "pull_request": 224,
-    "commit": "2a24cc6c046ff808decd84aea848749c5c544f42",
-    "pr_ci": 53259104476
+    "commit": "44e370b0cf578ffdd0ac57bf108a3279fcdbc742",
+    "pr_ci": 53277045613
   },
   "pull_request": "https://github.com/Vkobblet/ColorSplit-3D/pull/224",
-  "tested_commit": "8e2ff3405b4f6bf5bd0ec742931e02e7374ca25b",
-  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53276773849"
+  "tested_commit": "7259c159832beb269f49887f6b5dd1bd06792e7e",
+  "ci": "https://github.com/Vkobblet/ColorSplit-3D/actions/runs/53283167628"
 }
