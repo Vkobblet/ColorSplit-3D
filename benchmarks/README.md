@@ -51,6 +51,8 @@ python -m benchmarks.conforming_overlay overlay.npz conformed.npz
 
 The input holds `host_vertices`, `host_faces`, `triangles` with three 3D corners per fragment, `parent` with one host face index per fragment, and integer `labels`. Use `-1` for unassigned fragments. The output holds `vertices`, `faces`, `labels`, and `uncolored_faces` listing any original faces left uncolored after the local retry. Uncovered surfaces and conflicting labels remain `-1`. The command checks closure, winding, face area, bounds and volume before writing the diagnostic mesh. It does not qualify a strict export.
 
+Use `python -m benchmarks.planar_color_shell conformed.npz shell.npz --rank 4 --thickness 0.6` to close a single planar color patch. Patches are ranked by connected surface area. The shell extends inward by the requested millimeters and retains the patch's swatch index. The diagnostic verifies a closed solid and checks containment in the host. Pocket clearance, extraction and sliced toolpaths are measured separately.
+
 Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Linux path:
 
 ```sh

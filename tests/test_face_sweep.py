@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 import trimesh
 
+from benchmarks.planar_color_shell import planar_color_shell
 from colorsplit.clearance_pocket import _frame, fit_pocket
 from colorsplit.engine import _bool
 from colorsplit.face_sweep import boolean64, boolean64_with_sources, face_envelope
@@ -74,3 +75,15 @@ def test_empty_boolean_preserves_empty_source_arrays():
     stock = box([2, 2, 2])
     result, operands, faces = boolean64_with_sources("difference", stock, stock)
     assert len(result.faces) == len(operands) == len(faces) == 0
+
+
+def test_planar_color_shell_closes_inward_and_stays_inside_stock():
+    stock = box([2, 3, 4])
+    face_ids = np.flatnonzero(stock.face_normals[:, 2] > .99)
+    shell, direction = planar_color_shell(stock, face_ids, .6)
+    assert shell.is_volume
+    assert tuple(direction) == (0, 0, 1)
+    assert shell.bounds[:, 2] == pytest.approx((1.4, 2))
+    assert shell.volume == pytest.approx(3.6)
+    with pytest.raises(ValueError, match="protrudes"):
+        planar_color_shell(stock, face_ids, 4.1)
