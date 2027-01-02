@@ -1,5 +1,7 @@
 # Changelog
 
+- Verify explicit axial removal sequences with continuous clearance in the benchmark.
+
 - Bound source area that conflicts with seated part ownership in the benchmark.
 
 - Verify rectangular registration keys and continuous clearance on a planar color panel in the benchmark.

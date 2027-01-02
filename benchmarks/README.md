@@ -170,3 +170,21 @@ python -m benchmarks.mip_bounds /path/to/mini-dungeon__potion.glb --size 65 --pa
 ```
 
 Palette-only mode accepts one to eight fixed sRGB colors. A patch is certified if its complete RGB box is within distance 24 of one swatch. It is outside tolerance if its box cannot reach any swatch within that distance. Other patches are subdivided within the same depth and work limits. Reports include the surface area of each node in mm² so results can be combined across nodes. This mode places no constraints on where colors touch, and gives no evidence of printable part count, geometry, or assembly.
+
+### Staged axial clearance
+
+Run `python -m benchmarks.staged_clearance plan.json` to verify an explicit removal order:
+
+```json
+{
+  "parts": {"host": "host.stl", "insert": "insert.stl"},
+  "steps": [["insert", "+Z", 0.1]]
+}
+```
+
+The paths are relative to the plan. Supply one closed solid per mesh in seated
+coordinates and millimeters. Each step specifies the moving part, an axial
+direction, and clearance between 0.10 and 0.50 mm. The report checks all seated
+pairs, then intersects a conservative continuous sweep envelope with the parts
+still seated. It stops at the first failed step and lists the parts still in
+place. Check shape against the source, color retention and physical fit separately.
