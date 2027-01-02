@@ -41,6 +41,16 @@ The audit reopens both STL and indexed 3MF print parts and matches each filename
 
 On the SHA-pinned 65 mm stacked control, PrusaSlicer 2.8.1 on Linux generated 405 and 276 layers for the two STLs at a 0.2 mm nozzle with 0.1 mm layer height, and 202 and 138 layers at a 0.4 mm nozzle with 0.2 mm layer height. It recognized both manifold objects in each assembly 3MF. The run used generic settings and provides digital compatibility evidence for this control.
 
+### Conform a coplanar color overlay
+
+The optional overlay diagnostic uses Shapely 2.1 to triangulate color boundaries on a closed host. Install Shapely in the benchmark environment and run:
+
+```sh
+python -m benchmarks.conforming_overlay overlay.npz conformed.npz
+```
+
+The input holds `host_vertices`, `host_faces`, `triangles` with three 3D corners per fragment, `parent` with one host face index per fragment, and integer `labels`. Use `-1` for unassigned fragments. The output holds `vertices`, `faces`, `labels`, and `uncolored_faces` listing any original faces left uncolored after the local retry. Uncovered surfaces and conflicting labels remain `-1`. The command checks closure, winding, face area, bounds and volume before writing the diagnostic mesh. It does not qualify a strict export.
+
 Optional PDF output needs ReportLab and DejaVu Sans TTFs at the conventional Linux path:
 
 ```sh
